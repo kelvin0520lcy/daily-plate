@@ -1,3 +1,4 @@
+import { PortionGuide } from "./PortionGuide";
 import { packGrams, reviewPlate } from "./review";
 import {
   readDecimal,
@@ -158,7 +159,13 @@ export function Portions({
             kind="light"
             title={"Use pack weight · " + pack + " g"}
             onPress={() =>
-              set(rows.map((row) => ({ ...row, grams: String(pack) })))
+              set(
+                rows.map((row) => ({
+                  ...row,
+                  food: { ...row.food, amount: pack },
+                  grams: String(pack),
+                })),
+              )
             }
           />
         </>
@@ -272,7 +279,20 @@ export function Portions({
             : undefined;
         const label = shortName(food);
         const change = (v: string) =>
-          set(rows.map((r, j) => (j === i ? { ...r, grams: v } : r)));
+          set(
+            rows.map((r, j) =>
+              j === i
+                ? {
+                    ...r,
+                    grams: v,
+                    food:
+                      readDecimal(v) > 0 && readDecimal(v) <= 10000
+                        ? { ...r.food, amount: readDecimal(v) }
+                        : r.food,
+                  }
+                : r,
+            ),
+          );
         return (
           <View key={i} style={s.rule}>
             <Text style={s.number}>{label}</Text>
@@ -283,6 +303,7 @@ export function Portions({
               </Text>
             )}
             {!!detail && <Text style={s.note}>{detail}</Text>}
+            <PortionGuide food={food} label={label} choose={change} />
             <View style={s.row}>
               <Field
                 numeric

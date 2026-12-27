@@ -528,6 +528,9 @@ test("mini snack retains its size, flags oversized estimates and lets me use a r
   await press("Test shot");
   await screen.findByText(/Check the mini/);
   await press("Use pack weight · 12 g");
+  await press("½ serving");
+  expect(screen.getByText("About 6 g in total")).toBeTruthy();
+  await press("One serving");
   expect(screen.queryByText(/Check the mini/)).toBeNull();
   expect(screen.getByText(/60 kcal \/ 0.6 g protein/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
@@ -583,4 +586,32 @@ test("mixed dishes identify the uncertain ingredient and let me remove a duplica
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
   expect(apply.mock.calls[0][0]).toHaveLength(1);
+});
+
+test("household rice correction keeps the chicken and anchors subsequent fractions", async () => {
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      vision={{
+        classify: async () => [{ name: "Hainanese chicken rice", score: 0.9 }],
+      }}
+      orders={[]}
+      apply={apply}
+      manual={jest.fn()}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText("Hainanese chicken rice");
+  await press("Portion guide for White rice");
+  await press("½ cup");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("79");
+  expect(screen.getByLabelText("Chicken breast grams").props.value).toBe(
+    "131.75",
+  );
+  await press("Half plate");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("39.5");
+  await press("Undo portions");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.58");
+  expect(apply).not.toHaveBeenCalled();
 });

@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Android 0.11.0 · Build 12
+
+Use **Portion guide** beside a supported ingredient to choose cups or large eggs without typing a weight. Changing one amount keeps other ingredients intact. A corrected pack weight becomes the basis for half and double servings. **Undo portions** restores the starting draft. See the [Phase 11 guide](docs/phase-11.md).
+
 ## Android 0.10.0 · Build 11
 
 The [Phase 10 guide](docs/phase-10.md) covers mixed plates, preparation matching and checking a package weight. A GPT estimate can cover foods outside the catalogue. Recognition offline is more limited. Review the ingredients before confirming. Backups remain local plaintext exports without photos.
