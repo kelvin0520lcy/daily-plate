@@ -269,3 +269,22 @@ test("mixed dishes flag duplicated oil and inconsistent macros without changing 
     [],
   );
 });
+
+test("whole dish with separate components needs review before applying a typical serving", () => {
+  const foods = ["Nasi lemak", "Egg"].map((name) => ({
+    name,
+    amount: 180,
+    basis: 100,
+    values: { energy: 140 },
+  }));
+  assert.match(reviewPlate(foods, "Nasi lemak").join(" "), /whole dish/);
+  assert.equal(localPortion("Nasi lemak", foods, "one plate").foods, foods);
+  assert.deepEqual(reviewPlate(foods.slice(0, 1), "Nasi lemak"), []);
+  assert.match(
+    reviewPlate(
+      [{ ...foods[0]!, name: "Egg", amount: 250 }],
+      "Boiled egg",
+    ).join(" "),
+    /egg count/,
+  );
+});

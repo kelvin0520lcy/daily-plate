@@ -538,3 +538,49 @@ test("mini snack retains its size, flags oversized estimates and lets me use a r
   });
   expect(scan).toHaveBeenCalledTimes(1);
 });
+
+test("mixed dishes identify the uncertain ingredient and let me remove a duplicate before saving", async () => {
+  const result = example("plate");
+  if (result.mode !== "plate") throw Error();
+  const scan = jest.fn(async () => ({
+    ...result,
+    dish: "Bibimbap",
+    items: [
+      {
+        ...result.items[0]!,
+        name: "Bibimbap",
+        grams: 380,
+        kcalPer100: 155,
+        proteinPer100: 6,
+      },
+      {
+        ...result.items[1]!,
+        name: "Egg",
+        preparation: "fried",
+        grams: 55,
+        kcalPer100: 170,
+        proteinPer100: 12,
+      },
+    ],
+  }));
+  const login = Object.assign(async () => scan, { resume: () => scan });
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      login={login}
+      orders={[]}
+      manual={jest.fn()}
+      apply={apply}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText(/Check the whole dish/);
+  expect(screen.getByText(/Check Egg before saving/)).toBeTruthy();
+  await press("Remove Egg");
+  expect(screen.queryByText(/Check the whole dish/)).toBeNull();
+  expect(screen.queryByText(/Check Egg before saving/)).toBeNull();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0]).toHaveLength(1);
+});

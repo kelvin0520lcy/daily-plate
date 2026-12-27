@@ -63,6 +63,7 @@ export function MealCamera({
   const [foods, replace] = useState<Food[]>([]);
   const [original, remember] = useState<Food[]>();
   const [portion, setPortion] = useState("");
+  const [uncertain, setUncertain] = useState<boolean[]>([]);
   const [details, setDetails] = useState<string[]>([]);
   const [cost, price] = useState("");
   const [busy, lock] = useState("");
@@ -104,6 +105,7 @@ export function MealCamera({
     if (dish) setGuesses([]);
     setPortion("");
     setDetails([]);
+    setUncertain([]);
     name(dish);
     remote(false);
     const raw = estimate(dish, orders);
@@ -171,6 +173,7 @@ export function MealCamera({
               .filter(Boolean)
               .join("\n"),
           );
+          setUncertain(result.items.map((i) => i.confidence === "low"));
           setDetails(
             rows.map((r, i) => {
               const item = result.items[i]!;
@@ -185,8 +188,6 @@ export function MealCamera({
             }),
           );
         }
-        if (rows.some((r) => r.note.includes("low confidence")))
-          notify("Check uncertain items before saving.");
         return;
       } catch (error) {
         if (active.current !== op) return;
@@ -404,6 +405,7 @@ export function MealCamera({
               foods={foods}
               dish={title}
               details={details}
+              uncertain={uncertain}
               cost={cost}
               price={price}
               apply={(foods, cost, edit, dish) =>

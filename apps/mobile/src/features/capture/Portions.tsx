@@ -28,6 +28,7 @@ export function Portions({
   dish,
   portion = "",
   details,
+  uncertain = [],
   foods,
   apply,
   cloud,
@@ -37,6 +38,7 @@ export function Portions({
   dish: string;
   portion?: string;
   details: string[];
+  uncertain?: boolean[];
   foods: Food[];
   apply: ApplyMeal;
   cloud: boolean;
@@ -47,6 +49,7 @@ export function Portions({
     foods.map((f, i) => ({
       food: f,
       detail: details[i],
+      uncertain: uncertain[i],
       grams: String(f.amount),
     }));
   const [rows, set] = useState(initial);
@@ -69,6 +72,13 @@ export function Portions({
   const complete = !invalid && known.length === list.length;
   const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
   const warnings = cloud && !invalid ? reviewPlate(list, dish) : [];
+  const checks = rows.filter((r) => r.uncertain).map((r) => shortName(r.food));
+  if (checks.length)
+    warnings.push(
+      "Check " +
+        checks.join(", ") +
+        " before saving. Identification is uncertain.",
+    );
   let validPrice = true;
   if (cost.trim())
     try {
@@ -241,6 +251,7 @@ export function Portions({
                   if (!target) return;
                   set([
                     {
+                      uncertain: undefined,
                       food: { ...study, amount: target },
                       detail:
                         "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",

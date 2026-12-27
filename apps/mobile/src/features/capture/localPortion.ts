@@ -1,3 +1,4 @@
+import { includesDish } from "./review";
 import type { Food } from "@diary/core";
 import { distribute } from "./measurement";
 import { studyFood } from "./study";
@@ -37,7 +38,10 @@ export function localPortion(
   const cloud = photoEvidence !== undefined;
   if (
     cloud &&
-    (exceptions.test(photoEvidence) || raw < ref * 0.7 || raw > ref * 1.3)
+    (includesDish(foods, dish) ||
+      exceptions.test(photoEvidence) ||
+      raw < ref * 0.7 ||
+      raw > ref * 1.3)
   )
     return { foods };
   // Use a light, bounded adjustment. A study sample cannot determine plate size.

@@ -19,6 +19,13 @@ export function packGrams(text: string) {
   if (grams > 0 && grams <= 10000) return grams;
 }
 
+export function includesDish(foods: Food[], dish: string) {
+  return (
+    foods.length > 1 &&
+    foods.some((f) => f.name.trim().toLowerCase() === dish.trim().toLowerCase())
+  );
+}
+
 export function reviewPlate(foods: Food[], dish: string) {
   const hints: string[] = [];
   const only = foods.length === 1 ? foods[0] : undefined;
@@ -33,6 +40,19 @@ export function reviewPlate(foods: Food[], dish: string) {
     hints.push(
       "Check the mini snack size. This may be a full bar or several pieces.",
     );
+  if (includesDish(foods, dish))
+    hints.push(
+      "Check the whole dish and its separate ingredients. Remove anything already included.",
+    );
+  if (
+    foods.some(
+      (f) =>
+        /^(?:(?:fried|boiled|poached|hard-boiled) )?egg$/i.test(
+          f.name.trim(),
+        ) && f.amount > 110,
+    )
+  )
+    hints.push("Check the egg count. This portion may include several eggs.");
   const names = foods.map((f) => f.name.trim().toLowerCase());
   if (new Set(names).size !== names.length)
     hints.push(
