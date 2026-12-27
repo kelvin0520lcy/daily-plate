@@ -1,0 +1,149 @@
+import "./pilotEnv";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { Startup } from "../src/bootstrap/Startup";
+import { accounts } from "../src/platform/native";
+import { locationFor } from "../src/platform/profiles";
+
+const mockStore = new Map<string, string>();
+const mockFiles = new Map<string, import("node:sqlite").DatabaseSync>();
+const mockClose = jest.fn();
+jest.mock("expo-constants", () => ({
+  nativeAppVersion: "0.13.0",
+  nativeBuildVersion: "14",
+}));
+jest.mock("expo-font", () => ({ useFonts: () => [true] }));
+jest.mock("../src/platform/NativeCamera", () => ({}));
+jest.mock("../src/platform/vision", () => ({}));
+jest.mock("../src/platform/photo", () => ({ discardPhotos: jest.fn() }));
+jest.mock("../src/platform/files", () => ({
+  archive: (_: unknown, reset: unknown) => ({ reset }),
+}));
+jest.mock("expo-secure-store", () => ({
+  getItem: (k: string) => mockStore.get(k) ?? null,
+  getItemAsync: async (k: string) => mockStore.get(k) ?? null,
+  setItem: (k: string, v: string) => mockStore.set(k, v),
+  setItemAsync: async (k: string, v: string) => mockStore.set(k, v),
+  deleteItemAsync: async (k: string) => mockStore.delete(k),
+}));
+jest.mock("expo-crypto", () => ({
+  randomUUID: () => jest.requireActual("node:crypto").randomUUID(),
+  getRandomBytesAsync: async (n: number) =>
+    jest.requireActual("node:crypto").randomBytes(n),
+}));
+jest.mock("expo-file-system", () => ({
+  File: class {
+    path: string;
+    constructor(path: string) {
+      this.path = path;
+    }
+    get exists() {
+      return mockFiles.has(this.path.split("/").at(-1)!);
+    }
+  },
+}));
+jest.mock("expo-sqlite", () => ({
+  defaultDatabaseDirectory: "/synthetic",
+  deleteDatabaseSync: (name: string) => {
+    mockFiles.get(name)?.close();
+    mockFiles.delete(name);
+  },
+  openDatabaseSync: (name: string) => {
+    const db =
+      mockFiles.get(name) ??
+      new (jest.requireActual("node:sqlite").DatabaseSync)(":memory:");
+    mockFiles.set(name, db);
+    return {
+      execSync: (sql: string) => db.exec(sql),
+      closeSync: () => mockClose(name),
+      getFirstSync: (sql: string, ...args: unknown[]) =>
+        sql === "PRAGMA cipher_version"
+          ? { cipher_version: "stub" }
+          : (db.prepare(sql).get(...args) ?? null),
+      getAllSync: (sql: string, ...args: unknown[]) =>
+        db.prepare(sql).all(...args),
+      runSync: (sql: string, ...args: unknown[]) =>
+        db.prepare(sql).run(...args),
+    };
+  },
+}));
+const press = async (name: string) =>
+  fireEvent.press(await screen.findByRole("button", { name }));
+const type = async (name: string, value: string) =>
+  fireEvent.changeText(screen.getByLabelText(name), value);
+async function signIn(email: string) {
+  await press("Settings");
+  await press("Account & privacy");
+  await type("Email", email);
+  await type("Password", "synthetic");
+  await press("Open account diary");
+  await screen.findByText(/Private diary/);
+}
+async function leave() {
+  await press("Settings");
+  await press("Account & privacy");
+  await press("Sign out on this device");
+  await screen.findByText("No meals yet");
+}
+test("real screens keep meals private across A, device, B, A and reset", async () => {
+  const original = global.fetch;
+  const ids = [
+    "00000000-0000-4000-8000-000000000001",
+    "00000000-0000-4000-8000-000000000002",
+  ];
+  global.fetch = jest.fn(async (_url, init) => {
+    const { email } = JSON.parse(String(init?.body));
+    return {
+      ok: true,
+      json: async () => ({
+        user: {
+          email,
+          id: ids[email.startsWith("a") ? 0 : 1],
+          is_anonymous: false,
+          email_confirmed_at: "today",
+        },
+        access_token: "synthetic",
+        refresh_token: "synthetic",
+      }),
+    } as Response;
+  });
+  try {
+    await render(<Startup />);
+    await signIn("a@example.invalid");
+    await press("Add meal");
+    await type("Food 1 name", "Private toast");
+    await type("Food 1 label grams", "100");
+    await type("Food 1 eaten grams", "100");
+    await type("Food 1 Energy", "134");
+    await type("Food 1 Protein", "3");
+    await press("Review meal");
+    await press("Confirm meal");
+    await screen.findByText("134 kcal");
+    await leave();
+    expect(accounts.current()).toBeUndefined();
+    await signIn("b@example.invalid");
+    expect(screen.queryByText("134 kcal")).toBeNull();
+    await leave();
+    await signIn("a@example.invalid");
+    await screen.findByText("134 kcal");
+    expect(
+      new Set(
+        [undefined, ...ids].map((id) => mockStore.get(locationFor(id).slot)),
+      ).size,
+    ).toEqual(3);
+    await press("Settings");
+    await press("Backup & restore");
+    await press("Reset local data");
+    await type("Type ERASE to confirm", "ERASE");
+    await press("Erase current diary");
+    await screen.findByText("No meals yet");
+    expect(mockFiles.has(locationFor(ids[0]).name)).toBe(false);
+    expect(mockStore.has(locationFor(ids[0]).slot)).toBe(false);
+    expect(mockFiles.has(locationFor(ids[1]).name)).toBe(true);
+    expect(mockFiles.has(locationFor().name)).toBe(true);
+    expect(mockClose).toHaveBeenCalledTimes(6);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+  } finally {
+    global.fetch = original;
+    for (const db of mockFiles.values()) db.close();
+  }
+});

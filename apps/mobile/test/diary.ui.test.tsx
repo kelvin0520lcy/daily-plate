@@ -218,10 +218,10 @@ test("backup preview must be confirmed and reset needs an exact phrase", async (
   await press("Settings");
   await press("Backup & restore");
   await press("Reset local data");
-  await press("Erase this device");
+  await press("Erase current diary");
   expect(archive.reset).not.toHaveBeenCalled();
   await type("Type ERASE to confirm", "ERASE");
-  await press("Erase this device");
+  await press("Erase current diary");
   expect(archive.reset).toHaveBeenCalledTimes(1);
 });
 test("making a recipe from catalogue food stays out of the diary", async () => {
@@ -322,7 +322,7 @@ test("leaving the erase screen invalidates the confirmation", async () => {
   await press("Keep diary");
   await press("Reset local data");
   expect(
-    screen.getByRole("button", { name: "Erase this device" }),
+    screen.getByRole("button", { name: "Erase current diary" }),
   ).toBeDisabled();
   expect(reset).not.toHaveBeenCalled();
 });
@@ -345,7 +345,7 @@ test("failed erasure is reported separately from success", async () => {
   );
   await press("Reset local data");
   await type("Type ERASE to confirm", "ERASE");
-  await press("Erase this device");
+  await press("Erase current diary");
   expect(reset).toHaveBeenCalledWith(false);
 });
 test("manual editing reads the saved ingredient list once and skips photos", async () => {

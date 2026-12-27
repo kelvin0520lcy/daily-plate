@@ -1,3 +1,4 @@
+import { Account, type Accounts } from "../account";
 import { MealPhoto } from "../../ui/MealPhoto";
 import { shortName } from "../catalogue/model";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
@@ -33,7 +34,7 @@ import { DayView, Details, Summary, Bill } from "./Summary";
 type Screen =
   | { kind: "camera"; draft: Draft }
   | { kind: "list" }
-  | { kind: "Saved" | "Week" | "More" | "goals" | "backup" }
+  | { kind: "Saved" | "Week" | "More" | "goals" | "backup" | "account" }
   | { kind: "saveOrder"; order: Order; replace: boolean }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | { kind: "form"; draft: Draft }
@@ -55,6 +56,7 @@ export function DiaryScreen({
   vision,
   camera,
   version,
+  account,
   onReset,
 }: {
   diary: Diary;
@@ -64,6 +66,7 @@ export function DiaryScreen({
   vision?: Vision;
   camera?: Camera;
   version: string;
+  account?: Accounts;
   onReset: (completed: boolean) => void;
 }) {
   const [today, setToday] = useState(() => localDay(new Date()));
@@ -336,6 +339,9 @@ export function DiaryScreen({
         {page.kind === "Week" && (
           <WeekView diary={diary} date={day} today={today} open={show} />
         )}
+        {page.kind === "account" && account && (
+          <Account account={account} lock={lock} />
+        )}
         {page.kind === "More" && (
           <>
             <Text style={s.title}>Settings</Text>
@@ -349,14 +355,44 @@ export function DiaryScreen({
               kind="light"
               onPress={() => navigate({ kind: "backup" })}
             />
+            {account && (
+              <>
+                <Text style={s.heading}>
+                  {account.label
+                    ? "Account · " + account.label
+                    : "Shared device diary"}
+                </Text>
+                <Text style={s.note}>
+                  {account.label
+                    ? "Stored only on this phone."
+                    : "Anyone using this unlocked app can open this diary."}{" "}
+                  {login?.resume?.()
+                    ? "Automatic GPT analysis is on."
+                    : "Automatic GPT analysis is off."}
+                </Text>
+                <Action
+                  title="Account & privacy"
+                  kind="light"
+                  onPress={() => navigate({ kind: "account" })}
+                />
+              </>
+            )}
             {login?.resume?.() && (
               <Action
                 kind="light"
-                title="Sign out on this device"
+                title={
+                  account?.label
+                    ? "Turn off GPT analysis"
+                    : "Sign out on this device"
+                }
                 onPress={() => {
                   try {
                     login.signOut?.();
-                    setLogout("Signed out. Meal photos stay offline.");
+                    setLogout(
+                      account?.label
+                        ? "GPT is off. Account diary stays open."
+                        : "Signed out. Meal photos stay offline.",
+                    );
                   } catch {
                     setLogout(
                       "Could not clear sign-in. Unlock the device and retry.",
@@ -409,6 +445,9 @@ export function DiaryScreen({
               select("Saved");
             }}
           />
+        )}
+        {page.kind === "list" && account?.label && (
+          <Text style={s.kicker}>Private diary · {account.label}</Text>
         )}
         {page.kind === "list" &&
           (meals ? (

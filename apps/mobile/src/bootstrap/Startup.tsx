@@ -10,17 +10,17 @@ import { scanClient } from "../platform/scanClient";
 import { recognise } from "../platform/vision";
 import { pickPlate, thumbnail, discardPhotos } from "../platform/photo";
 import { NativeCamera } from "../platform/NativeCamera";
-import { openDiary, scanVault } from "../platform/native";
+import { openDiary, accounts } from "../platform/native";
 import { DiaryScreen } from "../features/diary";
 import { Action, styles } from "../ui/controls";
 
-const login = scanClient(
-  process.env.EXPO_PUBLIC_PLATE_TEST_KEY,
-  randomUUID,
-  fetch,
-  scanVault,
-);
-let opening: ReturnType<typeof openDiary> | undefined;
+import { authenticateProfile, type Profile } from "../platform/profiles";
+const key = process.env.EXPO_PUBLIC_PLATE_TEST_KEY;
+async function session(profile?: Profile, entering = false) {
+  const book = await openDiary(profile, entering);
+  return { ...book, login: scanClient(key, randomUUID, fetch, book.vault) };
+}
+let opening: ReturnType<typeof session> | undefined;
 function connect() {
   if (!opening) {
     try {
@@ -29,10 +29,12 @@ function connect() {
       /* cache cleanup must not block offline access */
     }
   }
-  return (opening ??= openDiary().catch((error) => {
-    opening = undefined;
-    throw error;
-  }));
+  return (opening ??= Promise.resolve()
+    .then(() => session(accounts.current()))
+    .catch((error) => {
+      opening = undefined;
+      throw error;
+    }));
 }
 export function Startup() {
   const [loaded, fontError] = useFonts({
@@ -42,7 +44,7 @@ export function Startup() {
   const [retry, setRetry] = useState(0);
   const [resetFailed, markResetFailed] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [diary, setDiary] = useState<Awaited<ReturnType<typeof openDiary>>>();
+  const [diary, setDiary] = useState<Awaited<ReturnType<typeof session>>>();
   useEffect(() => {
     let active = true;
     connect().then(
@@ -71,7 +73,55 @@ export function Startup() {
               : Constants.expoConfig?.ios?.buildNumber) ??
             "local")
         }
-        login={login}
+        key={retry}
+        login={diary.login}
+        account={
+          diary.label || diary.login
+            ? {
+                label: diary.label,
+                async enter(email, password, allow, signal) {
+                  if (!key || diary.label) throw Error("Unavailable");
+                  const profile = await authenticateProfile(
+                    key,
+                    email,
+                    password,
+                    allow,
+                    signal,
+                    randomUUID,
+                  );
+                  if (signal.aborted) throw Error("Cancelled");
+                  const next = await session(profile, true);
+                  try {
+                    if (signal.aborted) throw Error("Cancelled");
+                    diary.login?.signOut?.();
+                    accounts.activate(profile);
+                  } catch (error) {
+                    next.close();
+                    throw error;
+                  }
+                  try {
+                    diary.close();
+                  } finally {
+                    opening = Promise.resolve(next);
+                    setDiary(next);
+                    setRetry((n) => n + 1);
+                  }
+                },
+                leave() {
+                  if (!diary.label) return;
+                  diary.login?.signOut?.();
+                  accounts.clear();
+                  try {
+                    diary.close();
+                  } finally {
+                    opening = undefined;
+                    setDiary(undefined);
+                    setRetry((n) => n + 1);
+                  }
+                },
+              }
+            : undefined
+        }
         vision={{ classify: recognise, pick: pickPlate, thumbnail }}
         camera={NativeCamera}
         diary={diary.diary}
@@ -79,7 +129,7 @@ export function Startup() {
         uuid={randomUUID}
         onReset={(completed) => {
           try {
-            login?.signOut?.();
+            if (!diary.label) diary.login?.signOut?.();
           } catch {
             completed = false;
           }

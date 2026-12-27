@@ -12,6 +12,15 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Android 0.13.0 · Build 14
+
+Install over build 13. Back up first. The shared device diary still opens offline and remains accessible to anyone using the unlocked app. Signing into GPT in the camera only enables scans.
+
+1. Open **Settings → Account & privacy** with a confirmed pilot email and password. Choose whether to enable automatic GPT photo analysis. It defaults to off.
+2. Choose **Open account diary**. The first visit starts an empty, separately encrypted diary on this phone. Your original entries stay in the device diary. Check the account hint on Home before logging. There is no cloud synchronization.
+3. Use **Settings → Account & privacy → Sign out on this device** before sharing your phone. This returns to the shared device diary. Sign in with the same account to reopen its diary. Turning off GPT alone leaves the account open.
+4. Make a separate encrypted backup of each diary. Restoring replaces only the open diary. Reset erases only that diary and its key. Signing in on a new phone cannot recover local data.
+
 ## Android 0.12.0 · Build 13
 
 1. Open **Settings → Backup & restore → Create encrypted backup**. Enter and repeat a unique passphrase of at least 12 characters. Store it separately in your password manager. Losing it makes the file unrecoverable.

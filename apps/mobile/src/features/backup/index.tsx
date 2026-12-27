@@ -58,15 +58,16 @@ export function Files({
       <>
         <Text style={s.title}>Erase diary?</Text>
         <Text style={s.text}>
-          All local meals, goals, saved recipes and the encryption key will be
-          deleted. Export a backup first. Files outside the app will remain.
+          Only this diary’s meals, goals, saved recipes, photos and key will be
+          deleted. Export a backup first. Other diaries, accounts and exported
+          files will remain.
         </Text>
         <View style={s.row}>
           <Field title="Type ERASE to confirm" value={word} change={setWord} />
         </View>
         <Action
           kind="danger"
-          title="Erase this device"
+          title="Erase current diary"
           disabled={busy || word !== "ERASE"}
           onPress={() =>
             run(async () => {

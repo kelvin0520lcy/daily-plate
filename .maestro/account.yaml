@@ -1,0 +1,18 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Device diary remains available without account consent
+---
+- launchApp
+- tapOn: "Settings"
+- assertVisible: "Shared device diary"
+- tapOn: "Account & privacy"
+- assertVisible: "Automatic GPT analysis · Off"
+- assertVisible:
+    text: "Open account diary"
+    enabled: false
+- tapOn: "Automatic GPT analysis · Off"
+- assertVisible: "Automatic GPT analysis · On"
+- tapOn: "Cancel"
+- tapOn: "Settings"
+- tapOn: "Account & privacy"
+- assertVisible: "Automatic GPT analysis · Off"
+- tapOn: "Cancel"

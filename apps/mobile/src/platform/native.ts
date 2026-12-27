@@ -7,7 +7,7 @@ import { migrate, repository } from "./database";
 
 import { library, targets } from "./records";
 import { archive } from "./files";
-import type { Book } from "../book";
+import { profiles, locationFor, type Profile } from "./profiles";
 
 const sessionSlot = "daily-plate.scan.refresh.v1";
 export const scanVault = {
@@ -17,14 +17,26 @@ export const scanVault = {
       keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
     }),
 };
-const name = "daily-plate.db";
-const slot = "daily-plate.database.v1";
-export async function openDiary(): Promise<Book> {
+const activeSlot = "daily-plate.account.v1";
+export const accounts = profiles({
+  read: () => SecureStore.getItem(activeSlot),
+  write: (value) =>
+    SecureStore.setItem(activeSlot, value, {
+      keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+    }),
+});
+export async function openDiary(profile?: Profile, entering = false) {
+  const { name, slot } = locationFor(profile?.id);
   const file = new File(
     "file://" + SQLite.defaultDatabaseDirectory + "/" + name,
   );
   const exists = file.exists;
-  if (!exists) scanVault.write("");
+  if (!exists && !profile) scanVault.write("");
+  if (!exists && profile && !entering) {
+    // A keychain item may outlive the iOS app container.
+    accounts.clear();
+    throw Error("Account file unavailable");
+  }
   const bytes = exists ? null : await getRandomBytesAsync(32);
   const key = await getKey(exists, {
     read: () => SecureStore.getItemAsync(slot),
@@ -40,12 +52,16 @@ export async function openDiary(): Promise<Book> {
     unlock(db, key);
     migrate(db);
     return {
+      label: profile?.label,
+      vault: profile ? accounts.vault(profile) : scanVault,
+      close: () => db.closeSync(),
       diary: repository(db),
       library: library(db),
       goals: targets(db),
       archive: archive(db, async () => {
         try {
-          scanVault.write("");
+          if (profile) accounts.clear();
+          else scanVault.write("");
         } finally {
           db.closeSync();
         }

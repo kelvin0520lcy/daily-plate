@@ -96,5 +96,6 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - [Phase 10](phase-10.md) · Q01, S04 and Q02. Home repeats favourites without ranking. Broader food matching, package review and mixed plate checks are in the Android pilot.
 - Phase 11 · Q02. Validate portions against independently measured servings and labels. Keep development examples out of held-out scoring.
 - [Phase 12](phase-12.md) · D05 and Q03. Build 13 supports encrypted manual recovery including retained photos. Legacy JSON and CSV remain plaintext.
-- Phases 13–14 · Review cloud identity and isolation, then offline sync, conflict resolution and deletion. No automatic uploads of existing diaries.
+- Phase 13 · S03 and Q03. [Separate account diaries](decisions/account-isolation.md), explicit GPT consent and a live-session check for the scan gateway. Server rollout pending.
+- Phase 14 · Offline sync, conflict resolution and deletion. No automatic uploads of existing diaries.
 - Phases 15–18 · Personal corrections, reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
