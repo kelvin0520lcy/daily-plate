@@ -104,3 +104,7 @@ See the [automatic analysis decision](decisions/automatic-analysis.md) for the c
 Add the nutrient ID, canonical unit and display metadata to the core registry. Extend importer mappings and supported label contracts, then add fixtures for missing, zero and known quantities. The item-level snapshot rows already accept nutrient IDs, so historical meals show missing coverage until explicitly edited. Test the pin selector, summaries and export round trip. The diary write path and unrelated screens should stay unchanged.
 
 Record a short decision in `docs/decisions/` when changing data ownership, introducing a service, adding a major dependency or breaking compatibility. Capture the problem, alternatives, trade-offs, migration and condition for revisiting it.
+
+## Portable recovery
+
+See the [Phase 12 design](decisions/portable-recovery.md) for the proposed encrypted archive boundary, media ownership and recovery gates. Current JSON and CSV remain unencrypted and exclude photos.
