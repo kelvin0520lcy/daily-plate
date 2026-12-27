@@ -4,7 +4,6 @@ import { shortName } from "../catalogue/model";
 import { Pressable, Text, View } from "react-native";
 import {
   guide,
-  dinner,
   totals,
   keys,
   nutrients,
@@ -263,25 +262,6 @@ export function DayView({
   editGoals: () => void;
 }) {
   const cash = spending(meals.map((m) => m.purchase));
-  const used = totals(meals.flatMap((m) => m.items)).energy;
-  const picks = currencies.flatMap((c) => {
-    const limit = goals.limits[c];
-    if (
-      !goals.targets.energy ||
-      limit === undefined ||
-      cash.missing ||
-      used.known !== used.count
-    )
-      return [];
-    return dinner(
-      orders,
-      goals.targets.energy - (used.value ?? 0),
-      limit - cash[c],
-      c,
-    )
-      .slice(0, 2)
-      .map((r) => ({ ...r, c }));
-  });
   return (
     <>
       <View style={[s.row, { justifyContent: "space-between" }]}>
@@ -392,51 +372,21 @@ export function DayView({
         kind="light"
         onPress={manual}
       />
-      {picks.length > 0 ? (
-        <View style={{ gap: 6 }}>
-          <Text style={s.kicker}>Fits today · protein per dollar</Text>
-          {picks.map(
-            ({ order, c, price: amount, energy, protein, ratio, date }) => (
-              <Pressable
-                key={order.id}
-                accessibilityRole="button"
-                accessibilityLabel={"Repeat " + order.title}
-                style={s.rule}
-                onPress={() => repeat(order)}
-              >
-                <Text style={s.heading}>{order.title} ↗</Text>
-                <Text style={s.number}>
-                  {money(amount, c)} · {display(energy)} kcal ·{" "}
-                  {display(protein)} g protein
-                </Text>
-                <Text style={s.note}>
-                  {display(ratio)} g / {c} · Price from {date}
-                </Text>
-              </Pressable>
-            ),
-          )}
-          <Text style={s.note}>
-            Only priced meals with complete calories and protein. Other
-            favourites are in Meals.
-          </Text>
-        </View>
-      ) : (
-        !!orders.length && (
-          <View style={{ gap: 8 }}>
-            <Text style={s.kicker}>Repeat a favourite</Text>
-            <View style={s.row}>
-              {orders.slice(0, 3).map((o) => (
-                <Action
-                  key={o.id}
-                  title={o.title}
-                  label={"Repeat " + o.title}
-                  kind="light"
-                  onPress={() => repeat(o)}
-                />
-              ))}
-            </View>
+      {!!orders.length && (
+        <View style={{ gap: 8 }}>
+          <Text style={s.kicker}>Repeat a favourite</Text>
+          <View style={s.row}>
+            {orders.slice(0, 3).map((o) => (
+              <Action
+                key={o.id}
+                title={o.title}
+                label={"Repeat " + o.title}
+                kind="light"
+                onPress={() => repeat(o)}
+              />
+            ))}
           </View>
-        )
+        </View>
       )}
       <View
         style={[

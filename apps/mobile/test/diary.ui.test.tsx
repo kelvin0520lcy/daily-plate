@@ -433,3 +433,47 @@ test("recipe editor accepts decimal commas but rejects exponents", async () => {
     expect.objectContaining({ yieldGrams: 80.5, portion: 40.25 }),
   );
 });
+
+test("a priced favourite stays a repeat shortcut even with active budgets", async () => {
+  await setup({
+    goals: {
+      effective: (day) => ({
+        day,
+        pins: [],
+        limits: { SGD: 600 },
+        targets: { energy: 550 },
+      }),
+      history: () => [],
+      set: jest.fn(),
+    },
+    library: {
+      list: () => [
+        {
+          id: "meal",
+          version: 1,
+          title: "Lunch",
+          foods: [
+            {
+              name: "Rice",
+              basis: 100,
+              amount: 100,
+              values: { energy: 500, protein: 15 },
+            },
+          ],
+          purchase: {
+            kind: "paid",
+            currency: "SGD",
+            cents: 550,
+            date: "2026-01-01",
+          },
+        },
+      ],
+      save: jest.fn(),
+      remove: jest.fn(),
+    },
+  });
+  expect(screen.queryByText(/Fits today/)).toBeNull();
+  expect(screen.getByText("Repeat a favourite")).toBeTruthy();
+  await press("Repeat Lunch");
+  expect(screen.getByText("Confirm meal")).toBeTruthy();
+});
