@@ -1,3 +1,4 @@
+import { secureFiles } from "./secureFiles";
 import { Directory, File } from "expo-file-system";
 import { digestStringAsync, CryptoDigestAlgorithm } from "expo-crypto";
 import { openDatabaseSync } from "expo-sqlite";
@@ -11,6 +12,7 @@ const digest = (data: string) =>
 export function archive(db: Connection, reset: () => Promise<void>): Archive {
   return {
     reset,
+    secure: secureFiles(db),
     async exportFile(format) {
       const snapshot = dump(db);
       let data: string;

@@ -1,5 +1,6 @@
 import config from "../app.json";
-import { render, screen, fireEvent } from "@testing-library/react-native";
+import { AppState } from "react-native";
+import { act, render, screen, fireEvent } from "@testing-library/react-native";
 import { type Book } from "../src/book";
 import { DiaryScreen } from "../src/features/diary";
 import {
@@ -476,4 +477,103 @@ test("a priced favourite stays a repeat shortcut even with active budgets", asyn
   expect(screen.getByText("Repeat a favourite")).toBeTruthy();
   await press("Repeat Lunch");
   expect(screen.getByText("Confirm meal")).toBeTruthy();
+});
+
+test("portable backup requires matching secrets and replaces photos only after explicit review", async () => {
+  const save = jest.fn(),
+    apply = jest.fn(),
+    discard = jest.fn();
+  const unlock = jest.fn(async (secret: string) => {
+    if (secret !== "Synthetic-only-123") throw Error("sensitive file path");
+    return { photos: 3, count: 2, orders: 1, goals: 1, apply, discard };
+  });
+  const archive = {
+    reset: jest.fn(),
+    exportFile: jest.fn(),
+    pick: jest.fn(),
+    secure: { save, pick: async () => ({ unlock }) },
+  };
+  await setup({ archive });
+  await press("Settings");
+  await press("Backup & restore");
+  await press("Create encrypted backup");
+  expect(screen.getByLabelText("Backup passphrase").props.secureTextEntry).toBe(
+    true,
+  );
+  await type("Backup passphrase", "Synthetic-only-123");
+  await type("Repeat passphrase", "not the same");
+  expect(
+    screen.getByRole("button", { name: "Choose backup folder" }),
+  ).toBeDisabled();
+  await type("Repeat passphrase", "Synthetic-only-123");
+  await press("Choose backup folder");
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(archive.exportFile).not.toHaveBeenCalled();
+  await press("Restore encrypted backup");
+  await type("Backup passphrase", "Incorrect-secret");
+  await press("Unlock backup");
+  expect(screen.queryByText(/sensitive file path/)).toBeNull();
+  expect(screen.getByLabelText("Backup passphrase").props.value).toBe("");
+  expect(apply).not.toHaveBeenCalled();
+  await type("Backup passphrase", "Synthetic-only-123");
+  await press("Unlock backup");
+  expect(screen.getByText(/3 photos/)).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Keep current diary");
+  expect(discard).toHaveBeenCalled();
+  await press("Restore encrypted backup");
+  await type("Backup passphrase", "Synthetic-only-123");
+  await press("Unlock backup");
+  await press("Replace diary");
+  expect(apply).toHaveBeenCalledTimes(1);
+});
+
+test("backgrounding expires decrypted previews and clears backup secrets", async () => {
+  const spy = jest.spyOn(AppState, "addEventListener");
+  const discard = jest.fn(),
+    apply = jest.fn();
+  try {
+    await render(
+      <Files
+        archive={{
+          reset: jest.fn(),
+          pick: jest.fn(),
+          exportFile: jest.fn(),
+          secure: {
+            save: jest.fn(),
+            pick: async () => ({
+              unlock: async () => ({
+                count: 3,
+                orders: 0,
+                goals: 0,
+                photos: 0,
+                discard,
+                apply,
+              }),
+            }),
+          },
+        }}
+        done={jest.fn()}
+        reset={jest.fn()}
+        lock={jest.fn()}
+      />,
+    );
+    await press("Restore encrypted backup");
+    const handler = spy.mock.calls.findLast(
+      (call) => call[0] === "change",
+    )![1] as (s: string) => void;
+    await type("Backup passphrase", "SyntheticPassOnly");
+    await act(async () => handler("background"));
+    expect(screen.getByLabelText("Backup passphrase").props.value).toBe("");
+    await act(async () => handler("active"));
+    await type("Backup passphrase", "SyntheticPassOnly");
+    await press("Unlock backup");
+    expect(screen.getByText("Replace diary")).toBeTruthy();
+    await act(async () => handler("background"));
+    expect(screen.queryByText("Replace diary")).toBeNull();
+    expect(discard).toHaveBeenCalledTimes(1);
+    expect(apply).not.toHaveBeenCalled();
+  } finally {
+    spy.mockRestore();
+  }
 });

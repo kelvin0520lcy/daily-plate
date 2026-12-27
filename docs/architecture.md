@@ -85,7 +85,7 @@ These are logical records. Introduce physical tables with the relevant feature a
 
 ## Local photo ownership
 
-The [photo retention decision](decisions/local-meal-photos.md) adds encrypted thumbnails and captions to confirmed meals. Archived food data stays independent of local photos. Repeating a photographed entry never needs a new scan.
+The [photo retention decision](decisions/local-meal-photos.md) adds encrypted thumbnails and captions to confirmed meals. Archived food data stays independent of local photos. Repeating a photographed entry never needs a new scan. [Encrypted recovery](decisions/encrypted-backups.md) preserves thumbnails and their ownership links. Legacy JSON restore drops photos.
 
 ## Optional scan boundary
 

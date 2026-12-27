@@ -1,0 +1,5 @@
+{
+  "platforms": ["android", "apple"],
+  "apple": { "modules": ["PlateBackupModule"] },
+  "android": { "modules": ["expo.modules.platebackup.PlateBackupModule"] }
+}

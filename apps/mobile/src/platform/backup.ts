@@ -49,45 +49,47 @@ function canonical(value: unknown) {
   );
 }
 export function restore(db: Connection, backup: Backup) {
-  transaction(db, () => {
-    db.execSync(
-      "DELETE FROM meals;DELETE FROM saved_orders;DELETE FROM goals;DELETE FROM operation_receipts;",
+  transaction(db, () => replaceRecords(db, backup));
+}
+// Caller owns the transaction so portable restores can include media atomically.
+export function replaceRecords(db: Connection, backup: Backup) {
+  db.execSync(
+    "DELETE FROM meals;DELETE FROM saved_orders;DELETE FROM goals;DELETE FROM operation_receipts;",
+  );
+  for (const m of backup.meals) {
+    db.runSync(
+      "INSERT INTO meals(id,revision,day,createdAt,zone) VALUES (?,?,?,?,?)",
+      m.id,
+      m.revision,
+      m.day,
+      m.createdAt,
+      m.zone,
     );
-    for (const m of backup.meals) {
-      db.runSync(
-        "INSERT INTO meals(id,revision,day,createdAt,zone) VALUES (?,?,?,?,?)",
-        m.id,
-        m.revision,
-        m.day,
-        m.createdAt,
-        m.zone,
-      );
-      writeDetails(db, m.id, m.items, m.purchase, m.stall);
-    }
-    const revisions = new Map<string, number>();
-    for (const o of backup.orders) {
-      if ((revisions.get(o.id) ?? 0) + 1 !== o.version)
-        throw Error("Missing order revision");
-      revisions.set(o.id, o.version);
-      db.runSync(
-        "INSERT INTO saved_orders VALUES (?,?,?)",
-        o.id,
-        o.version,
-        JSON.stringify(o),
-      );
-    }
-    for (const g of backup.goals)
-      db.runSync("INSERT INTO goals VALUES (?,?)", g.day, JSON.stringify(g));
-    for (const operation of backup.receipts)
-      db.runSync("INSERT INTO operation_receipts VALUES (?)", operation);
-    verify(db);
-    const result = dump(db);
-    if (
-      canonical(backupSchema.parse(result)) !==
-      canonical(backupSchema.parse(backup))
-    )
-      throw Error("Restore verification failed");
-  });
+    writeDetails(db, m.id, m.items, m.purchase, m.stall);
+  }
+  const revisions = new Map<string, number>();
+  for (const o of backup.orders) {
+    if ((revisions.get(o.id) ?? 0) + 1 !== o.version)
+      throw Error("Missing order revision");
+    revisions.set(o.id, o.version);
+    db.runSync(
+      "INSERT INTO saved_orders VALUES (?,?,?)",
+      o.id,
+      o.version,
+      JSON.stringify(o),
+    );
+  }
+  for (const g of backup.goals)
+    db.runSync("INSERT INTO goals VALUES (?,?)", g.day, JSON.stringify(g));
+  for (const operation of backup.receipts)
+    db.runSync("INSERT INTO operation_receipts VALUES (?)", operation);
+  verify(db);
+  const result = dump(db);
+  if (
+    canonical(backupSchema.parse(result)) !==
+    canonical(backupSchema.parse(backup))
+  )
+    throw Error("Restore verification failed");
 }
 export function prepare(text: string, scratch: Connection): Backup {
   if (

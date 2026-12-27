@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { Protected } from "./Protected";
+import { useState, useRef } from "react";
 import { Text, View } from "react-native";
-import type { Archive, PendingRestore } from "../../book";
+import type { Archive, PendingRestore, LockedFile } from "../../book";
 import { Action, Field, styles as s, color } from "../../ui/controls";
 
 export function Files({
@@ -14,13 +15,16 @@ export function Files({
   reset: (completed: boolean) => void;
   lock: (busy: boolean) => void;
 }) {
+  const [secure, protect] = useState<{ file?: LockedFile }>();
+  const working = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState<PendingRestore>();
   const [clearing, setClearing] = useState(false);
   const [word, setWord] = useState("");
   async function run(action: () => Promise<void>) {
-    if (busy) return;
+    if (working.current) return;
+    working.current = true;
     setMessage("");
     setBusy(true);
     lock(true);
@@ -31,10 +35,24 @@ export function Files({
         "Couldn’t complete this action. Check the file format, 5 MB limit, available space and folder access.",
       );
     } finally {
+      working.current = false;
       setBusy(false);
       lock(false);
     }
   }
+  if (secure && archive.secure)
+    return (
+      <Protected
+        archive={archive.secure}
+        file={secure.file}
+        done={done}
+        lock={lock}
+        exit={(msg) => {
+          protect(undefined);
+          setMessage(msg);
+        }}
+      />
+    );
   if (clearing)
     return (
       <>
@@ -117,14 +135,51 @@ export function Files({
   return (
     <>
       <Text style={s.title}>Your data</Text>
+      {archive.secure ? (
+        <>
+          <Text style={s.text}>
+            Back up meals, saved orders, goals and retained photos to a private
+            .plate file. Up to 16 MB including 5 MB of records.
+          </Text>
+          <Action
+            title="Create encrypted backup"
+            disabled={busy}
+            onPress={() => protect({})}
+          />
+          <Action
+            title="Restore encrypted backup"
+            kind="light"
+            disabled={busy}
+            onPress={() =>
+              run(async () => {
+                try {
+                  const file = await archive.secure!.pick();
+                  if (file) protect({ file });
+                } catch {
+                  setMessage(
+                    "Couldn’t open this file. Choose a Daily Plate encrypted backup up to 16 MB.",
+                  );
+                }
+              })
+            }
+          />
+        </>
+      ) : (
+        <Text style={s.note}>
+          Install a current native build for encrypted backups.
+        </Text>
+      )}
+      <Text accessibilityLiveRegion="polite" style={s.note}>
+        {busy ? "Working…" : message}
+      </Text>
+      <Text style={s.heading}>Unencrypted exports</Text>
       <Text style={s.text}>
         Exports are unencrypted and contain private information. Choose a folder
         you trust. Anyone with the JSON file can read your diary.
       </Text>
       <Text style={s.note}>
-        Photos stay on this device and are excluded from exports. JSON includes
-        your diary, private foods, saved versions and goals. CSV contains daily
-        totals and coverage only.
+        JSON and CSV exclude photos. JSON includes your diary, private foods,
+        saved versions and goals. CSV contains daily totals and coverage only.
       </Text>
       {(["json", "csv"] as const).map((format) => (
         <Action
@@ -154,9 +209,6 @@ export function Files({
           })
         }
       />
-      <Text accessibilityLiveRegion="polite" style={s.note}>
-        {busy ? "Working…" : message}
-      </Text>
       <Action
         title="Reset local data"
         disabled={busy}

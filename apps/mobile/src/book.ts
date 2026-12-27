@@ -18,6 +18,7 @@ export type PendingRestore = {
   apply(): void;
 };
 export interface Archive {
+  secure?: SecureArchive;
   exportFile(format: "json" | "csv"): Promise<boolean>;
   pick(): Promise<PendingRestore | null>;
   reset(): Promise<void>;
@@ -27,4 +28,18 @@ export interface Book {
   library: Library;
   goals: Targets;
   archive: Archive;
+}
+
+export type PortablePreview = PendingRestore & {
+  photos: number;
+  from?: string;
+  to?: string;
+  discard(): void;
+};
+export type LockedFile = {
+  unlock: (password: string) => Promise<PortablePreview>;
+};
+export interface SecureArchive {
+  save(password: string): Promise<void>;
+  pick(): Promise<LockedFile | null>;
 }
