@@ -45,7 +45,7 @@ try {
   await admin.query(
     await readFile(
       new URL(
-        "../migrations/20261227074925_active_identity.sql",
+        "../migrations/20261227083714_active_identity.sql",
         import.meta.url,
       ),
       "utf8",
@@ -54,7 +54,7 @@ try {
   await admin.query(
     await readFile(
       new URL(
-        "../migrations/20261227082729_encrypted_sync.sql",
+        "../migrations/20261227083724_encrypted_sync.sql",
         import.meta.url,
       ),
       "utf8",

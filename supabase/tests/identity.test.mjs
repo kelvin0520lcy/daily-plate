@@ -22,7 +22,7 @@ test("identity requires a live session for the same confirmed account", async (t
   await db.exec(
     await readFile(
       new URL(
-        "../migrations/20261227074925_active_identity.sql",
+        "../migrations/20261227083714_active_identity.sql",
         import.meta.url,
       ),
       "utf8",
