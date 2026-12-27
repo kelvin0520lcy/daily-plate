@@ -7,6 +7,9 @@ export function scanClient(
   send: typeof fetch = fetch,
   vault?: {
     owner?: string;
+    readAuth?: () => string;
+    rotate?: (token: string) => void;
+    disableScan?: () => void;
     read: () => string | null;
     write: (value: string) => void;
   },
@@ -21,13 +24,14 @@ export function scanClient(
   const pilotDay = () => Math.floor((Date.now() + 8 * 3600000) / 86400000);
   let limitedDay: number | undefined;
   let refreshing: Promise<void> | undefined;
-  function signOut() {
+  function signOut(revoked = false) {
     generation++;
     limitedDay = undefined;
     access = "";
     expires = 0;
     refreshing = undefined;
-    vault?.write("");
+    if (!revoked && vault?.disableScan) vault.disableScan();
+    else vault?.write("");
   }
   async function authenticate(
     payload: { email: string; password: string } | { refresh_token: string },
@@ -49,7 +53,7 @@ export function scanClient(
     if (id !== generation) throw Error("Signed out");
     if (!response.ok) {
       if (refresh && [400, 401, 403].includes(response.status)) {
-        signOut();
+        signOut(true);
         throw Error("Scan: Session expired. Sign in again.");
       }
       throw Error("Authentication unavailable");
@@ -67,17 +71,35 @@ export function scanClient(
         if (confirmed(data.user).id !== vault.owner)
           throw Error("Account mismatch");
       } catch {
-        if (refresh) signOut();
+        if (refresh) signOut(true);
         throw Error("Use the diary account");
       }
     }
     if (vault) {
       if (typeof data.refresh_token !== "string" || !data.refresh_token)
         throw Error("Missing refresh token");
-      vault.write(data.refresh_token);
+      if (refresh && vault.rotate) vault.rotate(data.refresh_token);
+      else vault.write(data.refresh_token);
     }
     access = data.access_token;
     expires = Date.now() + (Number(data.expires_in ?? 3600) - 60) * 1000;
+  }
+  async function authorize(signal: AbortSignal) {
+    const id = generation;
+    if (signal.aborted || (vault?.readAuth && !vault.readAuth()))
+      throw Error("Session unavailable");
+    if (!access || Date.now() >= expires) {
+      const refresh_token = vault?.readAuth?.() ?? vault?.read();
+      if (!refresh_token) throw Error("Scan: Sign in again.");
+      const job = (refreshing ??= authenticate({ refresh_token }, signal));
+      try {
+        await job;
+      } finally {
+        if (refreshing === job) refreshing = undefined;
+      }
+    }
+    if (id !== generation || signal.aborted) throw Error("Cancelled");
+    return access;
   }
   function scanner(): Scanner {
     const id = generation;
@@ -86,18 +108,8 @@ export function scanClient(
       const day = pilotDay();
       if (limitedDay === day)
         throw Error("Scan: Scan limit reached. Use offline portions.");
-      if (!access || Date.now() >= expires) {
-        const refresh_token = vault?.read();
-        if (!refresh_token) throw Error("Scan: Sign in again.");
-        const job = (refreshing ??= authenticate({ refresh_token }, signal));
-        try {
-          await job;
-        } finally {
-          if (refreshing === job) refreshing = undefined;
-        }
-      }
+      const token = await authorize(signal);
       if (id !== generation || signal.aborted) throw Error("Cancelled");
-      const token = access;
       const body = request.parse({ version: 1, id: uuid(), mode, image });
       const reply = await send(testing + "/functions/v1/scan", {
         method: "POST",
@@ -149,11 +161,19 @@ export function scanClient(
   };
   login.resume = () => {
     try {
-      return access || vault?.read() ? scanner() : undefined;
+      return (vault?.owner ? vault.read() : access || vault?.read())
+        ? scanner()
+        : undefined;
     } catch {
       return undefined;
     }
   };
-  login.signOut = signOut;
+  login.signOut = () => signOut();
+  if (vault?.owner) {
+    login.authorize = authorize;
+    login.expire = () => {
+      expires = 0;
+    };
+  }
   return login;
 }

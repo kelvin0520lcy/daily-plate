@@ -13,6 +13,8 @@ export type Login = ((
 ) => Promise<Scanner>) & {
   resume?: () => Scanner | undefined;
   signOut?: () => void;
+  authorize?: (signal: AbortSignal) => Promise<string>;
+  expire?: () => void;
 };
 export type Scanner = (
   mode: Mode,

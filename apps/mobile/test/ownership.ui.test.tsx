@@ -6,6 +6,13 @@ import { locationFor } from "../src/platform/profiles";
 
 const mockStore = new Map<string, string>();
 const mockFiles = new Map<string, import("node:sqlite").DatabaseSync>();
+// Simulated native bridge only. Java and Swift interoperability run separately.
+jest.mock("../src/platform/secureFiles", () => ({
+  cipher: {
+    seal: async (text: string) => new TextEncoder().encode(text),
+    open: async (bytes: Uint8Array) => new TextDecoder().decode(bytes),
+  },
+}));
 const mockClose = jest.fn();
 jest.mock("expo-constants", () => ({
   nativeAppVersion: "0.13.0",
@@ -170,6 +177,72 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     await press("Find missing meals");
     await screen.findByText(/No new meals found/);
     expect(global.fetch).toHaveBeenCalledTimes(5);
+    let revision = 0,
+      epoch = 0,
+      payload: string | null = null;
+    jest.mocked(global.fetch).mockImplementation(async (url, init) => {
+      if (String(url).includes("/token"))
+        return {
+          ok: true,
+          json: async () => ({
+            access_token: "access",
+            refresh_token: "new",
+            user: {
+              id: ids[1],
+              email: "b@example.invalid",
+              is_anonymous: false,
+              email_confirmed_at: "today",
+            },
+          }),
+        } as Response;
+      const command = JSON.parse(String(init?.body));
+      if (command.action !== "read") {
+        expect(command.expected).toBe(revision);
+        revision++;
+        if (command.action === "erase") epoch++;
+        payload = command.body;
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          status: "ok",
+          revision,
+          epoch,
+          payload:
+            command.action === "read" && revision !== command.expected
+              ? payload
+              : null,
+        }),
+      } as Response;
+    });
+    await press("Back to diary");
+    await press("Settings");
+    await press("Cloud sync");
+    await type("Sync passphrase", "synthetic only");
+    await type("Repeat sync passphrase", "synthetic only");
+    await press("Enable encrypted sync");
+    expect(payload).toBeTruthy();
+    expect(accounts.current()?.token).toBe("");
+    await press("Cancel");
+    await press("Settings");
+    await press("Backup & restore");
+    await press("Reset local data");
+    await type("Type ERASE to confirm", "ERASE");
+    await press("Erase current diary");
+    await signIn("b@example.invalid");
+    expect(screen.queryByText("222 kcal")).toBeNull();
+    await press("Settings");
+    await press("Cloud sync");
+    await type("Sync passphrase", "synthetic only");
+    await type("Repeat sync passphrase", "synthetic only");
+    await press("Enable encrypted sync");
+    await press("Delete cloud copy");
+    await type("Type DELETE", "DELETE");
+    await press("Confirm cloud deletion");
+    expect(payload).toBeNull();
+    expect(epoch).toBe(1);
+    await press("Cancel");
+    await screen.findByText("222 kcal");
   } finally {
     global.fetch = original;
     for (const db of mockFiles.values()) db.close();

@@ -12,20 +12,31 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
-## Android 0.14.0 · Build 15
+## Android 0.14.1 · Build 16
+
+Back up each diary before installing over build 15. Schema 6 prevents downgrades. Use **Settings → Sign in** with the same confirmed account on each phone. If an older session cannot refresh, sign out once and sign back in. GPT can stay off.
+
+1. On the first phone, choose **Settings → Cloud sync**. Set a separate passphrase of at least 12 characters and save it in your password manager. **Enable encrypted sync** merges this account's existing diary, including retained photos, with the cloud. Keep Home open until the initial sync completes.
+2. Repeat on the other phone with the same passphrase. Check **Settings → Cloud sync → Sync now** to see the result. While online, Home checks after opening, on foreground return and every 45 seconds. Closing the app or leaving Home delays automatic exchange. Keep encrypted backups independently.
+3. Independent edits merge automatically. If an entry was changed differently on two phones, open **Review cloud sync → Sync now** and choose which version wins for the listed conflicts. Unrelated changes are preserved. Deletions propagate to other synced diaries.
+4. **Turn off on this phone** stops updates and forgets the local passphrase. Sign-out also stops sync. Turn it off before restoring a backup. **Delete cloud copy** requires typing DELETE. It leaves local diaries intact and stops stale devices on their next successful check. Re-enabling can republish local data.
+
+[Verification and known limits](docs/phase-14-sync.md) · [Security and deployment](docs/decisions/cloud-sync.md)
+
+## Android 0.14.0 · Build 15 (historical)
 
 Use **Settings → Sign in** to open an account diary. Choose **Sign up** with a username, email and password, confirm your email, then sign in. The username is a display name and may be shared by other users. The verified account ID selects the diary. Creating an account does not grant paid scan access. **Turn off GPT analysis** stops automatic scans without closing the diary.
 
 **Missing meals after sign-in?** Install over build 14 on the same phone without uninstalling. Sign in with the original email. Choose **Find missing meals** in Settings or on an empty Today screen. Review the dates, counts and account, then choose **Copy missing meals** only if all these shared meals are yours. Home opens the most recent copied day. The original shared diary stays on this phone and is accessible after sign-out.
 
-This [local recovery step](docs/phase-14.md) keeps existing account edits. It does not transfer goals or saved orders. If you used another phone, use an encrypted backup. Restoring a file replaces the selected diary, so export its current data first. Automatic cloud sync is still pending.
+This [local recovery step](docs/phase-14.md) keeps existing account edits. It does not transfer goals or saved orders. If you used another phone, use an encrypted backup. Restoring a file replaces the selected diary, so export its current data first. Build 16 adds optional account sync.
 
 ## Android 0.13.0 · Build 14
 
 Install over build 13. Back up first. The shared device diary still opens offline and remains accessible to anyone using the unlocked app. Signing into GPT in the camera only enables scans.
 
 1. Open **Settings → Account & privacy** with a confirmed pilot email and password. Choose whether to enable automatic GPT photo analysis. It defaults to off.
-2. Choose **Open account diary**. The first visit starts an empty, separately encrypted diary on this phone. Your original entries stay in the device diary. Check the account hint on Home before logging. There is no cloud synchronization.
+2. Choose **Open account diary**. The first visit starts an empty, separately encrypted diary on this phone. Your original entries stay in the device diary. Check the account hint on Home before logging. This build predates synchronization.
 3. Use **Settings → Account & privacy → Sign out on this device** before sharing your phone. This returns to the shared device diary. Sign in with the same account to reopen its diary. Turning off GPT alone leaves the account open.
 4. Make a separate encrypted backup of each diary. Restoring replaces only the open diary. Reset erases only that diary and its key. Signing in on a new phone cannot recover local data.
 

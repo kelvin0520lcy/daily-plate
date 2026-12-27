@@ -1,3 +1,5 @@
+import { CloudScreen, useAutomatic } from "../cloud";
+import type { Cloud } from "../cloud/model";
 import { Recovery, Account, type Accounts } from "../account";
 import { MealPhoto } from "../../ui/MealPhoto";
 import { shortName } from "../catalogue/model";
@@ -36,7 +38,14 @@ type Screen =
   | { kind: "list" }
   | {
       kind:
-        "Saved" | "Week" | "More" | "goals" | "backup" | "account" | "recover";
+        | "Saved"
+        | "Week"
+        | "More"
+        | "goals"
+        | "backup"
+        | "account"
+        | "recover"
+        | "cloud";
     }
   | { kind: "saveOrder"; order: Order; replace: boolean }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
@@ -60,6 +69,7 @@ export function DiaryScreen({
   camera,
   version,
   account,
+  cloud,
   onReset,
 }: {
   diary: Diary;
@@ -70,6 +80,7 @@ export function DiaryScreen({
   camera?: Camera;
   version: string;
   account?: Accounts;
+  cloud?: Cloud;
   onReset: (completed: boolean) => void;
 }) {
   const [today, setToday] = useState(() => localDay(new Date()));
@@ -83,6 +94,11 @@ export function DiaryScreen({
   }, []);
   const [logout, setLogout] = useState("");
   const [page, setPage] = useState<Screen>({ kind: "list" });
+  const refreshCloud = useCallback(
+    () => setMeals(read(diary, day)),
+    [diary, day],
+  );
+  const sync = useAutomatic(cloud, page.kind === "list", refreshCloud);
   const personal = useMemo(
     () =>
       page.kind === "form"
@@ -353,6 +369,14 @@ export function DiaryScreen({
         {page.kind === "account" && account && (
           <Account account={account} lock={lock} />
         )}
+        {page.kind === "cloud" && cloud && (
+          <CloudScreen
+            cloud={cloud}
+            lock={lock}
+            initial={sync.message}
+            update={sync.report}
+          />
+        )}
         {page.kind === "More" && (
           <>
             <Text style={s.title}>Settings</Text>
@@ -375,12 +399,25 @@ export function DiaryScreen({
                 </Text>
                 <Text style={s.note}>
                   {account.label
-                    ? "Stored only on this phone."
+                    ? cloud?.enabled()
+                      ? "Encrypted sync on."
+                      : "Automatic sync off."
                     : "Anyone using this unlocked app can open this diary."}{" "}
                   {login?.resume?.()
                     ? "Automatic GPT analysis is on."
                     : "Automatic GPT analysis is off."}
                 </Text>
+                {cloud && (
+                  <>
+                    <Action
+                      title="Cloud sync"
+                      onPress={() => navigate({ kind: "cloud" })}
+                    />
+                    {!!sync.message && (
+                      <Text style={s.note}>{sync.message}</Text>
+                    )}
+                  </>
+                )}
                 {account.label && account.review && (
                   <Action
                     kind="light"
@@ -420,8 +457,8 @@ export function DiaryScreen({
             )}
             <Text style={s.heading}>About Daily Plate</Text>
             <Text style={s.note}>
-              This diary stays on your device. Export a private backup before
-              reinstalling or changing phones.
+              Keep an independent encrypted backup before reinstalling or
+              changing phones.
             </Text>
             <Text style={s.note}>
               Food data from USDA FoodData Central, SR Legacy 2018 · CC0. Check
@@ -445,6 +482,7 @@ export function DiaryScreen({
         {page.kind === "backup" && (
           <Files
             archive={book.archive}
+            syncing={cloud?.enabled()}
             lock={lock}
             reset={onReset}
             done={() => show(today)}
@@ -463,6 +501,17 @@ export function DiaryScreen({
         {page.kind === "list" && account?.label && (
           <>
             <Text style={s.kicker}>Private diary · {account.label}</Text>
+            {cloud &&
+              sync.message &&
+              !sync.message.startsWith("Synced at") &&
+              !sync.message.startsWith("Sync off") &&
+              !sync.message.startsWith("Cloud copy deleted") && (
+                <Action
+                  kind="light"
+                  title="Review cloud sync"
+                  onPress={() => navigate({ kind: "cloud" })}
+                />
+              )}
             {account.review && meals?.length === 0 && day === today && (
               <Action
                 kind="light"

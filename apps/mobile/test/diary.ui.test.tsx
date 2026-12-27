@@ -574,6 +574,28 @@ test("backgrounding expires decrypted previews and clears backup secrets", async
     expect(discard).toHaveBeenCalledTimes(1);
     expect(apply).not.toHaveBeenCalled();
   } finally {
-    spy.mockRestore();
+    spy.mockClear();
   }
+});
+test("restore requires sync to be off, export remains available", async () => {
+  const pick = jest.fn();
+  await render(
+    <Files
+      syncing
+      archive={{
+        reset: jest.fn(),
+        exportFile: jest.fn(),
+        pick,
+        secure: { save: jest.fn(), pick },
+      }}
+      lock={jest.fn()}
+      reset={jest.fn()}
+      done={jest.fn()}
+    />,
+  );
+  await press("Restore from JSON");
+  await press("Restore encrypted backup");
+  expect(pick).not.toHaveBeenCalled();
+  await press("Create encrypted backup");
+  expect(screen.getByLabelText("Backup passphrase")).toBeTruthy();
 });

@@ -98,9 +98,9 @@ export function Account({
         <>
           <Text style={s.heading}>{account.label}</Text>
           <Text style={s.text}>
-            This diary stays on this phone. Sign out before sharing it. Signing
-            out closes this diary and returns to the shared device diary. Sign
-            in again online to reopen it.
+            Signing out stops sync on this phone. Your local diary is retained.
+            Signing out closes this diary and returns to the shared device
+            diary. Sign in again online to reopen it.
           </Text>
           <Action
             title="Sign out on this device"
@@ -217,8 +217,8 @@ export function Account({
         </Text>
       )}
       <Text style={s.note}>
-        No cloud sync yet. Create an encrypted backup before changing phones or
-        reinstalling.
+        Choose Cloud sync in Settings after sign-in. Keep an encrypted backup
+        before changing phones or reinstalling.
       </Text>
     </>
   );

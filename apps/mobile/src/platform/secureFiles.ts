@@ -9,7 +9,7 @@ interface BackupCipher {
   seal(data: string, password: string): Promise<Uint8Array>;
   open(bytes: Uint8Array, password: string): Promise<string>;
 }
-const cipher = requireOptionalNativeModule<BackupCipher>("PlateBackup");
+export const cipher = requireOptionalNativeModule<BackupCipher>("PlateBackup");
 const limit = maxPlaintext + 52;
 
 export function secureFiles(db: Connection): SecureArchive | undefined {

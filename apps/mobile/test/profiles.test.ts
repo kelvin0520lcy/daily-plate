@@ -149,3 +149,35 @@ test("registration sends only the username and credentials, metadata never selec
   assert.equal(p.id, a);
   assert.match(p.label, /Kai_21/);
 });
+test("cloud auth rotates without enabling GPT and scan opt-out preserves sync", async () => {
+  const store = setup();
+  store.activate({ ...profile, token: "", syncToken: "sync" });
+  let n = 0;
+  const vault = store.vault(profile);
+  const client = scanClient(
+    "sb_publishable_test",
+    () => crypto.randomUUID(),
+    async (url) => {
+      assert.match(String(url), /auth\/v1\/token/);
+      return Response.json({
+        access_token: "session",
+        refresh_token: "rotated" + ++n,
+        user,
+      });
+    },
+    vault,
+  )!;
+  const signal = new AbortController().signal;
+  assert.equal(await client.authorize!(signal), "session");
+  assert.equal(vault.read(), "");
+  assert.equal(vault.readAuth(), "rotated1");
+  assert.equal(client.resume!(), undefined);
+  await client("a", "p", signal);
+  assert.ok(client.resume!());
+  client.signOut!();
+  assert.equal(client.resume!(), undefined);
+  assert.equal(await client.authorize!(signal), "session");
+  assert.equal(client.resume!(), undefined);
+  store.clear();
+  await assert.rejects(client.authorize!(signal));
+});

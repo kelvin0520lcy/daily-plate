@@ -97,5 +97,5 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - Phase 11 · Q02. Validate portions against independently measured servings and labels. Keep development examples out of held-out scoring.
 - [Phase 12](phase-12.md) · D05 and Q03. Build 13 supports encrypted manual recovery including retained photos. Legacy JSON and CSV remain plaintext.
 - Phase 13 · S03 and Q03. [Separate account diaries](decisions/account-isolation.md), explicit GPT consent and a live-session check for the scan gateway. Server rollout pending.
-- [Phase 14](phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. Cross-device sync, conflict resolution and remote deletion remain open. No automatic uploads.
+- [Phase 14](phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. [Build 16](phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
 - Phases 15–18 · Personal corrections, reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.

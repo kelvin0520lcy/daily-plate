@@ -4,6 +4,8 @@ export interface Profile {
   id: string;
   label: string;
   token: string;
+  syncToken?: string;
+  syncSecret?: string;
   instance: string;
 }
 interface Store {
@@ -32,6 +34,9 @@ export function profiles(storage: Store) {
       typeof value.label !== "string" ||
       !value.label ||
       typeof value.token !== "string" ||
+      (value.syncToken !== undefined && typeof value.syncToken !== "string") ||
+      (value.syncSecret !== undefined &&
+        typeof value.syncSecret !== "string") ||
       typeof value.instance !== "string" ||
       !value.instance
     )
@@ -57,7 +62,23 @@ export function profiles(storage: Store) {
       return {
         owner: id,
         read: () => active().token,
-        write: (token: string) => activate({ ...active(), token }),
+        write: (token: string) =>
+          activate({ ...active(), token, syncToken: undefined }),
+        readAuth: () => {
+          const p = active();
+          return p.token || p.syncToken || "";
+        },
+        rotate: (token: string) => {
+          const p = active();
+          activate(p.token ? { ...p, token } : { ...p, syncToken: token });
+        },
+        disableScan: () => {
+          const p = active();
+          activate({ ...p, token: "", syncToken: p.token || p.syncToken });
+        },
+        secret: () => active().syncSecret ?? "",
+        saveSecret: (syncSecret: string) =>
+          activate({ ...active(), syncSecret }),
       };
     },
   };
@@ -118,6 +139,7 @@ export async function authenticateProfile(
     ...confirmed(data.user),
     instance: instance(),
     token: allow ? data.refresh_token : "",
+    ...(!allow ? { syncToken: data.refresh_token } : {}),
   };
 }
 

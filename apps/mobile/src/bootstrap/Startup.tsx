@@ -22,7 +22,12 @@ import {
 const key = process.env.EXPO_PUBLIC_PLATE_TEST_KEY;
 async function session(profile?: Profile, entering = false) {
   const book = await openDiary(profile, entering);
-  return { ...book, login: scanClient(key, randomUUID, fetch, book.vault) };
+  const login = scanClient(key, randomUUID, fetch, book.vault);
+  return {
+    ...book,
+    login,
+    cloud: key && login ? book.cloudFor(key, login) : undefined,
+  };
 }
 let opening: ReturnType<typeof session> | undefined;
 function connect() {
@@ -79,6 +84,7 @@ export function Startup() {
         }
         key={retry}
         login={diary.login}
+        cloud={diary.cloud}
         account={
           diary.label || diary.login
             ? {

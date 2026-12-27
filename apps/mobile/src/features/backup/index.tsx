@@ -6,11 +6,13 @@ import { Action, Field, styles as s, color } from "../../ui/controls";
 
 export function Files({
   archive,
+  syncing,
   done,
   reset,
   lock,
 }: {
   archive: Archive;
+  syncing?: boolean;
   done: () => void;
   reset: (completed: boolean) => void;
   lock: (busy: boolean) => void;
@@ -147,10 +149,16 @@ export function Files({
             disabled={busy}
             onPress={() => protect({})}
           />
+          {syncing && (
+            <Text style={s.note}>
+              Turn off Cloud sync on this phone before restoring a file. A local
+              reset leaves your cloud copy intact.
+            </Text>
+          )}
           <Action
             title="Restore encrypted backup"
             kind="light"
-            disabled={busy}
+            disabled={busy || syncing}
             onPress={() =>
               run(async () => {
                 try {
@@ -201,7 +209,7 @@ export function Files({
       ))}
       <Action
         title="Restore from JSON"
-        disabled={busy}
+        disabled={busy || syncing}
         kind="light"
         onPress={() =>
           run(async () => {

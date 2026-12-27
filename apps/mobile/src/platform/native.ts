@@ -1,3 +1,5 @@
+import { cloudFor } from "./cloud";
+import type { Login } from "../features/capture/model";
 import { reviewDevice } from "./recovery";
 import * as SQLite from "expo-sqlite";
 import { File } from "expo-file-system";
@@ -54,6 +56,8 @@ export async function openDiary(profile?: Profile, entering = false) {
     migrate(db);
     return {
       label: profile?.label,
+      cloudFor: (key: string, login: Login) =>
+        profile ? cloudFor(db, accounts.vault(profile), key, login) : undefined,
       review: profile
         ? (signal: AbortSignal) =>
             withDevice(profile, signal, (source) => {
