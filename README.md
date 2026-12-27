@@ -6,13 +6,20 @@ Photograph a meal, check its estimated portion and nutrition, then confirm. Home
 
 Use **Enter manually** for manual portions or search the offline catalogue. Select **Meals** to create a favourite, save a private label or scale a recipe by cooked yield. Tap a usual order and confirm to log it. Editing a portion in your diary leaves the original saved version intact.
 
-**Edit goals** sets dated nutrition goals, pinned nutrients and independent SGD and MYR limits. **Progress** summarises logged days and missing values. **Settings → Backup & restore** exports private JSON backups or CSV summaries. Save files in a trusted folder. Exports are unencrypted. A confirmed restore replaces local data. Reset also destroys the device key.
+**Edit goals** sets dated nutrition goals, pinned nutrients and independent SGD and MYR limits. **Progress** summarises logged days and missing values. **Settings → Backup & restore** creates encrypted .plate backups with retained photos. Legacy JSON backups and CSV summaries are unencrypted and exclude photos. A confirmed restore replaces local data. Reset also destroys the device key.
 
 Tap the **centre camera** to photograph a meal or choose an existing image. Android can suggest a dish offline. Choose **Sign in for GPT analysis** once. That crop and future meal photos are sent automatically while signed in. Android falls back to on-device suggestions if offline or over quota. Check the [dish name, serving and ingredient estimates](docs/phase-6.md). Adjust the serving or individual amounts and confirm. The pilot allows up to 30 attempts per Singapore day, subject to the shared US$5 monthly cap. Use **Settings → Sign out on this device** for offline-only use. **Enter manually → Packaged food** keeps barcode and label tools available. See the [photo pilot decision and testing guide](docs/decisions/automatic-analysis.md) for configuration, privacy and known limits.
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
-## Phase 12 · Portable recovery
+## Android 0.12.0 · Build 13
+
+1. Open **Settings → Backup & restore → Create encrypted backup**. Enter and repeat a unique passphrase of at least 12 characters. Store it separately in your password manager. Losing it makes the file unrecoverable.
+2. Select a trusted folder and wait for verification. Keep a separate copy outside the phone to protect against device loss. This is a manual backup. Signing in cannot recover your diary.
+3. Choose **Restore encrypted backup** and select the .plate file. Enter the passphrase, check dates and counts. **Keep current diary** cancels. **Replace diary** replaces all existing meals, saved versions, photos and goals. Export first if you need to keep changes.
+4. The limit is 16 MB including up to 5 MB of records. Stored images are the small meal thumbnails already kept by Daily Plate. Original full-resolution photos, session credentials and database keys are excluded. Older JSON backups remain readable and replacing from JSON removes current photos.
+
+Install over build 12 without uninstalling. Keep the old installation if Android rejects an upgrade. Use the same signing key with a higher build number for fixes.
 
 Rebuild the native app after adding the local PlateBackup module. Run `sh tools/test-portable.sh` with JDK 17 to test authenticated backups. On macOS this also checks interoperability with Swift. See the [format and recovery decision](docs/decisions/encrypted-backups.md).
 
