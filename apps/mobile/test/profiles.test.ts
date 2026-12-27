@@ -115,7 +115,7 @@ test("registration sends only the username and credentials, metadata never selec
     assert.match(String(url), /auth\/v1\/signup$/);
     assert.deepEqual(JSON.parse(String(init?.body)), {
       email: "food@example.invalid",
-      password: "synthetic123",
+      password: "synthetic violet meadow",
       data: { username: "Kai_21" },
     });
     return Response.json({});
@@ -124,7 +124,7 @@ test("registration sends only the username and credentials, metadata never selec
     registerProfile(
       "sb_publishable_test",
       " food@example.invalid ",
-      "synthetic123",
+      "synthetic violet meadow",
       name,
       new AbortController().signal,
       send,
@@ -180,4 +180,33 @@ test("cloud auth rotates without enabling GPT and scan opt-out preserves sync", 
   assert.equal(client.resume!(), undefined);
   store.clear();
   await assert.rejects(client.authorize!(signal));
+});
+
+test("reject unsafe signups before sending credentials, including long repeated patterns", async () => {
+  const { registerProfile } = await import("../src/platform/profiles");
+  let calls = 0;
+  for (const secret of [
+    "short example",
+    "Password123456789!",
+    "12345678901234567890",
+    "abcabcabcabcabc",
+    "Kai_Test_Person123",
+    "testaddress@example.org",
+    "                ",
+  ]) {
+    await assert.rejects(
+      registerProfile(
+        "sb_publishable_test",
+        "testaddress@example.org",
+        secret,
+        "Kai_Test_Person",
+        new AbortController().signal,
+        async () => {
+          calls++;
+          return Response.json({});
+        },
+      ),
+    );
+  }
+  assert.equal(calls, 0);
 });

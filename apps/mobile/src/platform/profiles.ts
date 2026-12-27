@@ -1,4 +1,4 @@
-import { validName } from "../features/account/model";
+import { signupWarning, validName } from "../features/account/model";
 export const testing = "https://quvnezsmmuzcgswteott.supabase.co";
 export interface Profile {
   id: string;
@@ -154,7 +154,7 @@ export async function registerProfile(
   if (
     !key.startsWith("sb_publishable_") ||
     !validName(name) ||
-    password.length < 8 ||
+    signupWarning(password, name, email) ||
     !email.trim() ||
     signal.aborted
   )

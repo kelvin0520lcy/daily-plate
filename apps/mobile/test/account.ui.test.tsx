@@ -78,7 +78,10 @@ test("sign up requires a username, confirms by email and never silently opens a 
     screen.getByLabelText("Email"),
     "a@example.invalid",
   );
-  await fireEvent.changeText(screen.getByLabelText("Password"), "synthetic123");
+  await fireEvent.changeText(
+    screen.getByLabelText("Password"),
+    "synthetic violet meadow",
+  );
   await press("Create account");
   expect(register).not.toHaveBeenCalled();
   await fireEvent.changeText(screen.getByLabelText("Username"), "Kai_21");

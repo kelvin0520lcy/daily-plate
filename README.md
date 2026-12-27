@@ -166,3 +166,7 @@ The ordered encrypted_sync migration adds one private table with row-level secur
 Schema 6 adds a local SQLCipher sync checkpoint, excluded from backups. Sync compares each meal and photo, saved order history and dated goal against the previous shared version. Independent changes merge automatically. Conflicting edits and edit-versus-delete cases wait for a choice. Keep an encrypted backup before upgrading. Older binaries reject the new local schema.
 
 The free daily-plate-testing project now has active_identity (20261227083714) and encrypted_sync (20261227083724). These filenames mirror the first hosted application timestamps. SQL contents are unchanged. The public RPC requires authentication. Table access and private schema usage remain denied to client roles. No production deployment or scan function change.
+
+## Phase 15 · Sign-up protection
+
+New accounts in this client require 15 or more characters and screen out simple patterns and account-derived passwords on the phone. Use a password manager. Existing logins and encrypted backup credentials are unchanged. This local check can be bypassed by other clients. Supabase [leaked-password screening](https://supabase.com/docs/guides/auth/password-security) requires Pro and remains off on the free testing plan. No external password lookup, schema change or new permission.

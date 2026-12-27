@@ -1,6 +1,6 @@
 import type { Review } from "./Recovery";
 export { Recovery } from "./Recovery";
-import { validName } from "./model";
+import { signupWarning, validName } from "./model";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Text, TextInput } from "react-native";
 import { Action, styles as s } from "../../ui/controls";
@@ -37,6 +37,7 @@ export function Account({
   const [allow, toggle] = useState(false),
     [busy, working] = useState(false),
     [error, report] = useState("");
+  const warning = signup ? signupWarning(password, name, email) : "";
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
@@ -126,8 +127,8 @@ export function Account({
             <>
               <Text style={s.note}>
                 Choose a display name using 2–30 letters, numbers, underscores
-                or hyphens. Use at least 8 characters for your password. Your
-                email and username are stored with Supabase Auth.
+                or hyphens. Your email and username are stored with Supabase
+                Auth.
               </Text>
               <TextInput
                 accessibilityLabel="Username"
@@ -168,6 +169,11 @@ export function Account({
             autoCapitalize="none"
             autoCorrect={false}
           />
+          {!!warning && (
+            <Text accessibilityLiveRegion="polite" style={s.note}>
+              {warning}
+            </Text>
+          )}
           {!signup && (
             <>
               <Action
@@ -188,7 +194,7 @@ export function Account({
               busy ||
               !email.trim() ||
               !password ||
-              (signup && (!validName(name) || password.length < 8))
+              (signup && (!validName(name) || !!warning))
             }
             title={
               busy ? "Please wait…" : signup ? "Create account" : "Sign in"
