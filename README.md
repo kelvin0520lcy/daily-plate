@@ -178,3 +178,7 @@ New accounts in this client require 15 or more characters and screen out simple 
 ### Personal portions
 
 When a GPT plate matches one saved order by dish and ingredients, **Use saved portions** can reuse those weights. Check the serving first. It keeps the current nutrient data and changes only the draft. Tap the illustrated plates to select how much you ate, including three quarters. **Undo portions** restores the original draft. Confirm to log. Multiple matches, uncertain ingredients and large differences skip the suggestion. No extra uploads or inference.
+
+### Singapore recipe comparison and verification
+
+For a supported dish such as chicken rice, laksa, char kway teow or nasi lemak, choose **Compare Singapore recipe** after selecting your fraction. The app scales published calories, protein and sodium to the current grams without asking for a weight. **Use study estimate** replaces the ingredient breakdown in the draft. **Undo portions** restores it. See the [two-emulator results and measured errors](docs/phase-15.md#test-record) before relying on estimates.

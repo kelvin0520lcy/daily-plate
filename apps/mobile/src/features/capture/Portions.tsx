@@ -1,3 +1,4 @@
+import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
 import { personalAmounts } from "./personalAmounts";
 import { PortionGuide } from "./PortionGuide";
@@ -66,8 +67,13 @@ export function Portions({
   const invalid = list.some((f) => !(f.amount > 0 && f.amount <= 10000));
   const [weight, weigh] = useState<string | null>(null);
   const study = studyFood(dish);
+  const [compare, showComparison] = useState(false);
+  const total = (values: number[]) =>
+    Math.round(values.reduce((a, b) => a + b, 0) * 100) / 100;
+  const current = total(list.map((f) => f.amount));
+  const base = total(rows.map((r) => r.food.amount));
   const target = study
-    ? distribute([study.basis], weight || String(study.basis))?.[0]
+    ? distribute([study.basis], weight || String(current))?.[0]
     : undefined;
   const weights = distribute(
     list.map((f) => f.amount),
@@ -253,46 +259,42 @@ export function Portions({
             />
             <Action title="Cancel" kind="light" onPress={() => weigh(null)} />
           </View>
-          {study && (
-            <>
-              <Text style={s.number}>{study.name}</Text>
-              <Text style={s.note}>
-                One published portion weighed {study.basis} g. Replace the
-                ingredients with a single study estimate. Recipes vary. Fibre,
-                sugar and saturated fat are unavailable.
-              </Text>
-              {!!target && (
-                <Text style={s.text}>
-                  {target} g ·{" "}
-                  {display(
-                    scale({ ...study, amount: target }).scaled.energy ?? null,
-                  )}{" "}
-                  kcal ·{" "}
-                  {display(
-                    scale({ ...study, amount: target }).scaled.protein ?? null,
-                  )}{" "}
-                  g protein
-                </Text>
-              )}
-              <Action
-                title="Use study estimate"
-                kind="light"
-                disabled={!target}
-                onPress={() => {
-                  if (!target) return;
-                  set([
-                    {
-                      uncertain: undefined,
-                      food: { ...study, amount: target },
-                      detail:
-                        "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
-                      grams: String(target),
+        </>
+      )}
+      {study && !(rows.length === 1 && rows[0]?.food.name === study.name) && (
+        <>
+          {weight === null && (
+            <Action
+              title={
+                compare ? "Hide Singapore recipe" : "Compare Singapore recipe"
+              }
+              kind="light"
+              disabled={invalid && !compare}
+              onPress={() => showComparison(!compare)}
+            />
+          )}
+          {(weight !== null || compare) && (
+            <StudyComparison
+              study={study}
+              target={target}
+              apply={(amount) => {
+                set([
+                  {
+                    uncertain: undefined,
+                    food: {
+                      ...study,
+                      amount:
+                        weight || base > 10000 || base <= 0 ? amount : base,
                     },
-                  ]);
-                  weigh(null);
-                }}
-              />
-            </>
+                    detail:
+                      "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
+                    grams: String(amount),
+                  },
+                ]);
+                weigh(null);
+                showComparison(false);
+              }}
+            />
           )}
         </>
       )}
@@ -370,6 +372,7 @@ export function Portions({
           title="Undo portions"
           onPress={() => {
             set(initial());
+            showComparison(false);
             weigh(null);
           }}
         />

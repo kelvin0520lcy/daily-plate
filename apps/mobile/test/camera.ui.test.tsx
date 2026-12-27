@@ -698,3 +698,32 @@ test("saved ingredient weights are opt-in, scale once, and undo returns to the p
   expect(screen.getByText("About 250 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
 });
+
+test("compare a local dish at the current fraction without typing a weight", async () => {
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      vision={{
+        classify: async () => [{ name: "Hainanese chicken rice", score: 0.87 }],
+      }}
+      orders={[]}
+      apply={apply}
+      manual={jest.fn()}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText("Hainanese chicken rice");
+  await press("Half plate");
+  await press("Compare Singapore recipe");
+  expect(
+    screen.getByText(/206 g · 388.5 kcal · 19.2 g protein · 319 mg sodium/),
+  ).toBeTruthy();
+  await press("Use study estimate");
+  expect(screen.getByText(/Sodium 319 mg/)).toBeTruthy();
+  await press("One serving");
+  expect(screen.getByText(/Sodium 638 mg/)).toBeTruthy();
+  await press("Undo portions");
+  expect(screen.getByText("About 412 g in total")).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+});
