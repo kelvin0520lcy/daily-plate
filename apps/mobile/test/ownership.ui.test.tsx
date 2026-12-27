@@ -54,7 +54,10 @@ jest.mock("expo-sqlite", () => ({
     mockFiles.set(name, db);
     return {
       execSync: (sql: string) => db.exec(sql),
-      closeSync: () => mockClose(name),
+      closeSync: () => {
+        db.exec("PRAGMA query_only=OFF");
+        mockClose(name);
+      },
       getFirstSync: (sql: string, ...args: unknown[]) =>
         sql === "PRAGMA cipher_version"
           ? { cipher_version: "stub" }
@@ -142,6 +145,31 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     expect(mockFiles.has(locationFor().name)).toBe(true);
     expect(mockClose).toHaveBeenCalledTimes(6);
     expect(global.fetch).toHaveBeenCalledTimes(3);
+    await press("Add meal");
+    await type("Food 1 name", "Device rice");
+    await type("Food 1 label grams", "100");
+    await type("Food 1 eaten grams", "100");
+    await type("Food 1 Energy", "222");
+    await type("Food 1 Protein", "6");
+    await press("Review meal");
+    await press("Confirm meal");
+    await signIn("b@example.invalid");
+    await press("Find missing meals");
+    await press("Back to diary");
+    expect(screen.queryByText("222 kcal")).toBeNull();
+    await press("Find missing meals");
+    await press("Copy missing meals");
+    await screen.findByText("222 kcal");
+    await press("Settings");
+    await press("Account & privacy");
+    await press("Sign out on this device");
+    await screen.findByText("222 kcal");
+    await signIn("b@example.invalid");
+    await screen.findByText("222 kcal");
+    await press("Settings");
+    await press("Find missing meals");
+    await screen.findByText(/No new meals found/);
+    expect(global.fetch).toHaveBeenCalledTimes(5);
   } finally {
     global.fetch = original;
     for (const db of mockFiles.values()) db.close();

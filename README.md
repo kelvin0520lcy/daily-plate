@@ -8,9 +8,17 @@ Use **Enter manually** for manual portions or search the offline catalogue. Sele
 
 **Edit goals** sets dated nutrition goals, pinned nutrients and independent SGD and MYR limits. **Progress** summarises logged days and missing values. **Settings → Backup & restore** creates encrypted .plate backups with retained photos. Legacy JSON backups and CSV summaries are unencrypted and exclude photos. A confirmed restore replaces local data. Reset also destroys the device key.
 
-Tap the **centre camera** to photograph a meal or choose an existing image. Android can suggest a dish offline. Choose **Sign in for GPT analysis** once. That crop and future meal photos are sent automatically while signed in. Android falls back to on-device suggestions if offline or over quota. Check the [dish name, serving and ingredient estimates](docs/phase-6.md). Adjust the serving or individual amounts and confirm. The pilot allows up to 30 attempts per Singapore day, subject to the shared US$5 monthly cap. Use **Settings → Sign out on this device** for offline-only use. **Enter manually → Packaged food** keeps barcode and label tools available. See the [photo pilot decision and testing guide](docs/decisions/automatic-analysis.md) for configuration, privacy and known limits.
+Tap the **centre camera** to photograph a meal or choose an existing image. Android can suggest a dish offline. Choose **Sign in for GPT analysis** once. That crop and future meal photos are sent automatically while signed in. Android falls back to on-device suggestions if offline or over quota. Check the [dish name, serving and ingredient estimates](docs/phase-6.md). Adjust the serving or individual amounts and confirm. The pilot allows up to 30 attempts per Singapore day, subject to the shared US$5 monthly cap. Use **Settings → Turn off GPT analysis** for offline-only use. **Enter manually → Packaged food** keeps barcode and label tools available. See the [photo pilot decision and testing guide](docs/decisions/automatic-analysis.md) for configuration, privacy and known limits.
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
+
+## Android 0.14.0 · Build 15
+
+Use **Settings → Sign in** to open an account diary. Choose **Sign up** with a username, email and password, confirm your email, then sign in. The username is a display name and may be shared by other users. The verified account ID selects the diary. Creating an account does not grant paid scan access. **Turn off GPT analysis** stops automatic scans without closing the diary.
+
+**Missing meals after sign-in?** Install over build 14 on the same phone without uninstalling. Sign in with the original email. Choose **Find missing meals** in Settings or on an empty Today screen. Review the dates, counts and account, then choose **Copy missing meals** only if all these shared meals are yours. Home opens the most recent copied day. The original shared diary stays on this phone and is accessible after sign-out.
+
+This [local recovery step](docs/phase-14.md) keeps existing account edits. It does not transfer goals or saved orders. If you used another phone, use an encrypted backup. Restoring a file replaces the selected diary, so export its current data first. Automatic cloud sync is still pending.
 
 ## Android 0.13.0 · Build 14
 
@@ -139,7 +147,3 @@ The scan gateway checks the signed-in user against a live matching Supabase sess
 Account diaries use a verified Supabase user ID for separate SQLCipher files and key slots. The device diary retains its original file and key. Account sign-in and photo analysis have separate consent. Account-scoped refresh tokens cannot be reused after switching profiles. See the [ownership decision](docs/decisions/account-isolation.md).
 
 See [Phase 13 verification and recovery](docs/phase-13.md) for two-account UI, file isolation and PostgreSQL tests. The scan-races CI job checks independent revocation using two concurrent connections. Its test cluster must be disposable.
-
-## Sign in and registration
-
-Use **Settings → Sign in** to open an account diary. Choose **Sign up** with a username, email and password, confirm your email, then sign in. The username is a display name and may be shared by other users. The verified account ID selects the diary. Creating an account does not grant paid scan access. **Turn off GPT analysis** stops automatic scans without closing the diary.

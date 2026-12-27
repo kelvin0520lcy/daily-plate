@@ -1,3 +1,5 @@
+import type { Review } from "./Recovery";
+export { Recovery } from "./Recovery";
 import { validName } from "./model";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Text, TextInput } from "react-native";
@@ -5,6 +7,7 @@ import { Action, styles as s } from "../../ui/controls";
 
 export interface Accounts {
   label?: string;
+  review?: Review;
   register?: (
     email: string,
     password: string,
@@ -89,7 +92,7 @@ export function Account({
           ? "Account diary"
           : signup
             ? "Create an account"
-            : "Sign in"}
+            : "Welcome back"}
       </Text>
       {account.label ? (
         <>

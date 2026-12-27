@@ -83,6 +83,7 @@ export function Startup() {
           diary.label || diary.login
             ? {
                 label: diary.label,
+                review: diary.review,
                 register: (email, password, name, signal) =>
                   registerProfile(key ?? "", email, password, name, signal),
                 async enter(email, password, allow, signal) {

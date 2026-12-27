@@ -1,4 +1,4 @@
-import { Account, type Accounts } from "../account";
+import { Recovery, Account, type Accounts } from "../account";
 import { MealPhoto } from "../../ui/MealPhoto";
 import { shortName } from "../catalogue/model";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
@@ -34,7 +34,10 @@ import { DayView, Details, Summary, Bill } from "./Summary";
 type Screen =
   | { kind: "camera"; draft: Draft }
   | { kind: "list" }
-  | { kind: "Saved" | "Week" | "More" | "goals" | "backup" | "account" }
+  | {
+      kind:
+        "Saved" | "Week" | "More" | "goals" | "backup" | "account" | "recover";
+    }
   | { kind: "saveOrder"; order: Order; replace: boolean }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | { kind: "form"; draft: Draft }
@@ -339,6 +342,14 @@ export function DiaryScreen({
         {page.kind === "Week" && (
           <WeekView diary={diary} date={day} today={today} open={show} />
         )}
+        {page.kind === "recover" && account?.label && account.review && (
+          <Recovery
+            review={account.review}
+            label={account.label}
+            lock={lock}
+            done={(date) => show(date ?? day)}
+          />
+        )}
         {page.kind === "account" && account && (
           <Account account={account} lock={lock} />
         )}
@@ -370,6 +381,13 @@ export function DiaryScreen({
                     ? "Automatic GPT analysis is on."
                     : "Automatic GPT analysis is off."}
                 </Text>
+                {account.label && account.review && (
+                  <Action
+                    kind="light"
+                    title="Find missing meals"
+                    onPress={() => navigate({ kind: "recover" })}
+                  />
+                )}
                 <Action
                   title={account.label ? "Account & privacy" : "Sign in"}
                   kind="light"
@@ -443,7 +461,16 @@ export function DiaryScreen({
           />
         )}
         {page.kind === "list" && account?.label && (
-          <Text style={s.kicker}>Private diary · {account.label}</Text>
+          <>
+            <Text style={s.kicker}>Private diary · {account.label}</Text>
+            {account.review && meals?.length === 0 && day === today && (
+              <Action
+                kind="light"
+                title="Find missing meals"
+                onPress={() => navigate({ kind: "recover" })}
+              />
+            )}
+          </>
         )}
         {page.kind === "list" &&
           (meals ? (
