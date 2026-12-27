@@ -47,6 +47,10 @@ name: Phase 2 upgrade on an isolated installation with one Toast meal
     element: "Save goals"
 - tapOn: "Save goals"
 - assertVisible: "S.7.00 left"
+- scrollUntilVisible:
+    element: "Repeat a favourite"
+- assertVisible: "Repeat Toast"
+- assertNotVisible: "Fits today.*"
 - takeScreenshot: today
 - tapOn: "Progress"
 - assertVisible: "1 of 7 days logged"

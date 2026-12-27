@@ -2,7 +2,7 @@
 
 **Daily Plate · Photo-first Android pilot · Offline diary for a private NUS pilot**
 
-Before dinner, the app should answer two questions. How much energy and protein have I logged today? Which of my usual meals fit the money and energy I have left?
+Photograph a meal, check its estimated portion and nutrition, then confirm. Home tracks intake and spending and lets you repeat your own favourites. Dinner recommendations are deferred.
 
 Use **Enter manually** for manual portions or search the offline catalogue. Select **Meals** to create a favourite, save a private label or scale a recipe by cooked yield. Tap a usual order and confirm to log it. Editing a portion in your diary leaves the original saved version intact.
 
@@ -11,6 +11,10 @@ Use **Enter manually** for manual portions or search the offline catalogue. Sele
 Tap the **centre camera** to photograph a meal or choose an existing image. Android can suggest a dish offline. Choose **Sign in for GPT analysis** once. That crop and future meal photos are sent automatically while signed in. Android falls back to on-device suggestions if offline or over quota. Check the [dish name, serving and ingredient estimates](docs/phase-6.md). Adjust the serving or individual amounts and confirm. The pilot allows up to 30 attempts per Singapore day, subject to the shared US$5 monthly cap. Use **Settings → Sign out on this device** for offline-only use. **Enter manually → Packaged food** keeps barcode and label tools available. See the [photo pilot decision and testing guide](docs/decisions/automatic-analysis.md) for configuration, privacy and known limits.
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
+
+## Android 0.10.0 · Build 11
+
+The [Phase 10 guide](docs/phase-10.md) covers mixed plates, preparation matching and checking a package weight. A GPT estimate can cover foods outside the catalogue. Recognition offline is more limited. Review the ingredients before confirming. Backups remain local plaintext exports without photos.
 
 ## Android 0.9.0 · Build 10
 
@@ -73,7 +77,7 @@ The generated APK uses a development signing key and a development app ID. Use a
 
 Build one **offline-first Expo app**, organised by feature, and one small optional service for scanning. Keep nutrition and spending rules in pure TypeScript. Only a confirmed action on the phone can change the diary. A saved breakfast, a typed snack and an edited photo all enter through the same save operation.
 
-The first checkpoint is a meal that survives a restart in airplane mode, can be edited without duplication, and clearly shows missing nutrition data. Deliver the full offline experience and prove recovery before enabling paid scans. If scans fall short, the diary, saved meals and dinner filter still ship privately.
+The first checkpoint is a meal that survives a restart in airplane mode, can be edited without duplication, and clearly shows missing nutrition data. Deliver the full offline experience and prove recovery before enabling paid scans. If scans fall short, the diary and saved meals still ship privately.
 
 ## Working agreement
 

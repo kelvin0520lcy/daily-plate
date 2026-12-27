@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Architecture](architecture.md) · [Quality gates](delivery.md) · [Pilot measures](pilot.md)
 
-Each ID is a reviewable outcome. Codex can split a larger item into smaller diffs with the same acceptance target. Work follows the dependencies below. F01–F04 and E01 are implemented for [Phase 1 review](phase-1.md). D01–D05 are implemented for [Phase 2 review](phase-2.md). Later items are planned. Elapsed time alone never clears a gate.
+Each ID is a reviewable outcome. Codex can split a larger item into smaller diffs with the same acceptance target. Work follows the dependencies below. F01–F04 and E01 are implemented for [Phase 1 review](phase-1.md). D01–D05 are implemented for [Phase 2 review](phase-2.md). Later implementation status is recorded in the checkpoints below. Elapsed time alone never clears a gate.
 
 ## Weeks 1–2 · Prove the offline diary
 
@@ -45,11 +45,11 @@ Each ID is a reviewable outcome. Codex can split a larger item into smaller diff
 
 **Checkpoint** — A failed or disabled gateway must leave the entire offline walkthrough intact. Enabling paid evaluation has a [separate gate](delivery.md#paid-scan-controls).
 
-## Weeks 7–8 · Test the dinner decision and qualify scans
+## Weeks 7–8 · Qualify scans and local search
 
 | ID | Depends on | Deliverable and evidence |
 | --- | --- | --- |
-| Q01 | D01, D02, D03 | Add English, Malay and Chinese aliases and dinner ranking. With S$6 and 550 kcal left, include S$5.50 at 500 kcal and S$6 at 550 kcal. Exclude S$7, 600 kcal and MYR-only options. Separate free, prepaid and incomplete choices |
+| Q01 | D01, D02, D03 | Add English, Malay and Chinese aliases. Dinner ranking is deferred as of Phase 10. Retain the pure ranking fixture for possible future use. With S$6 and 550 kcal left, include S$5.50 at 500 kcal and S$6 at 550 kcal. Exclude S$7, 600 kcal and MYR-only options. Separate free, prepaid and incomplete choices |
 | Q02 | E01, Q01, S04 | Freeze the benchmark, run the manual baseline and compare eligible model snapshots if authorised. Publish raw and corrected results, exclusions, timings and costs. Without qualifying evidence release manual quantities only |
 | Q03 | D05, Q01, S04 | Exercise native upgrades, restore, reinstall, deletion, camera denial, revoked access, retention expiry, offline restart and kill switch. Verify session removal and account deletion separately. Prepare a signed candidate for each qualified platform |
 
@@ -90,3 +90,11 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 [0.8.0 photo diary](phase-8.md) covers D02 saved photos, D03 adult intake comparisons, D05 photo exclusions, Q02 regional portion checks and Q03 Android review. Matched unpackaged food photos with edible weights are still required for qualification.
 
 [0.9.0 usability review](phase-9.md) covers F01 generated branding and release consistency, D01–D05 editing, saved meals, guidance inputs, weekly reads and reset recovery, S04 portion review separation and Q03 Android acceptance. No change to Q02 qualification or the production gate.
+
+## Current sequence after 0.9.0
+
+- [Phase 10](phase-10.md) · Q01, S04 and Q02. Home repeats favourites without ranking. Broader food matching, package review and mixed plate checks are in the Android pilot.
+- Phase 11 · Q02. Validate portions against independently measured servings and labels. Keep development examples out of held-out scoring.
+- Phase 12 · D05 and Q03. Prepare encrypted portable recovery with retained photos before cloud ownership changes. Current exports remain plaintext.
+- Phases 13–14 · Review cloud identity and isolation, then offline sync, conflict resolution and deletion. No automatic uploads of existing diaries.
+- Phases 15–18 · Personal corrections, reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
