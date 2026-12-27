@@ -16,6 +16,8 @@ See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and 
 
 When GPT describes one clear cup measure for a compatible ingredient, the app can estimate its weight using a USDA reference. Tap **Use original photo estimate** to revert without another scan.
 
+In a photographed label draft, choose **Count pieces** and enter how many equal pieces the printed gram column covers and how many you ate. Check the scaled calories and protein before using the suggestion.
+
 Use **Portion guide** beside a supported ingredient to choose cups or large eggs without typing a weight. Changing one amount keeps other ingredients intact. A corrected pack weight becomes the basis for half and double servings. **Undo portions** restores the starting draft. See the [Phase 11 guide](docs/phase-11.md).
 
 ## Android 0.10.0 · Build 11

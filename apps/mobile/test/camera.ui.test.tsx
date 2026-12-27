@@ -615,3 +615,46 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   expect(screen.getByLabelText("White rice grams").props.value).toBe("215.58");
   expect(apply).not.toHaveBeenCalled();
 });
+
+test("piece counts scale the printed column without changing the source label", async () => {
+  const accept = jest.fn();
+  const base = example("label");
+  if (base.mode !== "label") throw Error();
+  await render(
+    <Correction
+      result={{
+        ...base,
+        basis: 27,
+        energyKcal: 130,
+        proteinG: 2,
+        carbsG: 17,
+        sugarG: 14,
+        fatG: 6,
+        saturatedFatG: 2.5,
+        sodiumMg: 65,
+        fibreG: null,
+      }}
+      personal={[]}
+      accept={accept}
+    />,
+  );
+  await press("Count pieces");
+  await type("Pieces per 27 g", "0");
+  expect(screen.getByRole("button", { name: "Apply pieces" })).toBeDisabled();
+  await type("Pieces per 27 g", "3");
+  await type("Pieces eaten", "1");
+  expect(
+    screen.getByRole("button", { name: "Use suggestions" }),
+  ).toBeDisabled();
+  await press("Apply pieces");
+  expect(
+    screen.getByText(/9 g eaten · 43.3 kcal · 0.7 g protein/),
+  ).toBeTruthy();
+  expect(accept).not.toHaveBeenCalled();
+  await press("Use suggestions");
+  expect(accept.mock.calls[0][0][0]).toMatchObject({
+    amount: 9,
+    basis: 27,
+    values: { energy: 130, protein: 2 },
+  });
+});

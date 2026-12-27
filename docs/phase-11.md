@@ -25,3 +25,7 @@ These are preparation-specific references. Packing, water content and the size o
 ## Estimate selection
 
 The camera calls photoPortion with the parsed result and the local ingredient list. The model's cup estimate is itself uncertain. Use a matching household weight only for one unambiguous supported ingredient. Skip low confidence matches, ranges, multiple cups of different foods, packaging cues and changes outside 65–150% of the original item mass. These are conservative heuristics. Suppress the regional adjustment whenever a cup cue is present to avoid applying two corrections. The original draft remains available without a second network request.
+
+## Printed servings
+
+The [US Snickers Minis 4.4 oz bag](https://www.snickers.com/products/chocolate/snickers-original-chocolate-minis-size-bars-bag-44-oz-minisfun-size) lists three pieces per 27 g, 130 kcal and 2 g protein. A regression enters that column and selects one piece, resulting in 9 g, 43.3 kcal and 0.7 g protein at display precision. This verifies arithmetic using the manufacturer's label. It does not establish that a different pack or market has that size. Piece counts require equal units and the correct printed column. No optical recognition result is claimed for this fixture.

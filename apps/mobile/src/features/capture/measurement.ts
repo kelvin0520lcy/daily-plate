@@ -32,3 +32,16 @@ export function inconsistent({ energy, protein, fat, carbs }: Values) {
     Math.max(20, energy * 0.2)
   );
 }
+
+// Counts refer to the same printed column as the nutrient values.
+export function pieceWeight(basis: number, count: string, eaten: string) {
+  if (
+    !/^\d{1,4}$/.test(count) ||
+    !/^\d{1,4}$/.test(eaten) ||
+    !Number(count) ||
+    !Number(eaten)
+  )
+    return;
+  const grams = (basis * Number(eaten)) / Number(count);
+  if (grams >= 0.01 && grams <= 10000) return Math.round(grams * 100) / 100;
+}
