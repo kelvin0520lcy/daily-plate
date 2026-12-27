@@ -262,7 +262,13 @@ export function DiaryScreen({
             <Text style={s.kicker}>Daily Plate</Text>
             <Action
               disabled={busy}
-              title={page.kind === "details" ? "Back" : "Cancel"}
+              title={
+                page.kind === "cloud"
+                  ? "Back to diary"
+                  : page.kind === "details"
+                    ? "Back"
+                    : "Cancel"
+              }
               kind="light"
               onPress={() => show(day)}
             />

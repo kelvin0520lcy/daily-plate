@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Android 0.15.0 · Build 17
+
+Install over build 16 after creating an encrypted backup. Home groups your daily totals, shows progress only for complete readings and highlights the selected tab. The portion picker illustrates fractions, including ¾. Use **Back to diary** after syncing. See [Phase 15 verification and limitations](docs/phase-15.md). No new schema, permissions, paid services or dependencies.
+
 ## Android 0.14.1 · Build 16
 
 Back up each diary before installing over build 15. Schema 6 prevents downgrades. Use **Settings → Sign in** with the same confirmed account on each phone. If an older session cannot refresh, sign out once and sign back in. GPT can stay off.

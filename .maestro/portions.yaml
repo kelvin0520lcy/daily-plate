@@ -35,6 +35,9 @@ name: Portion guide on an offline synthetic plate
 - scrollUntilVisible:
     element: "About 275 g in total"
     direction: UP
+- tapOn: "¾ plate"
+- assertVisible: "About 207 g in total"
+- takeScreenshot: serving-picker
 - tapOn: "Half plate"
 - assertVisible: "About 138 g in total"
 - scrollUntilVisible:

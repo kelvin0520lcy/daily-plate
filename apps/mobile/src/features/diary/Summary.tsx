@@ -1,3 +1,4 @@
+import { GoalTrack } from "../../ui/GoalTrack";
 import { MealPhoto } from "../../ui/MealPhoto";
 import { useState } from "react";
 import { shortName } from "../catalogue/model";
@@ -35,12 +36,13 @@ export function Summary({
   const shown = keys.filter(
     (k, i) =>
       i < 2 ||
-      (goals
-        ? goals.pins.includes(k) || expanded
-        : (i === 2 &&
-            values[k].known > 0 &&
-            values[k].known < values[k].count) ||
-          (expanded && values[k].known)),
+      (!!items.length &&
+        (goals
+          ? goals.pins.includes(k) || expanded
+          : (i === 2 &&
+              values[k].known > 0 &&
+              values[k].known < values[k].count) ||
+            (expanded && values[k].known))),
   );
   return (
     <View style={{ gap: 14 }}>
@@ -50,6 +52,12 @@ export function Summary({
           alignItems: "center",
           flexWrap: "wrap",
           gap: 8,
+          backgroundColor: "#FFFDF6",
+          borderColor: color.line,
+          borderWidth: 1,
+          borderRadius: 22,
+          borderBottomRightRadius: 6,
+          padding: 14,
         }}
       >
         <View style={{ flex: 1, flexBasis: 165, gap: 10 }}>
@@ -76,23 +84,13 @@ export function Summary({
                 )}
                 {target !== undefined && (
                   <>
-                    <View
-                      style={{
-                        height: 6,
-                        backgroundColor: "#E7DDC8",
-                        marginVertical: 4,
-                      }}
-                    >
-                      <View
-                        style={{
-                          height: 6,
-                          width: (Math.min((value ?? 0) / target, 1) * 100 +
-                            "%") as `${number}%`,
-                          backgroundColor:
-                            k === "energy" ? color.red : color.green,
-                        }}
+                    {known === count && value !== null && (
+                      <GoalTrack
+                        label={nutrients[k].label}
+                        value={value}
+                        target={target}
                       />
-                    </View>
+                    )}
                     <Text style={s.note}>
                       Goal {display(target)} {nutrients[k].unit}
                       {known === count && value !== null
@@ -117,7 +115,7 @@ export function Summary({
             );
           })}
         </View>
-        <Plate size={134} />
+        <Plate size={109} />
       </View>
       {!goals && (
         <Action
@@ -136,11 +134,31 @@ export function Summary({
           {shown.slice(2).map((k) => {
             const { value, known, count } = values[k];
             return (
-              <View key={k} style={{ flexGrow: 1, flexBasis: "100%" }}>
+              <View
+                key={k}
+                style={{
+                  flexGrow: 1,
+                  flexBasis: 155,
+                  backgroundColor: "#F7EFD9",
+                  borderRadius: 15,
+                  padding: 12,
+                  gap: 3,
+                }}
+              >
                 <Text style={s.label}>{nutrients[k].label}</Text>
                 <Text style={s.number}>
                   {display(value) + " " + nutrients[k].unit}
                 </Text>
+                {goals && value !== null && known === count && (
+                  <GoalTrack
+                    label={nutrients[k].label}
+                    value={value}
+                    target={goals.targets[k] ?? (k === "sodium" ? 2000 : 0)}
+                    limit={["sodium", "fat", "saturatedFat", "sugar"].includes(
+                      k,
+                    )}
+                  />
+                )}
                 {goals && value !== null && (
                   <Text
                     style={[
@@ -304,7 +322,7 @@ export function DayView({
             <Text style={[s.kicker, { color: color.ink }]}>Daily spend</Text>
             <Pressable
               accessibilityRole="button"
-              hitSlop={10}
+              style={{ minHeight: 48, justifyContent: "center" }}
               onPress={editGoals}
             >
               <Text style={[s.label, { color: color.green }]}>

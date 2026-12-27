@@ -61,7 +61,16 @@ export function Navigation({
               </View>
             ) : (
               <>
-                <Icon name={tab} tint={tint} />
+                <View
+                  style={{
+                    borderRadius: 18,
+                    paddingVertical: 3,
+                    paddingHorizontal: 13,
+                    backgroundColor: active === tab ? "#F9E4B5" : "transparent",
+                  }}
+                >
+                  <Icon name={tab} tint={tint} />
+                </View>
                 <Text
                   style={{
                     color: tint,

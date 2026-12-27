@@ -599,3 +599,28 @@ test("restore requires sync to be off, export remains available", async () => {
   await press("Create encrypted backup");
   expect(screen.getByLabelText("Backup passphrase")).toBeTruthy();
 });
+
+test("dashboard describes progress without implying incomplete totals are exact", async () => {
+  await render(
+    <Summary
+      items={preview("2026-01-01", [
+        {
+          name: "Soup",
+          amount: 100,
+          basis: 100,
+          values: { energy: 400, sodium: 1582 },
+        },
+        { name: "Rice", amount: 100, basis: 100, values: { energy: 100 } },
+      ])}
+      goals={{
+        day: "2026-01-01",
+        targets: { energy: 2000, sodium: 1800 },
+        limits: {},
+        pins: ["sodium"],
+      }}
+    />,
+  );
+  expect(screen.getByLabelText("Energy · 25% of goal")).toBeTruthy();
+  expect(screen.queryByLabelText(/Sodium · .*%/)).toBeNull();
+  expect(screen.getByText(/Partial/)).toBeTruthy();
+});
