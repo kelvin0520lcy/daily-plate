@@ -49,18 +49,17 @@ export async function handle(
   const signal = AbortSignal.any([req.signal, AbortSignal.timeout(13500)]);
   let stage = "identity";
   try {
-    const identity = await send(cfg.url + "/auth/v1/user", {
+    const identity = await send(cfg.url + "/rest/v1/rpc/plate_identity", {
       headers: { apikey: cfg.publicKey, authorization: auth },
       signal,
       redirect: "error",
     });
     if (!identity.ok) return reject(401);
-    const user = await identity.json();
-    if (!user.id || user.is_anonymous) return reject(403);
+    const actor = await identity.json();
+    if (typeof actor !== "string" || !actor) return reject(401);
     const data = await read(req).catch(() => null);
     if (!data) return reject(400);
-    const actor = user.id,
-      ticket = data.id;
+    const ticket = data.id;
     async function rpc(name: string, fields: object, timeout: AbortSignal) {
       const response = await send(cfg!.url + "/rest/v1/rpc/" + name, {
         method: "POST",

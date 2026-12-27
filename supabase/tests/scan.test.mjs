@@ -31,8 +31,8 @@ function fixture({
   async function send(url, init) {
     const payload = init.body ? JSON.parse(init.body) : undefined;
     calls.push({ url, payload });
-    if (url.endsWith("/user"))
-      return Response.json({ id: user }, { status: denied ? 401 : 200 });
+    if (url.endsWith("/plate_identity"))
+      return Response.json(user, { status: denied ? 401 : 200 });
     if (url.endsWith("/reserve_scan")) return Response.json(permit);
     if (url.endsWith("/settle_scan")) return Response.json(true);
     if (url.endsWith("/responses"))
@@ -210,4 +210,17 @@ test("extended nutrients are gated so previous APKs still accept the same plate"
     assert.equal(item.sugarPer100, level === "2" ? 0 : undefined);
     assert.equal(item.saturatedFatPer100, level === "2" ? 0.1 : undefined);
   }
+});
+test("missing live identity blocks reservation and photo forwarding", async () => {
+  let calls = 0;
+  const res = await handle(post(), config, async (url, init) => {
+    calls++;
+    assert.ok(url.endsWith("/rpc/plate_identity"));
+    assert.equal(init.headers.authorization, "Bearer user");
+    assert.equal(init.headers.apikey, config.publicKey);
+    assert.equal(init.body, undefined);
+    return Response.json(null);
+  });
+  assert.equal(res.status, 401);
+  assert.equal(calls, 1);
 });

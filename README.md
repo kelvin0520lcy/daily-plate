@@ -122,3 +122,7 @@ The first checkpoint is a meal that survives a restart in airplane mode, can be 
 ## Testing backend
 
 The [Supabase testing environment and smoke checks](docs/decisions/testing-backend.md) are independent of mobile startup. Run `npm run test:gateway` for local PostgreSQL and handler tests.
+
+## Phase 13 · Account isolation
+
+The scan gateway checks the signed-in user against a live matching Supabase session before reserving a scan. Apply the active identity migration before deploying the updated gateway. A missing identity blocks processing. Run `npm run test:gateway` for synthetic account checks.
