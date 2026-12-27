@@ -1,3 +1,7 @@
+import { locationFor } from "../../src/platform/profiles";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { encode } from "jpeg-js";
@@ -90,4 +94,50 @@ test("discarded and stale previews cannot overwrite subsequent meals", () => {
   b.diary.remove("delete", "m0", 1);
   assert.throws(() => second.apply());
   assert.equal(b.diary.list(day)[0]?.id, "m1");
+});
+
+test("reopening different owners keeps photos, goals, exports and receipts isolated", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "plate-profiles-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const pathFor = (id?: string) => join(root, locationFor(id).name);
+  const first = pathFor(crypto.randomUUID()),
+    second = pathFor(crypto.randomUUID()),
+    local = pathFor();
+  const original = seed(),
+    data = snapshot(original.db);
+  original.sqlite.close();
+  const a = open(first),
+    scratch = open();
+  const preview = previewRestore(a.db, scratch.db, data);
+  preview.apply();
+  a.sqlite.close();
+  scratch.sqlite.close();
+  for (const path of [second, local]) {
+    const b = open(path);
+    try {
+      assert.deepEqual(b.diary.list(day), []);
+      assert.deepEqual(library(b.db).list(), []);
+      assert.deepEqual(targets(b.db).history(), []);
+      assert.equal(snapshot(b.db).includes(photo), false);
+      b.diary.save({
+        id: "m0",
+        day,
+        revision: 0,
+        createdAt: "2026-12-25T03:00:00Z",
+        zone: "Asia/Singapore",
+        operation: "receipt0",
+        foods,
+      });
+      assert.equal(b.diary.list(day).length, 1);
+      assert.equal(b.diary.list(day)[0]?.photo, undefined);
+    } finally {
+      b.sqlite.close();
+    }
+  }
+  const reopened = open(first);
+  try {
+    assert.equal(snapshot(reopened.db), data);
+  } finally {
+    reopened.sqlite.close();
+  }
 });

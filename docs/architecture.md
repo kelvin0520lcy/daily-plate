@@ -83,6 +83,10 @@ These are logical records. Introduce physical tables with the relevant feature a
 - Calculate spending separately in SGD and MYR. Treat prepaid as zero additional cash, retain its status and show separately from free and unknown prices. Display incomplete spending when any price is missing. Never imply that a partial total guarantees affordability.
 - Apply inclusive remaining cash and energy limits in the selected currency. Rank eligible positive prices by protein per dollar, then lower price and stable ID. Display unknown price, missing nutrition, free and prepaid options separately with reasons. Show price date and assumptions. A protein target is a progress goal by default.
 
+## Local account isolation
+
+See the [ownership decision](decisions/account-isolation.md). Startup resolves the active profile from device-only storage. Opening an account verifies the password with Supabase and prepares the account database before changing the active profile. Each switch remounts the diary, closes the previous connection and invalidates its scan client. File selection, export and reset always use the current connection. The original device diary has no account owner.
+
 ## Local photo ownership
 
 The [photo retention decision](decisions/local-meal-photos.md) adds encrypted thumbnails and captions to confirmed meals. Archived food data stays independent of local photos. Repeating a photographed entry never needs a new scan. [Encrypted recovery](decisions/encrypted-backups.md) preserves thumbnails and their ownership links. Legacy JSON restore drops photos.

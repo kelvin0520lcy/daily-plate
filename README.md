@@ -137,3 +137,5 @@ The [Supabase testing environment and smoke checks](docs/decisions/testing-backe
 The scan gateway checks the signed-in user against a live matching Supabase session before reserving a scan. Apply the active identity migration before deploying the updated gateway. A missing identity blocks processing. Run `npm run test:gateway` for synthetic account checks.
 
 Account diaries use a verified Supabase user ID for separate SQLCipher files and key slots. The device diary retains its original file and key. Account sign-in and photo analysis have separate consent. Account-scoped refresh tokens cannot be reused after switching profiles. See the [ownership decision](docs/decisions/account-isolation.md).
+
+See [Phase 13 verification and recovery](docs/phase-13.md) for two-account UI, file isolation and PostgreSQL tests. The scan-races CI job checks independent revocation using two concurrent connections. Its test cluster must be disposable.

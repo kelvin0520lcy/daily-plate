@@ -33,7 +33,56 @@ try {
   const [one, two] = (await admin.query("select id from auth.users")).rows.map(
     (r) => r.id,
   );
-  for (const c of [a, b]) await c.query("set role service_role");
+  // Exercise both owner contexts on independent connections, with all
+  // historical grants and default privileges from the earlier migrations.
+  await admin.query(`
+    alter table auth.users add column is_anonymous boolean default false,
+      add column email_confirmed_at timestamptz default now(),
+      add column deleted_at timestamptz, add column banned_until timestamptz;
+    create table auth.sessions(id uuid primary key,user_id uuid references auth.users,not_after timestamptz);
+    create function auth.jwt() returns jsonb language sql as $$select current_setting('request.jwt.claims')::jsonb$$;
+    create function auth.uid() returns uuid language sql as $$select (auth.jwt()->>'sub')::uuid$$;`);
+  await admin.query(
+    await readFile(
+      new URL(
+        "../migrations/20261227074925_active_identity.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const sessions = [randomUUID(), randomUUID()];
+  await admin.query(
+    "insert into auth.sessions(id,user_id) values ($1,$2),($3,$4)",
+    [sessions[0], one, sessions[1], two],
+  );
+  async function bind(client, sub, session_id) {
+    await client.query("set role authenticated");
+    await client.query("select set_config('request.jwt.claims',$1,false)", [
+      JSON.stringify({ sub, session_id }),
+    ]);
+  }
+  const identity = async (client) =>
+    (
+      await client.query({
+        name: "active_identity",
+        text: "select public.plate_identity() as id",
+      })
+    ).rows[0].id;
+  const both = () => Promise.all([identity(a), identity(b)]);
+  await Promise.all([bind(a, one, sessions[0]), bind(b, two, sessions[1])]);
+  assert.deepEqual(await both(), [one, two]);
+  await admin.query("delete from auth.sessions where user_id=$1", [one]);
+  assert.deepEqual(await both(), [null, two]);
+  await bind(a, one, sessions[1]);
+  assert.deepEqual(await both(), [null, two]);
+  await assert.rejects(a.query("select * from plate_private.scan_access"), {
+    code: "42501",
+  });
+  console.log(
+    "Passed concurrent identities, independent revocation and private access checks",
+  );
+  for (const c of [a, b]) await c.query("reset role; set role service_role");
   const claim = async (client, user, id = randomUUID()) =>
     (
       await client.query(
