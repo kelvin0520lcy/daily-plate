@@ -1,3 +1,5 @@
+import { ServingPicker } from "./ServingPicker";
+import { personalAmounts } from "./personalAmounts";
 import { PortionGuide } from "./PortionGuide";
 import { packGrams, reviewPlate } from "./review";
 import {
@@ -10,9 +12,10 @@ import {
   totals,
   cents,
   type Food,
+  type Order,
 } from "@diary/core";
 import { studyFood } from "./study";
-import { distribute } from "./measurement";
+import { distribute, fraction } from "./measurement";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { shortName } from "../catalogue/model";
@@ -26,6 +29,7 @@ export type ApplyMeal = (
   photo?: string,
 ) => void;
 export function Portions({
+  orders = [],
   dish,
   portion = "",
   details,
@@ -36,6 +40,7 @@ export function Portions({
   cost,
   price,
 }: {
+  orders?: Order[];
   dish: string;
   portion?: string;
   details: string[];
@@ -73,6 +78,15 @@ export function Portions({
   const complete = !invalid && known.length === list.length;
   const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
   const warnings = cloud && !invalid ? reviewPlate(list, dish) : [];
+  const saved =
+    cloud &&
+    !pack &&
+    !warnings.length &&
+    !rows.some((r) => r.uncertain) &&
+    rows.length === foods.length &&
+    list.every((f, i) => f.amount === foods[i]!.amount)
+      ? personalAmounts(dish, foods, orders)
+      : undefined;
   const checks = rows.filter((r) => r.uncertain).map((r) => shortName(r.food));
   if (checks.length)
     warnings.push(
@@ -134,7 +148,7 @@ export function Portions({
               : "Typical portions · not measured from the photo"}
         </Text>
       </View>
-      <Text style={s.number}>
+      <Text accessibilityLiveRegion="polite" style={s.number}>
         {invalid
           ? "Check portions"
           : "About " +
@@ -170,32 +184,42 @@ export function Portions({
           />
         </>
       )}
-      <View style={s.row}>
-        {[
-          [rows.length === 1 ? "½ serving" : "Half plate", 0.5],
-          [rows.length === 1 ? "One serving" : "Full plate", 1],
-          [
-            rows.length === 1 ? "2 servings" : "1½ plates",
-            rows.length === 1 ? 2 : 1.5,
-          ],
-        ].map(([title, factor]) => (
-          <Action
-            key={title}
-            title={String(title)}
-            kind="light"
-            onPress={() =>
-              set(
-                rows.map((r) => ({
-                  ...r,
-                  grams: String(
-                    Math.round(r.food.amount * Number(factor) * 100) / 100,
-                  ),
-                })),
-              )
+      {weight === null && (
+        <>
+          {saved && (
+            <>
+              <Text style={s.note}>
+                Same order as your saved meal? Reuse its ingredient weights and
+                keep today's nutrition estimates.
+              </Text>
+              <Action
+                title={
+                  "Use saved portions · " +
+                  Math.round(saved.reduce((a, b) => a + b, 0)) +
+                  " g"
+                }
+                kind="light"
+                onPress={() =>
+                  set(
+                    rows.map((r, i) => ({
+                      ...r,
+                      food: { ...r.food, amount: saved[i]! },
+                      grams: String(saved[i]!),
+                    })),
+                  )
+                }
+              />
+            </>
+          )}
+          <ServingPicker
+            base={rows.map((r) => r.food.amount)}
+            current={list.map((f) => f.amount)}
+            choose={(amounts) =>
+              set(rows.map((r, i) => ({ ...r, grams: String(amounts[i]!) })))
             }
           />
-        ))}
-      </View>
+        </>
+      )}
       {weight === null ? (
         <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
       ) : (
@@ -316,8 +340,10 @@ export function Portions({
                 kind="light"
                 title="Half"
                 label={"Half " + label}
-                disabled={invalid}
-                onPress={() => change(String(list[i]!.amount / 2))}
+                disabled={invalid || !fraction([list[i]!.amount], 0.5)}
+                onPress={() =>
+                  change(String(fraction([list[i]!.amount], 0.5)![0]))
+                }
               />
               {rows.length > 1 && (
                 <Action

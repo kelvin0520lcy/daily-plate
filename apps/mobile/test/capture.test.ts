@@ -372,6 +372,22 @@ test("cup cues skip unsupported preparation, batches, and implausible adjustment
     resolve("White rice", "cooked plain", 65, "1/3 cup cooked rice"),
     52.67,
   );
+  assert.equal(
+    resolve("White rice", "steamed", 120, "2/3 cup cooked rice"),
+    105.33,
+  );
+  assert.equal(
+    resolve("White rice", "steamed", 120, "¾ cup cooked rice or noodles"),
+    120,
+  );
+  assert.equal(
+    resolve("White rice", "steamed", 120, "0.75 cup cooked rice"),
+    118.5,
+  );
+  assert.equal(
+    resolve("White rice", "steamed", 120, "1 cup rice porridge"),
+    120,
+  );
   assert.equal(resolve("White rice", "fried", 155, "1 cup rice"), 155);
   assert.equal(resolve("White rice", "steamed", 20, "1 cup rice"), 20);
   assert.equal(
@@ -379,4 +395,38 @@ test("cup cues skip unsupported preparation, batches, and implausible adjustment
     135,
   );
   assert.equal(resolve("White rice", "steamed", 135, "1 cup of curry"), 135);
+});
+
+test("fractional portions conserve total grams and never generate invalid decimals", async () => {
+  const { fraction } = await import("../src/features/capture/measurement");
+  assert.deepEqual(fraction([100.01, 100.01], 0.5), [50.01, 50]);
+  assert.deepEqual(fraction([2.01], 0.5), [1.01]);
+  assert.equal(fraction([0.01, 4], 0.25), undefined);
+  assert.equal(fraction([6000], 2), undefined);
+});
+test("personal portion corrections require one exact dish and ingredient set", async () => {
+  const { personalAmounts } =
+    await import("../src/features/capture/personalAmounts");
+  const foods = [
+    { name: "Rice", amount: 150, basis: 100, values: { energy: 130 } },
+    { name: "Roast chicken", amount: 100, basis: 100, values: { energy: 200 } },
+  ];
+  const order = {
+    id: "a",
+    version: 2,
+    title: "Chicken rice",
+    foods: [foods[1]!, { ...foods[0]!, amount: 180 }],
+  };
+  const check = (list = foods, orders = [order]) =>
+    personalAmounts("  CHICKEN   rice ", list, orders);
+  assert.deepEqual(check(), [180, 100]);
+  assert.equal(check(foods, [order, order]), undefined);
+  assert.equal(check(foods.slice(1)), undefined);
+  assert.equal(check([foods[1]!, foods[1]!]), undefined);
+  assert.equal(check([{ ...foods[0]!, amount: 30 }, foods[1]!]), undefined);
+  assert.equal(
+    check(foods, [{ ...order, title: "Fried chicken rice" }]),
+    undefined,
+  );
+  assert.equal(foods[0]?.amount, 150);
 });

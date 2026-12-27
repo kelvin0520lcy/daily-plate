@@ -170,3 +170,7 @@ The free daily-plate-testing project now has active_identity (20261227083714) an
 ## Phase 15 · Sign-up protection
 
 New accounts in this client require 15 or more characters and screen out simple patterns and account-derived passwords on the phone. Use a password manager. Existing logins and encrypted backup credentials are unchanged. This local check can be bypassed by other clients. Supabase [leaked-password screening](https://supabase.com/docs/guides/auth/password-security) requires Pro and remains off on the free testing plan. No external password lookup, schema change or new permission.
+
+### Personal portions
+
+When a GPT plate matches one saved order by dish and ingredients, **Use saved portions** can reuse those weights. Check the serving first. It keeps the current nutrient data and changes only the draft. Tap the illustrated plates to select how much you ate, including three quarters. **Undo portions** restores the original draft. Confirm to log. Multiple matches, uncertain ingredients and large differences skip the suggestion. No extra uploads or inference.

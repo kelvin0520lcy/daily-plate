@@ -389,6 +389,7 @@ export function MealCamera({
           )}
           {foods.length > 0 && !(thumbnail && thumb === null) ? (
             <Portions
+              orders={orders}
               key={title + String(cloud) + String(!!original)}
               foods={foods}
               dish={title}

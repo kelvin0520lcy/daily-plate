@@ -10,6 +10,12 @@ const cups: Record<string, number> = {
   "1/4": 0.25,
   "⅓": 1 / 3,
   "1/3": 1 / 3,
+  "2/3": 2 / 3,
+  "⅔": 2 / 3,
+  "0.75": 0.75,
+  "0.25": 0.25,
+  "1.25": 1.25,
+  "1¼": 1.25,
   "½": 0.5,
   "1/2": 0.5,
   "0.5": 0.5,
@@ -41,11 +47,12 @@ function cupCue(text: string) {
   return { n: cups[unit]!, rest };
 }
 function describes(food: Food, rest: string, solo: boolean) {
+  if (/\bor\s+(?!\d+(?:\.\d+)?\s*g\b)/i.test(rest)) return false;
   if (solo && /^(?:$|[,;.]|or \d+(?:\.\d+)?\s*g\b)/i.test(rest)) return true;
   const kind = food.source?.id;
   if (kind === "168878" || kind === "169704") {
     const m =
-      /^(?:cooked |steamed )?(?:(white|brown) )?rice\b(?!\s*(?:noodles?|cakes?|and beans|pudding|balls?)\b)/i.exec(
+      /^(?:cooked |steamed )?(?:(white|brown) )?rice\b(?!\s*(?:noodles?|cakes?|and beans|porridge|congee|soup|pudding|balls?)\b)/i.exec(
         rest,
       );
     return (

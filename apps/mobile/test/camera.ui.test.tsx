@@ -1,3 +1,4 @@
+import { Portions } from "../src/features/capture/Portions";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { example } from "@diary/contracts";
@@ -657,4 +658,43 @@ test("piece counts scale the printed column without changing the source label", 
     basis: 27,
     values: { energy: 130, protein: 2 },
   });
+});
+
+test("saved ingredient weights are opt-in, scale once, and undo returns to the photo", async () => {
+  const foods = [
+    { name: "Rice", amount: 150, basis: 100, values: { energy: 130 } },
+    { name: "Chicken", amount: 100, basis: 100, values: { energy: 200 } },
+  ];
+  const apply = jest.fn();
+  await render(
+    <Portions
+      foods={foods}
+      dish="Chicken rice"
+      details={[]}
+      cloud
+      cost=""
+      price={jest.fn()}
+      apply={apply}
+      orders={[
+        {
+          title: "Chicken rice",
+          id: "order",
+          version: 1,
+          foods: [{ ...foods[0]!, amount: 180 }, foods[1]!],
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByText("About 250 g in total")).toBeTruthy();
+  await press("Use saved portions · 280 g");
+  await press("¾ plate");
+  await press("¾ plate");
+  expect(screen.getByText("About 210 g in total")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "¾ plate" }).props.accessibilityState
+      .selected,
+  ).toBe(true);
+  await press("Undo portions");
+  expect(screen.getByText("About 250 g in total")).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
 });
