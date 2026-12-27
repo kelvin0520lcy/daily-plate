@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run test:cipher
+      - run: sh tools/test-portable.sh
       - run: npx expo export --platform android --platform ios
         working-directory: apps/mobile
         env:

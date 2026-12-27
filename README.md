@@ -14,6 +14,8 @@ See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and 
 
 ## Phase 12 · Portable recovery
 
+Rebuild the native app after adding the local PlateBackup module. Run `sh tools/test-portable.sh` with JDK 17 to test authenticated backups. On macOS this also checks interoperability with Swift. See the [format and recovery decision](docs/decisions/encrypted-backups.md).
+
 The portable snapshot includes saved thumbnails, captions, meal history, order versions, goals and operation receipts. Restore verifies a separate in-memory database before confirmation and checks that the diary has not changed. The existing plaintext JSON format stays compatible and excludes photos.
 
 ## Android 0.11.0 · Build 12
