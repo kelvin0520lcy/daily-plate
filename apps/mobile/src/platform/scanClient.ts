@@ -1,11 +1,15 @@
 import { request, parseResult } from "@diary/contracts";
 import type { Login, Scanner } from "../features/capture/model";
-const testing = "https://quvnezsmmuzcgswteott.supabase.co";
+import { testing, confirmed } from "./profiles";
 export function scanClient(
   key: string | undefined,
   uuid: () => string,
   send: typeof fetch = fetch,
-  vault?: { read: () => string | null; write: (value: string) => void },
+  vault?: {
+    owner?: string;
+    read: () => string | null;
+    write: (value: string) => void;
+  },
 ): Login | undefined {
   if (!key?.startsWith("sb_publishable_")) return undefined;
   const headers = { "Content-Type": "application/json", apikey: key };
@@ -58,6 +62,15 @@ export function scanClient(
       !data.access_token
     )
       throw Error("No session");
+    if (vault?.owner) {
+      try {
+        if (confirmed(data.user).id !== vault.owner)
+          throw Error("Account mismatch");
+      } catch {
+        if (refresh) signOut();
+        throw Error("Use the diary account");
+      }
+    }
     if (vault) {
       if (typeof data.refresh_token !== "string" || !data.refresh_token)
         throw Error("Missing refresh token");
@@ -120,12 +133,18 @@ export function scanClient(
               } as Record<number, string>
             )[reply.status] ?? "The scan service is unavailable."),
         );
-      return parseResult(mode, await reply.json());
+      const result = await reply.json();
+      if (id !== generation || signal.aborted) throw Error("Cancelled");
+      return parseResult(mode, result);
     };
   }
 
   const login: Login = async (email, password, signal) => {
+    if (access || refreshing) signOut();
+    const previous = ++generation;
+    limitedDay = undefined;
     await authenticate({ email: email.trim(), password }, signal);
+    if (previous !== generation) throw Error("Cancelled");
     return scanner();
   };
   login.resume = () => {

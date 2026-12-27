@@ -1,0 +1,118 @@
+export const testing = "https://quvnezsmmuzcgswteott.supabase.co";
+export interface Profile {
+  id: string;
+  label: string;
+  token: string;
+  instance: string;
+}
+interface Store {
+  read(): string | null;
+  write(value: string): void;
+}
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+
+export function locationFor(owner?: string) {
+  if (owner === undefined)
+    return { name: "daily-plate.db", slot: "daily-plate.database.v1" };
+  if (!uuid.test(owner)) throw Error("Invalid account");
+  return {
+    name: "plate-" + owner + ".db",
+    slot: "daily-plate.database.v1." + owner,
+  };
+}
+
+export function profiles(storage: Store) {
+  function current(): Profile | undefined {
+    const raw = storage.read();
+    if (!raw) return;
+    const value = JSON.parse(raw);
+    if (
+      typeof value?.id !== "string" ||
+      typeof value.label !== "string" ||
+      !value.label ||
+      typeof value.token !== "string" ||
+      typeof value.instance !== "string" ||
+      !value.instance
+    )
+      throw Error("Unreadable account");
+    locationFor(value.id);
+    return value;
+  }
+  function activate(profile: Profile) {
+    locationFor(profile.id);
+    storage.write(JSON.stringify(profile));
+  }
+  return {
+    current,
+    activate,
+    clear: () => storage.write(""),
+    vault({ id, instance }: Profile) {
+      function active() {
+        const now = current();
+        if (!now || now.instance !== instance || now.id !== id)
+          throw Error("Account changed");
+        return now;
+      }
+      return {
+        owner: id,
+        read: () => active().token,
+        write: (token: string) => activate({ ...active(), token }),
+      };
+    },
+  };
+}
+export function confirmed(user?: {
+  id?: unknown;
+  email?: unknown;
+  is_anonymous?: unknown;
+  email_confirmed_at?: unknown;
+}) {
+  if (
+    typeof user?.id !== "string" ||
+    !uuid.test(user.id) ||
+    user.is_anonymous !== false ||
+    !user.email_confirmed_at ||
+    typeof user.email !== "string" ||
+    !user.email.includes("@")
+  )
+    throw Error("Confirmed account required");
+  return {
+    id: user.id,
+    label:
+      user.email.slice(0, 1) +
+      "•••" +
+      user.email.slice(user.email.lastIndexOf("@")),
+  };
+}
+export async function authenticateProfile(
+  key: string,
+  email: string,
+  password: string,
+  allow: boolean,
+  signal: AbortSignal,
+  instance: () => string,
+  send: typeof fetch = fetch,
+): Promise<Profile> {
+  if (!key.startsWith("sb_publishable_")) throw Error("Unavailable");
+  const response = await send(testing + "/auth/v1/token?grant_type=password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key },
+    signal,
+    body: JSON.stringify({ email: email.trim(), password }),
+  });
+  if (!response.ok) throw Error("Authentication unavailable");
+  const data = await response.json();
+  if (
+    signal.aborted ||
+    typeof data.access_token !== "string" ||
+    !data.access_token ||
+    typeof data.refresh_token !== "string" ||
+    !data.refresh_token
+  )
+    throw Error("No session");
+  return {
+    ...confirmed(data.user),
+    instance: instance(),
+    token: allow ? data.refresh_token : "",
+  };
+}

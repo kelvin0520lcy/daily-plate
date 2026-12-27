@@ -143,3 +143,36 @@ test("unreadable photos, timeouts and upstream failures have distinct guidance",
     await assert.rejects(scan("plate", "AAAA", signal), message);
   }
 });
+test("late scan responses and previous scanners cannot cross a login change", async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  let started!: () => void;
+  const reading = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  const login = scanClient(
+    "sb_publishable_test",
+    () => crypto.randomUUID(),
+    async (url) => {
+      if (String(url).includes("/token"))
+        return Response.json({ access_token: "session" });
+      const reply = Response.json(example("plate"));
+      reply.json = async () => {
+        started();
+        await pending;
+        return example("plate");
+      };
+      return reply;
+    },
+  )!;
+  const s = new AbortController().signal;
+  const first = await login("a", "p", s);
+  const scan = first("plate", "AAAA", s);
+  await reading;
+  await login("b", "p", s);
+  finish();
+  await assert.rejects(scan);
+  await assert.rejects(first("plate", "AAAA", s));
+});

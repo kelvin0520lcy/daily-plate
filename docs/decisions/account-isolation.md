@@ -1,0 +1,11 @@
+# Phase 13 · S03 and Q03 · Diary ownership
+
+Daily Plate remains offline first. The original device diary is shared with anyone using the unlocked app. Keep it separate across upgrades, even when a scan session exists. Never infer its owner from the person who scanned a photo. A fresh password sign-in against the fixed testing project opens a separate local account diary. Use the UUID from the confirmed Supabase Auth response. Email may change and only a masked hint is retained. Ignore editable metadata. Another project must use its own storage namespace.
+
+Use one SQLCipher database and independently generated secure key per owner. This keeps all reads, photos, goals, receipts and backups within the selected connection. No mobile schema change or new permission, dependency, or service fee. Owner identifiers in filenames are visible to anyone with app filesystem access. Do not log paths or include them in telemetry.
+
+Keep the active profile in device-only secure storage. Require a fresh sign-in after local sign-out. While active, offline access depends on the phone lock. Server revocation blocks future online use but cannot erase local data. Sign out before sharing an unlocked phone. Reset deletes only the open diary and its key. User-held exports remain portable and may intentionally transfer records between profiles with explicit replacement. No cloud diary enrollment, uploads, recovery, or automatic reconciliation.
+
+The new PostgreSQL migration adds two functions and no tables. A public invoker calls a private helper with fixed search path and no caller-supplied ID. Verify the authenticated subject, session ownership, expiry and account status before scan reservation. Retain allowlisting and quotas. Apply the migration before updating the edge function. Test valid and revoked sessions in staging before promotion. On failure revert the edge function first and keep the additive migration. No service key enters the app.
+
+Before Phase 14, review retention, erasure and account recovery, device loss, processor regions and incident response. Decide cloud encryption and consent before sending any historical diary. Local sign-out does not perform server-wide revocation or account deletion.
