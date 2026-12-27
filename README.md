@@ -22,6 +22,8 @@ Use **Portion guide** beside a supported ingredient to choose cups or large eggs
 
 [Six measured development examples](docs/phase-11.md#measured-development-replay) exposed large errors on small bowls and mixed meals. Run `node --import tsx eval/weighed.mjs PATH_TO_PRIVATE_CASES` to compare food weights and nutrients locally. Use the [input guide](eval/README.md) and keep private cases out of Git.
 
+To verify serving changes on a disposable emulator with the offline test build, run `maestro --device DEVICE_ID test .maestro/portions.yaml`. The flow cancels after checking half a cup, half a plate and undo. See the [upgrade checklist](docs/phase-11.md#android-upgrade).
+
 ## Android 0.10.0 · Build 11
 
 The [Phase 10 guide](docs/phase-10.md) covers mixed plates, preparation matching and checking a package weight. A GPT estimate can cover foods outside the catalogue. Recognition offline is more limited. Review the ingredients before confirming. Backups remain local plaintext exports without photos.

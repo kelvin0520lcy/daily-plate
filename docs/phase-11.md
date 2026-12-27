@@ -56,3 +56,11 @@ The draft overestimated by an average of 24.11 g and 49.8 kcal. The rice bowl wa
 A separate desktop LiteRT replay of the six JPEGs with the bundled classifier and 192 px bilinear RGB inputs had zero top suggestions at the automatic 0.4 cutoff. All require manual selection offline. Do not infer general offline recognition coverage from these plates.
 
 Replaying the three earlier [CP Singapore printed panels](phase-7.md) matched the printed 275 g basis in all three and protein in three. Only two energy references were consistent and both matched. Mean absolute carbohydrate error was 20.83 g, dominated by one 60.4 g misread. The existing calorie warning catches this case. These archived results test handling of transcriptions, not new live label recognition. The four regional recipe comparisons still use published weights without paired photos. New weighed hawker meals and independent validation are outstanding.
+
+## Android upgrade
+
+Build 12 is an ARM64 pilot signed with the same certificate as build 11. Back up to trusted storage first. Existing JSON exports are unencrypted and omit photos. Install over the previous pilot. If Android refuses the signature, keep the old installation and check the signing key. Avoid uninstalling, clearing data or downgrading a populated diary. Recover from a regression with a higher build retaining the same signature.
+
+The Android upgrade fixture retained 240 kcal and 18 g protein from 0.10.0. A System UI stall covered the original seed fixture on the disposable emulator. Dismissing the system dialog and rerunning the synthetic seed recovered the test. The offline portion flow selects chicken rice, substitutes half a cup of rice, halves the plate and undoes both edits. Expected displayed masses are 275, 138 and 412 g. Cancel without saving. Use an isolated offline emulator, with no signed-in scan session.
+
+The local checks passed with 123 automated cases, SQLCipher wrong-key recovery and 11 overlapping Deno checks. Physical Android and native iOS behaviour, broader model accuracy and the 14-day pilot remain unverified. No production deployment.
