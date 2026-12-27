@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Phase 12 · Portable recovery
+
+The portable snapshot includes saved thumbnails, captions, meal history, order versions, goals and operation receipts. Restore verifies a separate in-memory database before confirmation and checks that the diary has not changed. The existing plaintext JSON format stays compatible and excludes photos.
+
 ## Android 0.11.0 · Build 12
 
 When GPT describes one clear cup measure for a compatible ingredient, the app can estimate its weight using a USDA reference. Tap **Use original photo estimate** to revert without another scan.
