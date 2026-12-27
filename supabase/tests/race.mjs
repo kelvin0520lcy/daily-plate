@@ -51,6 +51,15 @@ try {
       "utf8",
     ),
   );
+  await admin.query(
+    await readFile(
+      new URL(
+        "../migrations/20261227082729_encrypted_sync.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   const sessions = [randomUUID(), randomUUID()];
   await admin.query(
     "insert into auth.sessions(id,user_id) values ($1,$2),($3,$4)",
@@ -72,8 +81,39 @@ try {
   const both = () => Promise.all([identity(a), identity(b)]);
   await Promise.all([bind(a, one, sessions[0]), bind(b, two, sessions[1])]);
   assert.deepEqual(await both(), [one, two]);
+  const cloud = (client, action = "read", expected = -1, payload = null) =>
+    client
+      .query("select public.plate_sync($1,$2,$3) as result", [
+        action,
+        expected,
+        payload,
+      ])
+      .then((r) => r.rows[0].result);
+  const blob = Buffer.from("DPLATE02" + "a".repeat(64)).toString("base64");
+  await assert.rejects(a.query("select * from plate_private.diary_sync"), {
+    code: "42501",
+  });
+  await assert.rejects(cloud(a, "write", 0, "plaintext"), { code: "22023" });
+  assert.equal((await cloud(a, "write", 0, blob)).revision, 1);
+  assert.equal((await cloud(b)).revision, 0);
+  assert.equal((await cloud(a)).payload, blob);
+  assert.equal((await cloud(a, "read", 1)).payload, null);
+  await bind(b, one, sessions[0]);
+  const race = await Promise.all([
+    cloud(a, "write", 1, blob),
+    cloud(b, "write", 1, blob),
+  ]);
+  assert.equal(race.filter((r) => r.status === "stale").length, 1);
+  assert.equal((await cloud(a, "erase", 1)).status, "stale");
+  assert.equal((await cloud(a, "erase", 2)).epoch, 1);
+  assert.equal((await cloud(b, "write", 2, blob)).status, "stale");
+  assert.equal((await cloud(b)).payload, null);
+  assert.equal((await cloud(b, "write", 3, blob)).epoch, 1);
+  await bind(b, two, sessions[1]);
+  assert.equal((await cloud(b)).revision, 0);
   await admin.query("delete from auth.sessions where user_id=$1", [one]);
   assert.deepEqual(await both(), [null, two]);
+  await assert.rejects(cloud(a), { code: "42501" });
   await bind(a, one, sessions[1]);
   assert.deepEqual(await both(), [null, two]);
   await assert.rejects(a.query("select * from plate_private.scan_access"), {

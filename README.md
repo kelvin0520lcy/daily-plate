@@ -147,3 +147,7 @@ The scan gateway checks the signed-in user against a live matching Supabase sess
 Account diaries use a verified Supabase user ID for separate SQLCipher files and key slots. The device diary retains its original file and key. Account sign-in and photo analysis have separate consent. Account-scoped refresh tokens cannot be reused after switching profiles. See the [ownership decision](docs/decisions/account-isolation.md).
 
 See [Phase 13 verification and recovery](docs/phase-13.md) for two-account UI, file isolation and PostgreSQL tests. The scan-races CI job checks independent revocation using two concurrent connections. Its test cluster must be disposable.
+
+## Phase 14 · Encrypted cloud exchange
+
+The ordered encrypted_sync migration adds one private table with row-level security and an authenticated RPC. It stores the latest encrypted account snapshot, its revision and an erasure counter. No direct client table access. The PostgreSQL race fixture covers simultaneous writers, revoked access, isolation and stale devices after deletion. Deploy only after reviewing the [sync decision](docs/decisions/cloud-sync.md). No automatic promotion from GitHub.
