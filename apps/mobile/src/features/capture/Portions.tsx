@@ -1,3 +1,4 @@
+import { packGrams, reviewPlate } from "./review";
 import {
   readDecimal,
   display,
@@ -25,6 +26,7 @@ export type ApplyMeal = (
 ) => void;
 export function Portions({
   dish,
+  portion = "",
   details,
   foods,
   apply,
@@ -33,6 +35,7 @@ export function Portions({
   price,
 }: {
   dish: string;
+  portion?: string;
   details: string[];
   foods: Food[];
   apply: ApplyMeal;
@@ -64,6 +67,8 @@ export function Portions({
   const known = list.filter((f) => Object.keys(f.values).length);
   const t = totals(invalid ? [] : known.map(scale));
   const complete = !invalid && known.length === list.length;
+  const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
+  const warnings = cloud && !invalid ? reviewPlate(list, dish) : [];
   let validPrice = true;
   if (cost.trim())
     try {
@@ -125,6 +130,29 @@ export function Portions({
             Math.round(list.reduce((sum, f) => sum + f.amount, 0)) +
             " g in total"}
       </Text>
+      {warnings.map((text) => (
+        <Text
+          key={text}
+          accessibilityRole="alert"
+          style={[s.note, { color: color.red }]}
+        >
+          {text}
+        </Text>
+      ))}
+      {pack !== undefined && weight === null && list[0]?.amount !== pack && (
+        <>
+          <Text style={s.note}>
+            Check the wrapper first. Use this only if you ate the entire pack.
+          </Text>
+          <Action
+            kind="light"
+            title={"Use pack weight · " + pack + " g"}
+            onPress={() =>
+              set(rows.map((row) => ({ ...row, grams: String(pack) })))
+            }
+          />
+        </>
+      )}
       <View style={s.row}>
         {[
           [rows.length === 1 ? "½ serving" : "Half plate", 0.5],

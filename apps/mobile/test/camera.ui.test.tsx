@@ -495,3 +495,46 @@ test("label correction accepts decimal comma with half serving", async () => {
   await press("Use suggestions");
   expect(accept.mock.calls[0][0][0].amount).toBe(40.25);
 });
+
+test("mini snack retains its size, flags oversized estimates and lets me use a reported net weight", async () => {
+  const result = example("plate");
+  if (result.mode !== "plate") throw Error();
+  const scan = jest.fn(async () => ({
+    ...result,
+    dish: "Mini cocoa bar",
+    portion: "One wrapped bar, net wt 12 g",
+    items: [
+      {
+        ...result.items[0]!,
+        name: "Cocoa bar",
+        preparation: "wrapped",
+        grams: 55,
+        kcalPer100: 500,
+        proteinPer100: 5,
+      },
+    ],
+  }));
+  const login = Object.assign(async () => scan, { resume: () => scan });
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      login={login}
+      orders={[]}
+      manual={jest.fn()}
+      apply={apply}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText(/Check the mini/);
+  await press("Use pack weight · 12 g");
+  expect(screen.queryByText(/Check the mini/)).toBeNull();
+  expect(screen.getByText(/60 kcal \/ 0.6 g protein/)).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0][0]).toMatchObject({
+    amount: 12,
+    name: "Mini cocoa bar",
+  });
+  expect(scan).toHaveBeenCalledTimes(1);
+});

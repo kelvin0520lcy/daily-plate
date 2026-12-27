@@ -416,6 +416,7 @@ export function MealCamera({
                 )
               }
               cloud={cloud}
+              portion={portion}
             />
           ) : (
             <Text style={s.note}>

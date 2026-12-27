@@ -1,3 +1,4 @@
+import { packGrams, reviewPlate } from "../src/features/capture/review";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { example } from "@diary/contracts";
@@ -182,5 +183,89 @@ test("local portions respect image evidence and preserve ingredient proportions"
   assert.deepEqual(
     localPortion(dish, foods.slice(1), "one bite").foods,
     foods.slice(1),
+  );
+});
+
+test("avoid substitutions across preparations, ambiguous personal records and size variants", () => {
+  const plate = example("plate");
+  if (plate.mode !== "plate") throw Error();
+  const saved = {
+    name: "White rice",
+    basis: 100,
+    amount: 90,
+    values: { energy: 121 },
+  };
+  const resolve = (
+    name: string,
+    preparation: string,
+    personal = [saved],
+    dish = "Lunch",
+  ) =>
+    suggestions(
+      {
+        ...plate,
+        dish,
+        items: [{ ...plate.items[0]!, name, preparation, kcalPer100: 186 }],
+      },
+      personal,
+    )[0]!.food;
+  for (const prep of [
+    "fried with egg",
+    "steamed with coconut milk",
+    "uncooked",
+    "steamed in stock",
+    "cooked with ghee",
+  ])
+    assert.equal(resolve("White rice", prep).values.energy, 186);
+  assert.equal(
+    resolve("White rice", "steamed", [
+      saved,
+      { ...saved, values: { energy: 250 } },
+    ]).source?.id,
+    "168878",
+  );
+  assert.equal(resolve("brown rice", "boiled").source?.id, "169704");
+  assert.equal(resolve("brown rice", "fried").source, undefined);
+  assert.equal(
+    resolve("Chicken breast", "roasted with skin").source,
+    undefined,
+  );
+  assert.equal(resolve("Quinoa", "boiled").source?.id, "168917");
+  assert.equal(resolve("Quinoa", "boiled with butter").source, undefined);
+  assert.equal(
+    resolve("Bar", "wrapped", [{ ...saved, name: "Bar" }], "Mini Bar").values
+      .energy,
+    186,
+  );
+});
+
+test("pack weight needs a single unambiguous net mass and never converts volume", () => {
+  for (const text of [
+    "100 g per serving",
+    "net 30 ml",
+    "net 20 g x 2",
+    "net wt 15 g, net 24 g",
+    "net 1,000 g",
+    "net -4 g",
+    "net 4 g per serving",
+    "net 14 grams, two packs",
+  ])
+    assert.equal(packGrams(text), undefined, text);
+  assert.equal(packGrams("One bar · net weight 12.5 g"), 12.5);
+});
+test("mixed dishes flag duplicated oil and inconsistent macros without changing the ingredients", () => {
+  const oil = {
+    name: "Cooking oil",
+    amount: 10,
+    basis: 100,
+    values: { energy: 35, protein: 0, carbs: 0, fat: 100 },
+  };
+  const list = [oil, { ...oil, name: " cooking OIL " }];
+  assert.match(reviewPlate(list, "Pasta").join(" "), /counted twice/);
+  assert.match(reviewPlate(list, "Pasta").join(" "), /calories/);
+  assert.equal(oil.values.energy, 35);
+  assert.deepEqual(
+    reviewPlate([{ ...oil, values: { energy: 900, fat: 100 } }], "Pasta"),
+    [],
   );
 });

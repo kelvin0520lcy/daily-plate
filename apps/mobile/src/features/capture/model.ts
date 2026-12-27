@@ -4,7 +4,7 @@ export type Camera = ComponentType<{
   photo?: (image: string) => void;
 }>;
 import type { Mode, Result } from "@diary/contracts";
-import { ingredient } from "../catalogue/model";
+import { sourceFor, miniature } from "./source";
 import type { Food, Values } from "@diary/core";
 export type Login = ((
   email: string,
@@ -19,35 +19,6 @@ export type Scanner = (
   image: string,
   signal: AbortSignal,
 ) => Promise<Result>;
-// Search ranking is useful for human choices, but is not a food identity check.
-function plainFood(name: string, preparation: string) {
-  const key = name.trim().toLowerCase();
-  if (
-    /fried|breaded|battered|sauce|glaz|butter|oil|seasoned|coconut|skin.on|stuffed|syrup|gravy|stock|sweetened|marinat|dressing|raw meat/i.test(
-      preparation,
-    )
-  )
-    return;
-  const plain: Record<string, number> = {
-    "white rice": 168878,
-    "brown rice": 169704,
-    "chicken breast": 171477,
-    "chicken thigh": 172388,
-    cucumber: 168409,
-    "boiled egg": 173424,
-    "hard-boiled egg": 173424,
-    "rice noodles": 168914,
-    prawns: 175180,
-    shrimp: 175180,
-    peanuts: 173807,
-    "cooking oil": 172336,
-  };
-  if (!Object.hasOwn(plain, key)) return;
-  if (/chicken/.test(key) && !/roast|grill|bake/i.test(preparation)) return;
-  if (/rice|noodles/.test(key) && !/plain|cooked|steam|boil/i.test(preparation))
-    return;
-  return ingredient(plain[key]!);
-}
 export function suggestions(result: Result, personal: Food[]) {
   if (result.mode === "label") {
     const values: Values = {};
@@ -76,15 +47,17 @@ export function suggestions(result: Result, personal: Food[]) {
     ];
   }
   return result.items.map((item) => {
-    const saved = personal.find(
-      (food) =>
-        food.name.trim().toLowerCase() === item.name.trim().toLowerCase(),
-    );
-    const match = saved ?? plainFood(item.name, item.preparation);
+    const dish = result.items.length === 1 ? (result.dish?.trim() ?? "") : "";
+    const match = sourceFor(item, personal, dish);
+    const name =
+      miniature.test(dish) &&
+      dish.toLowerCase().includes(item.name.toLowerCase())
+        ? dish
+        : item.name;
     const food: Food = match
-      ? { ...match, amount: item.grams }
+      ? { ...match.food, amount: item.grams }
       : {
-          name: item.name,
+          name,
           basis: 100,
           amount: item.grams,
           values: {
@@ -110,7 +83,7 @@ export function suggestions(result: Result, personal: Food[]) {
         };
     return {
       food,
-      origin: saved ? "Saved recipe" : match ? "USDA" : "GPT estimate",
+      origin: match?.origin ?? "GPT estimate",
       note:
         item.name +
         " · " +
