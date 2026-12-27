@@ -21,3 +21,7 @@ The [April 2018 USDA SR Legacy archive](https://fdc.nal.usda.gov/fdc-datasets/Fo
 | 173423 | Fried egg, large | 46 |
 
 These are preparation-specific references. Packing, water content and the size of a real bowl vary. A bowl is never treated as a measuring cup.
+
+## Estimate selection
+
+The camera calls photoPortion with the parsed result and the local ingredient list. The model's cup estimate is itself uncertain. Use a matching household weight only for one unambiguous supported ingredient. Skip low confidence matches, ranges, multiple cups of different foods, packaging cues and changes outside 65–150% of the original item mass. These are conservative heuristics. Suppress the regional adjustment whenever a cup cue is present to avoid applying two corrections. The original draft remains available without a second network request.

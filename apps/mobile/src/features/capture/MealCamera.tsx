@@ -1,3 +1,4 @@
+import { photoPortion } from "./photoPortion";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
 import { useEffect, useState, useRef } from "react";
@@ -8,7 +9,6 @@ import { estimate, menu } from "./estimate";
 import { SignIn } from "./SignIn";
 import {
   regionalHint,
-  suggestions,
   timedScan,
   type Camera,
   type Login,
@@ -133,61 +133,49 @@ export function MealCamera({
       try {
         const result = await timedScan(scanner, "plate", image, op, 18000);
         if (active.current !== op || op.signal.aborted) return;
-        const rows = suggestions(
+        if (result.mode !== "plate") throw Error("Expected meal");
+        const adjusted = photoPortion(
           result,
           orders.flatMap((o) => o.foods).filter((f) => !f.batch),
         );
-        const raw = rows.map((r) => r.food);
-        const adjusted =
-          result.mode === "plate"
-            ? localPortion(
-                result.dish ?? "",
-                raw,
-                [
-                  result.portion,
-                  ...result.items.flatMap((i) => [i.name, i.preparation]),
-                ].join(" "),
-              )
-            : { foods: raw, note: undefined };
+        const { rows, raw } = adjusted;
         replace(adjusted.foods);
         if (adjusted.note) remember(raw);
         remote(true);
-        if (result.mode === "plate") {
-          name(
-            result.dish?.trim() ||
-              result.items
-                .map((i) => i.name)
-                .slice(0, 3)
-                .join(" · "),
-          );
-          const hint = regionalHint(
-            result.dish ?? "",
-            result.items.map((item) => item.name),
-          );
-          setPortion(
-            [
-              hint ? "Possible local dish · " + hint : undefined,
-              result.portion,
-              adjusted.note,
+        name(
+          result.dish?.trim() ||
+            result.items
+              .map((i) => i.name)
+              .slice(0, 3)
+              .join(" · "),
+        );
+        const hint = regionalHint(
+          result.dish ?? "",
+          result.items.map((item) => item.name),
+        );
+        setPortion(
+          [
+            hint ? "Possible local dish · " + hint : undefined,
+            result.portion,
+            adjusted.note,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        );
+        setUncertain(result.items.map((i) => i.confidence === "low"));
+        setDetails(
+          rows.map((r, i) => {
+            const item = result.items[i]!;
+            return [
+              item.preparation,
+              item.confidence + " confidence",
+              "origin" in r ? r.origin : "",
+              item.alternative ? "Possibly " + item.alternative : "",
             ]
               .filter(Boolean)
-              .join("\n"),
-          );
-          setUncertain(result.items.map((i) => i.confidence === "low"));
-          setDetails(
-            rows.map((r, i) => {
-              const item = result.items[i]!;
-              return [
-                item.preparation,
-                item.confidence + " confidence",
-                "origin" in r ? r.origin : "",
-                item.alternative ? "Possibly " + item.alternative : "",
-              ]
-                .filter(Boolean)
-                .join(" · ");
-            }),
-          );
-        }
+              .join(" · ");
+          }),
+        );
         return;
       } catch (error) {
         if (active.current !== op) return;

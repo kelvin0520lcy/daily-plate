@@ -1,3 +1,4 @@
+import { photoPortion } from "../src/features/capture/photoPortion";
 import { packGrams, reviewPlate } from "../src/features/capture/review";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -287,4 +288,95 @@ test("whole dish with separate components needs review before applying a typical
     ).join(" "),
     /egg count/,
   );
+});
+
+test("one named rice measure adjusts just the rice and remains reversible", () => {
+  const base = example("plate");
+  if (base.mode !== "plate") throw Error();
+  const rice = {
+    ...base.items[0]!,
+    preparation: "cooked, plain",
+    confidence: "high" as const,
+    grams: 195,
+    kcalPer100: 135,
+  };
+  const plate = {
+    ...base,
+    dish: "Chicken rice",
+    items: [rice, base.items[1]!],
+  };
+  const check = (portion: string) => photoPortion({ ...plate, portion }, []);
+  const { foods, raw, note } = check(
+    "About 1 cup cooked rice and roast chicken",
+  );
+  assert.deepEqual(
+    foods.map((x) => x.amount),
+    [158, 100],
+  );
+  assert.equal(raw[0]?.amount, 195);
+  assert.match(note ?? "", /158 g/);
+  for (const text of [
+    "½ cup of sauce",
+    "1 cup",
+    "1–2 cups rice",
+    "1 to 2 cups rice",
+    "1 1/2 cups rice",
+    "1/2 cup rice or 1 cup rice",
+    "1 cup rice noodles",
+    "net 200g, 1 cup rice",
+    "1 cup rice and beans",
+    "1 cup fried rice",
+  ])
+    assert.equal(check(text).foods[0]?.amount, 195, text);
+  const result = photoPortion(
+    {
+      ...plate,
+      portion: "1 cup rice",
+      items: [{ ...rice, confidence: "low" }],
+    },
+    [],
+  );
+  assert.equal(result.foods[0]?.amount, 195);
+});
+test("cup cues skip unsupported preparation, batches, and implausible adjustments", () => {
+  const b = example("plate");
+  if (b.mode !== "plate") throw Error();
+  const resolve = (
+    name: string,
+    preparation: string,
+    grams: number,
+    portion: string,
+  ) =>
+    photoPortion(
+      {
+        ...b,
+        portion,
+        items: [
+          {
+            ...b.items[0]!,
+            name,
+            preparation,
+            grams,
+            confidence: "high",
+            kcalPer100: 100,
+          },
+        ],
+      },
+      [],
+    ).foods[0]!.amount;
+  assert.equal(
+    resolve("Scrambled eggs", "scrambled", 90, "roughly 1/2 cup or 90 g total"),
+    110,
+  );
+  assert.equal(
+    resolve("White rice", "cooked plain", 65, "1/3 cup cooked rice"),
+    52.67,
+  );
+  assert.equal(resolve("White rice", "fried", 155, "1 cup rice"), 155);
+  assert.equal(resolve("White rice", "steamed", 20, "1 cup rice"), 20);
+  assert.equal(
+    resolve("White rice", "steamed", 135, "1 cup rice noodles"),
+    135,
+  );
+  assert.equal(resolve("White rice", "steamed", 135, "1 cup of curry"), 135);
 });

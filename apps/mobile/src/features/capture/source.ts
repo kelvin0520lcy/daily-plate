@@ -5,7 +5,8 @@ import { ingredient } from "../catalogue/model";
 type Item = Extract<Result, { mode: "plate" }>["items"][number];
 // A positive preparation match avoids interpreting "uncooked" as "cooked"
 // or silently replacing rice cooked in stock with a plain reference.
-const cooked = /^(?:plain |plain, )?(?:cooked|boiled|steamed|plain)$/;
+const cooked =
+  /^(?:plain |plain, )?(?:cooked|boiled|steamed|plain)(?:,? plain)?$/;
 const roasted = /^(?:skinless )?(?:roasted|grilled|baked)(?:,? skinless)?$/;
 const plain: Record<string, [number, RegExp]> = {
   "white rice": [168878, cooked],
