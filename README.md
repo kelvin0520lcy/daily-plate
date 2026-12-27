@@ -19,7 +19,7 @@ See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and 
 3. Choose **Restore encrypted backup** and select the .plate file. Enter the passphrase, check dates and counts. **Keep current diary** cancels. **Replace diary** replaces all existing meals, saved versions, photos and goals. Export first if you need to keep changes.
 4. The limit is 16 MB including up to 5 MB of records. Stored images are the small meal thumbnails already kept by Daily Plate. Original full-resolution photos, session credentials and database keys are excluded. Older JSON backups remain readable and replacing from JSON removes current photos.
 
-Install over build 12 without uninstalling. Keep the old installation if Android rejects an upgrade. Use the same signing key with a higher build number for fixes.
+See the [Android recovery test](docs/phase-12.md). Install over build 12 without uninstalling. Keep the old installation if Android rejects an upgrade. Use the same signing key with a higher build number for fixes.
 
 Rebuild the native app after adding the local PlateBackup module. Run `sh tools/test-portable.sh` with JDK 17 to test authenticated backups. On macOS this also checks interoperability with Swift. See the [format and recovery decision](docs/decisions/encrypted-backups.md).
 
