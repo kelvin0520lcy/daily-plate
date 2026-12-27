@@ -13,7 +13,7 @@ test("account sign-in defaults to local photos and clears failed credentials", a
     "a@example.invalid",
   );
   await fireEvent.changeText(screen.getByLabelText("Password"), "synthetic");
-  await press("Open account diary");
+  await press("Sign in");
   expect(enter).toHaveBeenCalledWith(
     "a@example.invalid",
     "synthetic",
@@ -24,7 +24,7 @@ test("account sign-in defaults to local photos and clears failed credentials", a
   expect(screen.queryByText(/private reason/)).toBeNull();
   await press("Automatic GPT analysis · Off");
   await fireEvent.changeText(screen.getByLabelText("Password"), "synthetic");
-  await press("Open account diary");
+  await press("Sign in");
   expect(enter).toHaveBeenLastCalledWith(
     "a@example.invalid",
     "synthetic",
@@ -45,7 +45,7 @@ test("backgrounding cancels an unfinished account switch", async () => {
     "a@example.invalid",
   );
   await fireEvent.changeText(screen.getByLabelText("Password"), "synthetic");
-  await press("Open account diary");
+  await press("Sign in");
   expect(enter.mock.calls[0][3].aborted).toBe(true);
   spy.mockClear();
 });
@@ -63,4 +63,28 @@ test("sign-out is local and failures are visible", async () => {
   await press("Sign out on this device");
   expect(leave).toHaveBeenCalled();
   expect(screen.getByRole("alert")).toBeTruthy();
+});
+test("sign up requires a username, confirms by email and never silently opens a diary", async () => {
+  const register = jest.fn().mockResolvedValue(undefined),
+    enter = jest.fn();
+  await render(
+    <Account
+      account={{ register, enter, leave: jest.fn() }}
+      lock={jest.fn()}
+    />,
+  );
+  await press("Sign up");
+  await fireEvent.changeText(
+    screen.getByLabelText("Email"),
+    "a@example.invalid",
+  );
+  await fireEvent.changeText(screen.getByLabelText("Password"), "synthetic123");
+  await press("Create account");
+  expect(register).not.toHaveBeenCalled();
+  await fireEvent.changeText(screen.getByLabelText("Username"), "Kai_21");
+  await press("Create account");
+  expect(register).toHaveBeenCalledTimes(1);
+  expect(enter).not.toHaveBeenCalled();
+  expect(screen.getByText(/Check your email/)).toBeTruthy();
+  expect(screen.getByLabelText("Password").props.value).toBe("");
 });

@@ -109,3 +109,43 @@ test("a different account cannot enable scans or upload inside an account diary"
   assert.equal(n, 2);
   assert.equal(p.current()?.id, a);
 });
+test("registration sends only the username and credentials, metadata never selects the database", async () => {
+  const { registerProfile } = await import("../src/platform/profiles");
+  const send: typeof fetch = async (url, init) => {
+    assert.match(String(url), /auth\/v1\/signup$/);
+    assert.deepEqual(JSON.parse(String(init?.body)), {
+      email: "food@example.invalid",
+      password: "synthetic123",
+      data: { username: "Kai_21" },
+    });
+    return Response.json({});
+  };
+  const signup = (name: string) =>
+    registerProfile(
+      "sb_publishable_test",
+      " food@example.invalid ",
+      "synthetic123",
+      name,
+      new AbortController().signal,
+      send,
+    );
+  await signup(" Kai_21 ");
+  for (const name of [" ", "..", "name\nadmin", "a".repeat(31)])
+    await assert.rejects(signup(name));
+  const p = await authenticateProfile(
+    "sb_publishable_test",
+    "food",
+    "synthetic",
+    false,
+    new AbortController().signal,
+    () => "s",
+    async () =>
+      Response.json({
+        access_token: "a",
+        refresh_token: "b",
+        user: { ...user, user_metadata: { id: b, username: "Kai_21" } },
+      }),
+  );
+  assert.equal(p.id, a);
+  assert.match(p.label, /Kai_21/);
+});

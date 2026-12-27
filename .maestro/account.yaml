@@ -4,15 +4,24 @@ name: Device diary remains available without account consent
 - launchApp
 - tapOn: "Settings"
 - assertVisible: "Shared device diary"
-- tapOn: "Account & privacy"
+- tapOn: "Sign in"
 - assertVisible: "Automatic GPT analysis · Off"
 - assertVisible:
-    text: "Open account diary"
+    text: "Sign in"
     enabled: false
 - tapOn: "Automatic GPT analysis · Off"
 - assertVisible: "Automatic GPT analysis · On"
 - tapOn: "Cancel"
 - tapOn: "Settings"
-- tapOn: "Account & privacy"
+- tapOn: "Sign in"
 - assertVisible: "Automatic GPT analysis · Off"
+- tapOn: "Cancel"
+- tapOn: "Settings"
+- tapOn: "Sign in"
+- tapOn: "Sign up"
+- assertVisible: "Username"
+- assertVisible:
+    text: "Create account"
+    enabled: false
+- tapOn: "Back to sign in"
 - tapOn: "Cancel"

@@ -139,3 +139,7 @@ The scan gateway checks the signed-in user against a live matching Supabase sess
 Account diaries use a verified Supabase user ID for separate SQLCipher files and key slots. The device diary retains its original file and key. Account sign-in and photo analysis have separate consent. Account-scoped refresh tokens cannot be reused after switching profiles. See the [ownership decision](docs/decisions/account-isolation.md).
 
 See [Phase 13 verification and recovery](docs/phase-13.md) for two-account UI, file isolation and PostgreSQL tests. The scan-races CI job checks independent revocation using two concurrent connections. Its test cluster must be disposable.
+
+## Sign in and registration
+
+Use **Settings → Sign in** to open an account diary. Choose **Sign up** with a username, email and password, confirm your email, then sign in. The username is a display name and may be shared by other users. The verified account ID selects the diary. Creating an account does not grant paid scan access. **Turn off GPT analysis** stops automatic scans without closing the diary.

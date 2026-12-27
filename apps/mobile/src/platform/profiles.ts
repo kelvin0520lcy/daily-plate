@@ -1,3 +1,4 @@
+import { validName } from "../features/account/model";
 export const testing = "https://quvnezsmmuzcgswteott.supabase.co";
 export interface Profile {
   id: string;
@@ -66,6 +67,7 @@ export function confirmed(user?: {
   email?: unknown;
   is_anonymous?: unknown;
   email_confirmed_at?: unknown;
+  user_metadata?: { username?: unknown };
 }) {
   if (
     typeof user?.id !== "string" ||
@@ -76,9 +78,11 @@ export function confirmed(user?: {
     !user.email.includes("@")
   )
     throw Error("Confirmed account required");
+  const name = user.user_metadata?.username;
   return {
     id: user.id,
     label:
+      (typeof name === "string" && validName(name) ? name.trim() + " · " : "") +
       user.email.slice(0, 1) +
       "•••" +
       user.email.slice(user.email.lastIndexOf("@")),
@@ -115,4 +119,33 @@ export async function authenticateProfile(
     instance: instance(),
     token: allow ? data.refresh_token : "",
   };
+}
+
+export async function registerProfile(
+  key: string,
+  email: string,
+  password: string,
+  name: string,
+  signal: AbortSignal,
+  send: typeof fetch = fetch,
+) {
+  if (
+    !key.startsWith("sb_publishable_") ||
+    !validName(name) ||
+    password.length < 8 ||
+    !email.trim() ||
+    signal.aborted
+  )
+    throw Error("Invalid details");
+  const response = await send(testing + "/auth/v1/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: key },
+    signal,
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+      data: { username: name.trim() },
+    }),
+  });
+  if (signal.aborted || !response.ok) throw Error("Registration unavailable");
 }

@@ -14,7 +14,11 @@ import { openDiary, accounts } from "../platform/native";
 import { DiaryScreen } from "../features/diary";
 import { Action, styles } from "../ui/controls";
 
-import { authenticateProfile, type Profile } from "../platform/profiles";
+import {
+  registerProfile,
+  authenticateProfile,
+  type Profile,
+} from "../platform/profiles";
 const key = process.env.EXPO_PUBLIC_PLATE_TEST_KEY;
 async function session(profile?: Profile, entering = false) {
   const book = await openDiary(profile, entering);
@@ -79,6 +83,8 @@ export function Startup() {
           diary.label || diary.login
             ? {
                 label: diary.label,
+                register: (email, password, name, signal) =>
+                  registerProfile(key ?? "", email, password, name, signal),
                 async enter(email, password, allow, signal) {
                   if (!key || diary.label) throw Error("Unavailable");
                   const profile = await authenticateProfile(

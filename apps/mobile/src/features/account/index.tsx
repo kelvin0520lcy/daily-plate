@@ -1,9 +1,16 @@
+import { validName } from "./model";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Text, TextInput } from "react-native";
 import { Action, styles as s } from "../../ui/controls";
 
 export interface Accounts {
   label?: string;
+  register?: (
+    email: string,
+    password: string,
+    name: string,
+    signal: AbortSignal,
+  ) => Promise<void>;
   enter: (
     email: string,
     password: string,
@@ -19,6 +26,9 @@ export function Account({
   account: Accounts;
   lock: (busy: boolean) => void;
 }) {
+  const [signup, mode] = useState(false),
+    [name, rename] = useState(""),
+    [notice, message] = useState("");
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
   const [allow, toggle] = useState(false),
@@ -43,14 +53,27 @@ export function Account({
     active.current = request;
     const timer = setTimeout(() => request.abort(), 15000);
     report("");
+    message("");
     working(true);
     lock(true);
     setPassword("");
     try {
-      await account.enter(email, password, allow, request.signal);
+      if (signup && account.register) {
+        await account.register(email, password, name, request.signal);
+        if (!request.signal.aborted) {
+          mode(false);
+          rename("");
+          toggle(false);
+          message(
+            "Check your email for a confirmation link, then return here to sign in. If you already have an account, sign in directly.",
+          );
+        }
+      } else await account.enter(email, password, allow, request.signal);
     } catch {
       report(
-        "Couldn’t open the diary. Check your confirmed account, connection and device storage. Your current diary is unchanged.",
+        signup
+          ? "Couldn’t register. Check the email and password or try again later."
+          : "Couldn’t open the diary. Check your confirmed account, connection and device storage. Your current diary is unchanged.",
       );
     } finally {
       clearTimeout(timer);
@@ -62,7 +85,11 @@ export function Account({
   return (
     <>
       <Text style={s.title}>
-        {account.label ? "Account diary" : "Open a private diary"}
+        {account.label
+          ? "Account diary"
+          : signup
+            ? "Create an account"
+            : "Sign in"}
       </Text>
       {account.label ? (
         <>
@@ -87,11 +114,35 @@ export function Account({
         </>
       ) : (
         <>
-          <Text style={s.text}>
-            Use your confirmed pilot login. Each account has a separate diary on
-            this phone. Your shared device diary stays here. Opening this diary
-            signs out of any existing scan session.
-          </Text>
+          {!!notice && (
+            <Text accessibilityLiveRegion="polite" style={s.text}>
+              {notice}
+            </Text>
+          )}
+          {signup ? (
+            <>
+              <Text style={s.note}>
+                Choose a display name using 2–30 letters, numbers, underscores
+                or hyphens. Use at least 8 characters for your password. Your
+                email and username are stored with Supabase Auth.
+              </Text>
+              <TextInput
+                accessibilityLabel="Username"
+                placeholder="Username"
+                style={s.field}
+                value={name}
+                onChangeText={rename}
+                editable={!busy}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </>
+          ) : (
+            <Text style={s.note}>
+              Open your diary on this phone. Meals logged while signed out stay
+              in the device diary until you choose to copy them.
+            </Text>
+          )}
           <TextInput
             accessibilityLabel="Email"
             placeholder="Email"
@@ -114,22 +165,47 @@ export function Account({
             autoCapitalize="none"
             autoCorrect={false}
           />
+          {!signup && (
+            <>
+              <Action
+                kind="light"
+                disabled={busy}
+                title={"Automatic GPT analysis · " + (allow ? "On" : "Off")}
+                onPress={() => toggle(!allow)}
+              />
+              <Text style={s.note}>
+                When enabled, new meal photos go to OpenAI via Supabase. Pilot
+                access is required. Signing in replaces the previous scan
+                session.
+              </Text>
+            </>
+          )}
           <Action
-            kind="light"
-            disabled={busy}
-            title={"Automatic GPT analysis · " + (allow ? "On" : "Off")}
-            onPress={() => toggle(!allow)}
-          />
-          <Text style={s.note}>
-            When enabled, new meal photos go to OpenAI via Supabase for
-            analysis. Existing meals and photos stay local. You stay signed in
-            offline until you sign out.
-          </Text>
-          <Action
-            disabled={busy || !email.trim() || !password}
-            title={busy ? "Opening…" : "Open account diary"}
+            disabled={
+              busy ||
+              !email.trim() ||
+              !password ||
+              (signup && (!validName(name) || password.length < 8))
+            }
+            title={
+              busy ? "Please wait…" : signup ? "Create account" : "Sign in"
+            }
             onPress={enter}
           />
+          {account.register && (
+            <Action
+              kind="light"
+              disabled={busy}
+              title={signup ? "Back to sign in" : "Sign up"}
+              onPress={() => {
+                mode(!signup);
+                setPassword("");
+                report("");
+                message("");
+                toggle(false);
+              }}
+            />
+          )}
         </>
       )}
       {!!error && (

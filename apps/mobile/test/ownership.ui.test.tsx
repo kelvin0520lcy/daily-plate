@@ -72,10 +72,10 @@ const type = async (name: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(name), value);
 async function signIn(email: string) {
   await press("Settings");
-  await press("Account & privacy");
+  await press("Sign in");
   await type("Email", email);
   await type("Password", "synthetic");
-  await press("Open account diary");
+  await press("Sign in");
   await screen.findByText(/Private diary/);
 }
 async function leave() {

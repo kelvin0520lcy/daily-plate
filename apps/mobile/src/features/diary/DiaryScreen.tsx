@@ -371,7 +371,7 @@ export function DiaryScreen({
                     : "Automatic GPT analysis is off."}
                 </Text>
                 <Action
-                  title="Account & privacy"
+                  title={account.label ? "Account & privacy" : "Sign in"}
                   kind="light"
                   onPress={() => navigate({ kind: "account" })}
                 />
@@ -380,11 +380,7 @@ export function DiaryScreen({
             {login?.resume?.() && (
               <Action
                 kind="light"
-                title={
-                  account?.label
-                    ? "Turn off GPT analysis"
-                    : "Sign out on this device"
-                }
+                title="Turn off GPT analysis"
                 onPress={() => {
                   try {
                     login.signOut?.();
