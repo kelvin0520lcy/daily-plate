@@ -1,7 +1,7 @@
 import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
 import { personalAmounts } from "./personalAmounts";
-import { PortionGuide } from "./PortionGuide";
+import { IngredientRow } from "./IngredientRow";
 import { packGrams, reviewPlate } from "./review";
 import {
   readDecimal,
@@ -16,7 +16,7 @@ import {
   type Order,
 } from "@diary/core";
 import { studyFood } from "./study";
-import { distribute, fraction } from "./measurement";
+import { distribute } from "./measurement";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { shortName } from "../catalogue/model";
@@ -60,6 +60,9 @@ export function Portions({
       grams: String(f.amount),
     }));
   const [rows, set] = useState(initial);
+  const [editing, edit] = useState<number | null>(
+    foods.length === 1 ? 0 : null,
+  );
   const list = rows.map((r) => ({
     ...r.food,
     amount: readDecimal(r.grams),
@@ -114,7 +117,8 @@ export function Portions({
           gap: 5,
           backgroundColor: color.green,
           padding: 15,
-          borderRadius: 6,
+          borderRadius: 19,
+          borderBottomLeftRadius: 4,
         }}
       >
         <Text style={[s.heading, { color: color.paper }]}>
@@ -278,6 +282,7 @@ export function Portions({
               study={study}
               target={target}
               apply={(amount) => {
+                edit(0);
                 set([
                   {
                     uncertain: undefined,
@@ -298,67 +303,57 @@ export function Portions({
           )}
         </>
       )}
-      {rows.map(({ food, grams, detail }, i) => {
-        const scaled =
-          !invalid && Object.keys(food.values).length
-            ? scale(list[i]!).scaled
-            : undefined;
-        const label = shortName(food);
-        const change = (v: string) =>
-          set(
-            rows.map((r, j) =>
-              j === i
-                ? {
-                    ...r,
-                    grams: v,
-                    food:
-                      readDecimal(v) > 0 && readDecimal(v) <= 10000
-                        ? { ...r.food, amount: readDecimal(v) }
-                        : r.food,
-                  }
-                : r,
-            ),
-          );
-        return (
-          <View key={i} style={s.rule}>
-            <Text style={s.number}>{label}</Text>
-            {scaled && (
-              <Text style={s.label}>
-                {display(scaled.energy ?? null)} kcal ·{" "}
-                {display(scaled.protein ?? null)} g protein
-              </Text>
-            )}
-            {!!detail && <Text style={s.note}>{detail}</Text>}
-            <PortionGuide food={food} label={label} choose={change} />
-            <View style={s.row}>
-              <Field
-                numeric
-                title="Grams"
-                label={label + " grams"}
-                value={grams}
+      <View style={{ gap: 8 }}>
+        <View style={[s.row, { justifyContent: "space-between" }]}>
+          <Text style={s.kicker}>Ingredients · {rows.length}</Text>
+          <Text style={s.note}>Tap to adjust</Text>
+        </View>
+        <View
+          style={{
+            borderRadius: 16,
+            overflow: "hidden",
+            borderColor: color.line,
+            borderWidth: 1,
+          }}
+        >
+          {rows.map(({ food, grams, detail }, i) => {
+            const change = (v: string) =>
+              set(
+                rows.map((r, j) =>
+                  j === i
+                    ? {
+                        ...r,
+                        grams: v,
+                        food:
+                          readDecimal(v) > 0 && readDecimal(v) <= 10000
+                            ? { ...r.food, amount: readDecimal(v) }
+                            : r.food,
+                      }
+                    : r,
+                ),
+              );
+            return (
+              <IngredientRow
+                key={i + "-" + food.name}
+                food={food}
+                grams={grams}
+                detail={detail}
+                open={editing === i}
+                toggle={() => edit(editing === i ? null : i)}
                 change={change}
-              />
-              <Action
-                kind="light"
-                title="Half"
-                label={"Half " + label}
-                disabled={invalid || !fraction([list[i]!.amount], 0.5)}
-                onPress={() =>
-                  change(String(fraction([list[i]!.amount], 0.5)![0]))
+                remove={
+                  rows.length > 1
+                    ? () => {
+                        set(rows.filter((_, j) => j !== i));
+                        edit(null);
+                      }
+                    : undefined
                 }
               />
-              {rows.length > 1 && (
-                <Action
-                  title="Remove"
-                  label={"Remove " + label}
-                  kind="light"
-                  onPress={() => set(rows.filter((_, j) => j !== i))}
-                />
-              )}
-            </View>
-          </View>
-        );
-      })}
+            );
+          })}
+        </View>
+      </View>
       <View style={s.row}>
         <Field
           title="Price (S$) · optional"
@@ -372,6 +367,7 @@ export function Portions({
           title="Undo portions"
           onPress={() => {
             set(initial());
+            edit(foods.length === 1 ? 0 : null);
             showComparison(false);
             weigh(null);
           }}

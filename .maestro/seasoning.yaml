@@ -1,0 +1,52 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Check oil and soy separately
+---
+- launchApp:
+    permissions:
+      camera: allow
+- tapOn: "Photograph meal"
+- assertVisible: "Choose meal photo"
+- extendedWaitUntil:
+    visible:
+      text: "Take photo"
+      enabled: true
+    timeout: 20000
+- tapOn:
+    text: "Take photo"
+    enabled: true
+- extendedWaitUntil:
+    visible: "Retake"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Change dish"
+- tapOn: "Change dish"
+- inputText: "hainanese"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "hainanese chicken rice"
+- tapOn: "hainanese chicken rice"
+- scrollUntilVisible:
+    element: "Adjust Cooking oil"
+- tapOn: "Adjust Cooking oil"
+- scrollUntilVisible:
+    element: "1 tsp"
+- tapOn: "1 tsp"
+- assertVisible: "4.5"
+- scrollUntilVisible:
+    element: "Adjust Soy sauce"
+- tapOn: "Adjust Soy sauce"
+- scrollUntilVisible:
+    element: "½ tsp"
+- tapOn: "½ tsp"
+- assertVisible: ".*168 mg sodium.*"
+- takeScreenshot: soy-review
+- scrollUntilVisible:
+    element: "Undo portions"
+- tapOn: "Undo portions"
+- scrollUntilVisible:
+    element: "About 412 g in total"
+    direction: UP
+- scrollUntilVisible:
+    element: "Cancel"
+    direction: UP
+- tapOn: "Cancel"

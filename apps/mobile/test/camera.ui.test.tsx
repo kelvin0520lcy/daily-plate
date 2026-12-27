@@ -93,6 +93,7 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await screen.findByText("Hainanese chicken rice");
   expect(classify).toHaveBeenCalledWith("AAAA");
   expect(screen.getByText("About 412 g in total")).toBeTruthy();
+  await press("Adjust White rice");
   await press("Half White rice");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("107.79");
   await type("Meal price", "5.50");
@@ -327,11 +328,13 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   await type("Net weight (g)", "-2");
   expect(screen.getByRole("button", { name: "Apply weight" })).toBeDisabled();
   await type("Net weight (g)", "516");
+  await press("Adjust White rice");
   await press("Apply weight");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("270");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("135");
   await press("Undo portions");
+  await press("Adjust White rice");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("215.58");
   expect(apply).not.toHaveBeenCalled();
 });
@@ -480,6 +483,7 @@ test("portion editing rejects scientific notation and accepts comma decimals", a
     />,
   );
   await press("Test shot");
+  await press("Adjust White rice");
   await type("White rice grams", "1e3");
   expect(screen.getByRole("button", { name: "Confirm meal" })).toBeDisabled();
   await type("White rice grams", "123,5");
@@ -581,6 +585,7 @@ test("mixed dishes identify the uncertain ingredient and let me remove a duplica
   await press("Test shot");
   await screen.findByText(/Check the whole dish/);
   expect(screen.getByText(/Check Egg before saving/)).toBeTruthy();
+  await press("Adjust Egg");
   await press("Remove Egg");
   expect(screen.queryByText(/Check the whole dish/)).toBeNull();
   expect(screen.queryByText(/Check Egg before saving/)).toBeNull();
@@ -604,15 +609,19 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
+  await press("Adjust White rice");
   await press("Portion guide for White rice");
   await press("½ cup");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("79");
+  await press("Adjust Chicken breast");
   expect(screen.getByLabelText("Chicken breast grams").props.value).toBe(
     "131.75",
   );
+  await press("Adjust White rice");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("39.5");
   await press("Undo portions");
+  await press("Adjust White rice");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("215.58");
   expect(apply).not.toHaveBeenCalled();
 });
@@ -726,4 +735,35 @@ test("compare a local dish at the current fraction without typing a weight", asy
   await press("Undo portions");
   expect(screen.getByText("About 412 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
+});
+
+test("seasoning adjustments update the selected row only and never log automatically", async () => {
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      vision={{
+        classify: async () => [{ name: "Hainanese chicken rice", score: 0.87 }],
+      }}
+      orders={[]}
+      apply={apply}
+      manual={jest.fn()}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText("Hainanese chicken rice");
+  expect(screen.queryByLabelText("Cooking oil grams")).toBeNull();
+  await press("Adjust Cooking oil");
+  await press("1 tsp");
+  expect(screen.getByLabelText("Cooking oil grams").props.value).toBe("4.5");
+  await press("Adjust Soy sauce");
+  expect(screen.queryByLabelText("Cooking oil grams")).toBeNull();
+  await press("½ tsp");
+  expect(screen.getByLabelText("Soy sauce grams").props.value).toBe("3");
+  expect(screen.getByText(/168 mg sodium/)).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(
+    apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
+  ).toEqual([215.58, 131.75, 41.91, 4.5, 3]);
 });
