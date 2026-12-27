@@ -46,6 +46,7 @@ SELECT 1;`,
   `CREATE TABLE meal_photos(meal TEXT PRIMARY KEY REFERENCES meals(id) ON DELETE CASCADE, jpeg TEXT NOT NULL);
 CREATE TABLE order_photos(id TEXT PRIMARY KEY, version INTEGER NOT NULL, jpeg TEXT NOT NULL, FOREIGN KEY(id,version) REFERENCES saved_orders(id,version) ON DELETE CASCADE);`,
   `ALTER TABLE meal_photos ADD COLUMN caption TEXT;`,
+  `CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,epoch INTEGER NOT NULL,base TEXT,pending TEXT);`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.

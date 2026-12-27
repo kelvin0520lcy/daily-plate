@@ -151,3 +151,5 @@ See [Phase 13 verification and recovery](docs/phase-13.md) for two-account UI, f
 ## Phase 14 · Encrypted cloud exchange
 
 The ordered encrypted_sync migration adds one private table with row-level security and an authenticated RPC. It stores the latest encrypted account snapshot, its revision and an erasure counter. No direct client table access. The PostgreSQL race fixture covers simultaneous writers, revoked access, isolation and stale devices after deletion. Deploy only after reviewing the [sync decision](docs/decisions/cloud-sync.md). No automatic promotion from GitHub.
+
+Schema 6 adds a local SQLCipher sync checkpoint, excluded from backups. Sync compares each meal and photo, saved order history and dated goal against the previous shared version. Independent changes merge automatically. Conflicting edits and edit-versus-delete cases wait for a choice. Keep an encrypted backup before upgrading. Older binaries reject the new local schema.

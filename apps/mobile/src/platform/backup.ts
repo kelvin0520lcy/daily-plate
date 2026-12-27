@@ -49,7 +49,10 @@ function canonical(value: unknown) {
   );
 }
 export function restore(db: Connection, backup: Backup) {
-  transaction(db, () => replaceRecords(db, backup));
+  transaction(db, () => {
+    replaceRecords(db, backup);
+    db.execSync("DELETE FROM sync_state");
+  });
 }
 // Caller owns the transaction so portable restores can include media atomically.
 export function replaceRecords(db: Connection, backup: Backup) {

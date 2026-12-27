@@ -15,7 +15,7 @@ const format = z.strictObject({
   ),
   orders: z.array(z.strictObject({ id, version: z.int().positive(), jpeg })),
 });
-type Contents = z.infer<typeof format>;
+export type Contents = z.infer<typeof format>;
 
 function checkImage(value: string) {
   checkPhoto(value);
@@ -76,48 +76,58 @@ export function snapshot(db: Connection) {
   });
   return text;
 }
+export function parseContents(text: string) {
+  size(text, maxPlaintext);
+  const data = format.parse(JSON.parse(text));
+  validate(data);
+  return data;
+}
 function replace(db: Connection, data: Contents) {
   transaction(db, () => {
-    replaceRecords(db, data.records);
-    for (const m of data.meals) {
-      if (m.caption === null)
-        db.runSync(
-          "INSERT INTO meal_photos(meal,jpeg) VALUES(?,?)",
-          m.meal,
-          m.jpeg,
-        );
-      else
-        db.runSync(
-          "INSERT INTO meal_photos(meal,jpeg,caption) VALUES(?,?,?)",
-          m.meal,
-          m.jpeg,
-          m.caption,
-        );
-    }
-    for (const o of data.orders)
-      db.runSync(
-        "INSERT INTO order_photos(id,version,jpeg) VALUES(?,?,?)",
-        o.id,
-        o.version,
-        o.jpeg,
-      );
-    const saved = media(db);
-    for (const kind of ["meals", "orders"] as const) {
-      if (
-        saved[kind].length !== data[kind].length ||
-        saved[kind].some(
-          (row, i) => JSON.stringify(row) !== JSON.stringify(data[kind][i]),
-        )
-      )
-        throw Error("Photo verification failed");
-    }
-    if (
-      db.getFirstSync("PRAGMA foreign_key_check") ||
-      db.getFirstSync<{ quick_check: string }>("PRAGMA quick_check")
-        ?.quick_check !== "ok"
-    )
-      throw Error("Invalid restore");
+    writeContents(db, data);
+    db.execSync("DELETE FROM sync_state");
   });
+}
+export function writeContents(db: Connection, data: Contents) {
+  replaceRecords(db, data.records);
+  for (const m of data.meals) {
+    if (m.caption === null)
+      db.runSync(
+        "INSERT INTO meal_photos(meal,jpeg) VALUES(?,?)",
+        m.meal,
+        m.jpeg,
+      );
+    else
+      db.runSync(
+        "INSERT INTO meal_photos(meal,jpeg,caption) VALUES(?,?,?)",
+        m.meal,
+        m.jpeg,
+        m.caption,
+      );
+  }
+  for (const o of data.orders)
+    db.runSync(
+      "INSERT INTO order_photos(id,version,jpeg) VALUES(?,?,?)",
+      o.id,
+      o.version,
+      o.jpeg,
+    );
+  const saved = media(db);
+  for (const kind of ["meals", "orders"] as const) {
+    if (
+      saved[kind].length !== data[kind].length ||
+      saved[kind].some(
+        (row, i) => JSON.stringify(row) !== JSON.stringify(data[kind][i]),
+      )
+    )
+      throw Error("Photo verification failed");
+  }
+  if (
+    db.getFirstSync("PRAGMA foreign_key_check") ||
+    db.getFirstSync<{ quick_check: string }>("PRAGMA quick_check")
+      ?.quick_check !== "ok"
+  )
+    throw Error("Invalid restore");
 }
 export function generation(db: Connection) {
   return (
@@ -133,9 +143,7 @@ export function previewRestore(
   scratch: Connection,
   text: string,
 ) {
-  size(text, maxPlaintext);
-  const data = format.parse(JSON.parse(text));
-  validate(data);
+  const data = parseContents(text);
   replace(scratch, data);
   const revision = generation(db);
   const days = data.records.meals.map((m) => m.day).sort();
