@@ -1,3 +1,4 @@
+import { spoonAdjustments } from "./seasoning";
 import type { Food } from "@diary/core";
 import type { Result } from "@diary/contracts";
 import { suggestions } from "./model";
@@ -79,6 +80,10 @@ export function photoPortion(
   const dish = result.dish ?? "";
   const text = result.portion ?? "";
   const base = { rows, raw, foods: raw, note: undefined as string | undefined };
+  if (/(?:tsp|tbsp|teaspoons?|tablespoons?)\b/i.test(text)) {
+    if (includesDish(raw, dish)) return base;
+    return { ...base, ...spoonAdjustments(text, raw, result.items) };
+  }
   if (/\bcups?\b/i.test(text)) {
     const cue = cupCue(text);
     if (!cue || includesDish(raw, dish)) return base;

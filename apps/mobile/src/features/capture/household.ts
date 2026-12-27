@@ -1,3 +1,4 @@
+import { spoonGuide } from "./seasoning";
 import type { Food } from "@diary/core";
 
 // USDA SR Legacy (April 2018), food_portion.csv. Measures apply only
@@ -20,6 +21,8 @@ export function cupMeasure(food: Food) {
     return measures["172187"];
 }
 export function portionGuide(food: Food) {
+  const spoons = spoonGuide(food);
+  if (spoons) return spoons;
   const measure = cupMeasure(food);
   if (measure)
     return {

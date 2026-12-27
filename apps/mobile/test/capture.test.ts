@@ -430,3 +430,64 @@ test("personal portion corrections require one exact dish and ingredient set", a
   );
   assert.equal(foods[0]?.amount, 150);
 });
+
+test("bounded spoon evidence updates only the named ingredient and leaves ambiguous photos alone", () => {
+  const plate = example("plate");
+  if (plate.mode !== "plate") throw Error();
+  const oil = {
+    ...plate.items[0]!,
+    name: "Canola oil",
+    preparation: "cooking oil",
+    grams: 12,
+    confidence: "high" as const,
+  };
+  const soy = { ...oil, name: "Soy sauce", preparation: "plain", grams: 8 };
+  const check = (portion: string, items: typeof plate.items = [oil, soy]) =>
+    photoPortion({ ...plate, dish: "Fried rice", portion, items }, []);
+  assert.deepEqual(
+    check("2 tsp canola oil and 1 tsp soy sauce").foods.map((f) => f.amount),
+    [9, 6],
+  );
+  assert.equal(check("1 tablespoon of canola oil").foods[0]?.amount, 14);
+  for (const text of [
+    "1-2 tsp canola oil",
+    "1 or 2 tsp canola oil",
+    "1 1/2 tsp canola oil",
+    "no more than 1 tbsp canola oil",
+    "1 tbsp canola oil per serving",
+    "1 tbsp canola oil or butter",
+    "1 tsp canola oil",
+    "2 tsp dark soy sauce",
+    "1 tsp soy sauce mixture",
+    "1 tsp soy sauce, 2 tsp soy sauce",
+  ])
+    assert.deepEqual(
+      check(text).foods.map((f) => f.amount),
+      [12, 8],
+      text,
+    );
+  assert.equal(check("1 tbsp canola oil", [oil, oil]).foods[0]?.amount, 12);
+  assert.equal(
+    check("1 tbsp canola oil", [{ ...oil, confidence: "low" }]).foods[0]
+      ?.amount,
+    12,
+  );
+  assert.equal(check("1 tbsp canola oil").raw[0]?.amount, 12);
+});
+test("typical stir-fried plates use multiple measured stalls and preserve size qualifiers", () => {
+  const foods = [
+    { name: "noodles", amount: 350, basis: 100, values: { energy: 100 } },
+    { name: "sauce", amount: 20, basis: 100, values: { energy: 50 } },
+  ];
+  const grams = (dish: string, description?: string) =>
+    localPortion(dish, foods, description).foods.reduce(
+      (a, b) => a + b.amount,
+      0,
+    );
+  assert.equal(grams("Char kway teow"), 458);
+  assert.equal(grams("fried carrot cake"), 310);
+  assert.equal(grams("Char kway teow", "one plate"), 392);
+  assert.equal(grams("Char kway teow", "small plate"), 370);
+  assert.equal(grams("Char kway teow", "1.5 plates"), 370);
+  assert.equal(grams("Char kway teow with extra egg"), 370);
+});

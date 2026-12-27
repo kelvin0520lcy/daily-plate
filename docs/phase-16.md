@@ -1,0 +1,22 @@
+# Phase 16 · Serving references and meal review
+
+Q02 and S04. No new permissions, dependency, model call, backend change or database migration. Corrections remain drafts until confirmation.
+
+## Local weights
+
+Compare the [2019 eight-location measurements, Table 2](https://doi.org/10.31246/mjn-2018-0113) with the existing [Singapore samples](phase-7.md). Run `npm run eval:portions` for the four matched dishes. For each of eight sites, predict that serving from the median of the other seven and the prior sample. Mean absolute errors in grams are shown below.
+
+| Dish | Prior | Candidate | Reference used |
+| --- | ---: | ---: | ---: |
+| Char kway teow | 98.63 | 56.13 | 458 g |
+| Fried carrot cake | 58.50 | 44.56 | 310 g |
+| Roasted chicken rice | 33.25 | 34.69 | 285 g retained |
+| Laksa | 59.88 | 66.13 | 577 g retained |
+
+Adopt the pooled median only for the first two dishes. This selection used the results. Do not claim held-out accuracy. Roasted chicken with chilli differs across stalls. Do not transfer this reference to steamed chicken. Offline estimates require a known recipe. A portion reference alone does not add one. A clear single plate from GPT receives the existing bounded 25% adjustment toward the reference. A size qualifier, ambiguous recipe, or extreme weight prevents it.
+
+## Oil and sauce
+
+[USDA SR Legacy household measures](phase-11.md) for canola oil (172336) give 4.5 g per teaspoon and 14 g per tablespoon. Tamari (174278) gives 6 g and 18 g. Use as proxies only for corresponding standalone ingredients. Preserve original nutrient values. Never infer a spoon from a generic gravy, dark soy, marinade or sambal. Skip ambiguous counts, uncertain items, duplicate matches and large deviations. Explicit spoons take precedence over typical plate scaling. Undo restores the draft and the original photo estimate remains available after an automatic adjustment. Oil absorbed during frying cannot be established from these data.
+
+The 32 weights are published serving masses, without matched photos or measurements of retained oil. The conversion tests are not measurements of absorption. Keep photos paired with edible weights and separately weighed condiments for future independent evaluation.

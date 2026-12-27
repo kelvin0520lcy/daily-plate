@@ -182,3 +182,7 @@ When a GPT plate matches one saved order by dish and ingredients, **Use saved po
 ### Singapore recipe comparison and verification
 
 For a supported dish such as chicken rice, laksa, char kway teow or nasi lemak, choose **Compare Singapore recipe** after selecting your fraction. The app scales published calories, protein and sodium to the current grams without asking for a weight. **Use study estimate** replaces the ingredient breakdown in the draft. **Undo portions** restores it. See the [two-emulator results and measured errors](docs/phase-15.md#test-record) before relying on estimates.
+
+## Phase 16 · Local portions
+
+Photo review now checks explicit oil and soy sauce spoon counts against household weights. Use **Portion guide** on a supported ingredient to adjust what you ate. The [32 measured servings](docs/phase-16.md) informed new references for char kway teow and fried carrot cake. Run `npm run eval:portions` to reproduce the comparisons.

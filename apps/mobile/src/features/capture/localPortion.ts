@@ -6,8 +6,6 @@ import { studyFood } from "./study";
 // Portion sizes only, adapted from Yeo et al. (2021), tables 1–2.
 // Generic fried rice, noodle or curry matches are intentionally excluded.
 const portions: Record<string, number> = {
-  "fried carrot cake": 271,
-  "chai tow kway": 271,
   "minced meat mee pok": 383,
   "lor mai kai": 354,
   "dry ban mian": 311,
@@ -21,6 +19,11 @@ const portions: Record<string, number> = {
   "yang zhou fried rice": 388,
   "yangzhou fried rice": 388,
 };
+// Median of the eight stall weights and one 2021 sample. See eval/stalls.mjs.
+function multiStall(key: string) {
+  if (/^(char k[wu]ay teow|炒粿条)$/.test(key)) return 458;
+  if (/^(fried carrot cake|chai tow kway)$/.test(key)) return 310;
+}
 const exceptions =
   /\b(small|large|extra|mini|half|double|two|multiple|few|partial\w*|leftovers?|share\w*|eaten|bite\w*|pack\w*|wrapper|label\w*|net|tray|box\w*|jumbo|family|less|more)\b|\d+\s*(?:servings|bowls|plates|pieces)|[¼½¾/]/i;
 
@@ -30,7 +33,9 @@ export function localPortion(
   photoEvidence?: string,
 ): { foods: Food[]; note?: string } {
   const key = dish.trim().toLowerCase();
+  const median = multiStall(key);
   const ref =
+    median ??
     studyFood(key)?.basis ??
     (Object.hasOwn(portions, key) ? portions[key] : undefined);
   if (!ref || foods.length < 2 || foods.some((f) => f.batch)) return { foods };
@@ -51,6 +56,7 @@ export function localPortion(
     String(target),
   );
   if (!weights || target === raw) return { foods };
+  const reference = median ? "Singapore stall median" : "Singapore sample";
   return {
     foods: foods.map((food, i) => ({ ...food, amount: weights[i]! })),
     note: cloud
@@ -58,11 +64,15 @@ export function localPortion(
         Math.round(raw) +
         " g · adjusted to " +
         target +
-        " g using a Singapore sample (" +
+        " g using a " +
+        reference +
+        " (" +
         ref +
         " g)."
       : "Typical " +
         ref +
-        " g serving from a Singapore study. The photo identifies the dish only.",
+        " g serving · " +
+        reference +
+        ". The photo identifies the dish only.",
   };
 }
