@@ -91,14 +91,16 @@ export async function handle(
     if (signal.aborted) return reject(408);
     stage = "provider";
     const level = req.headers.get("x-plate-details");
+    const locate = level === "2" && req.headers.get("x-plate-points") === "1";
     const receipt = await analyse(
       cfg,
       data.mode,
       data.image,
       send,
       signal,
-      level === "2" && req.headers.get("x-plate-points") === "1",
+      locate,
       data.hint,
+      locate && req.headers.get("x-plate-regions") === "1",
     );
     stage = "settlement";
     const settled = await rpc(

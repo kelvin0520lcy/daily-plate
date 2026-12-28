@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Overlapping foods · S04 and Q02
+
+The new client requests a short visible line inside each identified ingredient. The scan function chooses separate targets along those lines. Fully hidden items can retain a label without a pointer. This uses the same single request, token ceiling, and daily and monthly limits. The extra geometry stays inside the function. Older servers return the existing point estimates. No new device permission, dependency or database change.
+
 ## Android 0.18.0 · Build 24
 
 The Android recipe test scrolls to the weight and nutrition totals separately so both are verified on smaller displays.

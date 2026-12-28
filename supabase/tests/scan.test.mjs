@@ -57,8 +57,17 @@ function fixture({
                           observation: empty ? "table" : "rice and chicken",
                           items: empty
                             ? []
-                            : example("plate").items.map((item) => ({
+                            : example("plate").items.map((item, index) => ({
                                 ...item,
+                                ...(payload.text.format.schema.properties.items
+                                  ?.items.properties.exposed
+                                  ? {
+                                      exposed:
+                                        index === 0
+                                          ? [20, 50, 80, 50]
+                                          : [50, 50, 50, 50],
+                                    }
+                                  : {}),
                                 ...(payload.text.format.schema.properties.items
                                   ?.items.properties.point
                                   ? { point: { x: 30, y: 65 } }
@@ -262,4 +271,39 @@ test("photo name is untrusted context only and points are requested only for new
     ).status,
     400,
   );
+});
+
+test("overlap scans separate shared centres using visible food only and keep geometry private", async () => {
+  const f = fixture(),
+    req = post();
+  req.headers.set("x-plate-details", "2");
+  req.headers.set("x-plate-points", "1");
+  req.headers.set("x-plate-regions", "1");
+  const response = await handle(req, config, f.send);
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.ok(
+    f.calls[2].payload.text.format.schema.properties.items.items.properties
+      .exposed,
+  );
+  assert.notEqual(result.items[0].point.x, result.items[1].point.x);
+  assert.ok(!JSON.stringify(result).includes("exposed"));
+  assert.equal(f.calls.filter((c) => c.url.endsWith("/responses")).length, 1);
+});
+test("hidden layers and coincident dots cannot acquire fabricated positions", async () => {
+  const { separate } = await import("../functions/scan/separate.ts");
+  const p = { x: 40, y: 40 };
+  assert.deepEqual(separate([null, [40, 40, 40, 40], [40, 40, 40, 40]]), [
+    null,
+    p,
+    null,
+  ]);
+  assert.deepEqual(
+    separate([
+      [40, 40, 40, 40],
+      [20, 40, 60, 40],
+    ])[0],
+    p,
+  );
+  assert.equal(separate([[0, 0, 0, 0]])[0], null);
 });

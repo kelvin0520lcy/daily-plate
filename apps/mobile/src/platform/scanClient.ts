@@ -122,7 +122,9 @@ export function scanClient(
         headers: {
           ...headers,
           "x-plate-details": "2",
-          ...(mode === "plate" ? { "x-plate-points": "1" } : {}),
+          ...(mode === "plate"
+            ? { "x-plate-points": "1", "x-plate-regions": "1" }
+            : {}),
           Authorization: "Bearer " + token,
         },
         signal,
