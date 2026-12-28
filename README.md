@@ -192,3 +192,5 @@ For a supported dish such as chicken rice, laksa, char kway teow or nasi lemak, 
 Photo review now checks explicit oil and soy sauce spoon counts against household weights. Tap a supported oil or soy sauce ingredient to adjust what you ate. The [32 measured servings](docs/phase-16.md) informed new references for char kway teow and fried carrot cake. Run `npm run eval:portions` to reproduce the comparisons.
 
 **Review a photo** by tapping an ingredient to open its controls. The list shows calories and the sodium contribution of sauces when known. Oil and plain soy sauce have spoon shortcuts. Other sauces retain their own nutrition data and can be halved or removed. Nothing is logged until confirmation.
+
+The [Android seasoning check](.maestro/seasoning.yaml) opens each ingredient editor, verifies a teaspoon of cooking oil and half a teaspoon of soy sauce, then checks whole-meal sodium and undo. It uses a synthetic offline plate and does not require a live scan.

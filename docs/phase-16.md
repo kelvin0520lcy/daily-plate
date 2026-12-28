@@ -26,3 +26,9 @@ The 32 weights are published serving masses, without matched photos or measureme
 Home links the two rings to the daily goals. Text still reports the actual amounts and progress when a ring is full. Partial entries skip their rings. The ingredient list opens one editor at a time. Check the sauce line for sodium and select the amount actually eaten. Tap Undo portions before confirming to discard changes. Currency handling, private account storage, schema 6, backup format and sync remain unchanged. Use a forward update to recover from a failed install. Do not clear storage or uninstall.
 
 Run `npm run check`, SQLCipher, native portable backup, PostgreSQL race and Deno tests. On an isolated Android installation with 240 kcal Toast from build 17, run version, account, phase2, phase3 and portions. On an empty second installation, run diary, phase6, seasoning and local-recipe. If a cold emulator shows an Android System UI timeout, dismiss it and verify that Home is visible before starting the synthetic flow.
+
+### Evidence and limits
+
+Replaying six previously scanned, weighed Nutrition5k plates produced the same draft mean absolute errors as build 17 (37.78 g, 64.35 kcal, 1.45 g protein). The three archived label cases retained the same 20.83 g mean carbohydrate error. These cases remain development data. No new GPT calls were used.
+
+Build 18 retained 240 kcal and 18 g protein after a signed upgrade from build 17. Both cold emulators initially displayed a System UI timeout. Dismissing the system dialog and restarting with the empty test fixtures resolved it. The first spoon assertion also looked below the viewport. Scroll to each editable field before reading it. For the synthetic Hainanese chicken rice plate, 4.5 g of oil and 3 g of soy sauce yield 268.1 mg sodium across all ingredients. This checks the arithmetic for the example only.

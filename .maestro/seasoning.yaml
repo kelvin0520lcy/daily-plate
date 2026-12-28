@@ -31,6 +31,8 @@ name: Check oil and soy separately
 - scrollUntilVisible:
     element: "1 tsp"
 - tapOn: "1 tsp"
+- scrollUntilVisible:
+    element: "Cooking oil grams"
 - assertVisible: "4.5"
 - scrollUntilVisible:
     element: "Adjust Soy sauce"
@@ -38,8 +40,13 @@ name: Check oil and soy separately
 - scrollUntilVisible:
     element: "½ tsp"
 - tapOn: "½ tsp"
-- assertVisible: ".*168 mg sodium.*"
+- scrollUntilVisible:
+    element: "Soy sauce grams"
+- assertVisible: "3"
 - takeScreenshot: soy-review
+- scrollUntilVisible:
+    element: ".*Sodium 268.1 mg.*"
+    direction: UP
 - scrollUntilVisible:
     element: "Undo portions"
 - tapOn: "Undo portions"
