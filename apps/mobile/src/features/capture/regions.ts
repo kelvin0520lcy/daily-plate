@@ -8,6 +8,7 @@ export function regionPoint(
   matches: (r: number, g: number, b: number) => boolean,
   hint: Position,
   radius: number,
+  compact = false,
 ) {
   const { width: w, height: h, data } = image;
   if (w < 32 || w > 224 || h !== w || data.length !== w * h * 4) return null;
@@ -29,13 +30,18 @@ export function regionPoint(
       }
     };
     add(i);
+    let touchesEdge = false;
     for (let k = 0; k < size; k++) {
       const j = queue[k]!;
+      if (j < w || j >= n - w || j % w === 0 || j % w === w - 1)
+        touchesEdge = true;
       if (j % w) add(j - 1);
       if (j % w < w - 1) add(j + 1);
       add(j + w);
       add(j - w);
     }
+    // A compact garnish should not expand into a backdrop or a table edge.
+    if (compact && (touchesEdge || size > n * 0.08)) continue;
     if (size < Math.max(12, n * 0.0015) || size > n * 0.8) continue;
     // Prefer pixels inside the component. Its geometric centroid may be in a hole.
     for (let k = 0; k < size; k++) {

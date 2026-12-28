@@ -18,7 +18,7 @@ export function appearance(name: string): Match | undefined {
     return (r, g, b) => g > r * 1.04 && g > b * 1.35 && g > 28;
   if (/^lime(?: wedges?| slices?)?$/i.test(name))
     return (r, g, b) =>
-      g >= r && g > 148 && r >= 123 && r > g * 0.78 && g > b * 1.14;
+      g > 148 && r >= 123 && g > r * 0.72 && g > b * 1.45 && r > b * 1.35;
   if (/^(?:chicken |turkey |sliced |deli )*ham(?: slices?)?$/i.test(name))
     return (r, g, b) => r > 150 && r > g * 1.14 && b > g * 0.8 && b > 78;
   if (/^(?:cheddar |processed |sliced )*cheese(?: slices?)?$/i.test(name))
@@ -76,7 +76,7 @@ export function checkPoint(
   if (!image || image.width !== image.height || image.width < 32)
     return strict ? null : point;
   // Only allow a short adjustment for red foods that can resemble tableware.
-  const radius = /tomato/i.test(name) ? 6 : /^lime/i.test(name) ? 22 : 12;
+  const radius = /tomato/i.test(name) ? 6 : 12;
   return (
     bestPatch(image, point, match, {
       radius,

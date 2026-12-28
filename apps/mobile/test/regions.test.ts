@@ -35,3 +35,23 @@ test("connected components exclude specks and holes without assuming a rectangul
     null,
   );
 });
+
+test("a lime pin prefers a compact yellow cut face over a green backdrop and never relocates onto a border band", async () => {
+  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const data = new Uint8Array(100 * 100 * 4);
+  const check = () =>
+    locateFoods([{ name: "Lime", point: { x: 25, y: 58 } }], {
+      width: 100,
+      height: 100,
+      data,
+    })[0];
+  for (let y = 66; y < 78; y++)
+    for (let x = 0; x < 100; x++)
+      data.set([162, 210, 46, 255], 4 * (y * 100 + x));
+  assert.equal(check(), null);
+  for (let y = 45; y < 54; y++)
+    for (let x = 21; x < 30; x++)
+      data.set([232, 190, 68, 255], 4 * (y * 100 + x));
+  const p = check();
+  assert.ok(p && p.x >= 21 && p.x < 30 && p.y >= 45 && p.y < 54);
+});

@@ -1,3 +1,5 @@
+import { BrothPicker } from "./BrothPicker";
+import { brothAmount, isBroth, type Share } from "./broth";
 import { Disclosure } from "../../ui/Disclosure";
 import { PhotoReview, type Corrections, type Point } from "./PhotoReview";
 import { StudyComparison } from "./StudyComparison";
@@ -77,7 +79,23 @@ export function Portions({
       uncertain: uncertain[i],
       grams: String(f.amount),
     }));
-  const [rows, set] = useState(initial);
+  const [served, setServed] = useState(initial);
+  const [share, chooseShare] = useState<Share>(1);
+  const liquids = served.filter((r) => isBroth(r.food.name));
+  const broth =
+    cloud && served.length > 1 && liquids.length === 1 ? liquids[0] : undefined;
+  const liquidGrams = broth ? readDecimal(broth.grams) : 0;
+  // Preserve the served quantity separately so changing fractions or tapping
+  // Half twice never compounds. Omitted broth must not persist a label.
+  const rows = served.flatMap((r) => {
+    if (r !== broth || share === 1) return [r];
+    if (!share) return [];
+    return [{ ...r, grams: String(brothAmount(liquidGrams, share)) }];
+  });
+  function replacePortions(next: typeof served) {
+    setServed(next);
+    chooseShare(1);
+  }
   const [editing, edit] = useState<number | null>(
     foods.length === 1 ? 0 : null,
   );
@@ -265,7 +283,7 @@ export function Portions({
             kind="light"
             title={"Use pack weight · " + pack + " g"}
             onPress={() =>
-              set(
+              replacePortions(
                 rows.map((row) => ({
                   ...row,
                   food: { ...row.food, amount: pack },
@@ -293,7 +311,7 @@ export function Portions({
                 }
                 kind="light"
                 onPress={() =>
-                  set(
+                  replacePortions(
                     rows.map((r, i) => ({
                       ...r,
                       food: { ...r.food, amount: saved[i]! },
@@ -306,12 +324,24 @@ export function Portions({
           )}
           <ServingPicker
             pair={pair}
-            base={rows.map((r) => r.food.amount)}
-            current={list.map((f) => f.amount)}
+            base={served.map((r) => r.food.amount)}
+            current={served.map((r) => readDecimal(r.grams))}
             choose={(amounts) =>
-              set(rows.map((r, i) => ({ ...r, grams: String(amounts[i]!) })))
+              setServed(
+                served.map((r, i) => ({ ...r, grams: String(amounts[i]!) })),
+              )
             }
           />
+          {broth && !invalid && liquidGrams > 0 && (
+            <BrothPicker
+              grams={liquidGrams}
+              share={share}
+              choose={(value) => {
+                edit(null);
+                chooseShare(value);
+              }}
+            />
+          )}
         </>
       )}
       <Disclosure
@@ -346,7 +376,7 @@ export function Portions({
                 disabled={!weights}
                 onPress={() => {
                   if (!weights) return;
-                  set(
+                  replacePortions(
                     rows.map((row, i) => ({
                       ...row,
                       food: { ...row.food, amount: weights[i]! },
@@ -378,7 +408,7 @@ export function Portions({
                 target={target}
                 apply={(amount) => {
                   edit(0);
-                  set([
+                  replacePortions([
                     {
                       id: -1,
                       uncertain: undefined,
@@ -409,10 +439,12 @@ export function Portions({
             }}
           >
             {rows.map(({ food, grams, detail }, i) => {
-              const change = (v: string) =>
-                set(
-                  rows.map((r, j) =>
-                    j === i
+              const change = (v: string) => {
+                const id = rows[i]!.id;
+                if (id === broth?.id) chooseShare(1);
+                setServed(
+                  served.map((r) =>
+                    r.id === id
                       ? {
                           ...r,
                           grams: v,
@@ -424,6 +456,7 @@ export function Portions({
                       : r,
                   ),
                 );
+              };
               return (
                 <IngredientRow
                   key={i + "-" + food.name}
@@ -436,7 +469,11 @@ export function Portions({
                   remove={
                     rows.length > 1
                       ? () => {
-                          set(rows.filter((_, j) => j !== i));
+                          const remaining = served.filter(
+                            (r) => r.id !== rows[i]!.id,
+                          );
+                          if (remaining.length === 1) chooseShare(1);
+                          setServed(remaining);
                           edit(null);
                         }
                       : undefined
@@ -458,7 +495,7 @@ export function Portions({
             kind="light"
             title="Undo portions"
             onPress={() => {
-              set(initial());
+              replacePortions(initial());
               edit(foods.length === 1 ? 0 : null);
               showComparison(false);
               weigh(null);

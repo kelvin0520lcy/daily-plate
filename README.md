@@ -2,7 +2,7 @@
 
 Daily Plate is an offline-first food diary for tracking nutrition and spending. Photograph a meal, check the estimated ingredients and portions, then confirm it. You can also enter food manually or repeat a saved meal without scanning it again.
 
-**Android pilot · 0.19.0 · Build 25** &nbsp; [Run locally](#run-locally) · [Accuracy report](docs/build-25.md) · [Architecture](docs/architecture.md)
+**Android pilot · 0.20.0 · Build 26** &nbsp; [Run locally](#run-locally) · [Accuracy report](docs/build-25.md) · [Architecture](docs/architecture.md)
 
 | Home | Portion review | Weekly progress |
 |:---:|:---:|:---:|
@@ -13,11 +13,11 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 ## Log a meal
 
 1. **Capture.** Tap the centre camera to take or choose a photo. Add a dish name if you know it, or leave the field blank for automatic recognition.
-2. **Review.** Check the dish name and each ingredient’s estimated weight, calories and protein. Tap a label for details. If you ate half the plate, choose **Half plate** to scale the whole meal.
+2. **Review.** Check the dish name and each ingredient’s estimated weight, calories and protein. Tap a label for details. If you ate half the plate, choose **Half plate** to scale the whole meal. If the scan lists broth separately, choose how much of that portion you drank.
 3. **Correct.** Open **Adjust ingredients & price** to change quantities, compare supported Singapore recipes or enter the actual price. A blank price uses an estimate. Enter zero for a free meal. If GPT chose the wrong dish, **Change dish** replaces its ingredients and pins with a local recipe or favourite without another upload.
 4. **Confirm.** Choose **Keep photo with meal** to reopen the labelled thumbnail offline. Only **Confirm meal** writes the draft to the diary.
 
-**Photo estimates can be wrong even when the total weight looks plausible.** In a [weighed regional meal check](docs/build-25.md#weighed-regional-photo-checks), the first scan matched a 300 g serving exactly but identified chicken porridge as coconut rice. Check the food name before relying on the nutrient totals.
+**Photo estimates can be wrong even when the total weight looks plausible.** In a [weighed regional meal check](docs/build-25.md#weighed-regional-photo-checks), the first scan matched a 300 g serving exactly but identified chicken porridge as coconut rice. The subsequent six-photo check averaged 118.7 g absolute error, including a 360 g overestimate for soup. Check the food name and amount before relying on the nutrient totals.
 
 ## Daily tracking
 

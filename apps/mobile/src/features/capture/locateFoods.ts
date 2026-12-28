@@ -76,6 +76,8 @@ export function locateFoods(items: Observation[], image: Pixels | undefined) {
     if (!image || !match) return estimate;
     // Do not expand the range of a local correction or attach unrelated
     // tableware to a label. A missing model location stays unplaced.
-    return estimate ? regionPoint(image, match, estimate, 3) : null;
+    return estimate
+      ? regionPoint(image, match, estimate, 3, /^lime\b/i.test(name.trim()))
+      : null;
   });
 }

@@ -1168,3 +1168,48 @@ test("replace a mistaken cloud dish locally without saving, resending or inherit
     apply.mock.calls[0][5].every((l: { point: unknown }) => l.point === null),
   ).toBe(true);
 });
+
+test("broth amounts change independently without reducing the noodles or saving automatically", async () => {
+  const apply = jest.fn();
+  const foods = [
+    {
+      name: "Noodles",
+      amount: 140,
+      basis: 100,
+      values: { energy: 100, protein: 4 },
+    },
+    {
+      name: "Broth",
+      amount: 300,
+      basis: 100,
+      values: { energy: 10, protein: 1, sodium: 300 },
+    },
+  ];
+  await render(
+    <Portions
+      dish="Noodle soup"
+      foods={foods}
+      details={[]}
+      apply={apply}
+      cost=""
+      price={jest.fn()}
+      cloud
+    />,
+  );
+  expect(screen.getByText(/How much broth/)).toBeTruthy();
+  await press("Half the broth");
+  expect(screen.getByText("About 290 g in total")).toBeTruthy();
+  await press("Half the broth");
+  expect(screen.getByText("About 290 g in total")).toBeTruthy();
+  await press("No broth");
+  expect(screen.getByText("About 140 g in total")).toBeTruthy();
+  await press("All the broth");
+  expect(screen.getByText("About 440 g in total")).toBeTruthy();
+  await press("Half plate");
+  await press("Half the broth");
+  expect(screen.getByText("About 145 g in total")).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press("No broth");
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0]).toEqual([{ ...foods[0], amount: 70 }]);
+});
