@@ -820,3 +820,36 @@ test("dish context is optional, pins and sodium update with the draft", async ()
   expect(screen.getByLabelText("Dish name (optional)").props.value).toBe("");
   expect(apply).not.toHaveBeenCalled();
 });
+
+test("recent corrected portions are optional and plate fractions change the overlay", async () => {
+  const food = {
+    name: "Laksa",
+    basis: 100,
+    values: { energy: 120 },
+    amount: 500,
+  };
+  const apply = jest.fn();
+  await render(
+    <Portions
+      dish="Laksa"
+      foods={[food]}
+      photo="AAAA"
+      history={[450, 430].map((amount) => ({
+        caption: "Laksa",
+        items: [{ ...food, amount }],
+      }))}
+      details={[]}
+      apply={apply}
+      cost=""
+      price={jest.fn()}
+      cloud
+    />,
+  );
+  await press("Use usual portions · 440 g");
+  expect(screen.getByText(/Laksa · 440 g/)).toBeTruthy();
+  await press("½ serving");
+  expect(screen.getByText(/Laksa · 220 g/)).toBeTruthy();
+  await press("Undo portions");
+  expect(screen.getByText(/Laksa · 500 g/)).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+});

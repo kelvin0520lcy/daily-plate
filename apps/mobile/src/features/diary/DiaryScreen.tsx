@@ -278,6 +278,7 @@ export function DiaryScreen({
         {page.kind === "camera" && (
           <>
             <MealCamera
+              recent={diary.recentPhotos}
               reveal={reveal}
               camera={camera}
               vision={vision}

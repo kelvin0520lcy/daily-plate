@@ -1,7 +1,11 @@
 import { PhotoReview, type Point } from "./PhotoReview";
 import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
-import { personalAmounts } from "./personalAmounts";
+import {
+  personalAmounts,
+  usualAmounts,
+  type PreviousPlate,
+} from "./personalAmounts";
 import { IngredientRow } from "./IngredientRow";
 import { packGrams, reviewPlate } from "./review";
 import {
@@ -32,6 +36,7 @@ export type ApplyMeal = (
 ) => void;
 export function Portions({
   photo,
+  history = [],
   points = [],
   orders = [],
   dish,
@@ -45,6 +50,7 @@ export function Portions({
   price,
 }: {
   photo?: string;
+  history?: PreviousPlate[];
   points?: Point[];
   orders?: Order[];
   dish: string;
@@ -93,15 +99,16 @@ export function Portions({
   const complete = !invalid && known.length === list.length;
   const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
   const warnings = cloud && !invalid ? reviewPlate(list, dish) : [];
-  const saved =
-    cloud &&
+  const eligible =
     !pack &&
     !warnings.length &&
     !rows.some((r) => r.uncertain) &&
     rows.length === foods.length &&
-    list.every((f, i) => f.amount === foods[i]!.amount)
-      ? personalAmounts(dish, foods, orders)
-      : undefined;
+    list.every((f, i) => f.amount === foods[i]!.amount);
+  const order =
+    eligible && cloud ? personalAmounts(dish, foods, orders) : undefined;
+  const saved =
+    order ?? (eligible ? usualAmounts(dish, foods, history) : undefined);
   const checks = rows.filter((r) => r.uncertain).map((r) => shortName(r.food));
   if (checks.length)
     warnings.push(
@@ -133,7 +140,12 @@ export function Portions({
     }
   return (
     <>
-      {photo && !invalid && <PhotoReview photo={photo} rows={rows} />}
+      {photo && !invalid && (
+        <PhotoReview
+          photo={photo}
+          rows={rows.map((row, i) => ({ ...row, food: list[i]! }))}
+        />
+      )}
       <View
         style={{
           gap: 5,
@@ -221,12 +233,13 @@ export function Portions({
           {saved && (
             <>
               <Text style={s.note}>
-                Same order as your saved meal? Reuse its ingredient weights and
-                keep today's nutrition estimates.
+                {order
+                  ? "Same order as your saved meal? Reuse its ingredient weights and keep today's nutrition estimates."
+                  : "Similar portions in recent photo meals. Use their typical weights only if this serving looks the same."}
               </Text>
               <Action
                 title={
-                  "Use saved portions · " +
+                  (order ? "Use saved portions · " : "Use usual portions · ") +
                   Math.round(saved.reduce((a, b) => a + b, 0)) +
                   " g"
                 }

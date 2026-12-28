@@ -50,3 +50,30 @@ for (const [dish, sample, weights, adopt] of groups) {
     "g",
   );
 }
+
+// Predict each later stall using only earlier stalls in the published order.
+// This stress test mixes vendors. It cannot establish within-person accuracy.
+const {
+  usualAmounts,
+} = require("../apps/mobile/src/features/capture/personalAmounts.ts");
+for (const [dish, sample, weights] of groups) {
+  const previous = [];
+  let offered = 0,
+    delta = 0;
+  const food = (amount) => ({ name: dish, amount });
+  for (const weight of weights) {
+    const suggested = usualAmounts(dish, [food(sample)], previous)?.[0];
+    if (suggested !== undefined) {
+      offered++;
+      delta += Math.abs(suggested - weight) - Math.abs(sample - weight);
+    }
+    previous.unshift({ caption: dish, items: [food(weight)] });
+  }
+  console.log(
+    dish,
+    "offers",
+    offered,
+    "of 6 · change in total absolute error vs 2021 sample (g)",
+    delta,
+  );
+}

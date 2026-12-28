@@ -42,3 +42,52 @@ export function personalAmounts(dish: string, foods: Food[], orders: Order[]) {
     return;
   return grams;
 }
+
+export type PreviousPlate = { caption?: string; items: Food[] };
+// Only current-diary, distinct photo entries, newest first. Never carry nutrition
+// or prices forward. Disagreement between recent servings suppresses the offer.
+export function usualAmounts(
+  dish: string,
+  foods: Food[],
+  history: PreviousPlate[],
+) {
+  const title = normalized(dish);
+  if (
+    !title ||
+    !foods.length ||
+    foods.some((f) => f.batch || f.barcode) ||
+    new Set(foods.map(key)).size !== foods.length
+  )
+    return;
+  const samples: number[][] = [];
+  for (const meal of history) {
+    if (
+      normalized(meal.caption ?? "") !== title ||
+      meal.items.length !== foods.length ||
+      meal.items.some((f) => f.batch || f.barcode)
+    )
+      continue;
+    const byKey = new Map(meal.items.map((f) => [key(f), f.amount]));
+    if (!foods.every((f) => byKey.has(key(f)))) continue;
+    samples.push(foods.map((f) => byKey.get(key(f))!));
+    if (samples.length === 3) break;
+  }
+  if (samples.length < 2) return;
+  const grams: number[] = [];
+  for (const [i, f] of foods.entries()) {
+    const values = samples.map((s) => s[i]!).sort((a, b) => a - b);
+    const low = values[0]!,
+      high = values[values.length - 1]!;
+    if (
+      high > low * 1.15 ||
+      low < f.amount * 0.65 ||
+      high > f.amount * 1.5 ||
+      high > 10000
+    )
+      return;
+    grams.push(
+      values.length === 3 ? values[1]! : Math.round((low + high) * 50) / 100,
+    );
+  }
+  if (grams.some((g, i) => Math.abs(g - foods[i]!.amount) >= 1)) return grams;
+}

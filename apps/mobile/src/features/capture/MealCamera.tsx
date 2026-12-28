@@ -1,3 +1,4 @@
+import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
@@ -31,6 +32,7 @@ export type Vision = {
   pick?: () => Promise<string | undefined>;
 };
 interface Props {
+  recent?: () => PreviousPlate[];
   reveal?: () => void;
   camera?: Camera;
   vision?: Vision;
@@ -40,6 +42,7 @@ interface Props {
   apply: ApplyMeal;
 }
 export function MealCamera({
+  recent,
   reveal,
   camera: Lens,
   vision,
@@ -48,6 +51,9 @@ export function MealCamera({
   manual,
   apply,
 }: Props) {
+  const [history] = useState(
+    () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
+  );
   const [dishHint, setHint] = useState("");
   const [points, mark] = useState<Point[]>([]);
   const validHint =
@@ -443,6 +449,7 @@ export function MealCamera({
           )}
           {foods.length > 0 && !(thumbnail && thumb === null) ? (
             <Portions
+              history={history}
               photo={photo}
               points={points}
               orders={orders}

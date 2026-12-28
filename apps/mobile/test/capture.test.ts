@@ -491,3 +491,30 @@ test("typical stir-fried plates use multiple measured stalls and preserve size q
   assert.equal(grams("Char kway teow", "1.5 plates"), 370);
   assert.equal(grams("Char kway teow with extra egg"), 370);
 });
+
+test("history requires repeated similar matching meals and transfers only amounts", async () => {
+  const { usualAmounts } =
+    await import("../src/features/capture/personalAmounts");
+  const a = { name: "Rice", amount: 180, basis: 100, values: { energy: 130 } },
+    b = { ...a, name: "Chicken", amount: 120 };
+  const entry = (amount: number) => ({
+    caption: "Chicken rice",
+    items: [b, { ...a, amount }],
+  });
+  const match = (...amounts: number[]) =>
+    usualAmounts(" Chicken Rice ", [a, b], amounts.map(entry));
+  assert.deepEqual(match(150, 160, 155), [155, 120]);
+  assert.equal(match(150), undefined);
+  assert.equal(match(120, 180), undefined);
+  assert.equal(match(30, 31), undefined);
+  assert.equal(match(180, 180), undefined);
+  for (const foods of [
+    [a, a],
+    [a, { ...b, barcode: "012345678905" }],
+    [a, { ...b, name: "Pork" }],
+  ])
+    assert.equal(
+      usualAmounts("Chicken rice", foods, [entry(150), entry(160)]),
+      undefined,
+    );
+});
