@@ -2,7 +2,16 @@ import { photoPortion } from "./photoPortion";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
 import { useEffect, useState, useRef } from "react";
-import { AppState, View, Text, Image, ActivityIndicator } from "react-native";
+import { request } from "@diary/contracts";
+import type { Point } from "./PhotoReview";
+import {
+  TextInput,
+  AppState,
+  View,
+  Text,
+  Image,
+  ActivityIndicator,
+} from "react-native";
 import type { Food, Order } from "@diary/core";
 import { styles as s, Action, color, Field } from "../../ui/controls";
 import { estimate, menu } from "./estimate";
@@ -39,6 +48,10 @@ export function MealCamera({
   manual,
   apply,
 }: Props) {
+  const [dishHint, setHint] = useState("");
+  const [points, mark] = useState<Point[]>([]);
+  const validHint =
+    !dishHint.trim() || request.shape.hint.safeParse(dishHint.trim()).success;
   const [photo, setPhoto] = useState("");
   const [thumb, setThumb] = useState<string | null>(null);
   const [keep, setKeep] = useState(true);
@@ -103,6 +116,7 @@ export function MealCamera({
   }, [title, busy, reveal]);
   function select(dish: string) {
     if (dish) setGuesses([]);
+    mark([]);
     setPortion("");
     setDetails([]);
     setUncertain([]);
@@ -122,6 +136,7 @@ export function MealCamera({
   }
   async function inspect(image: string, scanner = scan) {
     if (!image || !mounted.current || active.current) return;
+    if (!validHint) return;
     setPhoto(image);
     setGuesses([]);
     select("");
@@ -131,7 +146,14 @@ export function MealCamera({
       active.current = op;
       lock("Estimating foods and portions…");
       try {
-        const result = await timedScan(scanner, "plate", image, op, 18000);
+        const result = await timedScan(
+          scanner,
+          "plate",
+          image,
+          op,
+          18000,
+          dishHint.trim(),
+        );
         if (active.current !== op || op.signal.aborted) return;
         if (result.mode !== "plate") throw Error("Expected meal");
         const adjusted = photoPortion(
@@ -141,6 +163,7 @@ export function MealCamera({
         const { rows, raw } = adjusted;
         replace(adjusted.foods);
         if (adjusted.note) remember(raw);
+        mark(result.items.map((item) => item.point));
         remote(true);
         name(
           result.dish?.trim() ||
@@ -191,6 +214,19 @@ export function MealCamera({
         }
       }
     }
+    if (dishHint.trim()) {
+      const match = [...orders.map((o) => o.title), ...menu].find(
+        (d) => d.toLowerCase() === dishHint.trim().toLowerCase(),
+      );
+      if (match && estimate(match, orders).length) {
+        select(match);
+        notify(reason);
+      } else {
+        search(dishHint.trim());
+        notify(reason + " Choose a matching dish below or enter it manually.");
+      }
+      return;
+    }
     if (!vision?.classify) {
       notify(reason);
       return;
@@ -229,12 +265,27 @@ export function MealCamera({
         <Text style={s.title}>What’s on your plate?</Text>
         {scan && (
           <Text style={s.note}>
-            GPT auto · Each meal photo you take or choose goes to OpenAI via
+            GPT auto · Each photo and optional dish name go to OpenAI via
             Supabase. Keep faces out of frame. Sign out in Settings for offline
             only.
           </Text>
         )}
-        {Lens && (
+        <TextInput
+          style={s.field}
+          accessibilityLabel="Dish name (optional)"
+          placeholder="Auto-detect or type a dish name"
+          placeholderTextColor={color.green}
+          value={dishHint}
+          maxLength={80}
+          onChangeText={setHint}
+        />
+        {!validHint && (
+          <Text style={s.note}>
+            Use a simple food name without special symbols or clear for
+            auto-detection.
+          </Text>
+        )}
+        {Lens && validHint && (
           <View
             style={{
               padding: 12,
@@ -246,7 +297,7 @@ export function MealCamera({
             <Lens photo={inspect} />
           </View>
         )}
-        {vision?.pick && (
+        {validHint && vision?.pick && (
           <Action
             title="Choose meal photo"
             kind="light"
@@ -267,11 +318,13 @@ export function MealCamera({
   return (
     <>
       <View style={s.row}>
-        <Image
-          accessibilityLabel="Meal crop"
-          style={{ width: 98, height: 98, borderRadius: 6 }}
-          source={{ uri: "data:image/jpeg;base64," + photo }}
-        />
+        {!foods.length && (
+          <Image
+            accessibilityLabel="Meal crop"
+            style={{ width: 98, height: 98, borderRadius: 6 }}
+            source={{ uri: "data:image/jpeg;base64," + photo }}
+          />
+        )}
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={s.kicker}>
             {cloud
@@ -288,6 +341,7 @@ export function MealCamera({
             onPress={() => {
               cancel();
               setPhoto("");
+              setHint("");
               setThumb(null);
               setKeep(true);
               price("");
@@ -389,6 +443,8 @@ export function MealCamera({
           )}
           {foods.length > 0 && !(thumbnail && thumb === null) ? (
             <Portions
+              photo={photo}
+              points={points}
               orders={orders}
               key={title + String(cloud) + String(!!original)}
               foods={foods}

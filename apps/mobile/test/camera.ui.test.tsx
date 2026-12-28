@@ -767,3 +767,56 @@ test("seasoning adjustments update the selected row only and never log automatic
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
   ).toEqual([215.58, 131.75, 41.91, 4.5, 3]);
 });
+
+test("dish context is optional, pins and sodium update with the draft", async () => {
+  const scan = jest.fn(async () => ({
+    mode: "plate" as const,
+    version: 1 as const,
+    dish: "Lunch",
+    items: ["Chicken ham sandwich", "Cheese"].map((name, i) => ({
+      name,
+      grams: 100,
+      preparation: "toasted",
+      kcalPer100: 200,
+      proteinPer100: 12,
+      sodiumMgPer100: i ? 437 : 1200,
+      confidence: "high" as const,
+      alternative: null,
+      point: i ? null : { x: 42, y: 48 },
+    })),
+  }));
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      login={Object.assign(async () => scan, { resume: () => scan })}
+      orders={[]}
+      manual={jest.fn()}
+      apply={apply}
+    />,
+  );
+  await type("Dish name (optional)", " Ham sandwich ");
+  await press("Test shot");
+  await screen.findByText(/82% of the adult/);
+  expect(scan).toHaveBeenCalledWith(
+    "plate",
+    "AAAA",
+    expect.anything(),
+    "Ham sandwich",
+  );
+  expect(
+    screen.getByLabelText("Approximate position of Chicken ham sandwich"),
+  ).toBeTruthy();
+  expect(screen.getByText(/already included/)).toBeTruthy();
+  await press("Next ingredient");
+  expect(screen.getByText(/Cheese · 100 g/)).toBeTruthy();
+  await press("Adjust Cheese");
+  await press("Half Cheese");
+  expect(screen.getByText(/Cheese · 50 g/)).toBeTruthy();
+  expect(
+    screen.getByText(/100 kcal · 6 g protein · 219 mg sodium/),
+  ).toBeTruthy();
+  await press("Retake");
+  expect(screen.getByLabelText("Dish name (optional)").props.value).toBe("");
+  expect(apply).not.toHaveBeenCalled();
+});

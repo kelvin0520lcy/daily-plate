@@ -20,6 +20,7 @@ export type Scanner = (
   mode: Mode,
   image: string,
   signal: AbortSignal,
+  hint?: string,
 ) => Promise<Result>;
 export function suggestions(result: Result, personal: Food[]) {
   if (result.mode === "label") {
@@ -121,6 +122,7 @@ export function timedScan(
   image: string,
   controller: AbortController,
   ms = 15000,
+  hint?: string,
 ) {
   const { signal } = controller;
   const timeout = setTimeout(() => controller.abort(), ms);
@@ -133,7 +135,7 @@ export function timedScan(
     cancelled,
     Promise.resolve().then(() => {
       if (signal.aborted) throw Error("Cancelled");
-      return scan(mode, image, signal);
+      return hint ? scan(mode, image, signal, hint) : scan(mode, image, signal);
     }),
   ]).finally(() => clearTimeout(timeout));
 }

@@ -19,7 +19,10 @@ test("optional session separates login from uploads and uses fresh IDs", async (
   const signal = new AbortController().signal;
   const scan = await login!("a@b.c", "test-only", signal);
   assert.equal(calls.length, 1);
-  for (let n = 0; n < 2; n++) await scan("plate", "AAAA", signal);
+  for (let n = 0; n < 2; n++)
+    await scan("plate", "AAAA", signal, n ? " Laksa " : undefined);
+  assert.equal(JSON.parse(calls[1]!.body).hint, undefined);
+  assert.equal(JSON.parse(calls[2]!.body).hint, "Laksa");
   assert.notEqual(JSON.parse(calls[1]!.body).id, JSON.parse(calls[2]!.body).id);
   assert.ok(!calls[1]!.body.includes("test-only"));
   await assert.rejects(scan("plate", "AAAA", signal));

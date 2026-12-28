@@ -198,3 +198,5 @@ The [Android seasoning check](.maestro/seasoning.yaml) opens each ingredient edi
 ## Phase 17 · Photo analysis
 
 The scan gateway accepts an optional 80-character dish hint and returns approximate ingredient centres to clients requesting detail level 3. Older clients retain their response format. Photos and optional names share one model request with the existing limits. No new permission or database change. Do not include personal details in food names. Deploy the gateway before enabling named scans. See [Phase 17](docs/phase-17.md).
+
+Leave the camera field blank for automatic detection or type the dish before taking or choosing the photo. **Next ingredient** cycles through estimated contributions. Each pin is approximate and appears only when the model supplies a location. Offline, an exact local recipe or order name works without sending a photo. Review the sodium breakdown and check any whole sandwich listed alongside its fillings.

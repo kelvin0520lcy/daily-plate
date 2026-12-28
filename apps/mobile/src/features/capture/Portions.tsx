@@ -1,3 +1,4 @@
+import { PhotoReview, type Point } from "./PhotoReview";
 import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
 import { personalAmounts } from "./personalAmounts";
@@ -30,6 +31,8 @@ export type ApplyMeal = (
   photo?: string,
 ) => void;
 export function Portions({
+  photo,
+  points = [],
   orders = [],
   dish,
   portion = "",
@@ -41,6 +44,8 @@ export function Portions({
   cost,
   price,
 }: {
+  photo?: string;
+  points?: Point[];
   orders?: Order[];
   dish: string;
   portion?: string;
@@ -54,6 +59,7 @@ export function Portions({
 }) {
   const initial = () =>
     foods.map((f, i) => ({
+      point: points[i],
       food: f,
       detail: details[i],
       uncertain: uncertain[i],
@@ -103,6 +109,21 @@ export function Portions({
         checks.join(", ") +
         " before saving. Identification is uncertain.",
     );
+  if ((t.sodium.value ?? 0) >= 1000) {
+    const top = known
+      .map((f) => ({ name: shortName(f), mg: scale(f).scaled.sodium ?? 0 }))
+      .sort((a, b) => b.mg - a.mg)[0]!;
+    warnings.push(
+      "Estimated sodium · " +
+        (t.sodium.known < list.length ? "partial · " : "") +
+        Math.round(t.sodium.value! / 20) +
+        "% of the adult daily limit (2,000 mg). Largest source: " +
+        top.name +
+        " (" +
+        Math.round(top.mg) +
+        " mg). Check serving size and sodium per serving on the label. Edit ingredients to correct it.",
+    );
+  }
   let validPrice = true;
   if (cost.trim())
     try {
@@ -112,6 +133,7 @@ export function Portions({
     }
   return (
     <>
+      {photo && !invalid && <PhotoReview photo={photo} rows={rows} />}
       <View
         style={{
           gap: 5,
@@ -285,6 +307,7 @@ export function Portions({
                 edit(0);
                 set([
                   {
+                    point: undefined,
                     uncertain: undefined,
                     food: {
                       ...study,

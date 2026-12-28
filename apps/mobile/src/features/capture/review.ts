@@ -40,7 +40,15 @@ export function reviewPlate(foods: Food[], dish: string) {
     hints.push(
       "Check the mini snack size. This may be a full bar or several pieces.",
     );
-  if (includesDish(foods, dish))
+  if (
+    includesDish(foods, dish) ||
+    (foods.some((f) => /\bsandwich\b/i.test(f.name)) &&
+      foods.some(
+        (f) =>
+          !/\bsandwich\b/i.test(f.name) &&
+          /\b(bread|ham|cheese|toast)\b/i.test(f.name),
+      ))
+  )
     hints.push(
       "Check the whole dish and its separate ingredients. Remove anything already included.",
     );

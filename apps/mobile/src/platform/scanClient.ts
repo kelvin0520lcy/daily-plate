@@ -103,19 +103,25 @@ export function scanClient(
   }
   function scanner(): Scanner {
     const id = generation;
-    return async (mode, image, signal) => {
+    return async (mode, image, signal, hint) => {
       if (id !== generation || signal.aborted) throw Error("Cancelled");
       const day = pilotDay();
       if (limitedDay === day)
         throw Error("Scan: Scan limit reached. Use offline portions.");
       const token = await authorize(signal);
       if (id !== generation || signal.aborted) throw Error("Cancelled");
-      const body = request.parse({ version: 1, id: uuid(), mode, image });
+      const body = request.parse({
+        version: 1,
+        id: uuid(),
+        mode,
+        image,
+        ...(mode === "plate" && hint?.trim() ? { hint: hint.trim() } : {}),
+      });
       const reply = await send(testing + "/functions/v1/scan", {
         method: "POST",
         headers: {
           ...headers,
-          "x-plate-details": "2",
+          "x-plate-details": "3",
           Authorization: "Bearer " + token,
         },
         signal,
@@ -129,7 +135,9 @@ export function scanClient(
           "Scan: " +
             ((
               {
-                400: "Unsupported photo format. Take a fresh photo.",
+                400: hint
+                  ? "Try again without a dish name."
+                  : "Unsupported photo format. Take a fresh photo.",
                 401: "Sign in again.",
                 408: "The scan timed out.",
                 409: "This shot was already submitted.",
