@@ -39,6 +39,9 @@ name: Compare half of a local plate without weighing
 - scrollUntilVisible:
     element: "About 206 g in total"
     direction: UP
+- scrollUntilVisible:
+    element: "388.5 kcal / 19.2 g protein"
+    direction: UP
 - assertVisible: "388.5 kcal / 19.2 g protein"
 - scrollUntilVisible:
     element: "Undo portions"

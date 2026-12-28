@@ -14,6 +14,8 @@ See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and 
 
 ## Android 0.18.0 · Build 24
 
+The Android recipe test scrolls to the weight and nutrition totals separately so both are verified on smaller displays.
+
 Create an encrypted backup and upgrade all syncing devices before saving labelled photos. With **Keep photo with meal** enabled, confirm a scan and tap the logged meal to reopen its labelled photo offline. Tap an ingredient for details. No extra GPT scan is used. The encrypted diary stores positions alongside the thumbnail and renders the labels at viewing time. See [storage and compatibility](docs/decisions/labelled-photos.md).
 
 ## Ingredient regions · S04 and Q02
