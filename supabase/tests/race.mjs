@@ -28,7 +28,7 @@ try {
       ),
     );
   await admin.query(
-    "update plate_private.scan_policy set enabled=true,model='fixture',bound=100000; insert into auth.users values(gen_random_uuid()),(gen_random_uuid()); insert into plate_private.scan_access(user_id) select id from auth.users",
+    "update plate_private.scan_policy set enabled=true,model='fixture',bound=10000; insert into auth.users values(gen_random_uuid()),(gen_random_uuid()); insert into plate_private.scan_access(user_id) select id from auth.users",
   );
   const [one, two] = (await admin.query("select id from auth.users")).rows.map(
     (r) => r.id,
@@ -60,6 +60,15 @@ try {
       "utf8",
     ),
   );
+  await admin.query(
+    await readFile(
+      new URL(
+        "../migrations/20261228234253_account_scan_limits.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   const sessions = [randomUUID(), randomUUID()];
   await admin.query(
     "insert into auth.sessions(id,user_id) values ($1,$2),($3,$4)",
@@ -81,6 +90,24 @@ try {
   const both = () => Promise.all([identity(a), identity(b)]);
   await Promise.all([bind(a, one, sessions[0]), bind(b, two, sessions[1])]);
   assert.deepEqual(await both(), [one, two]);
+  const quota = async (client) =>
+    (await client.query("select public.plate_scan_quota() as result")).rows[0]
+      .result;
+  assert.deepEqual(await quota(a), { limit: 30, used: 0 });
+  await assert.rejects(
+    a.query("update plate_private.scan_access set daily_limit=60"),
+    { code: "42501" },
+  );
+  await assert.rejects(
+    admin.query("update plate_private.scan_access set daily_limit=0"),
+    { code: "23514" },
+  );
+  await admin.query(
+    "update plate_private.scan_access set daily_limit=60 where user_id=$1",
+    [two],
+  );
+  assert.deepEqual(await quota(b), { limit: 60, used: 0 });
+  assert.deepEqual(await quota(a), { limit: 30, used: 0 });
   const cloud = (client, action = "read", expected = -1, payload = null) =>
     client
       .query("select public.plate_sync($1,$2,$3) as result", [
@@ -113,6 +140,7 @@ try {
   assert.equal((await cloud(b)).revision, 0);
   await admin.query("delete from auth.sessions where user_id=$1", [one]);
   assert.deepEqual(await both(), [null, two]);
+  assert.equal(await quota(a), null);
   await assert.rejects(cloud(a), { code: "42501" });
   await bind(a, one, sessions[1]);
   assert.deepEqual(await both(), [null, two]);
@@ -126,7 +154,7 @@ try {
   const claim = async (client, user, id = randomUUID()) =>
     (
       await client.query(
-        "select public.reserve_scan($1,$2,'fixture',100000) as result",
+        "select public.reserve_scan($1,$2,'fixture',10000) as result",
         [user, id],
       )
     ).rows[0].result;
@@ -140,8 +168,30 @@ try {
     "daily",
     "reserved",
   ]);
-  await admin.query("update plate_private.scan_months set committed=4900000");
+  for (let n = 0; n < 59; n++) assert.equal(await claim(a, two), "reserved");
   assert.deepEqual((await Promise.all([claim(a, two), claim(b, two)])).sort(), [
+    "daily",
+    "reserved",
+  ]);
+  await bind(b, two, sessions[1]);
+  assert.deepEqual(await quota(b), { limit: 60, used: 60 });
+  await b.query("reset role; set role service_role");
+  await assert.rejects(
+    b.query("update plate_private.scan_access set daily_limit=60"),
+    { code: "42501" },
+  );
+  await admin.query(
+    "update plate_private.scan_access set daily_limit=30 where user_id=$1",
+    [two],
+  );
+  assert.equal(await claim(a, two), "daily");
+  await admin.query(
+    "update plate_private.scan_access set daily_limit=60 where user_id=$1",
+    [one],
+  );
+  assert.equal(await claim(a, one), "reserved");
+  await admin.query("update plate_private.scan_months set committed=4990000");
+  assert.deepEqual((await Promise.all([claim(a, one), claim(b, one)])).sort(), [
     "budget",
     "reserved",
   ]);
