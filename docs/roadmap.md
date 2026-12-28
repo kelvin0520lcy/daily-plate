@@ -104,3 +104,4 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - Phase 18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
 - Build 24 · S04, Q02 and Q03. On-device colour segmentation, measured serving comparison and [labelled photo history](decisions/labelled-photos.md). Independent evaluation still needs matched weighed local meal photographs.
 - [Build 25](build-25.md) · S04, Q02 and Q03. Visible ingredient layers, simpler review, offline dish replacement and six published regional photo checks. Corrected model qualification remains open.
+- [Build 26](build-26.md) · S03, S04, Q02 and Q03. Testing has individual daily quotas, a private usage check and broth adjustments. Six revision 9 regional photo checks complete the development comparison. P01 and P02 now have [local reporting](../eval/README.md#fourteen-day-review). The independent qualification set, consented trial and release decision remain open.

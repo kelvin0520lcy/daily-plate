@@ -1,6 +1,10 @@
 # Daily Plate build history
 
-These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 25 guide](build-25.md).
+These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 26 guide](build-26.md).
+
+## Android 0.20.0 · Build 26
+
+[Installation, evidence and recovery](build-26.md) covers account-specific GPT limits, the private usage check, broth portions and ingredient placement. Automatic photo estimates remain in testing. The completed six-photo check found a 360 g soup overestimate. No local schema change.
 
 ## Android 0.19.0 · Build 25
 

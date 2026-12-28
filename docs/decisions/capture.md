@@ -1,5 +1,7 @@
 # S01–S04 · Camera and scan boundary
 
+For current quota policy see [account scan limits](account-scan-limits.md). For current photo storage see [labelled photos](labelled-photos.md).
+
 The diary must remain useful without camera permission, accounts or connectivity. The app requests camera access only when a user selects a camera action. Native Expo Camera and ImageManipulator use the existing Android and iOS builds. Neither microphone access nor photo-library access is requested. Expo Go still lacks SQLCipher.
 
 ## Ownership

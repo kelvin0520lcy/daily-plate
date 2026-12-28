@@ -2,7 +2,7 @@
 
 Daily Plate is an offline-first food diary for tracking nutrition and spending. Photograph a meal, check the estimated ingredients and portions, then confirm it. You can also enter food manually or repeat a saved meal without scanning it again.
 
-**Android pilot · 0.20.0 · Build 26** &nbsp; [Run locally](#run-locally) · [Accuracy report](docs/build-25.md) · [Architecture](docs/architecture.md)
+**Android pilot · 0.20.0 · Build 26** &nbsp; [Run locally](#run-locally) · [Accuracy report](docs/build-26.md) · [Architecture](docs/architecture.md)
 
 | Home | Portion review | Weekly progress |
 |:---:|:---:|:---:|
@@ -17,7 +17,7 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 3. **Correct.** Open **Adjust ingredients & price** to change quantities, compare supported Singapore recipes or enter the actual price. A blank price uses an estimate. Enter zero for a free meal. If GPT chose the wrong dish, **Change dish** replaces its ingredients and pins with a local recipe or favourite without another upload.
 4. **Confirm.** Choose **Keep photo with meal** to reopen the labelled thumbnail offline. Only **Confirm meal** writes the draft to the diary.
 
-**Photo estimates can be wrong even when the total weight looks plausible.** In a [weighed regional meal check](docs/build-25.md#weighed-regional-photo-checks), the first scan matched a 300 g serving exactly but identified chicken porridge as coconut rice. The subsequent six-photo check averaged 118.7 g absolute error, including a 360 g overestimate for soup. Check the food name and amount before relying on the nutrient totals.
+**Photo estimates can be wrong even when the total weight looks plausible.** In a [weighed regional meal check](docs/build-25.md#weighed-regional-photo-checks), the first scan matched a 300 g serving exactly but identified chicken porridge as coconut rice. The [subsequent six-photo check](docs/build-26.md) averaged 118.7 g absolute error, including a 360 g overestimate for soup. Check the food name and amount before relying on the nutrient totals.
 
 ## Daily tracking
 
@@ -81,7 +81,7 @@ Start at the [route](apps/mobile/app/index.tsx) and [startup code](apps/mobile/s
 | Task | Guide |
 | --- | --- |
 | Add a feature | [Contributor guide](AGENTS.md) · [Architecture](docs/architecture.md) |
-| Verify a change | [Test protocol](eval/README.md) · [Android walkthrough](docs/build-25.md) |
+| Verify a change | [Test protocol](eval/README.md) · [Android walkthrough](docs/build-26.md) |
 | Configure optional services | [Testing backend](docs/decisions/testing-backend.md) · [GPT analysis](docs/decisions/automatic-analysis.md) · [Cloud sync](docs/decisions/cloud-sync.md) |
 | Review a release | [Roadmap](docs/roadmap.md) · [Build history](docs/build-history.md) · [Delivery and recovery](docs/delivery.md) · [Pilot criteria](docs/pilot.md) · [Local trial report](eval/README.md#fourteen-day-review) |
 
