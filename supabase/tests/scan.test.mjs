@@ -286,6 +286,11 @@ test("overlap scans separate shared centres using visible food only and keep geo
     f.calls[2].payload.text.format.schema.properties.items.items.properties
       .exposed,
   );
+  const instructions = f.calls[2].payload.instructions;
+  assert.doesNotMatch(instructions, /\[object Object\]/);
+  assert.match(instructions, /exposed.*x1,y1,x2,y2/);
+  assert.match(instructions, /percent.*left.*top/);
+  assert.match(instructions, /overlap/);
   assert.notEqual(result.items[0].point.x, result.items[1].point.x);
   assert.ok(!JSON.stringify(result).includes("exposed"));
   assert.equal(f.calls.filter((c) => c.url.endsWith("/responses")).length, 1);

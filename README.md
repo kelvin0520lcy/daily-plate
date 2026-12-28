@@ -16,7 +16,7 @@ See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and 
 
 **Adjust ingredients & price** opens the scale, recipe comparison, ingredient editor and payment options. Serving shortcuts, warnings and confirmation stay on the review screen. **Settings → Backup & restore → More data options** contains plain exports, JSON restore and device reset. Encrypted backups stay visible. **About Daily Plate** lists sources. Meal details open with the saved photo. Empty weeks omit empty nutrient tables.
 
-Testing runs scan function v8 with JWT verification. Production is unchanged. No new libraries, permissions, account changes or migrations.
+The testing scan function requires JWT verification. Revision 8 omitted the text describing coordinate units. Its replacement checks the outgoing instruction text as well as the schema and rejects non-string instructions at type check. Production is unchanged. No new libraries, permissions, account changes or migrations.
 
 ## Overlapping foods · S04 and Q02
 
