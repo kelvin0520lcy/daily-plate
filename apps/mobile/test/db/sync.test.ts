@@ -239,3 +239,58 @@ test("writes during network reads, cancellation and local rollback leave the cur
   await assert.rejects(c.run(), /full/);
   assert.equal(c.diary.list(day).length, 0);
 });
+
+test("two photo diaries converge after radio loss, lost ACK, and a stale delayed upload", async () => {
+  const { exchange, server, device } = setup();
+  let fault = "offline";
+  const b = device();
+  const a = device("a", async (...args) => {
+    await new Promise((resolve) => setTimeout(resolve, 3));
+    if (fault === "offline") throw Error("no network");
+    if (args[0] === "write" && fault === "slow") {
+      meal(b, "remote", 190);
+      await b.run();
+    }
+    const result = await exchange(...args);
+    if (args[0] === "write" && fault === "ack") throw Error("lost ACK");
+    return result;
+  });
+  meal(a, "local");
+  await assert.rejects(a.run(), /no network/);
+  assert.equal(server.revision, 0);
+  fault = "ack";
+  await assert.rejects(a.run(), /lost ACK/);
+  await b.run();
+  assert.equal(b.diary.list(day)[0]?.photo, photo);
+  meal(a, "second");
+  fault = "slow";
+  await assert.rejects(a.run(), /stale/);
+  assert.equal(a.diary.list(day).length, 2);
+  fault = "ok";
+  await a.run();
+  await b.run();
+  assert.equal(snapshot(a.db), snapshot(b.db));
+  assert.equal(b.diary.list(day).length, 3);
+  const revision = server.revision;
+  await a.run();
+  assert.equal(server.revision, revision);
+  fault = "ack";
+  a.diary.remove("delete", "local", 1);
+  await assert.rejects(a.run(), /lost ACK/);
+  meal(b, "remote", 210, 1);
+  await b.run();
+  fault = "ok";
+  await a.run();
+  assert.equal(snapshot(a.db), snapshot(b.db));
+  assert.deepEqual(
+    a.diary
+      .list(day)
+      .map((m) => m.id)
+      .sort(),
+    ["remote", "second"],
+  );
+  assert.equal(
+    a.diary.list(day).find((m) => m.id === "remote")?.items[0]?.amount,
+    210,
+  );
+});

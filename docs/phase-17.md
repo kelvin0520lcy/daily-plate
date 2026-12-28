@@ -15,3 +15,7 @@ The active diary supplies up to 12 distinct recent photos from the latest 24 pho
 Using [published weights](https://doi.org/10.31246/mjn-2018-0113) in table order, each of four dishes has two warm-up stalls and six further comparisons. Against the 2021 single-serving baseline, accepting every suggestion increased total absolute error by 198 g for char kway teow (two offers) and 22 g for roast chicken rice (one). No offers for carrot cake or laksa. Different vendors are a stress test. These whole-dish weights cannot establish photo accuracy or validate personal repeats. Collect consenting paired photos, net weights and repeat orders separately before automatic use.
 
 Offline replay of six archived Nutrition5k responses gave mean absolute errors of 37.8 g, 64.4 kcal and 1.45 g protein. Three archived label cases gave mean sodium error of 2.7 mg and maximum 8 mg, with a carbohydrate miss of 60.4 g. These are development cases with previous model outputs. Recheck the actual label when available.
+
+## Connection loss
+
+The two-diary SQLite test injects an unavailable network, missing upload acknowledgment, a competing update during a delayed upload and a lost deletion response. Retrying must converge with the independent edit and photo intact, no duplicate write and no revived meal. The transport and cipher are test doubles. Retain a backup and retry on a stable network if a sync fails. A live two-phone trial over a throttled connection remains separate.

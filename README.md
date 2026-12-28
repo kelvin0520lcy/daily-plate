@@ -202,3 +202,5 @@ The scan gateway accepts an optional 80-character dish hint and returns approxim
 Leave the camera field blank for automatic detection or type the dish before taking or choosing the photo. **Next ingredient** cycles through estimated contributions. Each pin is approximate and appears only when the model supplies a location. Offline, an exact local recipe or order name works without sending a photo. Review the sodium breakdown and check any whole sandwich listed alongside its fillings.
 
 **Use usual portions** offers weights from similar confirmed photo meals, including corrections. It uses this diary’s recent distinct photos only. Choose it for a repeat serving, then adjust or undo before confirming. Nothing is trained remotely. Reproduce the cross-stall stress test with `npm run eval:portions`.
+
+The sync regression suite includes intermittent disconnects and delayed writes across two synthetic diaries. Run `npm run test:db` to replay interrupted uploads and deletion retries without a hosted account.
