@@ -232,7 +232,8 @@ test("missing live identity blocks reservation and photo forwarding", async () =
 test("photo name is untrusted context only and points are requested only for new clients", async () => {
   const f = fixture();
   const req = post({ ...body, hint: "Chicken ham & cheese" });
-  req.headers.set("x-plate-details", "3");
+  req.headers.set("x-plate-details", "2");
+  req.headers.set("x-plate-points", "1");
   const response = await handle(req, config, f.send);
   assert.equal(response.status, 200);
   const result = await response.json();

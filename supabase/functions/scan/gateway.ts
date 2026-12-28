@@ -97,7 +97,7 @@ export async function handle(
       data.image,
       send,
       signal,
-      level === "3",
+      level === "2" && req.headers.get("x-plate-points") === "1",
       data.hint,
     );
     stage = "settlement";
@@ -116,7 +116,7 @@ export async function handle(
     if (!result) return reject(422);
 
     const payload =
-      result.mode !== "plate" || level === "2" || level === "3"
+      result.mode !== "plate" || level === "2"
         ? result
         : {
             version: result.version,

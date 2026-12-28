@@ -121,7 +121,8 @@ export function scanClient(
         method: "POST",
         headers: {
           ...headers,
-          "x-plate-details": "3",
+          "x-plate-details": "2",
+          ...(mode === "plate" ? { "x-plate-points": "1" } : {}),
           Authorization: "Bearer " + token,
         },
         signal,
