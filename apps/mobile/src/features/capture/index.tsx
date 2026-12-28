@@ -1,3 +1,4 @@
+export { ScanUsage } from "./ScanUsage";
 import { useState } from "react";
 import { View, Text, Modal, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

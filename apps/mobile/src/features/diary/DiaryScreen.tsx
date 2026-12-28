@@ -20,6 +20,7 @@ import { localDay, StaleMeal, type Meal, type Diary } from "./model";
 import { startDraft, review, type Draft } from "./draft";
 import {
   MealCamera,
+  ScanUsage,
   PhotoReview,
   type Vision,
   Capture,
@@ -457,6 +458,9 @@ export function DiaryScreen({
                   onPress={() => navigate({ kind: "account" })}
                 />
               </View>
+            )}
+            {login?.quota && login.resume?.() && (
+              <ScanUsage check={login.quota} />
             )}
             {login?.resume?.() && (
               <Action

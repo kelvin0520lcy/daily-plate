@@ -6,11 +6,13 @@ export type Camera = ComponentType<{
 import type { Mode, Result } from "@diary/contracts";
 import { sourceFor, miniature } from "./source";
 import type { Food, Values } from "@diary/core";
+export type ScanQuota = { limit: number; used: number };
 export type Login = ((
   email: string,
   password: string,
   signal: AbortSignal,
 ) => Promise<Scanner>) & {
+  quota?: (signal: AbortSignal) => Promise<ScanQuota | null>;
   resume?: () => Scanner | undefined;
   signOut?: () => void;
   authorize?: (signal: AbortSignal) => Promise<string>;

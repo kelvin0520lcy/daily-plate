@@ -183,3 +183,60 @@ test("late scan responses and previous scanners cannot cross a login change", as
   await assert.rejects(scan);
   await assert.rejects(first("plate", "AAAA", s));
 });
+
+test("quota uses the current session only and a refreshed allowance lifts a cached daily denial", async () => {
+  let uploads = 0;
+  let result: unknown = { used: 30, limit: 30 };
+  const login = scanClient(
+    "sb_publishable_test",
+    () => crypto.randomUUID(),
+    async (url, init) => {
+      if (String(url).includes("/token"))
+        return Response.json({ access_token: "session" });
+      if (String(url).endsWith("/plate_scan_quota")) {
+        assert.equal(
+          new Headers(init?.headers).get("authorization"),
+          "Bearer session",
+        );
+        assert.equal(init?.body, "{}");
+        assert.equal(init?.redirect, "error");
+        return Response.json(result);
+      }
+      uploads++;
+      return new Response(null, { status: 429 });
+    },
+  )!;
+  const signal = new AbortController().signal;
+  const scan = await login("synthetic", "test", signal);
+  assert.deepEqual(await login.quota!(signal), result);
+  await assert.rejects(scan("plate", "AAAA", signal), /limit reached/);
+  assert.equal(uploads, 0);
+  result = { used: 30, limit: 60 };
+  assert.deepEqual(await login.quota!(signal), result);
+  await assert.rejects(scan("plate", "AAAA", signal), /limit reached/);
+  assert.equal(uploads, 1);
+  result = { used: -1, limit: 0 };
+  await assert.rejects(login.quota!(signal));
+  result = null;
+  assert.equal(await login.quota!(signal), null);
+  login.signOut!();
+  await assert.rejects(login.quota!(signal));
+});
+test("sign-out during token decoding cannot revive a scan session", async () => {
+  const login = scanClient(
+    "sb_publishable_test",
+    () => crypto.randomUUID(),
+    async () => {
+      const response = Response.json({});
+      response.json = async () => {
+        login.signOut!();
+        return { access_token: "stale" };
+      };
+      return response;
+    },
+  )!;
+  await assert.rejects(
+    login("synthetic", "test", new AbortController().signal),
+  );
+  assert.equal(login.resume!(), undefined);
+});

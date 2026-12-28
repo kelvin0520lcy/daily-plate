@@ -45,6 +45,7 @@ export function scanClient(
         (refresh ? "refresh_token" : "password"),
       {
         method: "POST",
+        redirect: "error",
         headers,
         signal,
         body: JSON.stringify(payload),
@@ -119,6 +120,7 @@ export function scanClient(
       });
       const reply = await send(testing + "/functions/v1/scan", {
         method: "POST",
+        redirect: "error",
         headers: {
           ...headers,
           "x-plate-details": "2",
@@ -178,6 +180,44 @@ export function scanClient(
     } catch {
       return undefined;
     }
+  };
+  login.quota = async (signal) => {
+    if (!login.resume?.()) throw Error("Scan session unavailable");
+    const id = generation;
+    const day = pilotDay();
+    const token = await authorize(signal);
+    const response = await send(testing + "/rest/v1/rpc/plate_scan_quota", {
+      method: "POST",
+      redirect: "error",
+      headers: { ...headers, Authorization: "Bearer " + token },
+      body: "{}",
+      signal,
+    });
+    if (id !== generation || signal.aborted) throw Error("Cancelled");
+    if (response.status === 401) expires = 0;
+    if (!response.ok) throw Error("Quota unavailable");
+    const result = await response.json();
+    if (
+      id !== generation ||
+      signal.aborted ||
+      day !== pilotDay() ||
+      !login.resume?.()
+    )
+      throw Error("Cancelled");
+    if (result === null) return null;
+    const { limit, used } = result;
+    if (
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit > 60 ||
+      !Number.isSafeInteger(used) ||
+      used < 0
+    )
+      throw Error("Invalid quota");
+    // An explicit refresh can detect a same-day operator increase. The
+    // reservation still checks the daily and monthly limits on every upload.
+    limitedDay = used >= limit ? day : undefined;
+    return { limit, used };
   };
   login.signOut = () => signOut();
   if (vault?.owner) {

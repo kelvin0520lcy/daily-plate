@@ -32,7 +32,7 @@ The device diary works without an account or internet connection. Each signed-in
 | Option | What happens |
 | --- | --- |
 | Offline recognition | Android suggests supported dishes on the device. Manual entry and saved meals remain available when recognition fails. |
-| GPT analysis | Once enabled, the photo crop and optional dish name go through Supabase to OpenAI. Approved accounts get 30 attempts per Singapore day by default. An operator can raise a specific account to 60. All accounts share the US$5 monthly cap. [Quota controls](docs/decisions/account-scan-limits.md). Disable it in **Settings → Turn off GPT analysis**. |
+| GPT analysis | Once enabled, the photo crop and optional dish name go through Supabase to OpenAI. Approved accounts get 30 attempts per Singapore day by default. An operator can raise a specific account to 60. All accounts share the US$5 monthly cap. With automatic analysis enabled, tap **Settings → Check scan limit** to check remaining attempts without uploading a photo. [Quota controls](docs/decisions/account-scan-limits.md). Disable it in **Settings → Turn off GPT analysis**. |
 | Encrypted sync | Sign in to the same account on both devices and use the same sync passphrase under **Settings → Cloud sync**. Independent changes merge. Review conflicts before choosing a version. Deletions sync too. |
 | Backup and restore | Create an encrypted `.plate` file in **Settings → Backup & restore** before upgrading or changing phones. It includes retained photos. Turn off sync before restoring. A confirmed restore replaces local data. |
 

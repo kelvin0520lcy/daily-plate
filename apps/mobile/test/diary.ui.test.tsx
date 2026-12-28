@@ -672,3 +672,35 @@ test("goal rings keep real percentages and week switches identify the active ser
     screen.getByRole("button", { name: "Protein", selected: true }),
   ).toBeTruthy();
 });
+
+test("scan usage is opt-in, reports the personal allowance and handles an offline retry", async () => {
+  const quota = jest
+    .fn()
+    .mockRejectedValueOnce(new Error("private"))
+    .mockResolvedValue({ used: 5, limit: 60 });
+  const login = Object.assign(jest.fn(), { resume: () => jest.fn(), quota });
+  const book = {
+    diary: { list: () => [] },
+    library: { list: () => [] },
+    goals: {
+      effective: (day: string) => ({ day, pins: [], limits: {}, targets: {} }),
+    },
+  } as unknown as Book;
+  await render(
+    <DiaryScreen
+      book={book}
+      login={login}
+      diary={book.diary}
+      uuid={() => "1"}
+      onReset={jest.fn()}
+      version="test"
+    />,
+  );
+  await press("Settings");
+  expect(quota).not.toHaveBeenCalled();
+  await press("Check scan limit");
+  await screen.findByText(/Could not check/);
+  await press("Check scan limit");
+  await screen.findByText(/55 of 60 scans left/);
+  expect(screen.queryByText("private")).toBeNull();
+});
