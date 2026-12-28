@@ -204,3 +204,5 @@ Leave the camera field blank for automatic detection or type the dish before tak
 **Use usual portions** offers weights from similar confirmed photo meals, including corrections. It uses this diary’s recent distinct photos only. Choose it for a repeat serving, then adjust or undo before confirming. Nothing is trained remotely. Reproduce the cross-stall stress test with `npm run eval:portions`.
 
 The sync regression suite includes intermittent disconnects and delayed writes across two synthetic diaries. Run `npm run test:db` to replay interrupted uploads and deletion retries without a hosted account.
+
+Run `node --import tsx eval/network.mjs` with loopback networking enabled to send a synthetic 2 MiB payload through the app’s HTTP adapter. This test drops a socket mid-upload, truncates a download and checks that a delayed retry returns the complete payload.
