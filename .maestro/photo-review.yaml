@@ -1,0 +1,22 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Name a local dish offline and inspect the photo
+---
+- launchApp:
+    permissions:
+      camera: allow
+- tapOn: "Photograph meal"
+- tapOn: "Dish name .*"
+- inputText: "Laksa"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Take photo"
+      enabled: true
+    timeout: 20000
+- tapOn: "Take photo"
+- scrollUntilVisible:
+    element: "Next ingredient"
+- assertVisible: "1/5 .*"
+- tapOn: "Next ingredient"
+- assertVisible: "2/5 .*"
+- takeScreenshot: photo-review

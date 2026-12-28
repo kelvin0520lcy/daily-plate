@@ -368,9 +368,9 @@ export function MealCamera({
           {!cloud && login && !scan && (
             <>
               <Text style={s.note}>
-                Sign in once to analyse this and future meal photos
-                automatically. Check for faces first. OpenAI may retain it for
-                up to 30 days.
+                Sign in to send this and future photos with any optional dish
+                name to OpenAI automatically. Avoid personal details. OpenAI may
+                retain inputs for up to 30 days.
               </Text>
               {signing ? (
                 <SignIn
@@ -435,7 +435,7 @@ export function MealCamera({
               ) : thumb ? (
                 <Action
                   title={
-                    keep ? "Keep photo on device ✓" : "Keep photo on device"
+                    keep ? "Keep photo with meal ✓" : "Keep photo with meal"
                   }
                   kind="light"
                   onPress={() => setKeep(!keep)}

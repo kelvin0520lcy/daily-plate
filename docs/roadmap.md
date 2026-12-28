@@ -100,4 +100,5 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - [Phase 14](phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. [Build 16](phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
 - [Phase 15](phase-15.md) · Optional saved portions, clearer intake and serving controls, sign-up checks and cross-device verification.
 - [Phase 16](phase-16.md) · Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
-- Phases 17–18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
+- [Phase 17](phase-17.md) · S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
+- Phase 18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.

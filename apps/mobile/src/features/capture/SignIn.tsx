@@ -38,9 +38,9 @@ export function SignIn({
     <View style={s.card}>
       <Text style={s.heading}>Pilot sign-in</Text>
       <Text style={s.note}>
-        Stay signed in on this device. Meal photos will be sent automatically to
-        OpenAI via Supabase. Labels still require confirmation. Sign out in
-        Settings.
+        Stay signed in on this device. Meal photos and optional dish names will
+        be sent automatically to OpenAI via Supabase. Labels still require
+        confirmation. Sign out in Settings.
       </Text>
       <TextInput
         style={s.field}

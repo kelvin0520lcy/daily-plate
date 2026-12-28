@@ -435,10 +435,10 @@ test("manual fallback after a missed recognition keeps the photo unless declined
     />,
   );
   await press("Test shot");
-  await screen.findByText("Keep photo on device ✓");
+  await screen.findByText("Keep photo with meal ✓");
   await press("Enter manually");
   expect(manual).toHaveBeenCalledWith("/9j/AAAA");
-  await press("Keep photo on device ✓");
+  await press("Keep photo with meal ✓");
   await press("Enter manually");
   expect(manual).toHaveBeenLastCalledWith(undefined);
 });
@@ -852,4 +852,24 @@ test("recent corrected portions are optional and plate fractions change the over
   await press("Undo portions");
   expect(screen.getByText(/Laksa · 500 g/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
+});
+
+test("offline exact name uses a reference without claiming visual recognition", async () => {
+  const classify = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      login={jest.fn()}
+      vision={{ classify }}
+      orders={[]}
+      manual={jest.fn()}
+      apply={jest.fn()}
+    />,
+  );
+  await type("Dish name (optional)", "Laksa");
+  await press("Test shot");
+  await screen.findByText(/Typical 577 g serving/);
+  expect(classify).not.toHaveBeenCalled();
+  expect(screen.queryByText(/photo identifies/)).toBeNull();
+  expect(screen.getByText(/optional dish name/)).toBeTruthy();
 });

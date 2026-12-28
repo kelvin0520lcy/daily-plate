@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Android 0.17.0 · Build 19
+
+Back up before upgrading build 18. Use **Photograph meal** and type a dish or leave the name blank. Choose **Next ingredient** to review photo estimates. A typed local dish can load a typical serving even when the camera cannot recognise it. **Keep photo with meal** includes the thumbnail in the diary, encrypted backups and enabled encrypted sync. Turn it off before confirming to omit it. See the [Phase 17 guide](docs/phase-17.md) for server compatibility, accuracy limits and recovery.
+
 ## Android 0.16.0 · Build 18
 
 Make an encrypted backup before installing over build 17. Home uses the plate rim to show progress toward your own daily goals. The outer gold ring tracks energy and the inner teal ring tracks protein. Missing targets and incomplete values stay unfilled. Tap **More nutrients** for details or **Enter manually** beside Logged meals. On Meals, tap an order to repeat it. Progress switches between energy and protein with a per-logged-day average. See the [Phase 16 test guide](docs/phase-16.md).

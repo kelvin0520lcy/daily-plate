@@ -19,3 +19,9 @@ Offline replay of six archived Nutrition5k responses gave mean absolute errors o
 ## Connection loss
 
 The two-diary SQLite test injects an unavailable network, missing upload acknowledgment, a competing update during a delayed upload and a lost deletion response. Retrying must converge with the independent edit and photo intact, no duplicate write and no revived meal. The transport and cipher are test doubles. Retain a backup and retry on a stable network if a sync fails. A live two-phone trial over a throttled connection remains separate.
+
+## Android handoff
+
+0.17.0 build 19 uses the existing Android pilot signing identity and schema 6. No new native dependencies or permissions. Export an encrypted backup before updating. Install in place and avoid clearing storage. If an update fails, preserve the installation and verify the package identity and signing certificate. For a server rollback, leave the name blank for automatic scans. Level 2 nutrition remains available without points.
+
+For offline acceptance, use the emulator camera and type Laksa. The displayed recipe comes from the selected name. Verify the second ingredient, change its portion, undo, then cancel. Check a fresh automatic scan separately after the gateway rollout. No private images or live credentials are needed for the repository tests.

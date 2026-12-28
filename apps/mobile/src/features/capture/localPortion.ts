@@ -73,6 +73,6 @@ export function localPortion(
         ref +
         " g serving · " +
         reference +
-        ". The photo identifies the dish only.",
+        ". Adjust for your serving.",
   };
 }
