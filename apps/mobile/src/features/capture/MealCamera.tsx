@@ -1,4 +1,5 @@
-import { checkPoint, type Pixels } from "./pointCheck";
+import type { Pixels } from "./pointCheck";
+import { locateFoods } from "./locateFoods";
 import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
 import { localPortion } from "./localPortion";
@@ -69,7 +70,7 @@ export function MealCamera({
   const checked = useMemo(() => {
     if (!pixels || !points.length) return points.map((p) => p.point);
     const image = thumb ? pixels(thumb) : undefined;
-    return points.map(({ name, point }) => checkPoint(name, point, image));
+    return locateFoods(points, image);
   }, [thumb, points, pixels]);
   useEffect(() => {
     if (!photo || !thumbnail) return;

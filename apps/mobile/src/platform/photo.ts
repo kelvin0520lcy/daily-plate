@@ -1,3 +1,5 @@
+import { mealFrame } from "./mealFrame";
+import { previewPixels } from "./thumbnailPixels";
 import { launchImageLibraryAsync } from "expo-image-picker";
 import { Directory, Paths, File } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
@@ -34,7 +36,10 @@ export async function pickPlate() {
   const image = picked.assets[0]!;
   const file = new File(image.uri);
   try {
-    return await encode(image.uri, image.width, image.height, false);
+    // Screenshot detection is optional. A failed preview must not break a
+    // gallery import that can still be encoded normally.
+    const frame = await galleryFrame(image).catch(() => undefined);
+    return await encode(image.uri, image.width, image.height, false, frame);
   } finally {
     if (
       file.uri.startsWith(
@@ -45,10 +50,30 @@ export async function pickPlate() {
       file.delete();
   }
 }
-export async function thumbnail(photo: string) {
-  const ctx = ImageManipulator.manipulate("data:image/jpeg;base64," + photo);
+async function galleryFrame({
+  uri,
+  width,
+  height,
+}: {
+  uri: string;
+  width: number;
+  height: number;
+}) {
+  if (height / width < 1.65 || height / width > 3) return;
+  const base64 = await preview(uri, { width: 160 });
+  const image = previewPixels(base64);
+  return image && mealFrame(image, width, height);
+}
+export function thumbnail(photo: string) {
+  return preview("data:image/jpeg;base64," + photo, {
+    width: 224,
+    height: 224,
+  });
+}
+async function preview(uri: string, size: { width: number; height?: number }) {
+  const ctx = ImageManipulator.manipulate(uri);
   try {
-    ctx.resize({ width: 224, height: 224 });
+    ctx.resize(size);
     const rendered = await ctx.renderAsync();
     try {
       const out = await rendered.saveAsync({
@@ -75,16 +100,20 @@ async function encode(
   width: number,
   height: number,
   tight: boolean,
+  frame?: ReturnType<typeof mealFrame>,
 ) {
-  const side = Math.floor(Math.min(width, height) * (tight ? 0.72 : 1));
+  const side =
+    frame?.width ?? Math.floor(Math.min(width, height) * (tight ? 0.72 : 1));
   const ctx = ImageManipulator.manipulate(image);
   try {
-    ctx.crop({
-      originX: Math.floor((width - side) / 2),
-      originY: Math.floor((height - side) / 2),
-      width: side,
-      height: side,
-    });
+    ctx.crop(
+      frame ?? {
+        originX: Math.floor((width - side) / 2),
+        originY: Math.floor((height - side) / 2),
+        width: side,
+        height: side,
+      },
+    );
     if (side > 1024) ctx.resize({ width: 1024, height: 1024 });
     const rendered = await ctx.renderAsync();
     try {

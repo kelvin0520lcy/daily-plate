@@ -661,3 +661,90 @@ test("adjacent sandwich layers keep separate markers and soup garnishes move off
   assert.ok(checkPoint("ham", p, image)!.y >= 55);
   assert.ok(checkPoint("herbs", { x: 40, y: 34 }, image)!.y >= 42);
 });
+
+test("a badly shifted sandwich uses distinct visible layers, never the same point for all fillings", async () => {
+  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const data = new Uint8Array(100 * 100 * 4);
+  for (let i = 0; i < 10000; i++) {
+    const y = Math.floor(i / 100);
+    const rgb =
+      y >= 21 && y < 38
+        ? [237, 212, 177]
+        : y >= 42 && y < 49
+          ? [112, 157, 27]
+          : y >= 50 && y < 56
+            ? [232, 172, 64]
+            : y >= 58 && y < 67
+              ? [202, 127, 130]
+              : y >= 69 && y < 74
+                ? [195, 45, 20]
+                : [81, 53, 21];
+    data.set([...rgb, 255], 4 * i);
+  }
+  const items = [
+    "White bread",
+    "Sliced ham",
+    "Cheese slice",
+    "Lettuce",
+    "Tomato",
+  ].map((name, i) => ({ name, point: { x: 55, y: [57, 77, 69, 62, 73][i]! } }));
+  const pixels = { width: 100, height: 100, data };
+  const locations = locateFoods(items, pixels);
+  for (const [i, [min, max]] of (
+    [
+      [21, 38],
+      [58, 67],
+      [50, 56],
+      [42, 49],
+      [69, 74],
+    ] as const
+  ).entries()) {
+    const p = locations[i];
+    assert.ok(p && p.y >= min && p.y < max, items[i]!.name);
+  }
+  assert.ok(
+    locateFoods(items, { ...pixels, data: new Uint8Array(data.length) }).every(
+      (p) => !p,
+    ),
+  );
+  assert.deepEqual(
+    locateFoods(
+      items.map((i) => ({ ...i, point: null })),
+      pixels,
+    ),
+    items.map(() => null),
+  );
+});
+
+test("absent coordinates cannot be promoted by matching pixels", async () => {
+  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const data = new Uint8Array(100 * 100 * 4);
+  for (let i = 0; i < 10000; i++) data.set([230, 204, 170, 255], i * 4);
+  const items = ["bread", "ham", "tomato"].map((name) => ({
+    name,
+    point: { x: 0, y: 0 },
+  }));
+  assert.deepEqual(locateFoods(items, { width: 100, height: 100, data }), [
+    null,
+    null,
+    null,
+  ]);
+});
+
+test("thin, folded ham can be located without shifting to the crust", async () => {
+  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const data = new Uint8Array(224 * 224 * 4);
+  for (let i = 0; i < 224 * 224; i++) {
+    const y = Math.floor(i / 224);
+    data.set(
+      y >= 138 && y <= 143 ? [201, 150, 126, 255] : [129, 62, 29, 255],
+      i * 4,
+    );
+  }
+  const items = ["bread", "ham", "cheese"].map((name) => ({
+    name,
+    point: { x: 52, y: 72 },
+  }));
+  const pin = locateFoods(items, { width: 224, height: 224, data })[1];
+  assert.ok(pin && pin.y >= 62 && pin.y <= 64);
+});

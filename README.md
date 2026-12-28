@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Photo placement · S04 and Q02
+
+Use an original meal photo for the clearest result. Gallery import now looks for the meal square in tall Daily Plate screenshots. Existing labels baked into a screenshot cannot be removed. Sandwich pins are checked against the visible layers before display. An ingredient can have an estimate without a reliable position. See the [marker checks](docs/decisions/photo-marker-checks.md).
+
 ## Android 0.17.3 · Build 22
 
 Back up before updating from build 21. **Photograph meal** shows every ingredient with grams, calories and protein. Tap a label for the full name and available sodium. Other labels stay visible. A question mark flags uncertain recognition. For a misplaced dot, tap **Move marker**, then tap the ingredient. Tap **Done** to return to the plate. Foods with no usable coordinates still have a label without a pointer. Choose **Place marker** or leave them unmarked. Marker edits are local to this review and never change amounts or trigger a scan. **Keep photo with meal** includes the thumbnail in the diary, encrypted backups and enabled encrypted sync. Turn it off before confirming to omit it. See the [Phase 17 guide](docs/phase-17.md) for server compatibility, accuracy limits and recovery.

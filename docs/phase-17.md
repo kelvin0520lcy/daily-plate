@@ -47,3 +47,9 @@ Every detected food gets one label. Selecting a food highlights it without hidin
 Four approved scans were replayed through the Android review screen. The sandwich showed five ingredients, laksa four, char kway teow five and fried rice six. The six labels remained visible while selecting fried rice. The laksa was named curry noodle soup. Some overlapping ingredients in char kway teow and the fried rice garnish remain uncertain. These cases guided development and are not an independent accuracy benchmark. The sandwich rescan used a crop of the supplied screenshot, so its serving and nutrient predictions can differ. No measured weight was available.
 
 The layout tests cover all 256 presence patterns for eight candidate locations across six width and font settings, including identical coordinates, edges and close clusters. Run `npm run check` and the Android photo-review and portions flows. When a point is absent, confirm that the label remains readable and that placing or hiding a marker leaves nutrition unchanged.
+
+## Build 23 · S04 and Q02
+
+Import the original square image where possible. A tall Daily Plate screenshot can be reframed if it contains a single clear meal square. The centre crop remains the fallback. If old labels or other content are visible in the source, use Retake and select the original photo. Review all ingredients even when the dots look right.
+
+Four approved live test responses covered three repeats of the same sandwich photo and one nasi lemak. The bread coordinate varied from 52% to 61% down the crop. The three weight estimates totalled 250, 280 and 375 g. These photos have no measured ground truth. The nasi lemak response missed the egg. The visual checks can move a dot or leave it off, but cannot add missing foods or verify weight. Use the ingredient editor to correct the estimate before confirming.
