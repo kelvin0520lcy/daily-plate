@@ -977,6 +977,9 @@ test("a misplaced marker can be corrected in photo space without changing amount
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
   expect(apply.mock.calls[0][0]).toEqual([foods[1]]);
+  expect(apply.mock.calls[0][5]).toEqual([
+    { point: { x: 27, y: 66 }, uncertain: false },
+  ]);
 });
 
 test("catalogue nutrition lookup must not bypass the white rice location check", async () => {

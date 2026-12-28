@@ -1,4 +1,4 @@
-import { PhotoReview, type Point } from "./PhotoReview";
+import { PhotoReview, type Corrections, type Point } from "./PhotoReview";
 import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
 import {
@@ -33,6 +33,7 @@ export type ApplyMeal = (
   edit: boolean,
   dish?: string,
   photo?: string,
+  labels?: { point: NonNullable<Point> | null; uncertain: boolean }[],
 ) => void;
 export function Portions({
   reviewOptions,
@@ -145,12 +146,30 @@ export function Portions({
     } catch {
       validPrice = false;
     }
+  const [custom, correct] = useState<Corrections>({});
+  const submit = (edit: boolean) =>
+    apply(
+      list,
+      cost,
+      edit,
+      dish,
+      undefined,
+      photo && rows.length <= 8
+        ? rows.map(({ id, uncertain }) => ({
+            point:
+              (Object.hasOwn(custom, id) ? custom[id] : points[id]) ?? null,
+            uncertain: !!uncertain,
+          }))
+        : undefined,
+    );
   const summaryColor = photo ? color.ink : color.paper;
   return (
     <>
       {photo && (
         <PhotoReview
           photo={photo}
+          custom={custom}
+          correct={correct}
           rows={
             invalid
               ? []
@@ -446,13 +465,13 @@ export function Portions({
       <Action
         title="Confirm meal"
         disabled={!complete || !validPrice || weight !== null}
-        onPress={() => apply(list, cost, false, dish)}
+        onPress={() => submit(false)}
       />
       <Action
         title="Edit ingredients & payment"
         kind="light"
         disabled={invalid || weight !== null}
-        onPress={() => apply(list, cost, true, dish)}
+        onPress={() => submit(true)}
       />
     </>
   );

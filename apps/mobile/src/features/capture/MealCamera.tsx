@@ -479,13 +479,14 @@ export function MealCamera({
               uncertain={uncertain}
               cost={cost}
               price={price}
-              apply={(foods, cost, edit, dish) =>
+              apply={(foods, cost, edit, dish, _photo, labels) =>
                 apply(
                   foods,
                   cost,
                   edit,
                   dish,
                   keep && thumb ? thumb : undefined,
+                  keep && thumb ? labels : undefined,
                 )
               }
               cloud={cloud}

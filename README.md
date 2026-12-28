@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Android 0.18.0 · Build 24
+
+Create an encrypted backup and upgrade all syncing devices before saving labelled photos. With **Keep photo with meal** enabled, confirm a scan and tap the logged meal to reopen its labelled photo offline. Tap an ingredient for details. No extra GPT scan is used. The encrypted diary stores positions alongside the thumbnail and renders the labels at viewing time. See [storage and compatibility](docs/decisions/labelled-photos.md).
+
 ## Ingredient regions · S04 and Q02
 
 The phone independently segments matching colour regions in the thumbnail for supported ingredients. It checks the suggested position against a connected area, rejecting isolated pixels and holes. Similar colours can still be confused. Unsupported foods rely on the model and absent positions remain unmarked. These masks do not measure depth or weight. No new service, permission, dependency or scan charge. See the [weighed portion comparison](docs/phase-16.md).

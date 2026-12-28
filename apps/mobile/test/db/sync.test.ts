@@ -28,6 +28,7 @@ function meal(
     foods: [{ ...foods[0]!, amount }],
     photo,
     caption: "Rice",
+    labels: [{ point: { x: 31, y: 62 }, uncertain: false }],
   });
 }
 function setup() {
@@ -95,6 +96,7 @@ test("two offline diaries converge with photos, orders, prices, goals and per-re
   assert.equal(snapshot(a.db), snapshot(b.db));
   assert.equal(a.diary.list(day).length, 2);
   assert.equal(library(b.db).list()[0]?.photo, photo);
+  assert.deepEqual(b.diary.list(day)[0]?.labels?.[0]?.point, { x: 31, y: 62 });
   assert.equal(targets(a.db).history().length, 1);
   const v = server.revision;
   await a.run();

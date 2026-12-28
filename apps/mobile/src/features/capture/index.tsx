@@ -180,4 +180,5 @@ export function Capture({
   );
 }
 
+export { PhotoReview } from "./PhotoReview";
 export { MealCamera, type Vision } from "./MealCamera";

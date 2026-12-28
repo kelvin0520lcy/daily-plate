@@ -32,3 +32,23 @@ name: Name a local dish offline and inspect the photo
 - assertVisible: "Your position of Coconut milk.*"
 - tapOn: "Hide marker"
 - assertVisible: "Place marker"
+- tapOn: "Place marker"
+- tapOn: "Place Coconut milk"
+- scrollUntilVisible:
+    element: "Confirm meal"
+- tapOn: "Confirm meal"
+- stopApp
+- launchApp
+- scrollUntilVisible:
+    element: "Open .*"
+- tapOn: "Open .*"
+- scrollUntilVisible:
+    element: "Inspect Coconut milk"
+- assertVisible: "Approximate position of Coconut milk.*"
+- tapOn: "Inspect Coconut milk"
+- assertNotVisible: "Move marker"
+- takeScreenshot: labelled-history
+- scrollUntilVisible:
+    element: "Delete"
+- tapOn: "Delete"
+- tapOn: "Delete meal"

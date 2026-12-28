@@ -9,6 +9,16 @@ import {
   servings,
 } from "@diary/core";
 
+const coordinate = z.number().min(0).max(100);
+export const photoLabels = z
+  .array(
+    z.strictObject({
+      point: z.strictObject({ x: coordinate, y: coordinate }).nullable(),
+      uncertain: z.boolean(),
+    }),
+  )
+  .min(1)
+  .max(8);
 const day = z.string().refine(validDay);
 const id = z.string().trim().min(1).max(128);
 const name = z.string().trim().min(1).max(100);

@@ -102,3 +102,4 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - [Phase 16](phase-16.md) · Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
 - [Phase 17](phase-17.md) · S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
 - Phase 18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
+- Build 24 · S04, Q02 and Q03. On-device colour segmentation, measured serving comparison and [labelled photo history](decisions/labelled-photos.md). Independent evaluation still needs matched weighed local meal photographs.

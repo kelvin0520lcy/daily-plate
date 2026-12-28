@@ -52,7 +52,7 @@ export function reviewDevice(source: Connection, target: Connection) {
         for (const row of rows) {
           const meal = list(current, row.day, true, row.id)[0];
           if (!meal || meal.id.length > 123) throw Error("Invalid meal");
-          const { photo, caption, ...data } = meal;
+          const { photo, caption, labels, ...data } = meal;
           mealSchema.parse(data);
           target.runSync(
             "INSERT INTO meals(id,revision,day,createdAt,zone) VALUES(?,?,?,?,?)",
@@ -71,6 +71,12 @@ export function reviewDevice(source: Connection, target: Connection) {
               photo,
               caption ?? "",
             );
+            if (labels)
+              target.runSync(
+                "UPDATE meal_photos SET labels=? WHERE meal=?",
+                JSON.stringify(labels),
+                meal.id,
+              );
           }
           target.runSync(
             "INSERT INTO operation_receipts(operation) VALUES (?)",

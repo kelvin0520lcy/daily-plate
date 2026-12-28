@@ -49,6 +49,7 @@ export function startDraft(
     zone: edit?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
     createdAt: edit?.createdAt ?? new Date().toISOString(),
     photo: source?.photo,
+    labels: source?.labels,
     caption: source?.caption,
     stall: source?.stall,
     purchase: source?.purchase,
@@ -153,6 +154,12 @@ export function review(draft: Draft, today: string) {
   return {
     command: {
       ...metadata,
+      labels:
+        metadata.photo &&
+        originalNames?.length === inputs.length &&
+        originalNames.every((n, i) => n === inputs[i]?.name.trim())
+          ? metadata.labels
+          : undefined,
       caption: metadata.photo
         ? (
             dish ||

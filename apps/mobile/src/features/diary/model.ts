@@ -8,6 +8,7 @@ import {
 
 interface Metadata {
   photo?: string;
+  labels?: { point: { x: number; y: number } | null; uncertain: boolean }[];
   caption?: string;
   purchase?: Purchase;
   stall?: string;

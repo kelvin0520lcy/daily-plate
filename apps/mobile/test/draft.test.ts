@@ -105,3 +105,27 @@ test("the editor catches impossible storage ranges before confirmation", () => {
     /stall/i,
   );
 });
+
+test("photo labels follow portion edits and copies but never another food or a discarded photo", () => {
+  const source: Meal = {
+    id: "original",
+    revision: 1,
+    day,
+    createdAt: "2026-12-25T01:00:00Z",
+    zone: "Asia/Singapore",
+    items: review(make(), day).items,
+    photo: "/9j/AAAA",
+    labels: [{ point: { x: 25, y: 50 }, uncertain: true }],
+  };
+  for (const copy of [true, false]) {
+    const draft = startDraft(day, () => "copy", source, copy);
+    draft.inputs[0]!.amount = "90";
+    assert.deepEqual(review(draft, day).command.labels, source.labels);
+    assert.equal(
+      review({ ...draft, photo: undefined }, day).command.labels,
+      undefined,
+    );
+    draft.inputs[0]!.name = "New ingredient";
+    assert.equal(review(draft, day).command.labels, undefined);
+  }
+});

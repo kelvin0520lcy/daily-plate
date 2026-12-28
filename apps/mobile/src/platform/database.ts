@@ -1,4 +1,4 @@
-import { mealSchema } from "./schema";
+import { mealSchema, photoLabels } from "./schema";
 import { type Purchase, type Nutrient, type Snapshot, keys } from "@diary/core";
 import {
   type Diary,
@@ -47,6 +47,7 @@ SELECT 1;`,
 CREATE TABLE order_photos(id TEXT PRIMARY KEY, version INTEGER NOT NULL, jpeg TEXT NOT NULL, FOREIGN KEY(id,version) REFERENCES saved_orders(id,version) ON DELETE CASCADE);`,
   `ALTER TABLE meal_photos ADD COLUMN caption TEXT;`,
   `CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,epoch INTEGER NOT NULL,base TEXT,pending TEXT);`,
+  `ALTER TABLE meal_photos ADD COLUMN labels TEXT;`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.
@@ -150,8 +151,9 @@ export function list(
       meal: string;
       jpeg: string;
       caption: string | null;
+      labels: string | null;
     }>(
-      `SELECT p.meal,p.jpeg,p.caption FROM meal_photos p JOIN meals m ON m.id=p.meal WHERE m.day=? ${only ? "AND p.meal=?" : ""}`,
+      `SELECT p.meal,p.jpeg,p.caption,p.labels FROM meal_photos p JOIN meals m ON m.id=p.meal WHERE m.day=? ${only ? "AND p.meal=?" : ""}`,
       day,
       ...(only ? [only] : []),
     );
@@ -159,6 +161,7 @@ export function list(
       const meal = meals.get(row.meal);
       if (!meal) continue;
       meal.photo = row.jpeg;
+      if (row.labels) meal.labels = photoLabels.parse(JSON.parse(row.labels));
       if (row.caption) meal.caption = row.caption;
     }
   }
@@ -199,6 +202,7 @@ export function repository(db: Connection): Diary {
       stall,
       photo,
       caption,
+      labels,
     }) {
       once(operation, () => {
         const items = preview(day, foods);
@@ -242,6 +246,15 @@ export function repository(db: Connection): Diary {
             photo,
             caption?.trim().slice(0, 100) ?? "",
           );
+          if (labels) {
+            if (labels.length !== items.length)
+              throw Error("Mismatched labels");
+            db.runSync(
+              "UPDATE meal_photos SET labels=? WHERE meal=?",
+              JSON.stringify(photoLabels.parse(labels)),
+              id,
+            );
+          }
         }
       });
     },

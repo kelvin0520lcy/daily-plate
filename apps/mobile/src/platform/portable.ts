@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { cleanJpeg } from "@diary/contracts";
-import { backupSchema } from "./schema";
+import { backupSchema, photoLabels } from "./schema";
 import { checkPhoto, transaction, type Connection } from "./database";
 import { dump, replaceRecords, maxBytes } from "./backup";
 
@@ -11,7 +11,12 @@ const format = z.strictObject({
   format: z.literal(2),
   records: backupSchema,
   meals: z.array(
-    z.strictObject({ meal: id, jpeg, caption: z.string().max(100).nullable() }),
+    z.strictObject({
+      meal: id,
+      jpeg,
+      caption: z.string().max(100).nullable(),
+      labels: photoLabels.optional(),
+    }),
   ),
   orders: z.array(z.strictObject({ id, version: z.int().positive(), jpeg })),
 });
@@ -42,9 +47,18 @@ function checkImage(value: string) {
 }
 function media(db: Connection) {
   return {
-    meals: db.getAllSync<Contents["meals"][number]>(
-      "SELECT meal,jpeg,caption FROM meal_photos ORDER BY meal",
-    ),
+    meals: db
+      .getAllSync<{
+        meal: string;
+        jpeg: string;
+        caption: string | null;
+        labels: string | null;
+      }>("SELECT meal,jpeg,caption,labels FROM meal_photos ORDER BY meal")
+      .map(({ labels, ...image }) =>
+        labels
+          ? { ...image, labels: photoLabels.parse(JSON.parse(labels)) }
+          : image,
+      ),
     orders: db.getAllSync<Contents["orders"][number]>(
       "SELECT id,version,jpeg FROM order_photos ORDER BY id",
     ),
@@ -59,7 +73,12 @@ function validate(data: Contents) {
   const versions = new Map(data.records.orders.map((o) => [o.id, o.version]));
   for (const o of data.orders)
     if (versions.get(o.id) !== o.version) throw Error("Outdated photo link");
-  for (const m of data.meals) checkImage(m.jpeg);
+  const counts = new Map(data.records.meals.map((m) => [m.id, m.items.length]));
+  for (const m of data.meals) {
+    if (m.labels && counts.get(m.meal) !== m.labels.length)
+      throw Error("Invalid photo labels");
+    checkImage(m.jpeg);
+  }
   for (const o of data.orders) checkImage(o.jpeg);
 }
 export function snapshot(db: Connection) {
@@ -103,6 +122,12 @@ export function writeContents(db: Connection, data: Contents) {
         m.meal,
         m.jpeg,
         m.caption,
+      );
+    if (m.labels)
+      db.runSync(
+        "UPDATE meal_photos SET labels=? WHERE meal=?",
+        JSON.stringify(m.labels),
+        m.meal,
       );
   }
   for (const o of data.orders)

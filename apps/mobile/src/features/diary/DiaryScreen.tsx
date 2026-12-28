@@ -19,6 +19,7 @@ import { localDay, StaleMeal, type Meal, type Diary } from "./model";
 import { startDraft, review, type Draft } from "./draft";
 import {
   MealCamera,
+  PhotoReview,
   type Vision,
   Capture,
   type Login,
@@ -285,11 +286,13 @@ export function DiaryScreen({
               login={login}
               orders={book.library.list(false)}
               manual={(photo) => form({ ...page.draft, photo })}
-              apply={(foods, cost, edit, dish, photo) => {
+              apply={(foods, cost, edit, dish, photo, labels) => {
                 const draft = {
                   ...page.draft,
                   cost,
                   photo,
+                  labels,
+                  originalNames: foods.map((f) => f.name.trim()),
                   dish,
                   inputs: foods.map((food) => ({
                     ...food,
@@ -658,7 +661,19 @@ export function DiaryScreen({
             <Text style={s.note}>{page.meal.day}</Text>
             <Summary items={page.meal.items} />
             <Bill {...page.meal} />
-            <MealPhoto photo={page.meal.photo} size={160} />
+            {page.meal.photo && page.meal.labels ? (
+              <PhotoReview
+                saved
+                photo={page.meal.photo}
+                rows={page.meal.labels.map((l, id) => ({
+                  ...l,
+                  id,
+                  food: page.meal.items[id]!,
+                }))}
+              />
+            ) : (
+              <MealPhoto photo={page.meal.photo} size={160} />
+            )}
             <Details items={page.meal.items} />
             <Action
               title="Save as favourite"

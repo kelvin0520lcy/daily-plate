@@ -20,12 +20,25 @@ import {
 export type { Point } from "./plateLayout";
 type Row = { id: number; food: Food; point: Point; uncertain?: boolean };
 
-export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
+export type Corrections = Record<number, Position | null>;
+export function PhotoReview({
+  photo,
+  rows,
+  custom = {},
+  correct,
+  saved = false,
+}: {
+  photo: string;
+  rows: Row[];
+  custom?: Corrections;
+  correct?: (values: Corrections) => void;
+  saved?: boolean;
+}) {
   const { width, fontScale } = useWindowDimensions();
   const [side, measure] = useState(width - 48);
   const [focus, select] = useState<number | null>(null);
   const [placing, move] = useState(false);
-  const [custom, correct] = useState<Record<number, Position | null>>({});
+
   // Keep local marker edits while a weight field is temporarily empty.
   if (!rows.length) return null;
   const index = rows.findIndex((r) => r.id === focus);
@@ -67,7 +80,7 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
         style={{ height, borderRadius: 16, overflow: "hidden" }}
       >
         <Image
-          accessibilityLabel="Meal crop"
+          accessibilityLabel={saved ? "Saved meal photo" : "Meal crop"}
           source={{ uri: "data:image/jpeg;base64," + photo }}
           resizeMode="contain"
           style={{ width: "100%", height: side, borderRadius: 16 }}
@@ -194,7 +207,7 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
                 locationY <= side
               ))
                 return;
-              correct({
+              correct?.({
                 ...custom,
                 [current.id]: {
                   x: (locationX * 100) / side,
@@ -229,12 +242,14 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
             ) : (
               <>
                 {action("Done", () => select(null))}
-                {action(points[index] ? "Move marker" : "Place marker", () =>
-                  move(true),
-                )}
-                {points[index] &&
+                {correct &&
+                  action(points[index] ? "Move marker" : "Place marker", () =>
+                    move(true),
+                  )}
+                {correct &&
+                  points[index] &&
                   action("Hide marker", () =>
-                    correct({ ...custom, [current.id]: null }),
+                    correct?.({ ...custom, [current.id]: null }),
                   )}
               </>
             )}

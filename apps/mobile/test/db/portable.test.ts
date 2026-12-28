@@ -141,3 +141,33 @@ test("reopening different owners keeps photos, goals, exports and receipts isola
     reopened.sqlite.close();
   }
 });
+
+test("photo labels survive encrypted snapshot restore and reject corrupt coordinates or mismatched counts", () => {
+  const a = open(),
+    b = open();
+  const labels = [{ point: { x: 12, y: 85 }, uncertain: true }];
+  a.diary.save({
+    id: "one",
+    day,
+    revision: 0,
+    createdAt: "2026-12-25T03:00:00Z",
+    zone: "Asia/Singapore",
+    operation: "receipt",
+    foods,
+    photo,
+    labels,
+  });
+  const text = snapshot(a.db);
+  assert.ok(!JSON.stringify(dump(a.db)).includes("uncertain"));
+  previewRestore(b.db, open().db, text).apply();
+  assert.deepEqual(b.diary.list(day)[0]!.labels, labels);
+  for (const bad of [
+    [...labels, ...labels],
+    [{ point: { x: -1, y: 20 }, uncertain: false }],
+  ]) {
+    const data = JSON.parse(text);
+    data.meals[0].labels = bad;
+    assert.throws(() => previewRestore(b.db, open().db, JSON.stringify(data)));
+    assert.equal(snapshot(b.db), text);
+  }
+});
