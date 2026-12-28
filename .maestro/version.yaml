@@ -3,5 +3,5 @@ name: Check Android test release
 ---
 - launchApp
 - tapOn: "Settings"
-- assertVisible: "Version 0.17.0 · Build 19"
+- assertVisible: "Version 0.17.1 · Build 20"
 - tapOn: "Home"

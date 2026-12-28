@@ -142,6 +142,7 @@ export function Portions({
     <>
       {photo && !invalid && (
         <PhotoReview
+          key={rows.length}
           photo={photo}
           rows={rows.map((row, i) => ({ ...row, food: list[i]! }))}
         />

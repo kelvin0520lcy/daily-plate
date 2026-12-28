@@ -25,3 +25,9 @@ The two-diary SQLite test injects an unavailable network, missing upload acknowl
 0.17.0 build 19 uses the existing Android pilot signing identity and schema 6. No new native dependencies or permissions. Export an encrypted backup before updating. Install in place and avoid clearing storage. If an update fails, preserve the installation and verify the package identity and signing certificate. For a server rollback, leave the name blank for automatic scans. Level 2 nutrition remains available without points.
 
 For offline acceptance, use the emulator camera and type Laksa. The displayed recipe comes from the selected name. Verify the second ingredient, change its portion, undo, then cancel. Check a fresh automatic scan separately after the gateway rollout. No private images or live credentials are needed for the repository tests.
+
+## Build 20 · S04 photo review
+
+The two rows of callouts leave the square crop visible. Cards show grams, calories and protein. Only items with coordinates receive a line and ring. Examples without positions include offline recipes and invisible sauces. The highlighted card shows the full name and available sodium. Tap again to restore all markers on the current page. Next cycles through the full set, including additional pages for narrow displays or larger text. The totals always cover the entire meal.
+
+Test with six synthetic ingredients including one without a point. Check all five markers, isolate one, return to the group, remove a food and verify the total. Run the photo-review Maestro flow offline for the named recipe. No gateway, permission, model, cost, schema or dependency changes.

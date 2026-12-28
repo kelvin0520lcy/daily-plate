@@ -518,3 +518,27 @@ test("history requires repeated similar matching meals and transfers only amount
       undefined,
     );
 });
+
+test("plate labels follow positions and every item stays reachable on narrow screens", async () => {
+  const { plateLayout } = await import("../src/features/capture/plateLayout");
+  const points = [
+    { x: 80, y: 80 },
+    { x: 5, y: 78 },
+    { x: 90, y: 3 },
+    { x: 10, y: 9 },
+  ];
+  assert.deepEqual(
+    plateLayout(points, 0, 2).map((row) => row.map((p) => p.index)),
+    [
+      [3, 2],
+      [1, 0],
+    ],
+  );
+  for (const cols of [1, 2, 3])
+    for (let n = 1; n <= 8; n++)
+      for (let i = 0; i < n; i++) {
+        const page = plateLayout(Array(n).fill(null), i, cols);
+        assert.ok(page.every((rail) => rail.length <= cols));
+        assert.ok(page.flat().some((p) => p.index === i));
+      }
+});

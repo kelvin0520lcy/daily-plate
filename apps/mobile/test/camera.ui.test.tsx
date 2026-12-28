@@ -846,6 +846,7 @@ test("recent corrected portions are optional and plate fractions change the over
     />,
   );
   await press("Use usual portions · 440 g");
+  await press("Inspect Laksa");
   expect(screen.getByText(/Laksa · 440 g/)).toBeTruthy();
   await press("½ serving");
   expect(screen.getByText(/Laksa · 220 g/)).toBeTruthy();
@@ -872,4 +873,48 @@ test("offline exact name uses a reference without claiming visual recognition", 
   expect(classify).not.toHaveBeenCalled();
   expect(screen.queryByText(/photo identifies/)).toBeNull();
   expect(screen.getByText(/optional dish name/)).toBeTruthy();
+});
+
+test("plate map shows six callouts, isolates a pin and never invents locations", async () => {
+  const foods = ["Rice", "Egg", "Tofu", "Chicken", "Greens", "Sambal"].map(
+    (name) => ({
+      name,
+      amount: 100,
+      basis: 100,
+      values: { energy: 100, protein: 4 },
+    }),
+  );
+  const points = [
+    { x: 51, y: 22 },
+    { x: 80, y: 10 },
+    { x: 10, y: 23 },
+    { x: 14, y: 65 },
+    { x: 80, y: 70 },
+    null,
+  ];
+  await render(
+    <Portions
+      dish="Mixed rice"
+      photo="AAAA"
+      foods={foods}
+      points={points}
+      details={[]}
+      apply={jest.fn()}
+      cost=""
+      price={jest.fn()}
+      cloud
+    />,
+  );
+  expect(screen.getAllByRole("button", { name: /^Inspect / })).toHaveLength(6);
+  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
+  expect(screen.getByText(/600 g · 600 kcal · 24 g protein/)).toBeTruthy();
+  await press("Inspect Greens");
+  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(1);
+  expect(screen.getByLabelText("Approximate position of Greens")).toBeTruthy();
+  await press("Inspect Greens");
+  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
+  await press("Adjust Egg");
+  await press("Remove Egg");
+  expect(screen.queryByLabelText("Approximate position of Egg")).toBeNull();
+  expect(screen.getByText(/500 g · 500 kcal · 20 g protein/)).toBeTruthy();
 });
