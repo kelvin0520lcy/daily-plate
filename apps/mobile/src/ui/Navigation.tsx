@@ -21,7 +21,7 @@ export function Navigation({
     <View
       style={{
         borderTopWidth: 1,
-        borderTopColor: color.ink,
+        borderTopColor: color.line,
         flexDirection: "row",
         backgroundColor: color.paper,
         paddingVertical: 6,
@@ -50,9 +50,11 @@ export function Navigation({
               <View
                 style={{
                   backgroundColor: color.red,
-                  width: 54,
-                  height: 54,
-                  borderRadius: 27,
+                  width: 58,
+                  borderWidth: 3,
+                  borderColor: "#F9D399",
+                  height: 58,
+                  borderRadius: 29,
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -108,13 +110,15 @@ export function Arrows({
           key={dir}
           onPress={i ? next : previous}
           style={{
-            width: 44,
-            height: 44,
+            width: 48,
+            borderRadius: 24,
+            backgroundColor: color.paper,
+            height: 48,
             alignItems: "center",
             justifyContent: "center",
             borderWidth: 1,
             borderColor: color.line,
-            marginLeft: -1,
+            marginLeft: 5,
           }}
         >
           <Icon name={dir} tint={i && !next ? color.line : color.ink} />
@@ -130,7 +134,7 @@ export function Masthead() {
         s.row,
         {
           justifyContent: "space-between",
-          borderBottomColor: color.ink,
+          borderBottomColor: color.line,
           borderBottomWidth: 1,
           paddingBottom: 10,
         },
@@ -150,7 +154,7 @@ export function Masthead() {
         </Text>
       </View>
       <Text style={[s.kicker, { color: color.red, fontSize: 14 }]}>
-        Food diary
+        FOOD DIARY
       </Text>
     </View>
   );

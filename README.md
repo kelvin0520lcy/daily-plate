@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Android 0.16.0 · Build 18
+
+Make an encrypted backup before installing over build 17. Home uses the plate rim to show progress toward your own daily goals. The outer gold ring tracks energy and the inner teal ring tracks protein. Missing targets and incomplete values stay unfilled. Tap **More nutrients** for details or **Enter manually** beside Logged meals. On Meals, tap an order to repeat it. Progress switches between energy and protein with a per-logged-day average. See the [Phase 16 test guide](docs/phase-16.md).
+
 ## Android 0.15.0 · Build 17
 
 Install over build 16 after creating an encrypted backup. Home groups your daily totals, shows progress only for complete readings and highlights the selected tab. The portion picker illustrates fractions, including ¾. Use **Back to diary** after syncing. See [Phase 15 verification and limitations](docs/phase-15.md). No new schema, permissions, paid services or dependencies.

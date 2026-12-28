@@ -20,3 +20,9 @@ Adopt the pooled median only for the first two dishes. This selection used the r
 [USDA SR Legacy household measures](phase-11.md) for canola oil (172336) give 4.5 g per teaspoon and 14 g per tablespoon. Tamari (174278) gives 6 g and 18 g. Use as proxies only for corresponding standalone ingredients. Preserve original nutrient values. Never infer a spoon from a generic gravy, dark soy, marinade or sambal. Skip ambiguous counts, uncertain items, duplicate matches and large deviations. Explicit spoons take precedence over typical plate scaling. Undo restores the draft and the original photo estimate remains available after an automatic adjustment. Oil absorbed during frying cannot be established from these data.
 
 The 32 weights are published serving masses, without matched photos or measurements of retained oil. The conversion tests are not measurements of absorption. Keep photos paired with edible weights and separately weighed condiments for future independent evaluation.
+
+## Android 0.16.0 · Build 18
+
+Home links the two rings to the daily goals. Text still reports the actual amounts and progress when a ring is full. Partial entries skip their rings. The ingredient list opens one editor at a time. Check the sauce line for sodium and select the amount actually eaten. Tap Undo portions before confirming to discard changes. Currency handling, private account storage, schema 6, backup format and sync remain unchanged. Use a forward update to recover from a failed install. Do not clear storage or uninstall.
+
+Run `npm run check`, SQLCipher, native portable backup, PostgreSQL race and Deno tests. On an isolated Android installation with 240 kcal Toast from build 17, run version, account, phase2, phase3 and portions. On an empty second installation, run diary, phase6, seasoning and local-recipe. If a cold emulator shows an Android System UI timeout, dismiss it and verify that Home is visible before starting the synthetic flow.

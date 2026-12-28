@@ -50,7 +50,10 @@ export function Saved({
   const list = orders.filter((o) => matches(o.title, o.stall, o.foods));
   return (
     <>
-      <Text style={s.title}>Usual orders</Text>
+      <View style={[s.row, { justifyContent: "space-between" }]}>
+        <Text style={s.title}>Usual orders</Text>
+        <Text style={s.kicker}>{orders.length} saved</Text>
+      </View>
       {!!photos.length && reuse && (
         <>
           <Text style={s.kicker}>Recent photos · tap to repeat</Text>
@@ -76,10 +79,7 @@ export function Saved({
           </ScrollView>
         </>
       )}
-      <Text style={s.note}>
-        Choose a meal to review it. Adjust the portions for today or save a new
-        version.
-      </Text>
+
       <View style={s.row}>
         <Field
           title="Find a saved meal"
@@ -104,71 +104,103 @@ export function Saved({
       {list.map((o) => {
         const n = totals(servings(o).map(scale));
         return (
-          <View key={o.id} style={s.card}>
+          <View
+            key={o.id}
+            style={[
+              s.card,
+              {
+                borderRadius: 18,
+                borderTopLeftRadius: 5,
+                borderLeftWidth: 5,
+                borderLeftColor: o.yieldGrams ? color.red : color.green,
+                gap: 10,
+                padding: 14,
+              },
+            ]}
+          >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={"Repeat " + o.title}
               onPress={() => repeat(o)}
-              style={{ gap: 7 }}
+              style={[s.row, { alignItems: "flex-start" }]}
             >
-              <Text style={s.kicker}>
-                {o.yieldGrams
-                  ? "Recipe · " + o.portion + " g"
-                  : o.stall || "Saved meal"}{" "}
-              </Text>
-              <MealPhoto photo={o.photo} size={100} />
-              <Text style={s.heading}>{o.title} ↗</Text>
-              <Text style={s.note}>{o.foods.map(shortName).join(", ")}</Text>
-              <Text style={s.number}>
-                {display(n.energy.value)} kcal · {display(n.protein.value)} g
-                protein
-              </Text>
-              <Text style={s.note}>
-                {price(o.purchase)}
-                {o.purchase?.kind === "paid" ? " · " + o.purchase.date : ""}
-              </Text>
-            </Pressable>
-            <Action
-              kind="light"
-              title="Edit saved meal"
-              onPress={() => edit(o)}
-            />
-            {remove === o.id ? (
-              <>
-                <Text style={s.text}>
-                  Remove all saved versions? Logged meals stay in your diary.
+              <MealPhoto photo={o.photo} size={86} />
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text style={s.kicker}>
+                  {o.yieldGrams
+                    ? "Recipe · " + o.portion + " g"
+                    : o.stall || "Saved meal"}{" "}
                 </Text>
-                <Action
-                  title="Remove saved meal"
-                  kind="danger"
-                  onPress={() => {
-                    try {
-                      library.remove(o.id, o.version);
-                      setOrders((old) =>
-                        old.filter((item) => item.id !== o.id),
-                      );
-                      setError(false);
-                      setRemove(undefined);
-                    } catch {
-                      setError(true);
-                    }
+
+                <Text style={s.heading}>{o.title} ↗</Text>
+                <Text style={s.note}>{o.foods.map(shortName).join(", ")}</Text>
+                <Text style={s.number}>
+                  {display(n.energy.value)} kcal · {display(n.protein.value)} g
+                  protein
+                </Text>
+                <Text style={s.note}>
+                  {price(o.purchase)}
+                  {o.purchase?.kind === "paid" ? " · " + o.purchase.date : ""}
+                </Text>
+              </View>
+            </Pressable>
+            <View
+              style={[
+                s.row,
+                {
+                  justifyContent: "space-between",
+                  borderTopWidth: 1,
+                  borderColor: color.line,
+                  paddingTop: 9,
+                },
+              ]}
+            >
+              <Action
+                kind="light"
+                title="Edit saved meal"
+                onPress={() => edit(o)}
+              />
+              {remove === o.id ? (
+                <>
+                  <Text style={s.text}>
+                    Remove all saved versions? Logged meals stay in your diary.
+                  </Text>
+                  <Action
+                    title="Remove saved meal"
+                    kind="danger"
+                    onPress={() => {
+                      try {
+                        library.remove(o.id, o.version);
+                        setOrders((old) =>
+                          old.filter((item) => item.id !== o.id),
+                        );
+                        setError(false);
+                        setRemove(undefined);
+                      } catch {
+                        setError(true);
+                      }
+                    }}
+                  />
+                  <Action
+                    kind="light"
+                    title="Keep"
+                    onPress={() => setRemove(undefined)}
+                  />
+                </>
+              ) : (
+                <Pressable
+                  accessibilityRole="button"
+                  style={{
+                    minHeight: 48,
+                    justifyContent: "center",
+                    paddingHorizontal: 10,
                   }}
-                />
-                <Action
-                  kind="light"
-                  title="Keep"
-                  onPress={() => setRemove(undefined)}
-                />
-              </>
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                hitSlop={10}
-                onPress={() => setRemove(o.id)}
-              >
-                <Text style={{ color: color.red }}>Remove</Text>
-              </Pressable>
-            )}
+                  onPress={() => setRemove(o.id)}
+                >
+                  <Text style={{ color: color.red }}>Remove</Text>
+                </Pressable>
+              )}
+            </View>
           </View>
         );
       })}

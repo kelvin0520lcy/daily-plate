@@ -20,7 +20,8 @@ import {
   type Purchase,
 } from "@diary/core";
 import { color, styles as s, Action } from "../../ui/controls";
-import { Checks, Plate } from "../../ui/art";
+import { PlateMeter } from "./PlateMeter";
+import { Checks } from "../../ui/art";
 import { Arrows } from "../../ui/Navigation";
 import { type Meal, shift } from "./model";
 
@@ -45,78 +46,8 @@ export function Summary({
             (expanded && values[k].known))),
   );
   return (
-    <View style={{ gap: 14 }}>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 8,
-          backgroundColor: "#FFFDF6",
-          borderColor: color.line,
-          borderWidth: 1,
-          borderRadius: 22,
-          borderBottomRightRadius: 6,
-          padding: 14,
-        }}
-      >
-        <View style={{ flex: 1, flexBasis: 165, gap: 10 }}>
-          {shown.slice(0, 2).map((k) => {
-            const { value, known, count } = values[k],
-              target = goals?.targets[k];
-            return (
-              <View key={k}>
-                <Text style={s.kicker}>{nutrients[k].label}</Text>
-                <Text
-                  style={{
-                    fontFamily: "Condensed",
-                    fontSize: 36,
-                    lineHeight: 41,
-                    color: color.ink,
-                  }}
-                >
-                  {display(value) + " " + nutrients[k].unit}
-                </Text>
-                {goals && value !== null && target === undefined && (
-                  <Text style={s.note}>
-                    {guide(k, value, known === count, goals.targets)}
-                  </Text>
-                )}
-                {target !== undefined && (
-                  <>
-                    {known === count && value !== null && (
-                      <GoalTrack
-                        label={nutrients[k].label}
-                        value={value}
-                        target={target}
-                      />
-                    )}
-                    <Text style={s.note}>
-                      Goal {display(target)} {nutrients[k].unit}
-                      {known === count && value !== null
-                        ? " · " +
-                          (k === "protein" && value >= target
-                            ? "goal met"
-                            : display(Math.abs(target - value)) +
-                              " " +
-                              nutrients[k].unit +
-                              " " +
-                              (target >= value ? "left" : "over"))
-                        : ""}
-                    </Text>
-                  </>
-                )}
-                {known < count && (
-                  <Text style={s.note}>
-                    {known} of {count} known
-                  </Text>
-                )}
-              </View>
-            );
-          })}
-        </View>
-        <Plate size={109} />
-      </View>
+    <View style={{ gap: 9 }}>
+      <PlateMeter values={values} goals={goals} />
       {!goals && (
         <Action
           title={expanded ? "Hide nutrients" : "More nutrients"}
@@ -125,12 +56,7 @@ export function Summary({
         />
       )}
       {shown.length > 2 && (
-        <View
-          style={[
-            s.row,
-            { borderTopColor: color.line, borderTopWidth: 1, paddingTop: 10 },
-          ]}
-        >
+        <View style={[s.row, { gap: 6 }]}>
           {shown.slice(2).map((k) => {
             const { value, known, count } = values[k];
             return (
@@ -145,10 +71,12 @@ export function Summary({
                   gap: 3,
                 }}
               >
-                <Text style={s.label}>{nutrients[k].label}</Text>
-                <Text style={s.number}>
-                  {display(value) + " " + nutrients[k].unit}
-                </Text>
+                <View style={[s.row, { justifyContent: "space-between" }]}>
+                  <Text style={s.label}>{nutrients[k].label}</Text>
+                  <Text style={s.number}>
+                    {display(value) + " " + nutrients[k].unit}
+                  </Text>
+                </View>
                 {goals && value !== null && known === count && (
                   <GoalTrack
                     label={nutrients[k].label}
@@ -187,11 +115,27 @@ export function Summary({
       )}
       {goals && !!items.length && (
         <>
-          <Action
-            title={expanded ? "Hide nutrients" : "More nutrients"}
-            kind="light"
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={expanded ? "Hide nutrients" : "More nutrients"}
+            accessibilityState={{ expanded }}
             onPress={() => toggle(!expanded)}
-          />
+            style={[
+              s.row,
+              {
+                minHeight: 48,
+                justifyContent: "space-between",
+                paddingHorizontal: 6,
+              },
+            ]}
+          >
+            <Text style={[s.label, { color: color.green }]}>
+              {expanded ? "Hide nutrients" : "More nutrients"}
+            </Text>
+            <Text style={{ fontSize: 23, color: color.green }}>
+              {expanded ? "−" : "+"}
+            </Text>
+          </Pressable>
           {expanded && (
             <Text style={s.note}>
               Daily adult guides from HealthHub Singapore and WHO. Limits are
@@ -315,9 +259,17 @@ export function DayView({
         />
       )}
       <Summary items={meals.flatMap((m) => m.items)} goals={goals} />
-      <View style={{ gap: 9, backgroundColor: "#F7EACD", paddingBottom: 12 }}>
+      <View
+        style={{
+          gap: 2,
+          backgroundColor: "#F7EACD",
+          paddingBottom: 12,
+          borderRadius: 10,
+          overflow: "hidden",
+        }}
+      >
         <Checks />
-        <View style={{ paddingHorizontal: 14, gap: 7 }}>
+        <View style={{ paddingHorizontal: 14, gap: 3 }}>
           <View style={[s.row, { justifyContent: "space-between" }]}>
             <Text style={[s.kicker, { color: color.ink }]}>Daily spend</Text>
             <Pressable
@@ -348,7 +300,9 @@ export function DayView({
                 key={c}
                 style={[s.row, { justifyContent: "space-between" }]}
               >
-                <Text style={s.number}>
+                <Text
+                  style={[s.number, { fontFamily: "Condensed", fontSize: 24 }]}
+                >
                   {!meals.length || cash.missing === meals.length
                     ? c + " —"
                     : (cash.estimated[c] ? "≈ " : "") + money(cash[c], c)}
@@ -384,12 +338,7 @@ export function DayView({
           {!!cash.prepaid && <Text style={s.note}>{cash.prepaid} prepaid</Text>}
         </View>
       </View>
-      <Action
-        title="Enter manually"
-        label="Add meal"
-        kind="light"
-        onPress={manual}
-      />
+
       {!!orders.length && (
         <View style={{ gap: 8 }}>
           <Text style={s.kicker}>Repeat a favourite</Text>
@@ -417,8 +366,26 @@ export function DayView({
           },
         ]}
       >
-        <Text style={s.heading}>Logged meals</Text>
-        <Text style={s.note}>{meals.length} logged</Text>
+        <View>
+          <Text style={s.heading}>Logged meals</Text>
+          <Text style={s.note}>{meals.length} logged</Text>
+        </View>
+        <Pressable
+          accessibilityLabel="Add meal"
+          accessibilityRole="button"
+          onPress={manual}
+          style={{
+            minHeight: 48,
+            justifyContent: "center",
+            backgroundColor: color.green,
+            paddingHorizontal: 15,
+            borderRadius: 24,
+          }}
+        >
+          <Text style={[s.label, { color: color.paper }]}>
+            + Enter manually
+          </Text>
+        </Pressable>
       </View>
       {!meals.length && (
         <View style={{ gap: 4 }}>
@@ -432,7 +399,7 @@ export function DayView({
         return (
           <Pressable
             key={m.id}
-            style={[s.row, s.rule, { paddingTop: 0 }]}
+            style={[s.row, s.rule, { paddingTop: 0, minHeight: 56 }]}
             accessibilityRole="button"
             accessibilityLabel={"Open " + names}
             onPress={() => open(m)}

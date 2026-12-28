@@ -11,7 +11,7 @@ import {
 } from "@diary/core";
 import type { Diary } from "../diary/model";
 import { Arrows } from "../../ui/Navigation";
-import { Action, styles as s, color } from "../../ui/controls";
+import { styles as s, color } from "../../ui/controls";
 export function WeekView({
   diary,
   date,
@@ -43,60 +43,135 @@ export function WeekView({
           next={last < today ? () => setAnchor(shift(first, 7)) : undefined}
         />
       </View>
-      <Text style={s.note}>
-        {first} — {last}
-      </Text>
-      <Text style={s.heading}>{data.logged} of 7 days logged</Text>
-      <View style={s.row}>
-        {(["energy", "protein"] as const).map((k) => (
-          <Action
-            key={k}
-            title={nutrients[k].label}
-            onPress={() => setMetric(k)}
-            kind={metric === k ? "primary" : "light"}
-          />
-        ))}
-      </View>
-      <View style={{ flexDirection: "row", gap: 2, alignItems: "flex-end" }}>
-        {data.days.map(({ day, values }, i) => {
-          const n = values[metric].value;
-          return (
+      <View
+        style={{
+          backgroundColor: "#FFFDF6",
+          borderRadius: 22,
+          padding: 14,
+          borderColor: color.line,
+          borderWidth: 1,
+          gap: 14,
+        }}
+      >
+        <View style={{ gap: 3 }}>
+          <Text style={s.kicker}>
+            {first} — {last}
+          </Text>
+          <Text style={s.heading}>{data.logged} of 7 days logged</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: "row",
+            borderRadius: 16,
+            padding: 4,
+            backgroundColor: "#F4EAD4",
+          }}
+        >
+          {(["energy", "protein"] as const).map((k) => (
             <Pressable
+              key={k}
               accessibilityRole="button"
-              accessibilityLabel={
-                day + " " + display(n) + " " + nutrients[metric].unit
-              }
-              disabled={day > today}
-              key={day}
-              onPress={() => open(day)}
-              style={{ flex: 1, alignItems: "center", gap: 6 }}
+              accessibilityLabel={nutrients[k].label}
+              accessibilityState={{ selected: metric === k }}
+              onPress={() => setMetric(k)}
+              style={{
+                flex: 1,
+                minHeight: 48,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: metric === k ? color.green : "transparent",
+                borderRadius: 13,
+              }}
             >
-              <Text style={[s.label, { fontSize: 12 }]}>{display(n)}</Text>
-              <View
-                style={{
-                  height: n === null ? 1 : Math.max(4, (96 * n) / maximum),
-                  backgroundColor:
-                    n === null
-                      ? color.line
-                      : metric === "energy"
-                        ? color.red
-                        : color.green,
-                  width: "72%",
-                }}
-              />
-              <Text style={s.label}>
-                {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][i]}
+              <Text
+                style={[
+                  s.label,
+                  { color: metric === k ? color.paper : color.ink },
+                ]}
+              >
+                {nutrients[k].label}
               </Text>
-              <Text style={s.note}>{day.slice(-2)}</Text>
             </Pressable>
-          );
-        })}
+          ))}
+        </View>
+        <View style={[s.row, { justifyContent: "space-between" }]}>
+          <Text style={s.label}>Per logged day</Text>
+          <Text style={s.number}>
+            {display(data.average[metric]) + " " + nutrients[metric].unit}
+          </Text>
+        </View>
+        <View style={{ flexDirection: "row", gap: 3, alignItems: "flex-end" }}>
+          {data.days.map(({ day, values }, i) => {
+            const n = values[metric].value;
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  day + " " + display(n) + " " + nutrients[metric].unit
+                }
+                disabled={day > today}
+                key={day}
+                onPress={() => open(day)}
+                style={{ flex: 1, alignItems: "center", gap: 6 }}
+              >
+                <Text style={[s.label, { fontSize: 12 }]}>{display(n)}</Text>
+                <View
+                  style={{
+                    width: "64%",
+                    height: 96,
+                    borderRadius: 16,
+                    backgroundColor: "#F4EAD4",
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <View
+                    style={{
+                      height: n === null ? 0 : Math.max(4, (96 * n) / maximum),
+                      backgroundColor:
+                        n === null
+                          ? color.line
+                          : metric === "energy"
+                            ? color.red
+                            : color.green,
+                      width: "100%",
+                      borderRadius: 16,
+                    }}
+                  />
+                </View>
+                <Text
+                  style={[
+                    s.label,
+                    { color: day === today ? color.green : color.ink },
+                  ]}
+                >
+                  {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][i]}
+                </Text>
+                <Text
+                  style={[
+                    s.note,
+                    {
+                      color: day === today ? color.paper : color.muted,
+                      backgroundColor:
+                        day === today ? color.green : "transparent",
+                      textAlign: "center",
+                      borderRadius: 12,
+                      minWidth: 24,
+                      paddingVertical: 2,
+                    },
+                  ]}
+                >
+                  {day.slice(-2)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
       <Text style={s.note}>
         Tap a day to open it. A dash means no data. Averages use logged days
         only.
       </Text>
-      <View style={s.card}>
+      <View style={[s.card, { borderRadius: 18, gap: 6 }]}>
         <View style={s.row}>
           <Text style={[s.kicker, { flex: 1 }]}>Nutrient</Text>
           <Text style={s.kicker}>Total</Text>

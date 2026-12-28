@@ -624,3 +624,36 @@ test("dashboard describes progress without implying incomplete totals are exact"
   expect(screen.queryByLabelText(/Sodium · .*%/)).toBeNull();
   expect(screen.getByText(/Partial/)).toBeTruthy();
 });
+
+test("goal rings keep real percentages and week switches identify the active series", async () => {
+  const dashboard = await render(
+    <Summary
+      items={preview("2026-01-01", [
+        {
+          name: "Sample",
+          basis: 100,
+          amount: 100,
+          values: { energy: 1200, protein: 75 },
+        },
+      ])}
+      goals={{
+        day: "2026-01-01",
+        targets: { energy: 2000, protein: 60 },
+        limits: {},
+        pins: [],
+      }}
+    />,
+  );
+  expect(screen.getByLabelText("Energy · 60% of goal")).toBeTruthy();
+  expect(screen.getByLabelText("Protein · 125% of goal")).toBeTruthy();
+  await dashboard.unmount();
+  await setup();
+  await press("Progress");
+  expect(
+    screen.getByRole("button", { name: "Energy", selected: true }),
+  ).toBeTruthy();
+  await press("Protein");
+  expect(
+    screen.getByRole("button", { name: "Protein", selected: true }),
+  ).toBeTruthy();
+});

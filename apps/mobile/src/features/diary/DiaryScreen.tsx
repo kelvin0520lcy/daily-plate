@@ -1,3 +1,4 @@
+import { MenuRow } from "../../ui/MenuRow";
 import { CloudScreen, useAutomatic } from "../cloud";
 import type { Cloud } from "../cloud/model";
 import { Recovery, Account, type Accounts } from "../account";
@@ -385,19 +386,33 @@ export function DiaryScreen({
         )}
         {page.kind === "More" && (
           <>
-            <Text style={s.title}>Settings</Text>
-            <Text style={s.note}>Version {version}</Text>
-            <Action
-              title="Daily goals"
-              onPress={() => navigate({ kind: "goals" })}
-            />
-            <Action
-              title="Backup & restore"
-              kind="light"
-              onPress={() => navigate({ kind: "backup" })}
-            />
+            <View style={[s.row, { justifyContent: "space-between" }]}>
+              <Text style={s.title}>Settings</Text>
+              <Text style={s.note}>Version {version}</Text>
+            </View>
+            <View
+              style={{
+                borderRadius: 18,
+                overflow: "hidden",
+                borderWidth: 1,
+                borderColor: color.line,
+              }}
+            >
+              <MenuRow
+                label="Daily goals"
+                note="Nutrition and spending limits"
+                icon="Goals"
+                onPress={() => navigate({ kind: "goals" })}
+              />
+              <MenuRow
+                label="Backup & restore"
+                note="Encrypted files, exports and reset"
+                icon="Saved"
+                onPress={() => navigate({ kind: "backup" })}
+              />
+            </View>
             {account && (
-              <>
+              <View style={[s.card, { borderRadius: 18, gap: 10 }]}>
                 <Text style={s.heading}>
                   {account.label
                     ? "Account · " + account.label
@@ -436,7 +451,7 @@ export function DiaryScreen({
                   kind="light"
                   onPress={() => navigate({ kind: "account" })}
                 />
-              </>
+              </View>
             )}
             {login?.resume?.() && (
               <Action

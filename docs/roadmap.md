@@ -99,4 +99,5 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - Phase 13 · S03 and Q03. [Separate account diaries](decisions/account-isolation.md), explicit GPT consent and a live-session check for the scan gateway. Server rollout pending.
 - [Phase 14](phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. [Build 16](phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
 - [Phase 15](phase-15.md) · Optional saved portions, clearer intake and serving controls, sign-up checks and cross-device verification.
-- Phases 16–18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
+- [Phase 16](phase-16.md) · Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
+- Phases 17–18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
