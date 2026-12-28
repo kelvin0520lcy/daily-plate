@@ -12,9 +12,11 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
-## Photo placement · S04 and Q02
+## Android 0.17.4 · Build 23
 
 Use an original meal photo for the clearest result. Gallery import now looks for the meal square in tall Daily Plate screenshots. Existing labels baked into a screenshot cannot be removed. Sandwich pins are checked against the visible layers before display. An ingredient can have an estimate without a reliable position. See the [marker checks](docs/decisions/photo-marker-checks.md).
+
+Back up before updating from build 22. If GPT explicitly counts two sandwiches, select **1 sandwich** to scale the ingredient amounts and nutrition by half. Check the size of both portions first. Only **Confirm meal** saves the meal. Tap a label to inspect it. Moving a marker temporarily clears the labels so you can see the food. Settings lets you turn off GPT without leaving your account diary.
 
 ## Android 0.17.3 · Build 22
 

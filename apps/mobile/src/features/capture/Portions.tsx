@@ -7,7 +7,7 @@ import {
   type PreviousPlate,
 } from "./personalAmounts";
 import { IngredientRow } from "./IngredientRow";
-import { packGrams, reviewPlate } from "./review";
+import { packGrams, reviewPlate, sandwichPair } from "./review";
 import {
   readDecimal,
   display,
@@ -68,7 +68,6 @@ export function Portions({
   const initial = () =>
     foods.map((f, i) => ({
       id: i,
-      point: points[i],
       food: f,
       detail: details[i],
       uncertain: uncertain[i],
@@ -100,6 +99,11 @@ export function Portions({
   const known = list.filter((f) => Object.keys(f.values).length);
   const t = totals(invalid ? [] : known.map(scale));
   const complete = !invalid && known.length === list.length;
+  const pair =
+    cloud &&
+    sandwichPair(portion) &&
+    rows.length === foods.length &&
+    rows.every((r, i) => r.id === i && r.food.amount === foods[i]!.amount);
   const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
   const warnings = cloud && !invalid ? reviewPlate(list, dish) : [];
   const eligible =
@@ -148,7 +152,13 @@ export function Portions({
         <PhotoReview
           photo={photo}
           rows={
-            invalid ? [] : rows.map((row, i) => ({ ...row, food: list[i]! }))
+            invalid
+              ? []
+              : rows.map((row, i) => ({
+                  ...row,
+                  point: points[row.id],
+                  food: list[i]!,
+                }))
           }
         />
       )}
@@ -161,6 +171,15 @@ export function Portions({
           borderBottomLeftRadius: 4,
         }}
       >
+        {pair && (
+          <Text style={s.kicker}>
+            {current === base
+              ? "Serving · 2 sandwiches"
+              : current === Math.round(base * 50) / 100
+                ? "Serving · 1 of 2 sandwiches"
+                : "Adjusted from 2 sandwiches"}
+          </Text>
+        )}
         <Text style={[s.heading, { color: summaryColor }]}>
           {display(t.energy.value)} kcal / {display(t.protein.value)} g protein
         </Text>
@@ -264,6 +283,7 @@ export function Portions({
             </>
           )}
           <ServingPicker
+            pair={pair}
             base={rows.map((r) => r.food.amount)}
             current={list.map((f) => f.amount)}
             choose={(amounts) =>
@@ -328,7 +348,6 @@ export function Portions({
                 set([
                   {
                     id: -1,
-                    point: undefined,
                     uncertain: undefined,
                     food: {
                       ...study,

@@ -748,3 +748,42 @@ test("thin, folded ham can be located without shifting to the crust", async () =
   const pin = locateFoods(items, { width: 224, height: 224, data })[1];
   assert.ok(pin && pin.y >= 62 && pin.y <= 64);
 });
+
+test("only explicit whole sandwich pairs justify a count selector", async () => {
+  const { sandwichPair } = await import("../src/features/capture/review");
+  for (const text of [
+    "2 sandwiches; each standard",
+    "Two grilled ham and cheese sandwiches",
+    "2 toasted sandwiches, about 1 serving total",
+  ])
+    assert.ok(sandwichPair(text));
+  for (const text of [
+    "2 sandwich halves",
+    "2 slices of bread",
+    "1 or 2 sandwiches",
+    "12 sandwiches",
+    "2 half sandwiches",
+    "2 sandwiches, estimate per sandwich",
+    "2 sandwiches cut from one",
+    "2 sandwiches or 1",
+    "2 sandwiches, one eaten",
+    "2 cups rice plus sandwiches",
+  ])
+    assert.equal(sandwichPair(text), false, text);
+});
+
+test("a fried anchovy side stays off rice and the centre of a pin has supporting pixels", async () => {
+  const { checkPoint } = await import("../src/features/capture/pointCheck");
+  const data = new Uint8Array(40000);
+  const image = { width: 100, height: 100, data };
+  for (let i = 0; i < 10000; i++)
+    data.set(i % 100 < 30 ? [141, 71, 34, 255] : [244, 222, 172, 255], 4 * i);
+  const name = "Fried peanuts and anchovies";
+  assert.ok(checkPoint(name, { x: 34, y: 50 }, image)!.x < 30);
+  assert.equal(checkPoint(name, { x: 82, y: 50 }, image), null);
+  data.set([0, 0, 0, 255], 4 * 5050);
+  assert.notDeepEqual(checkPoint("white rice", { x: 50, y: 50 }, image), {
+    x: 50,
+    y: 50,
+  });
+});

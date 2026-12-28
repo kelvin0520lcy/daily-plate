@@ -35,7 +35,8 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
     return Object.hasOwn(custom, id) ? custom[id] : p;
   });
   const { w, h, labels, height } = plateLayout(points, side, fontScale);
-  const located = labels.filter((l) => points[l.index]);
+  const visible = placing && current ? [] : labels;
+  const located = visible.filter((l) => points[l.index]);
   const names = rows.map((r) => shortName(r.food));
   const values = rows.map(({ food }) =>
     Object.keys(food.values).length ? scale(food).scaled : undefined,
@@ -100,7 +101,7 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
             />
           ))}
         </Svg>
-        {labels.map(({ x, y, index: i, left, top }) => {
+        {visible.map(({ x, y, index: i, left, top }) => {
           const p = points[i];
           return (
             <View
@@ -129,6 +130,15 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
                 accessibilityRole="button"
                 accessibilityLabel={"Inspect " + names[i]}
                 accessibilityState={{ selected: i === index }}
+                accessibilityHint={
+                  (p ? "Approximate location. " : "No location. ") +
+                  display(rows[i]!.food.amount) +
+                  " grams, " +
+                  display(values[i]?.energy ?? null) +
+                  " calories, " +
+                  display(values[i]?.protein ?? null) +
+                  " grams protein"
+                }
                 onPress={() => choose(i)}
                 style={[
                   styles.tag,
@@ -236,7 +246,12 @@ export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
 }
 const styles = StyleSheet.create({
   active: { borderColor: color.orange, borderWidth: 2 },
-  protein: { color: "#B8F7E9", fontSize: 12, fontWeight: "700" },
+  protein: {
+    fontVariant: ["tabular-nums"],
+    color: "#B8F7E9",
+    fontSize: 12,
+    fontWeight: "700",
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -259,7 +274,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     color: "white",
   },
-  unit: { fontSize: 12, color: "white" },
+  unit: { fontVariant: ["tabular-nums"], fontSize: 12, color: "white" },
   ring: {
     position: "absolute",
     width: 16,

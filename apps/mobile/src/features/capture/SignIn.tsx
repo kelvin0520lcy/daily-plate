@@ -40,7 +40,7 @@ export function SignIn({
       <Text style={s.note}>
         Stay signed in on this device. Meal photos and optional dish names will
         be sent automatically to OpenAI via Supabase. Labels still require
-        confirmation. Sign out in Settings.
+        confirmation. Turn off GPT analysis in Settings.
       </Text>
       <TextInput
         style={s.field}

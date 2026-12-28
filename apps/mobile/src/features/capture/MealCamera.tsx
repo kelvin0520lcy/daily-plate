@@ -277,7 +277,12 @@ export function MealCamera({
   }
   const reviewOptions = (
     <>
-      {!!portion && <Text style={s.note}>{portion}</Text>}
+      {!!portion && (
+        <Text style={s.note}>
+          {cloud ? "Photo notes · " : ""}
+          {portion}
+        </Text>
+      )}
       {original && (
         <Action
           kind="light"
@@ -329,8 +334,8 @@ export function MealCamera({
         {scan && (
           <Text style={s.note}>
             GPT auto · Each photo and optional dish name go to OpenAI via
-            Supabase. Keep faces out of frame. Sign out in Settings for offline
-            only.
+            Supabase. Keep faces out of frame. Turn off GPT analysis in Settings
+            for offline analysis. Encrypted sync is separate.
           </Text>
         )}
         <TextInput

@@ -169,11 +169,13 @@ test("first sign in analyses the selected meal and retake reuses the session", a
   );
   await press("Test shot");
   await press("Sign in for GPT analysis");
+  expect(screen.getByText(/Turn off GPT analysis in Settings/)).toBeTruthy();
   await type("Email", "test@example.invalid");
   await type("Password", "synthetic");
   await press("Sign in");
   await screen.findByText("GPT · estimate");
   await press("Retake");
+  expect(screen.getByText(/Encrypted sync is separate/)).toBeTruthy();
   await press("Test shot");
   await screen.findByText("GPT · estimate");
   expect(scan).toHaveBeenCalledTimes(2);
@@ -254,7 +256,7 @@ test("mini snack keeps its specific name, serving and per-item macros when adjus
     />,
   );
   await press("Test shot");
-  await screen.findByText("One wrapped mini bar");
+  await screen.findByText("Photo notes · One wrapped mini bar");
   expect(screen.getAllByText("Snickers Mini").length).toBeGreaterThan(0);
   expect(screen.getByText(/6 g carbs.*2.5 g fat/)).toBeTruthy();
   await type("Snickers Mini grams", "20");
@@ -956,6 +958,7 @@ test("a misplaced marker can be corrected in photo space without changing amount
   });
   await press("Inspect Rice");
   await press("Move marker");
+  expect(screen.queryByLabelText("Inspect Rice")).toBeNull();
   await fireEvent.press(screen.getByLabelText("Place Rice"), {
     nativeEvent: { locationX: 81, locationY: 198 },
   });
@@ -1015,4 +1018,44 @@ test("catalogue nutrition lookup must not bypass the white rice location check",
   await press("Test shot");
   await screen.findByText("Keep photo with meal ✓");
   expect(screen.queryByLabelText(/Approximate position/)).toBeNull();
+});
+
+test("two visible sandwiches can be scaled to one without logging both or counting sandwich bread as another dish", async () => {
+  const foods = ["Sandwich bread", "Ham"].map((name) => ({
+    name,
+    amount: 100,
+    basis: 100,
+    values: { energy: 200, protein: 8, sodium: 600 },
+  }));
+  const apply = jest.fn();
+  const view = (x: number) => (
+    <Portions
+      dish="Ham sandwich"
+      photo="AAAA"
+      foods={foods}
+      points={[null, { x, y: 60 }]}
+      portion="2 toasted sandwiches, about 1 serving total"
+      details={[]}
+      cost=""
+      price={jest.fn()}
+      apply={apply}
+      cloud
+    />
+  );
+  await render(view(30));
+  expect(screen.queryByText(/Check the whole dish/)).toBeNull();
+  await press("1 sandwich");
+  expect(screen.getByText("Serving · 1 of 2 sandwiches")).toBeTruthy();
+  expect(screen.getByText("About 100 g in total")).toBeTruthy();
+  expect(screen.getByText(/200 kcal \/ 8 g protein/)).toBeTruthy();
+  expect(screen.getByText(/Sodium 600 mg/)).toBeTruthy();
+  await screen.rerender(view(42));
+  expect(
+    screen.getByLabelText("Approximate position of Ham").props
+      .accessibilityValue.text,
+  ).toBe("42%, 60%");
+  expect(screen.getByText("About 100 g in total")).toBeTruthy();
+  await press("2 sandwiches");
+  expect(screen.getByText("About 200 g in total")).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
 });

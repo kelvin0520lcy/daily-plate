@@ -1,4 +1,4 @@
-import { checkPoint, type Pixels } from "./pointCheck";
+import { bestPatch, checkPoint, type Pixels } from "./pointCheck";
 import { visiblePoints, type Point, type Position } from "./plateLayout";
 type Observation = { name: string; point: Point };
 type Match = (r: number, g: number, b: number) => boolean;
@@ -37,38 +37,17 @@ function layer(name: string): Layer | undefined {
 // Sandwich fillings are thin. Require the centre itself and a surrounding
 // patch to match. Bread needs a wider patch than a slice of cheese.
 function anchor(kind: Layer, point: Position, image: Pixels) {
-  const { width: w, data } = image;
-  const match = layers[kind];
-  function hit(x: number, y: number) {
-    const u = Math.floor((x * w) / 100),
-      v = Math.floor((y * w) / 100);
-    if (u < 0 || v < 0 || u >= w || v >= w) return false;
-    const i = (v * w + u) * 4;
-    return match(data[i]!, data[i + 1]!, data[i + 2]!);
-  }
   // The broad toast surface may be well away from a point in the filling.
   // Use finer sampling to avoid skipping thin folds of sliced meat.
   const radius = kind === "bread" ? 32 : 18;
   const step = kind === "bread" ? 2.6 : kind === "ham" ? 0.65 : 1;
-  let best: Point = null,
-    score = -Infinity;
-  for (let dy = -radius; dy <= radius; dy++)
-    for (let dx = -radius; dx <= radius; dx++) {
-      const x = point.x + dx,
-        y = point.y + dy;
-      const distance = Math.hypot(dx, dy);
-      if (distance > radius || !hit(x, y)) continue;
-      let support = 0;
-      for (let i = -2; i <= 2; i++)
-        for (let j = -2; j <= 2; j++)
-          if (hit(x + i * step, y + j * step)) support++;
-      const rank = support - distance * 0.38;
-      if (support >= 15 && rank > score) {
-        score = rank;
-        best = { x, y };
-      }
-    }
-  return best;
+  return bestPatch(image, point, layers[kind], {
+    radius,
+    threshold: 15,
+    step,
+    penalty: 0.38,
+    keepSupported: false,
+  });
 }
 export function locateFoods(items: Observation[], image: Pixels | undefined) {
   const kinds = items.map((i) => layer(i.name));

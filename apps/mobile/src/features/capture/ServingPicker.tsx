@@ -30,24 +30,28 @@ function Dish({ amount }: { amount: number }) {
   );
 }
 export function ServingPicker({
+  pair = false,
   base,
   current,
   choose,
 }: {
+  pair?: boolean;
   base: number[];
   current: number[];
   choose: (weights: number[]) => void;
 }) {
-  const single = base.length === 1;
+  const single = base.length === 1 && !pair;
   return (
     <View style={{ gap: 7 }}>
       <Text style={s.kicker}>How much did you eat?</Text>
       <View style={[s.row, { gap: 5, alignItems: "stretch" }]}>
         {[0.5, 0.75, 1, single ? 2 : 1.5].map((n, i) => {
           const label = (
-            single
-              ? ["½ serving", "¾ serving", "One serving", "2 servings"]
-              : ["Half plate", "¾ plate", "Full plate", "1½ plates"]
+            pair
+              ? ["1 sandwich", "1½ sandwiches", "2 sandwiches", "3 sandwiches"]
+              : single
+                ? ["½ serving", "¾ serving", "One serving", "2 servings"]
+                : ["Half plate", "¾ plate", "Full plate", "1½ plates"]
           )[i]!;
           const weights = fraction(base, n);
           const selected =
@@ -64,7 +68,8 @@ export function ServingPicker({
                 backgroundColor: selected ? color.green : "#F1E7D2",
                 borderRadius: 12,
                 flexGrow: 1,
-                flexBasis: 68,
+                flexBasis: pair ? "46%" : 68,
+                minHeight: 48,
                 paddingVertical: 10,
                 gap: 5,
                 alignItems: "center",
@@ -72,10 +77,12 @@ export function ServingPicker({
                 opacity: !weights || pressed ? 0.55 : 1,
               })}
             >
-              <View style={{ flexDirection: "row" }}>
-                <Dish amount={Math.min(n, 1)} />
-                {n > 1 && <Dish amount={n - 1} />}
-              </View>
+              {!pair && (
+                <View style={{ flexDirection: "row" }}>
+                  <Dish amount={Math.min(n, 1)} />
+                  {n > 1 && <Dish amount={n - 1} />}
+                </View>
+              )}
               <Text
                 style={[
                   s.label,

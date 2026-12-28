@@ -42,7 +42,9 @@ export function reviewPlate(foods: Food[], dish: string) {
     );
   if (
     includesDish(foods, dish) ||
-    (foods.some((f) => /\bsandwich\b/i.test(f.name)) &&
+    (foods.some((f) =>
+      /\bsandwich(?:es)?\b(?!\s+(?:bread|rolls?|buns?)\b)/i.test(f.name),
+    ) &&
       foods.some(
         (f) =>
           !/\bsandwich\b/i.test(f.name) &&
@@ -79,4 +81,17 @@ export function reviewPlate(foods: Food[], dish: string) {
         ". The numbers may disagree.",
     );
   return hints;
+}
+
+// Only change the unit shown on the existing fraction control. A count
+// inferred from a photo must never change the default quantity.
+export function sandwichPair(portion: string) {
+  return (
+    /^\s*(?:two|2)\s+(?:(?:grilled|toasted|ham|cheese|and|chicken|turkey|club|egg|&|small|large)\s+){0,6}sandwiches\b/i.test(
+      portion,
+    ) &&
+    !/\b(?:per|or|half|halves|cut|eaten|leftovers?|only|plus|partial|wedges?|sides?|fries)\b/i.test(
+      portion,
+    )
+  );
 }
