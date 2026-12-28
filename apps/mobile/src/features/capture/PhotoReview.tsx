@@ -4,238 +4,289 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
+  useWindowDimensions,
 } from "react-native";
-import Svg, { Circle, Line } from "react-native-svg";
-import { scale, display, totals, type Food } from "@diary/core";
+import Svg, { Line } from "react-native-svg";
+import { display, scale, type Food } from "@diary/core";
 import { shortName } from "../catalogue/model";
-import { styles as s, color } from "../../ui/controls";
-import { plateLayout, type Point } from "./plateLayout";
+import { color, styles as s } from "../../ui/controls";
+import {
+  placeLabels,
+  visiblePoints,
+  type Point,
+  type Position,
+} from "./plateLayout";
 export type { Point } from "./plateLayout";
+type Row = { id: number; food: Food; point: Point; uncertain?: boolean };
 
-const ice = "#9FF3EC",
-  navy = "#102532";
-type Row = { food: Food; point: Point; uncertain?: boolean };
 export function PhotoReview({ photo, rows }: { photo: string; rows: Row[] }) {
   const { width, fontScale } = useWindowDimensions();
-  const [side, measure] = useState(Math.max(1, width - 48));
+  const [side, measure] = useState(width - 48);
   const [focus, select] = useState<number | null>(null);
-  const index = focus ?? 0;
-  const columns = Math.max(1, Math.min(3, Math.floor(side / (98 * fontScale))));
-  const rails = plateLayout(
-    rows.map((r) => r.point),
-    index,
-    columns,
+  const [placing, move] = useState(false);
+  const [custom, correct] = useState<Record<number, Position | null>>({});
+  // Keep local marker edits while a weight field is temporarily empty.
+  if (!rows.length) return null;
+  const index = rows.findIndex((r) => r.id === focus);
+  const current = rows[index];
+  const points = visiblePoints(rows).map((p, i) => {
+    const id = rows[i]!.id;
+    return Object.hasOwn(custom, id) ? custom[id] : p;
+  });
+  const w = Math.min(side - 12, Math.round(112 * fontScale)),
+    h = Math.max(48, Math.round(47 * fontScale));
+  const labels =
+    placing && current
+      ? []
+      : placeLabels(
+          points.map((p, i) => (current && i !== index ? null : p)),
+          side,
+          w,
+          h,
+        );
+  const names = rows.map((r) => shortName(r.food));
+  const values = rows.map(({ food }) =>
+    Object.keys(food.values).length ? scale(food).scaled : undefined,
   );
-  const items = rows.map(({ food, uncertain }) => ({
-    name: shortName(food),
-    amount: food.amount,
-    uncertain,
-    snapshot: Object.keys(food.values).length ? scale(food) : undefined,
-  }));
-  const sum = totals(items.flatMap((i) => (i.snapshot ? [i.snapshot] : [])));
-  const grams = Math.round(items.reduce((n, i) => n + i.amount, 0));
-  const current = items[index]!;
-  const values = current.snapshot?.scaled;
-  const partial =
-    sum.energy.known !== items.length || sum.protein.known !== items.length;
-  const paged = rows.length > 2 * columns;
-  function rail(entries: (typeof rails)[number]) {
-    if (!entries.length) return null;
-    return (
-      <View style={{ flexDirection: "row", paddingVertical: 5 }}>
-        {entries.map(({ index: i }) => {
-          const item = items[i]!,
-            active = i === focus;
-          return (
-            <Pressable
-              key={i}
-              accessibilityRole="button"
-              accessibilityLabel={"Inspect " + item.name}
-              accessibilityHint="Tap again to show all markers"
-              accessibilityState={{ selected: active }}
-              onPress={() => select(active ? null : i)}
-              style={{ flex: 1, paddingHorizontal: 3 }}
-            >
-              <View style={[styles.card, active && styles.active]}>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.name, active && { color: color.orange }]}
-                >
-                  {item.name}
-                  {item.uncertain ? "?" : ""}
-                </Text>
-                <Text style={styles.mass}>{display(item.amount)} g</Text>
-                <Text style={styles.line}>
-                  {display(item.snapshot?.scaled.energy ?? null)} kcal
-                </Text>
-                <Text style={styles.line}>
-                  {display(item.snapshot?.scaled.protein ?? null)} g protein
-                </Text>
-              </View>
-            </Pressable>
-          );
-        })}
-      </View>
-    );
-  }
-  return (
-    <View
-      style={styles.frame}
-      onLayout={(e) => {
-        const w = e.nativeEvent.layout.width;
-        if (w > 0) measure(w);
-      }}
+  const nutrients = values[index];
+  const choose = (i: number) => {
+    move(false);
+    select(rows[i]!.id === focus ? null : rows[i]!.id);
+  };
+  const action = (label: string, press: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={styles.link}
+      onPress={press}
     >
-      <View style={styles.header}>
-        <Text style={[s.kicker, { color: ice, fontSize: 14 }]}>
-          {partial ? "Partial estimate" : "Plate estimate"} · {rows.length}{" "}
-          {rows.length === 1 ? "item" : "items"}
-        </Text>
-        <Text style={styles.summary}>
-          {grams} g · {display(sum.energy.value)} kcal ·{" "}
-          {display(sum.protein.value)} g protein
-        </Text>
-      </View>
-      {rail(rails[0])}
-      <View style={{ aspectRatio: 1 }}>
+      <Text style={[s.label, { color: color.green }]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <View>
+      <View
+        testID="plate-photo"
+        onLayout={(e) => {
+          const width = e.nativeEvent.layout.width;
+          if (width > 0) measure(width);
+        }}
+        style={{ aspectRatio: 1, borderRadius: 16, overflow: "hidden" }}
+      >
         <Image
           accessibilityLabel="Meal crop"
           source={{ uri: "data:image/jpeg;base64," + photo }}
+          resizeMode="contain"
           style={StyleSheet.absoluteFill}
         />
-        {rails.map((entries, edge) =>
-          entries.map(({ point, index: i }, j) => {
-            if (!point || (focus !== null && focus !== i)) return null;
-            const x = (side * point.x) / 100,
-              y = (side * point.y) / 100;
-            const line = {
-              x1: ((j + 0.5) * side) / entries.length,
-              y1: edge ? side : 0,
-              x2: x,
-              y2: y,
-            };
-            const tint = focus === i ? color.orange : ice;
-            return (
+        <Svg
+          style={StyleSheet.absoluteFill}
+          width="100%"
+          height="100%"
+          pointerEvents="none"
+        >
+          {labels.map(({ x, y, ax, ay, index: i }) => (
+            <Line
+              key={i}
+              x1={ax}
+              y1={ay}
+              x2={x}
+              y2={y}
+              stroke="rgba(10,22,28,.45)"
+              strokeWidth={3.5}
+            />
+          ))}
+          {labels.map(({ x, y, ax, ay, index: i }) => (
+            <Line
+              key={i}
+              x1={ax}
+              y1={ay}
+              x2={x}
+              y2={y}
+              stroke="white"
+              strokeWidth={1.5}
+            />
+          ))}
+        </Svg>
+        {labels.map(({ x, y, index: i, left, top }) => {
+          const p = points[i]!;
+          return (
+            <View
+              style={StyleSheet.absoluteFill}
+              key={rows[i]!.id}
+              pointerEvents="box-none"
+            >
               <View
-                key={i}
                 accessible
-                accessibilityLabel={"Approximate position of " + items[i]!.name}
-                style={StyleSheet.absoluteFill}
                 pointerEvents="none"
+                accessibilityLabel={
+                  (custom[rows[i]!.id] ? "Your" : "Approximate") +
+                  " position of " +
+                  names[i]
+                }
+                accessibilityValue={{
+                  text: Math.round(p.x) + "%, " + Math.round(p.y) + "%",
+                }}
+                style={[styles.ring, { left: x - 8, top: y - 8 }]}
               >
-                <Svg width="100%" height="100%">
-                  <Line
-                    {...line}
-                    stroke={navy}
-                    strokeOpacity={0.6}
-                    strokeWidth={4}
-                  />
-                  <Line {...line} stroke={tint} strokeWidth={1.8} />
-                  <Circle
-                    cx={x}
-                    cy={y}
-                    r={13}
-                    fill={navy}
-                    fillOpacity={0.52}
-                    stroke={tint}
-                    strokeWidth={1.6}
-                  />
-                  <Circle
-                    cx={x}
-                    cy={y}
-                    r={8}
-                    fill="none"
-                    stroke={tint}
-                    strokeOpacity={0.72}
-                  />
-                  <Circle cx={x} cy={y} r={3.5} fill="white" />
-                </Svg>
+                <View style={styles.dot} />
               </View>
-            );
-          }),
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={"Inspect " + names[i]}
+                accessibilityState={{ selected: i === index }}
+                onPress={() => choose(i)}
+                style={[styles.tag, { left, top, width: w, height: h }]}
+              >
+                <Text
+                  style={styles.title}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.76}
+                >
+                  {names[i]}
+                </Text>
+                <Text
+                  style={styles.unit}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {display(rows[i]!.food.amount)} g ·{" "}
+                  {display(values[i]?.energy ?? null)} kcal
+                </Text>
+              </Pressable>
+            </View>
+          );
+        })}
+        {placing && current && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={"Place " + names[index]}
+            style={StyleSheet.absoluteFill}
+            onPress={({ nativeEvent: { locationX, locationY } }) => {
+              if (!(
+                locationX >= 0 &&
+                locationY >= 0 &&
+                locationX <= side &&
+                locationY <= side
+              ))
+                return;
+              correct({
+                ...custom,
+                [current.id]: {
+                  x: (locationX * 100) / side,
+                  y: (locationY * 100) / side,
+                },
+              });
+              move(false);
+            }}
+          />
         )}
       </View>
-      {rail(rails[1])}
-      <View style={styles.footer}>
-        {focus === null ? (
-          <Text style={[styles.line, { flex: 1 }]}>
-            {paged
-              ? "Tap a food or cycle through all items"
-              : "Tap a food for details"}
+      {current ? (
+        <View style={{ paddingTop: 8, gap: 2 }}>
+          <Text style={s.number} accessibilityLiveRegion="polite">
+            {index + 1}/{rows.length} · {names[index]}
+            {current.uncertain ? "?" : ""} · {current.food.amount} g
           </Text>
-        ) : (
-          <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-            <Text style={styles.summary}>
-              {index + 1}/{rows.length} · {current.name}
-              {current.uncertain ? "?" : ""} · {current.amount} g
-            </Text>
-            <Text style={styles.line}>
-              {display(values?.energy ?? null)} kcal ·{" "}
-              {display(values?.protein ?? null)} g protein
-              {values?.sodium != null
-                ? " · " + Math.round(values.sodium) + " mg sodium"
+          {placing ? (
+            <Text style={s.text}>Tap the food on the photo.</Text>
+          ) : (
+            <Text style={s.text}>
+              {display(nutrients?.energy ?? null)} kcal ·{" "}
+              {display(nutrients?.protein ?? null)} g protein
+              {nutrients?.sodium != null
+                ? " · " + Math.round(nutrients.sodium) + " mg sodium"
                 : ""}
             </Text>
+          )}
+          <View style={styles.row}>
+            {placing ? (
+              action("Cancel move", () => move(false))
+            ) : (
+              <>
+                {action("Done", () => select(null))}
+                {action(points[index] ? "Move marker" : "Place marker", () =>
+                  move(true),
+                )}
+                {points[index] &&
+                  action("Hide marker", () =>
+                    correct({ ...custom, [current.id]: null }),
+                  )}
+                {rows.length > 1 &&
+                  action("Next ingredient", () =>
+                    choose((index + 1) % rows.length),
+                  )}
+              </>
+            )}
           </View>
-        )}
-        {rows.length > 1 && (
-          <Pressable
-            accessibilityLabel="Next ingredient"
-            accessibilityRole="button"
-            style={styles.next}
-            onPress={() => select((index + 1) % rows.length)}
-          >
-            <Text style={[s.label, { color: navy }]}>Next ›</Text>
-          </Pressable>
-        )}
-      </View>
+        </View>
+      ) : (
+        <>
+          <View style={styles.row}>
+            {rows.map((row, i) =>
+              labels.some((l) => l.index === i) ? null : (
+                <Pressable
+                  key={row.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={"Inspect " + names[i]}
+                  onPress={() => choose(i)}
+                  style={styles.link}
+                >
+                  <Text style={[s.label, { color: color.green }]}>
+                    {names[i]}
+                    {row.uncertain ? "?" : ""}
+                  </Text>
+                </Pressable>
+              ),
+            )}
+          </View>
+          <View style={styles.row}>
+            <Text style={[s.note, { flex: 1 }]}>
+              Tap a food to check its portion or marker.
+            </Text>
+            {rows.length > 1 && action("Next ingredient", () => choose(1))}
+          </View>
+        </>
+      )}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  frame: { backgroundColor: navy, borderRadius: 18, overflow: "hidden" },
-  header: { paddingHorizontal: 13, paddingTop: 12, paddingBottom: 4, gap: 3 },
-  summary: { fontSize: 15, fontWeight: "700", color: color.paper },
-  card: {
-    flex: 1,
-    backgroundColor: "#1B3646",
-    borderWidth: 1,
-    borderColor: "#568789",
-    borderRadius: 9,
-    borderTopRightRadius: 2,
-    borderBottomLeftRadius: 2,
-    padding: 6,
-  },
-  active: { borderColor: color.orange, backgroundColor: "#224975" },
-  name: {
-    fontFamily: "Condensed",
-    textTransform: "uppercase",
-    color: ice,
-    fontSize: 14,
-  },
-  mass: {
-    fontWeight: "800",
-    color: color.paper,
-    fontSize: 16,
-    marginVertical: 2,
-  },
-  line: { fontSize: 12, color: "#E0EDEF" },
-  footer: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingBottom: 8,
-    paddingTop: 3,
-    minHeight: 56,
+    flexWrap: "wrap",
+    columnGap: 12,
   },
-  next: {
-    minHeight: 48,
+  link: { minHeight: 48, justifyContent: "center", paddingHorizontal: 3 },
+  tag: {
+    position: "absolute",
+    backgroundColor: "rgba(14,27,32,0.61)",
+    borderRadius: 12,
+    paddingHorizontal: 8,
     justifyContent: "center",
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    backgroundColor: ice,
+    borderColor: "rgba(255,255,255,0.46)",
+    borderWidth: 1,
   },
+  title: {
+    fontSize: 14,
+    fontFamily: "Condensed",
+    textTransform: "uppercase",
+    color: "white",
+  },
+  unit: { fontSize: 12, color: "white" },
+  ring: {
+    position: "absolute",
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: "white",
+    backgroundColor: "rgba(15,27,37,0.54)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dot: { backgroundColor: "white", width: 6, height: 6, borderRadius: 3 },
 });

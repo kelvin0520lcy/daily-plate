@@ -907,7 +907,7 @@ test("plate map shows six callouts, isolates a pin and never invents locations",
   );
   expect(screen.getAllByRole("button", { name: /^Inspect / })).toHaveLength(6);
   expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
-  expect(screen.getByText(/600 g · 600 kcal · 24 g protein/)).toBeTruthy();
+  expect(screen.getByText(/600 kcal \/ 24 g protein/)).toBeTruthy();
   await press("Inspect Greens");
   expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(1);
   expect(screen.getByLabelText("Approximate position of Greens")).toBeTruthy();
@@ -916,5 +916,95 @@ test("plate map shows six callouts, isolates a pin and never invents locations",
   await press("Adjust Egg");
   await press("Remove Egg");
   expect(screen.queryByLabelText("Approximate position of Egg")).toBeNull();
-  expect(screen.getByText(/500 g · 500 kcal · 20 g protein/)).toBeTruthy();
+  expect(screen.getByText(/500 kcal \/ 20 g protein/)).toBeTruthy();
+});
+
+test("a misplaced marker can be corrected in photo space without changing amounts", async () => {
+  const apply = jest.fn();
+  const foods = ["Egg", "Rice"].map((name) => ({
+    name,
+    amount: 100,
+    basis: 100,
+    values: { energy: 120 },
+  }));
+  await render(
+    <Portions
+      dish="Egg rice"
+      photo="AAAA"
+      foods={foods}
+      points={[
+        { x: 20, y: 40 },
+        { x: 64, y: 41 },
+      ]}
+      details={[]}
+      apply={apply}
+      cost=""
+      price={jest.fn()}
+      cloud
+    />,
+  );
+  await fireEvent(screen.getByTestId("plate-photo"), "layout", {
+    nativeEvent: { layout: { width: 300, height: 300 } },
+  });
+  await press("Inspect Rice");
+  await press("Move marker");
+  await fireEvent.press(screen.getByLabelText("Place Rice"), {
+    nativeEvent: { locationX: 81, locationY: 198 },
+  });
+  expect(
+    screen.getByLabelText("Your position of Rice").props.accessibilityValue
+      .text,
+  ).toBe("27%, 66%");
+  await press("Adjust Rice");
+  await type("Rice grams", "");
+  expect(screen.queryByLabelText("Meal crop")).toBeNull();
+  await type("Rice grams", "100");
+  expect(screen.getByLabelText("Your position of Rice")).toBeTruthy();
+  await press("Adjust Egg");
+  await press("Remove Egg");
+  expect(screen.getByLabelText("Your position of Rice")).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0]).toEqual([foods[1]]);
+});
+
+test("catalogue nutrition lookup must not bypass the white rice location check", async () => {
+  const scan = jest.fn(async () => ({
+    mode: "plate" as const,
+    version: 1 as const,
+    dish: "Rice",
+    items: [
+      {
+        name: "white rice",
+        preparation: "steamed",
+        grams: 150,
+        kcalPer100: 130,
+        proteinPer100: 2,
+        sodiumMgPer100: 4,
+        confidence: "high" as const,
+        alternative: null,
+        point: { x: 44, y: 60 },
+      },
+    ],
+  }));
+  await render(
+    <MealCamera
+      camera={camera}
+      login={Object.assign(async () => scan, { resume: () => scan })}
+      vision={{
+        thumbnail: async () => "sample",
+        pixels: () => ({
+          width: 100,
+          height: 100,
+          data: new Uint8Array(40000),
+        }),
+      }}
+      orders={[]}
+      manual={jest.fn()}
+      apply={jest.fn()}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText("Keep photo with meal ✓");
+  expect(screen.queryByLabelText(/Approximate position/)).toBeNull();
 });

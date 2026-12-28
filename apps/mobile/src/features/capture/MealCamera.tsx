@@ -1,8 +1,9 @@
+import { checkPoint, type Pixels } from "./pointCheck";
 import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
-import { useEffect, useState, useRef } from "react";
+import { useMemo, useEffect, useState, useRef } from "react";
 import { request } from "@diary/contracts";
 import type { Point } from "./PhotoReview";
 import {
@@ -27,6 +28,7 @@ import {
 
 type Guess = { name: string; score: number };
 export type Vision = {
+  pixels?: (thumb: string) => Pixels | undefined;
   thumbnail?: (photo: string) => Promise<string>;
   classify?: (image: string) => Promise<Guess[]>;
   pick?: () => Promise<string | undefined>;
@@ -55,13 +57,20 @@ export function MealCamera({
     () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
   );
   const [dishHint, setHint] = useState("");
-  const [points, mark] = useState<Point[]>([]);
+  const [foods, replace] = useState<Food[]>([]);
+  const [points, mark] = useState<{ name: string; point: Point }[]>([]);
   const validHint =
     !dishHint.trim() || request.shape.hint.safeParse(dishHint.trim()).success;
   const [photo, setPhoto] = useState("");
   const [thumb, setThumb] = useState<string | null>(null);
   const [keep, setKeep] = useState(true);
   const thumbnail = vision?.thumbnail;
+  const pixels = vision?.pixels;
+  const checked = useMemo(() => {
+    if (!pixels || !points.length) return points.map((p) => p.point);
+    const image = thumb ? pixels(thumb) : undefined;
+    return points.map(({ name, point }) => checkPoint(name, point, image));
+  }, [thumb, points, pixels]);
   useEffect(() => {
     if (!photo || !thumbnail) return;
     let live = true;
@@ -79,7 +88,7 @@ export function MealCamera({
   }, [photo, thumbnail]);
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [title, name] = useState("");
-  const [foods, replace] = useState<Food[]>([]);
+
   const [original, remember] = useState<Food[]>();
   const [portion, setPortion] = useState("");
   const [uncertain, setUncertain] = useState<boolean[]>([]);
@@ -169,7 +178,7 @@ export function MealCamera({
         const { rows, raw } = adjusted;
         replace(adjusted.foods);
         if (adjusted.note) remember(raw);
-        mark(result.items.map((item) => item.point));
+        mark(result.items.map(({ name, point }) => ({ name, point })));
         remote(true);
         name(
           result.dish?.trim() ||
@@ -265,6 +274,53 @@ export function MealCamera({
       }
     }
   }
+  const reviewOptions = (
+    <>
+      {!!portion && <Text style={s.note}>{portion}</Text>}
+      {original && (
+        <Action
+          kind="light"
+          title="Use original photo estimate"
+          onPress={() => {
+            replace(original);
+            remember(undefined);
+            setPortion("Using original photo estimate.");
+          }}
+        />
+      )}
+      {!cloud && guesses.length > 0 && (
+        <View style={s.row}>
+          {guesses
+            .filter((g) => g.name !== title)
+            .map((g) => (
+              <Action
+                key={g.name}
+                kind="light"
+                title={g.name}
+                onPress={() => select(g.name)}
+              />
+            ))}
+        </View>
+      )}
+      {thumbnail && (
+        <>
+          {thumb === null ? (
+            <Text style={s.note}>Preparing photo…</Text>
+          ) : thumb ? (
+            <Action
+              title={keep ? "Keep photo with meal ✓" : "Keep photo with meal"}
+              kind="light"
+              onPress={() => setKeep(!keep)}
+            />
+          ) : (
+            <Text style={s.note}>
+              Photo unavailable. You can still log this meal.
+            </Text>
+          )}
+        </>
+      )}
+    </>
+  );
   if (!photo)
     return (
       <>
@@ -331,7 +387,7 @@ export function MealCamera({
             source={{ uri: "data:image/jpeg;base64," + photo }}
           />
         )}
-        <View style={{ flex: 1, gap: 6 }}>
+        <View style={[s.row, { flex: 1, justifyContent: "space-between" }]}>
           <Text style={s.kicker}>
             {cloud
               ? "GPT · estimate"
@@ -402,56 +458,13 @@ export function MealCamera({
               {title.slice(0, 1).toUpperCase() + title.slice(1)}
             </Text>
           )}
-          {!!portion && <Text style={s.note}>{portion}</Text>}
-          {original && (
-            <Action
-              kind="light"
-              title="Use original photo estimate"
-              onPress={() => {
-                replace(original);
-                remember(undefined);
-                setPortion("Using original photo estimate.");
-              }}
-            />
-          )}
-          {!cloud && guesses.length > 0 && (
-            <View style={s.row}>
-              {guesses
-                .filter((g) => g.name !== title)
-                .map((g) => (
-                  <Action
-                    key={g.name}
-                    kind="light"
-                    title={g.name}
-                    onPress={() => select(g.name)}
-                  />
-                ))}
-            </View>
-          )}
-          {thumbnail && (
-            <>
-              {thumb === null ? (
-                <Text style={s.note}>Preparing photo…</Text>
-              ) : thumb ? (
-                <Action
-                  title={
-                    keep ? "Keep photo with meal ✓" : "Keep photo with meal"
-                  }
-                  kind="light"
-                  onPress={() => setKeep(!keep)}
-                />
-              ) : (
-                <Text style={s.note}>
-                  Photo unavailable. You can still log this meal.
-                </Text>
-              )}
-            </>
-          )}
+          {(!foods.length || (thumbnail && thumb === null)) && reviewOptions}
           {foods.length > 0 && !(thumbnail && thumb === null) ? (
             <Portions
+              reviewOptions={reviewOptions}
               history={history}
               photo={photo}
-              points={points}
+              points={checked}
               orders={orders}
               key={title + String(cloud) + String(!!original)}
               foods={foods}

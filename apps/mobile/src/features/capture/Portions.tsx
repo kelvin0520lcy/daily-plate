@@ -35,6 +35,7 @@ export type ApplyMeal = (
   photo?: string,
 ) => void;
 export function Portions({
+  reviewOptions,
   photo,
   history = [],
   points = [],
@@ -49,6 +50,7 @@ export function Portions({
   cost,
   price,
 }: {
+  reviewOptions?: React.ReactNode;
   photo?: string;
   history?: PreviousPlate[];
   points?: Point[];
@@ -65,6 +67,7 @@ export function Portions({
 }) {
   const initial = () =>
     foods.map((f, i) => ({
+      id: i,
       point: points[i],
       food: f,
       detail: details[i],
@@ -138,36 +141,38 @@ export function Portions({
     } catch {
       validPrice = false;
     }
+  const summaryColor = photo ? color.ink : color.paper;
   return (
     <>
-      {photo && !invalid && (
+      {photo && (
         <PhotoReview
-          key={rows.length}
           photo={photo}
-          rows={rows.map((row, i) => ({ ...row, food: list[i]! }))}
+          rows={
+            invalid ? [] : rows.map((row, i) => ({ ...row, food: list[i]! }))
+          }
         />
       )}
       <View
         style={{
           gap: 5,
-          backgroundColor: color.green,
-          padding: 15,
+          backgroundColor: photo ? "transparent" : color.green,
+          padding: photo ? 0 : 15,
           borderRadius: 19,
           borderBottomLeftRadius: 4,
         }}
       >
-        <Text style={[s.heading, { color: color.paper }]}>
+        <Text style={[s.heading, { color: summaryColor }]}>
           {display(t.energy.value)} kcal / {display(t.protein.value)} g protein
         </Text>
         {!invalid && (
-          <Text style={[s.text, { color: color.paper }]}>
+          <Text style={[s.text, { color: summaryColor }]}>
             {t.carbs.known === list.length ? display(t.carbs.value) : "—"} g
             carbs · {t.fat.known === list.length ? display(t.fat.value) : "—"} g
             fat
           </Text>
         )}
         {!invalid && (
-          <Text style={[s.note, { color: color.paper }]}>
+          <Text style={[s.note, { color: summaryColor }]}>
             {(["sodium", "fibre", "sugar", "saturatedFat"] as const)
               .map((k) =>
                 t[k].known
@@ -183,7 +188,7 @@ export function Portions({
               .join(" · ")}
           </Text>
         )}
-        <Text style={[s.note, { color: color.paper }]}>
+        <Text style={[s.note, { color: summaryColor }]}>
           {!complete ||
           t.energy.known !== list.length ||
           t.protein.known !== list.length
@@ -200,6 +205,7 @@ export function Portions({
             Math.round(list.reduce((sum, f) => sum + f.amount, 0)) +
             " g in total"}
       </Text>
+      {reviewOptions}
       {warnings.map((text) => (
         <Text
           key={text}
@@ -321,6 +327,7 @@ export function Portions({
                 edit(0);
                 set([
                   {
+                    id: -1,
                     point: undefined,
                     uncertain: undefined,
                     food: {

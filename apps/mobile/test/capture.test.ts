@@ -519,26 +519,70 @@ test("history requires repeated similar matching meals and transfers only amount
     );
 });
 
-test("plate labels follow positions and every item stays reachable on narrow screens", async () => {
-  const { plateLayout } = await import("../src/features/capture/plateLayout");
+test("photo label leaders finish at the original point and avoid other labels and markers", async () => {
+  const { placeLabels, visiblePoints } =
+    await import("../src/features/capture/plateLayout");
   const points = [
-    { x: 80, y: 80 },
-    { x: 5, y: 78 },
-    { x: 90, y: 3 },
-    { x: 10, y: 9 },
+    { x: 51, y: 22 },
+    { x: 80, y: 10 },
+    { x: 10, y: 23 },
+    { x: 14, y: 65 },
+    { x: 80, y: 70 },
+    null,
+  ];
+  for (const side of [280, 360, 640]) {
+    const labels = placeLabels(points, side, 108, 48);
+    assert.ok(labels.length >= 3);
+    for (const a of labels) {
+      const p = points[a.index]!;
+      assert.equal(a.x, (p.x * side) / 100);
+      assert.equal(a.y, (p.y * side) / 100);
+      assert.ok(
+        a.left >= 0 && a.top >= 0 && a.left + 108 <= side && a.top + 48 <= side,
+      );
+      for (const b of labels)
+        if (a !== b)
+          assert.ok(
+            Math.abs(a.left - b.left) >= 108 || Math.abs(a.top - b.top) >= 48,
+          );
+      for (const q of points)
+        if (q)
+          assert.ok(
+            (q.x * side) / 100 < a.left ||
+              (q.x * side) / 100 > a.left + 108 ||
+              (q.y * side) / 100 < a.top ||
+              (q.y * side) / 100 > a.top + 48,
+          );
+    }
+  }
+  const bad = [
+    { x: 0.4, y: 0.5 },
+    { x: 60, y: 50 },
+    { x: 61, y: 50 },
+    { x: 50, y: 72 },
   ];
   assert.deepEqual(
-    plateLayout(points, 0, 2).map((row) => row.map((p) => p.index)),
-    [
-      [3, 2],
-      [1, 0],
-    ],
+    visiblePoints(bad.map((point, i) => ({ point, uncertain: i === 3 }))),
+    [null, null, null, null],
   );
-  for (const cols of [1, 2, 3])
-    for (let n = 1; n <= 8; n++)
-      for (let i = 0; i < n; i++) {
-        const page = plateLayout(Array(n).fill(null), i, cols);
-        assert.ok(page.every((rail) => rail.length <= cols));
-        assert.ok(page.flat().some((p) => p.index === i));
-      }
+});
+
+test("local colour check recovers a nearby rice patch but refuses a tomato on a potato", async () => {
+  const { checkPoint } = await import("../src/features/capture/pointCheck");
+  const data = new Uint8Array(100 * 100 * 4);
+  for (let i = 0; i < 10000; i++)
+    data.set(
+      i % 100 >= 40 && i % 100 <= 59
+        ? [218, 210, 186, 255]
+        : [121, 102, 60, 255],
+      4 * i,
+    );
+  const pixels = { data, width: 100, height: 100 };
+  const point = { x: 36, y: 54 };
+  const rice = checkPoint("white rice", point, pixels)!;
+  assert.ok(rice.x >= 40 && rice.x < 50);
+  assert.equal(checkPoint("tomatoes", point, pixels), null);
+  assert.equal(checkPoint("white rice", { x: 5, y: 54 }, pixels), null);
+  assert.deepEqual(checkPoint("fried chicken", point, pixels), point);
+  assert.equal(checkPoint("rice", null, pixels), null);
 });

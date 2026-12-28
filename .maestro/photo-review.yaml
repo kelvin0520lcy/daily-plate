@@ -20,3 +20,10 @@ name: Name a local dish offline and inspect the photo
 - tapOn: "Inspect Coconut milk"
 - assertVisible: "2/5 .*"
 - takeScreenshot: photo-review
+- scrollUntilVisible:
+    element: "Place marker"
+- tapOn: "Place marker"
+- tapOn: "Place Coconut milk"
+- assertVisible: "Your position of Coconut milk.*"
+- tapOn: "Hide marker"
+- assertVisible: "Place marker"
