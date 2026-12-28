@@ -13,7 +13,7 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 ## Log a meal
 
 1. **Capture.** Tap the centre camera to take or choose a photo. Add a dish name if you know it, or leave the field blank for automatic recognition.
-2. **Review.** Check the dish name and each ingredient’s estimated weight, calories and protein. Tap a label for details. If you ate half the plate, choose **Half plate** to scale the whole meal. If the scan lists broth separately, choose how much of that portion you drank.
+2. **Review.** Check the dish name and each ingredient’s estimated weight, calories and protein. Tap a label for details. If you ate half the plate, choose **Half plate** to scale the whole meal. If the scan lists broth separately, choose **None**, **Half** or **All**. Removing the other ingredients keeps the amount you drank.
 3. **Correct.** Open **Adjust ingredients & price** to change quantities, compare supported Singapore recipes or enter the actual price. A blank price uses an estimate. Enter zero for a free meal. If GPT chose the wrong dish, **Change dish** replaces its ingredients and pins with a local recipe or favourite without another upload.
 4. **Confirm.** Choose **Keep photo with meal** to reopen the labelled thumbnail offline. Only **Confirm meal** writes the draft to the diary.
 

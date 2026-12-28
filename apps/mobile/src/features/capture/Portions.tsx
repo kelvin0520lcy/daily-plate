@@ -472,8 +472,19 @@ export function Portions({
                           const remaining = served.filter(
                             (r) => r.id !== rows[i]!.id,
                           );
-                          if (remaining.length === 1) chooseShare(1);
-                          setServed(remaining);
+                          // With no solids left the broth picker disappears.
+                          // Keep its consumed grams when returning to a single serving.
+                          if (
+                            remaining.length === 1 &&
+                            remaining[0] === broth
+                          ) {
+                            replacePortions(
+                              rows.filter((row) => row.id === broth?.id),
+                            );
+                          } else {
+                            if (rows[i]!.id === broth?.id) chooseShare(1);
+                            setServed(remaining);
+                          }
                           edit(null);
                         }
                       : undefined

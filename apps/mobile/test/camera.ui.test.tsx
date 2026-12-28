@@ -1169,7 +1169,7 @@ test("replace a mistaken cloud dish locally without saving, resending or inherit
   ).toBe(true);
 });
 
-test("broth amounts change independently without reducing the noodles or saving automatically", async () => {
+async function noodleSoup() {
   const apply = jest.fn();
   const foods = [
     {
@@ -1196,6 +1196,22 @@ test("broth amounts change independently without reducing the noodles or saving 
       cloud
     />,
   );
+  return { apply, foods };
+}
+
+test("removing the last solid preserves the amount of broth actually consumed", async () => {
+  const { apply, foods } = await noodleSoup();
+  await press("Half the broth");
+  await press("Adjust ingredients & price");
+  await press("Adjust Noodles");
+  await press("Remove Noodles");
+  expect(screen.getByText("About 150 g in total")).toBeTruthy();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0]).toEqual([{ ...foods[1], amount: 150 }]);
+});
+
+test("broth amounts change independently without reducing the noodles or saving automatically", async () => {
+  const { apply, foods } = await noodleSoup();
   expect(screen.getByText(/How much broth/)).toBeTruthy();
   await press("Half the broth");
   expect(screen.getByText("About 290 g in total")).toBeTruthy();
