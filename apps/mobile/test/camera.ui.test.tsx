@@ -1127,3 +1127,44 @@ test("unsupported high score keeps other usable suggestions", async () => {
   await press("Char kway teow");
   expect(screen.getByText("Confirm meal")).toBeTruthy();
 });
+
+test("replace a mistaken cloud dish locally without saving, resending or inheriting its pins", async () => {
+  const base = example("plate");
+  if (base.mode !== "plate") throw Error();
+  const scan = jest.fn(async () => ({
+    ...base,
+    dish: "Wrong meal",
+    items: base.items.map((i) => ({ ...i, point: { x: 50, y: 52 } })),
+  }));
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      vision={{ thumbnail: async () => "sample" }}
+      login={Object.assign(async () => scan, { resume: () => scan })}
+      orders={[]}
+      manual={jest.fn()}
+      apply={apply}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText("Wrong meal");
+  await press("Adjust ingredients & price");
+  await type("Meal price", "4.20");
+  await type("Change dish", "laksa");
+  await press("laksa");
+  expect(screen.getByText("Offline estimate")).toBeTruthy();
+  expect(screen.queryByText("Wrong meal")).toBeNull();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(scan).toHaveBeenCalledTimes(1);
+  expect(apply.mock.calls[0].slice(1, 5)).toEqual([
+    "4.20",
+    false,
+    "laksa",
+    "sample",
+  ]);
+  expect(
+    apply.mock.calls[0][5].every((l: { point: unknown }) => l.point === null),
+  ).toBe(true);
+});

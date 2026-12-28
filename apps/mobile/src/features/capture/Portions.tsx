@@ -38,6 +38,7 @@ export type ApplyMeal = (
 ) => void;
 export function Portions({
   reviewOptions,
+  changeDish,
   photo,
   history = [],
   points = [],
@@ -53,6 +54,7 @@ export function Portions({
   price,
 }: {
   reviewOptions?: React.ReactNode;
+  changeDish?: React.ReactNode;
   photo?: string;
   history?: PreviousPlate[];
   points?: Point[];
@@ -317,6 +319,7 @@ export function Portions({
         initiallyOpen={foods.length === 1}
         required={!validPrice || invalid || weight !== null}
       >
+        {weight === null && changeDish}
         {weight === null ? (
           <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
         ) : (

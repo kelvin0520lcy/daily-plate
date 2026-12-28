@@ -16,7 +16,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import type { Food, Order } from "@diary/core";
-import { styles as s, Action, color, Field } from "../../ui/controls";
+import { DishSearch } from "./DishSearch";
+import { styles as s, Action, color } from "../../ui/controls";
 import { estimate, menu } from "./estimate";
 import { SignIn } from "./SignIn";
 import {
@@ -129,7 +130,7 @@ export function MealCamera({
   useEffect(() => {
     if (!title || busy) return;
     reveal?.();
-  }, [title, busy, reveal]);
+  }, [title, busy, reveal, cloud]);
   function select(dish: string) {
     if (dish) setGuesses([]);
     mark([]);
@@ -280,6 +281,16 @@ export function MealCamera({
       }
     }
   }
+  const dishSearch = (
+    <DishSearch
+      key={title}
+      query={query}
+      change={search}
+      select={select}
+      orders={orders}
+      replaceScan={cloud}
+    />
+  );
   const reviewOptions = (
     <>
       {!!portion && (
@@ -474,6 +485,7 @@ export function MealCamera({
           {foods.length > 0 && !(thumbnail && thumb === null) ? (
             <Portions
               reviewOptions={reviewOptions}
+              changeDish={cloud ? dishSearch : undefined}
               history={history}
               photo={photo}
               points={checked}
@@ -504,44 +516,7 @@ export function MealCamera({
               dish or enter the ingredients manually.
             </Text>
           ) : null}
-          {!cloud && (
-            <>
-              <View style={s.row}>
-                <Field
-                  key={title}
-                  title="Change dish"
-                  value={query}
-                  change={search}
-                  placeholder="Chicken rice, nasi lemak…"
-                />
-              </View>
-              {!!query.trim() && (
-                <View style={s.row}>
-                  {[
-                    ...new Set([
-                      query.trim(),
-                      ...orders.map((o) => o.title),
-                      ...menu,
-                    ]),
-                  ]
-                    .filter(
-                      (n) =>
-                        n.toLowerCase().includes(query.toLowerCase()) &&
-                        estimate(n, orders).length,
-                    )
-                    .slice(0, 5)
-                    .map((n) => (
-                      <Action
-                        key={n}
-                        title={n}
-                        kind="light"
-                        onPress={() => select(n)}
-                      />
-                    ))}
-                </View>
-              )}
-            </>
-          )}
+          {!cloud && dishSearch}
           <Action
             title="Enter manually"
             kind="light"
