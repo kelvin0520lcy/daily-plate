@@ -83,6 +83,6 @@ Start at the [route](apps/mobile/app/index.tsx) and [startup code](apps/mobile/s
 | Add a feature | [Contributor guide](AGENTS.md) · [Architecture](docs/architecture.md) |
 | Verify a change | [Test protocol](eval/README.md) · [Android walkthrough](docs/build-25.md) |
 | Configure optional services | [Testing backend](docs/decisions/testing-backend.md) · [GPT analysis](docs/decisions/automatic-analysis.md) · [Cloud sync](docs/decisions/cloud-sync.md) |
-| Review a release | [Roadmap](docs/roadmap.md) · [Build history](docs/build-history.md) · [Delivery and recovery](docs/delivery.md) · [Pilot criteria](docs/pilot.md) |
+| Review a release | [Roadmap](docs/roadmap.md) · [Build history](docs/build-history.md) · [Delivery and recovery](docs/delivery.md) · [Pilot criteria](docs/pilot.md) · [Local trial report](eval/README.md#fourteen-day-review) |
 
 Run `npm run check` before review. CI uses synthetic cases and makes no live model calls. Kelvin controls deployment to testing and production.

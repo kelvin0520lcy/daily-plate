@@ -39,6 +39,8 @@ Calculate mean absolute error as the sum of absolute differences from the refere
 
 ## Fourteen-day trial
 
+Use the [local trial report](../eval/README.md#fourteen-day-review) for a complete single-build observation period. Keep device notes and incident evidence outside the repository. Review adoption, speed and spending alongside the separate accuracy and recovery evidence.
+
 - **Before day 1** — Record the candidate manifest, qualified features, starting targets and backup test. Keep opt-in observations minimal and separate from normal diary data.
 - **Days 1–7** — Measure new and repeat logging, saved order reuse, corrections, missed days, spending and failures. Review blockers after seven days.
 - **Days 8–14** — Repeat the same measurements. Annotate any build change, compare weeks and reconcile usage against the provider bill.
