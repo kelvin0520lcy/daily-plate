@@ -1,4 +1,4 @@
-# Nutrition and food spending tracker
+# Daily Plate
 
 **Daily Plate · Photo-first Android pilot · Offline diary for a private NUS pilot**
 

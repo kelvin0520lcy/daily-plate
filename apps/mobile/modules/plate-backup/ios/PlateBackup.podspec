@@ -2,7 +2,7 @@ Pod::Spec.new do |s|
   s.name = 'PlateBackup'
   s.version = '1.0.0'
   s.summary = 'Daily Plate portable diary backups'
-  s.homepage = 'https://github.com/kelvin0520lcy/nutrient-tracker'
+  s.homepage = 'https://github.com/kelvin0520lcy/daily-plate'
   s.author = 'Daily Plate'
   s.license = { :type => 'Proprietary' }
   s.platforms = { :ios => '16.4' }
