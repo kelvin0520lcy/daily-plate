@@ -312,3 +312,39 @@ test("hidden layers and coincident dots cannot acquire fabricated positions", as
   );
   assert.equal(separate([[0, 0, 0, 0]])[0], null);
 });
+
+test("every visibility pattern on a mixed plate keeps its identities and exposed positions", async () => {
+  const { separate } = await import("../functions/scan/separate.ts");
+  // Four pairs, one small topping over a broad layer. Reverse the endpoints
+  // of alternating layers to exercise both directions on each axis.
+  const strips = [
+    [10, 10, 40, 10],
+    [25, 10, 25, 10],
+    [75, 40, 75, 10],
+    [75, 25, 75, 25],
+    [40, 90, 10, 90],
+    [25, 90, 25, 90],
+    [75, 60, 75, 90],
+    [75, 75, 75, 75],
+  ];
+  for (let bits = 0; bits < 256; bits++) {
+    const visible = strips.map((span, i) => (bits & (1 << i) ? span : null));
+    const pins = separate(visible);
+    assert.equal(pins.length, visible.length);
+    for (const [i, pin] of pins.entries()) {
+      const span = visible[i];
+      if (!span) {
+        assert.equal(pin, null);
+        continue;
+      }
+      assert.ok(pin);
+      const [x, y, u, v] = span;
+      const along =
+        Math.hypot(pin.x - x, pin.y - y) + Math.hypot(pin.x - u, pin.y - v);
+      assert.equal(along, Math.hypot(u - x, v - y));
+      for (const other of pins.slice(0, i)) {
+        if (other) assert.ok(Math.hypot(other.x - pin.x, other.y - pin.y) >= 5);
+      }
+    }
+  }
+});

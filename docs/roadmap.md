@@ -103,3 +103,4 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 - [Phase 17](phase-17.md) · S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
 - Phase 18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
 - Build 24 · S04, Q02 and Q03. On-device colour segmentation, measured serving comparison and [labelled photo history](decisions/labelled-photos.md). Independent evaluation still needs matched weighed local meal photographs.
+- [Build 25](build-25.md) · S04, Q02 and Q03. Visible ingredient layers, simpler review, offline dish replacement and six published regional photo checks. Corrected model qualification remains open.

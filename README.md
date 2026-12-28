@@ -14,9 +14,11 @@ See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and 
 
 ## Android 0.19.0 · Build 25
 
+Read the [installation steps, measured photo results and recovery guide](docs/build-25.md). This is a testing build. The corrected service still misidentified a weighed chicken porridge photo. Check the dish before confirming.
+
 **Adjust ingredients & price** opens the scale, recipe comparison, ingredient editor and payment options. If a scan identifies the wrong food, use **Change dish** inside that panel to choose a saved meal or local recipe. This clears the previous ingredient estimates and pins, keeps the price and photo choice, and requires confirmation without a new upload. Serving shortcuts, warnings and confirmation stay on the review screen. **Settings → Backup & restore → More data options** contains plain exports, JSON restore and device reset. Encrypted backups stay visible. **About Daily Plate** lists sources. Meal details open with the saved photo. Empty weeks omit empty nutrient tables.
 
-The testing scan function requires JWT verification. Revision 8 omitted the text describing coordinate units. Its replacement checks the outgoing instruction text as well as the schema and rejects non-string instructions at type check. Production is unchanged. No new libraries, permissions, account changes or migrations.
+The testing scan function is at revision 9 and requires JWT verification. Revision 8 omitted the text describing coordinate units. Its replacement checks the outgoing instruction text as well as the schema and rejects non-string instructions at type check. Production is unchanged. No new libraries, permissions, account changes or migrations.
 
 ## Overlapping foods · S04 and Q02
 

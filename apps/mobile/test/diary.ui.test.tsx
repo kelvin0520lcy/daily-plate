@@ -193,8 +193,11 @@ test("goals, budget, weekly screen and manual prepaid entry", async () => {
   expect(screen.getByText("1 prepaid")).toBeTruthy();
   await press("Progress");
   expect(screen.getByText("1 of 7 days logged")).toBeTruthy();
+  expect(screen.getByText("Nutrient")).toBeTruthy();
   await press("Previous week");
   expect(screen.getByText("0 of 7 days logged")).toBeTruthy();
+  expect(screen.queryByText("Nutrient")).toBeNull();
+  expect(screen.getByText(/Tap a day to start logging/)).toBeTruthy();
 });
 test("backup preview must be confirmed and reset needs an exact phrase", async () => {
   const apply = jest.fn();
@@ -292,6 +295,12 @@ test("settings displays the build version", async () => {
   await setup();
   await press("Settings");
   expect(screen.getByText("Version " + config.expo.version)).toBeTruthy();
+  expect(screen.queryByText(/USDA FoodData Central/)).toBeNull();
+  await press("About Daily Plate");
+  expect(
+    screen.getByRole("button", { name: "About Daily Plate", expanded: true }),
+  ).toBeTruthy();
+  expect(screen.getByText(/USDA FoodData Central/)).toBeTruthy();
 });
 test("daily sodium is explained and unpinned nutrients are discoverable", async () => {
   await render(

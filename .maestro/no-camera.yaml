@@ -1,0 +1,19 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Manual entry and photo import remain available without camera access
+---
+- launchApp:
+    permissions:
+      camera: deny
+- tapOn: "Photograph meal"
+- assertNotVisible: "Take photo"
+- assertVisible: "Choose meal photo"
+- tapOn: "Enter manually"
+- assertVisible: "New meal"
+- assertVisible: "Food 1 name"
+- tapOn: "Cancel"
+- tapOn: "Settings"
+- tapOn: "Backup & restore"
+- assertVisible: "Restore encrypted backup"
+- assertNotVisible: "Reset local data"
+- takeScreenshot: private-backup
+- tapOn: "Cancel"
