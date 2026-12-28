@@ -808,7 +808,8 @@ test("dish context is optional, pins and sodium update with the draft", async ()
     screen.getByLabelText("Approximate position of Chicken ham sandwich"),
   ).toBeTruthy();
   expect(screen.getByText(/already included/)).toBeTruthy();
-  await press("Next ingredient");
+  expect(screen.queryByText("Next ingredient")).toBeNull();
+  await press("Inspect Cheese");
   expect(screen.getByText(/Cheese · 100 g/)).toBeTruthy();
   await press("Adjust Cheese");
   await press("Half Cheese");
@@ -875,7 +876,7 @@ test("offline exact name uses a reference without claiming visual recognition", 
   expect(screen.getByText(/optional dish name/)).toBeTruthy();
 });
 
-test("plate map shows six callouts, isolates a pin and never invents locations", async () => {
+test("all six protein contributions stay visible even while inspecting a marker", async () => {
   const foods = ["Rice", "Egg", "Tofu", "Chicken", "Greens", "Sambal"].map(
     (name) => ({
       name,
@@ -909,7 +910,14 @@ test("plate map shows six callouts, isolates a pin and never invents locations",
   expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
   expect(screen.getByText(/600 kcal \/ 24 g protein/)).toBeTruthy();
   await press("Inspect Greens");
-  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(1);
+  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
+  expect(screen.getAllByTestId("plate-protein")).toHaveLength(6);
+  expect(
+    screen
+      .getAllByTestId("plate-protein")
+      .every((t) => t.props.children.join("") === "4 g protein"),
+  ).toBe(true);
+  expect(screen.queryByText("Next ingredient")).toBeNull();
   expect(screen.getByLabelText("Approximate position of Greens")).toBeTruthy();
   await press("Inspect Greens");
   expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);

@@ -532,13 +532,18 @@ test("photo label leaders finish at the original point and avoid other labels an
   ];
   for (const side of [280, 360, 640]) {
     const labels = placeLabels(points, side, 108, 48);
-    assert.ok(labels.length >= 3);
+    assert.equal(labels.length, points.length);
     for (const a of labels) {
-      const p = points[a.index]!;
-      assert.equal(a.x, (p.x * side) / 100);
-      assert.equal(a.y, (p.y * side) / 100);
+      const p = points[a.index];
+      if (p) {
+        assert.equal(a.x, (p.x * side) / 100);
+        assert.equal(a.y, (p.y * side) / 100);
+      }
       assert.ok(
-        a.left >= 0 && a.top >= 0 && a.left + 108 <= side && a.top + 48 <= side,
+        a.left >= 0 &&
+          a.top >= 0 &&
+          a.left + 108 <= side &&
+          a.top + 48 <= side + 120,
       );
       for (const b of labels)
         if (a !== b)
@@ -563,7 +568,7 @@ test("photo label leaders finish at the original point and avoid other labels an
   ];
   assert.deepEqual(
     visiblePoints(bad.map((point, i) => ({ point, uncertain: i === 3 }))),
-    [null, null, null, null],
+    [null, bad[1], bad[2], bad[3]],
   );
 });
 
@@ -585,4 +590,74 @@ test("local colour check recovers a nearby rice patch but refuses a tomato on a 
   assert.equal(checkPoint("white rice", { x: 5, y: 54 }, pixels), null);
   assert.deepEqual(checkPoint("fried chicken", point, pixels), point);
   assert.equal(checkPoint("rice", null, pixels), null);
+});
+test("every subset of eight model locations fits without lost labels, even on narrow and enlarged displays", async () => {
+  const { plateLayout } = await import("../src/features/capture/plateLayout");
+  for (const [side, scale] of [
+    [245, 1],
+    [300, 1],
+    [350, 1],
+    [390, 1.3],
+    [320, 2],
+    [720, 1],
+  ] as const) {
+    for (let mask = 0; mask < 256; mask++) {
+      const candidates = [
+        { x: 1, y: 99 },
+        { x: 99, y: 1 },
+        { x: 44, y: 54 },
+        { x: 45, y: 53 },
+        { x: 45, y: 53 },
+        { x: 75, y: 73 },
+        { x: 99, y: 99 },
+        { x: 8, y: 16 },
+      ];
+      const points = candidates.map((p, i) => (mask & (1 << i) ? p : null));
+      const { labels, w, h, height } = plateLayout(points, side, scale);
+      assert.equal(new Set(labels.map((l) => l.index)).size, points.length);
+      for (const a of labels) {
+        assert.ok(
+          a.left >= 0 &&
+            a.top >= 0 &&
+            a.left + w <= side + 0.01 &&
+            a.top + h <= height + 0.01,
+        );
+        for (const b of labels)
+          if (a !== b)
+            assert.ok(
+              Math.abs(a.left - b.left) >= w || Math.abs(a.top - b.top) >= h,
+            );
+        for (const p of points)
+          if (p)
+            assert.ok(
+              (p.x * side) / 100 < a.left ||
+                (p.x * side) / 100 > a.left + w ||
+                (p.y * side) / 100 < a.top ||
+                (p.y * side) / 100 > a.top + h,
+            );
+      }
+    }
+  }
+});
+
+test("adjacent sandwich layers keep separate markers and soup garnishes move off tableware", async () => {
+  const { checkPoint } = await import("../src/features/capture/pointCheck");
+  const data = new Uint8Array(100 * 100 * 4);
+  for (let i = 0; i < 10000; i++) {
+    const y = Math.floor(i / 100);
+    data.set(
+      y >= 42 && y < 49
+        ? [80, 150, 28, 255]
+        : y >= 49 && y < 55
+          ? [239, 186, 80, 255]
+          : [204, 116, 139, 255],
+      i * 4,
+    );
+  }
+  const image = { width: 100, height: 100, data };
+  const p = { x: 50, y: 50 };
+  assert.ok(checkPoint("lettuce", p, image)!.y < 49);
+  assert.ok(checkPoint("cheese slice", p, image)!.y >= 49);
+  assert.ok(checkPoint("ham", p, image)!.y >= 55);
+  assert.ok(checkPoint("herbs", { x: 40, y: 34 }, image)!.y >= 42);
 });

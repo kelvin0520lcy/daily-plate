@@ -12,9 +12,9 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
-## Android 0.17.2 · Build 21
+## Android 0.17.3 · Build 22
 
-Back up before updating from build 20. **Photograph meal** shows translucent labels directly over the photo. Tap a label for protein and available sodium. For a misplaced dot, tap **Move marker**, then tap the ingredient. Tap **Done** to return to the plate. Unplaced foods appear beneath the image. Choose **Place marker** or leave them unmarked. Marker edits are local to this review and never change amounts or trigger a scan. **Keep photo with meal** includes the thumbnail in the diary, encrypted backups and enabled encrypted sync. Turn it off before confirming to omit it. See the [Phase 17 guide](docs/phase-17.md) for server compatibility, accuracy limits and recovery.
+Back up before updating from build 21. **Photograph meal** shows every ingredient with grams, calories and protein. Tap a label for the full name and available sodium. Other labels stay visible. A question mark flags uncertain recognition. For a misplaced dot, tap **Move marker**, then tap the ingredient. Tap **Done** to return to the plate. Foods with no usable coordinates still have a label without a pointer. Choose **Place marker** or leave them unmarked. Marker edits are local to this review and never change amounts or trigger a scan. **Keep photo with meal** includes the thumbnail in the diary, encrypted backups and enabled encrypted sync. Turn it off before confirming to omit it. See the [Phase 17 guide](docs/phase-17.md) for server compatibility, accuracy limits and recovery.
 
 ## Android 0.16.0 · Build 18
 
@@ -203,7 +203,7 @@ The [Android seasoning check](.maestro/seasoning.yaml) opens each ingredient edi
 
 The scan gateway accepts an optional 80-character dish hint and returns approximate ingredient centres to clients requesting pins separately from level 2 nutrient details. Older clients retain their response format. Photos and optional names share one model request with the existing limits. No new permission or database change. Do not include personal details in food names. Deploy the gateway before enabling named scans. See [Phase 17](docs/phase-17.md).
 
-Leave the camera field blank for automatic detection or type the dish before taking or choosing the photo. The plate view adapts to the available width and text size. Model positions are approximate. Low-confidence foods and crowded labels can appear below the photo. Offline, an exact local recipe or order name works without sending a photo. Review the sodium breakdown and check any whole sandwich listed alongside its fillings.
+Leave the camera field blank for automatic detection or type the dish before taking or choosing the photo. The plate view adapts to the available width and text size. Model positions are approximate. Crowded labels can extend below the photo on small screens. Offline, an exact local recipe or order name works without sending a photo. Review the sodium breakdown and check any whole sandwich listed alongside its fillings.
 
 **Use usual portions** offers weights from similar confirmed photo meals, including corrections. It uses this diary’s recent distinct photos only. Choose it for a repeat serving, then adjust or undo before confirming. Nothing is trained remotely. Reproduce the cross-stall stress test with `npm run eval:portions`.
 

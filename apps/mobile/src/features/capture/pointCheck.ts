@@ -8,6 +8,35 @@ type Match = (r: number, g: number, b: number) => boolean;
 // These are conservative appearance checks on an existing prediction. They
 // cannot identify a food. Never search the rest of the plate for a colour.
 function appearance(name: string): Match | undefined {
+  if (
+    /\b(?:lettuce|herbs?|cilantro|coriander|scallions?|spring onions?)\b/i.test(
+      name,
+    )
+  )
+    return (r, g, b) => g > r * 1.04 && g > b * 1.35 && g > 28;
+  if (/^lime(?: wedges?| slices?)?$/i.test(name))
+    return (r, g, b) =>
+      g >= r && g > 148 && r >= 123 && r > g * 0.78 && g > b * 1.14;
+  if (/^(?:chicken |turkey |sliced |deli )*ham(?: slices?)?$/i.test(name))
+    return (r, g, b) => r > 150 && r > g * 1.14 && b > g * 0.8 && b > 78;
+  if (/^(?:cheddar |processed |sliced )*cheese(?: slices?)?$/i.test(name))
+    return (r, g, b) =>
+      r > 170 && g > 125 && r > g && g > b * 1.31 && r < g * 1.5;
+  if (/^(?:sambal|chill?i paste|chill?i sauce)$/i.test(name))
+    return (r, g, b) => r < 193 && r > 40 && r > g * 1.7 && r > b * 1.7;
+  if (
+    /^(?:white |toasted |wholemeal |sandwich )*bread(?: slices?)?$/i.test(name)
+  )
+    return (r, g, b) =>
+      r > 185 && g > 132 && b > 85 && r >= g && g >= b && r - b < 125;
+  if (/^rice noodles?$/i.test(name))
+    return (r, g, b) => r > 175 && g > 156 && b > 115 && r - b < 103;
+  if (/\b(?:meat|roast pork|beef|char siu)\b/i.test(name))
+    return (r, g, b) => r > 70 && r < 186 && r > g * 1.4 && g > b * 1.15;
+  if (/^fried rice$/i.test(name))
+    return (r, g, b) => r > 143 && g > 97 && r >= g && g > b;
+  if (/^(?:fried |scrambled )?eggs?$/i.test(name))
+    return (r, g, b) => r > 105 && g > 62 && r > g * 1.2 && g > b * 1.25;
   if (/^(?:(?:steamed|cooked|plain|jasmine|white) )*rice$/i.test(name))
     return (r, g, b) =>
       r > 148 &&
@@ -21,7 +50,9 @@ function appearance(name: string): Match | undefined {
   )
     return (r, g, b) => g > r * 1.08 && g > b * 1.08 && g > 30;
   if (
-    /^(?:(?:red|fresh|small|grape|cherry|sliced) )*tomato(?:es)?$/i.test(name)
+    /^(?:(?:raw|red|fresh|small|grape|cherry|sliced) )*tomato(?:es)?(?: slices?)?$/i.test(
+      name,
+    )
   )
     return (r, g, b) => r > 105 && r > g * 1.65 && r > b * 1.55;
 }
@@ -33,7 +64,12 @@ export function checkPoint(
   if (!point) return null;
   const match = appearance(name.trim());
   if (!match) return point;
-  if (!image || image.width !== image.height || image.width < 32) return null;
+  const strict =
+    /^(?:(?:steamed|plain|white|jasmine|cooked) )*rice$|tomato|spinach|broccoli|leafy greens/i.test(
+      name,
+    );
+  if (!image || image.width !== image.height || image.width < 32)
+    return strict ? null : point;
   const { width, data } = image;
   const support = (x: number, y: number) => {
     let count = 0;
@@ -48,21 +84,22 @@ export function checkPoint(
     return count;
   };
   if (support(point.x, point.y) >= 16) return point;
-  // Tiny red objects have many lookalikes including tableware. Never relocate.
-  if (/tomato/i.test(name)) return null;
+  // Only allow a short adjustment for red foods that can resemble tableware.
+  const radius = /tomato/i.test(name) ? 6 : /^lime/i.test(name) ? 22 : 12;
+  const threshold = strict ? 21 : 15;
   let best: Point = null,
     score = -Infinity;
-  for (let j = -12; j <= 12; j++)
-    for (let i = -12; i <= 12; i++) {
+  for (let j = -radius; j <= radius; j++)
+    for (let i = -radius; i <= radius; i++) {
       const dist = Math.hypot(i, j);
-      if (dist > 12) continue;
+      if (dist > radius) continue;
       const x = point.x + i,
         y = point.y + j;
       const n = support(x, y);
-      if (n >= 21 && n - dist > score) {
-        score = n - dist;
+      if (n >= threshold && n - dist * 0.8 > score) {
+        score = n - dist * 0.8;
         best = { x, y };
       }
     }
-  return best;
+  return best ?? (strict ? null : point);
 }

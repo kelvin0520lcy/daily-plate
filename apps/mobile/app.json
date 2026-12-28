@@ -3,11 +3,11 @@
     "name": "Daily Plate",
     "slug": "daily-plate",
     "scheme": "dailyplate",
-    "version": "0.17.2",
+    "version": "0.17.3",
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "com.kelvinlee10.dailyplate.dev",
-      "buildNumber": "21"
+      "buildNumber": "22"
     },
     "android": {
       "package": "com.kelvinlee10.dailyplate.dev",
@@ -18,7 +18,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "versionCode": 21,
+      "versionCode": 22,
       "adaptiveIcon": {
         "foregroundImage": "./assets/foreground.png",
         "backgroundColor": "#2046AA"

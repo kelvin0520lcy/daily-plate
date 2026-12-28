@@ -15,10 +15,15 @@ name: Name a local dish offline and inspect the photo
     timeout: 20000
 - tapOn: "Take photo"
 - scrollUntilVisible:
-    element: "Next ingredient"
+    element: "Inspect Tofu.*"
+- assertNotVisible: "Next ingredient"
+- assertVisible: "Inspect Rice noodles"
+- assertVisible: "Inspect Prawns"
 - assertVisible: "Inspect Coconut milk"
 - tapOn: "Inspect Coconut milk"
-- assertVisible: "2/5 .*"
+- assertVisible: "Coconut milk · .*"
+- assertVisible: "Inspect Rice noodles"
+- assertVisible: "Inspect Prawns"
 - takeScreenshot: photo-review
 - scrollUntilVisible:
     element: "Place marker"

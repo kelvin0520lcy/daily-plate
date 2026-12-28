@@ -1,9 +1,9 @@
 export type Position = { x: number; y: number };
 export type Point = Position | null | undefined;
 export function visiblePoints(rows: { point: Point; uncertain?: boolean }[]) {
-  const candidates = rows.map(({ point: p, uncertain }) =>
+  // Nearby ingredients can share a boundary. Keep each valid observation.
+  return rows.map(({ point: p }) =>
     p &&
-    !uncertain &&
     p.x >= 0 &&
     p.y >= 0 &&
     p.x <= 100 &&
@@ -12,14 +12,21 @@ export function visiblePoints(rows: { point: Point; uncertain?: boolean }[]) {
       ? p
       : null,
   );
-  return candidates.map((p, i) =>
-    p &&
-    candidates.some(
-      (q, j) => q && i !== j && Math.hypot(q.x - p.x, q.y - p.y) < 5,
-    )
-      ? null
-      : p,
+}
+export function plateLayout(points: Point[], side: number, scale: number) {
+  const factor = Math.max(1, Math.min(1.4, scale));
+  const w = Math.max(
+    1,
+    Math.min(Math.round(108 * factor), Math.floor((side - 16) / 2)),
   );
+  const h = Math.ceil(59 * factor);
+  const labels = placeLabels(points, side, w, h);
+  return {
+    w,
+    h,
+    labels,
+    height: Math.max(side, ...labels.map((l) => l.top + h + 5)),
+  };
 }
 type Label = Position & {
   index: number;
@@ -38,81 +45,131 @@ function cross(a: Label, b: Label) {
     side(b, a.x, a.y) * side(b, a.ax, a.ay) < 0
   );
 }
-// Move the text, never the food point. Try short leaders first, rejecting
-// collisions. Unplaced items remain selectable below the image.
+// Try every edge first. If the plate is packed, extend the canvas instead
+// of dropping an ingredient. Location-free labels never get a leader.
 export function placeLabels(
   points: Point[],
   side: number,
   w: number,
   h: number,
 ) {
-  const labels: Label[] = [];
-  if (side < w + 8 || side < h + 8) return labels;
   const pins = points.flatMap((p, index) =>
     p ? [{ index, x: (p.x * side) / 100, y: (p.y * side) / 100 }] : [],
   );
-  const inside = (x: number, y: number, l: Label, margin: number) =>
-    x > l.left - margin &&
-    x < l.left + w + margin &&
-    y > l.top - margin &&
-    y < l.top + h + margin;
+  const inside = (x: number, y: number, l: Label, m: number) =>
+    x > l.left - m && x < l.left + w + m && y > l.top - m && y < l.top + h + m;
   const cuts = (a: Label, b: Label) => {
-    for (let t = 0; t <= 1; t += 0.05)
-      if (inside(a.x + t * (a.ax - a.x), a.y + t * (a.ay - a.y), b, 3))
+    if (!points[a.index]) return false;
+    for (let i = 0; i <= 12; i++)
+      if (
+        inside(
+          a.x + ((a.ax - a.x) * i) / 12,
+          a.y + ((a.ay - a.y) * i) / 12,
+          b,
+          2,
+        )
+      )
         return true;
     return false;
   };
-  for (const p of pins) {
-    let best: Label | undefined,
-      score = Infinity;
-    for (const distance of [25, 40, 65, 95, 130])
-      for (const [dx, dy] of [
-        [0, -1],
-        [0, 1],
-        [-1, 0],
-        [1, 0],
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ] as const) {
-        const left = clamp(
-          p.x + dx * (w / 2 + distance) - w / 2,
-          4,
-          side - w - 4,
-        );
-        const top = clamp(
-          p.y + dy * (h / 2 + distance) - h / 2,
-          4,
-          side - h - 4,
-        );
+  const slots: Position[] = [];
+  const cols = Math.max(2, Math.floor((side - 6) / (w + 5)));
+  const levels = Math.max(2, Math.floor((side - 6) / (h + 5)));
+  for (let row = 0; row < levels; row++)
+    for (let col = 0; col < cols; col++) {
+      slots.push({
+        x: 5 + (col * (side - w - 10)) / (cols - 1),
+        y: 5 + (row * (side - h - 10)) / (levels - 1),
+      });
+    }
+
+  const order = points
+    .map((_, i) => i)
+    .sort((a, b) => Number(!!points[b]) - Number(!!points[a]));
+  // Compare several placement orders so one early choice cannot force a long
+  // line across the entire photo. Keep runtime bounded by the eight-item contract.
+  let winner: Label[] = [],
+    lowest = Infinity;
+  for (let start = 0; start < Math.max(1, pins.length); start++) {
+    const labels: Label[] = [];
+    let total = 0;
+    for (const index of [
+      ...order.slice(start, pins.length),
+      ...order.slice(0, start),
+      ...order.slice(pins.length),
+    ]) {
+      const point = points[index];
+      const x = point ? (point.x * side) / 100 : side / 2,
+        y = point ? (point.y * side) / 100 : side / 2;
+      let best: Label | undefined,
+        score = Infinity;
+      function consider(left: number, top: number) {
         const l = {
-          ...p,
+          index,
+          x,
+          y,
           left,
           top,
-          ax: clamp(p.x, left + 6, left + w - 6),
-          ay: clamp(p.y, top + 5, top + h - 5),
+          ax: clamp(x, left + 7, left + w - 7),
+          ay: clamp(y, top + 6, top + h - 6),
         };
-        const cost =
-          Math.hypot(l.ax - p.x, l.ay - p.y) +
-          0.18 * Math.min(left, side - left - w, top, side - top - h);
-        if (cost >= score || pins.some((q) => inside(q.x, q.y, l, 16)))
-          continue;
         if (
           labels.some(
             (b) =>
-              (Math.abs(left - b.left) < w + 4 &&
-                Math.abs(top - b.top) < h + 4) ||
-              cross(l, b) ||
-              cuts(l, b) ||
-              cuts(b, l),
-          )
+              Math.abs(left - b.left) < w + 4 && Math.abs(top - b.top) < h + 4,
+          ) ||
+          pins.some((q) => inside(q.x, q.y, l, 11))
         )
-          continue;
-        best = l;
-        score = cost;
+          return;
+        let cost = point
+          ? Math.hypot(l.ax - x, l.ay - y) +
+            0.75 * Math.min(left, side - left - w, top, side - top - h)
+          : Math.min(top, side - top - h) * 2 + Math.min(left, side - left - w);
+        if (cost >= score) return;
+        for (const b of labels) {
+          if (point && points[b.index] && cross(l, b)) cost += side;
+          if (cuts(l, b) || cuts(b, l)) cost += side * 2;
+        }
+        if (cost < score) {
+          best = l;
+          score = cost;
+        }
       }
-    if (best) labels.push(best);
+      for (const slot of slots) consider(slot.x, slot.y);
+      if (point) {
+        for (const d of [23, 44, 70, 100])
+          for (const [dx, dy] of [
+            [0, -1],
+            [0, 1],
+            [-1, 0],
+            [1, 0],
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1],
+          ] as const) {
+            consider(
+              clamp(x + dx * (w / 2 + d) - w / 2, 5, side - w - 5),
+              clamp(y + dy * (h / 2 + d) - h / 2, 5, side - h - 5),
+            );
+          }
+      }
+      if (!best) {
+        const overflow = labels.filter((l) => l.top >= side).length;
+        consider(
+          5 + (overflow % cols) * (w + 5),
+          side + 12 + Math.floor(overflow / cols) * (h + 5),
+        );
+      }
+      if (best) {
+        labels.push(best);
+        total += score + (best.top >= side ? side * 4 : 0);
+      }
+    }
+    if (total < lowest) {
+      winner = labels;
+      lowest = total;
+    }
   }
-  return labels;
+  return winner;
 }
