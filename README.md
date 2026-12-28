@@ -194,3 +194,7 @@ Photo review now checks explicit oil and soy sauce spoon counts against househol
 **Review a photo** by tapping an ingredient to open its controls. The list shows calories and the sodium contribution of sauces when known. Oil and plain soy sauce have spoon shortcuts. Other sauces retain their own nutrition data and can be halved or removed. Nothing is logged until confirmation.
 
 The [Android seasoning check](.maestro/seasoning.yaml) opens each ingredient editor, verifies a teaspoon of cooking oil and half a teaspoon of soy sauce, then checks whole-meal sodium and undo. It uses a synthetic offline plate and does not require a live scan.
+
+## Phase 17 · Photo analysis
+
+The scan gateway accepts an optional 80-character dish hint and returns approximate ingredient centres to clients requesting detail level 3. Older clients retain their response format. Photos and optional names share one model request with the existing limits. No new permission or database change. Do not include personal details in food names. Deploy the gateway before enabling named scans. See [Phase 17](docs/phase-17.md).

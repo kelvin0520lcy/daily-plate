@@ -13,6 +13,13 @@ export const outputs = {
       .array(
         z.strictObject({
           name,
+          point: z
+            .strictObject({
+              x: z.number().min(0).max(100),
+              y: z.number().min(0).max(100),
+            })
+            .nullable()
+            .optional(),
           grams,
           preparation: name,
           sodiumMgPer100: z.number().min(0).max(40000).nullable().optional(),
@@ -51,6 +58,13 @@ export const request = z.strictObject({
   version: z.literal(1),
   mode: z.enum(["label", "plate"]),
   id: z.uuid(),
+  hint: z
+    .string()
+    .max(80)
+    .regex(/^[\p{L}\p{N}\p{M} .,&’'()/-]+$/u)
+    .trim()
+    .min(1)
+    .optional(),
   image: z.string().min(4).max(1333336).base64(),
 });
 export function parseResult(mode: Mode, raw: unknown): Result {

@@ -52,3 +52,21 @@ test("strip APP and comments, reject large dimensions and appended data", () => 
   body[5] = 5;
   assert.throws(() => cleanJpeg(Uint8Array.from([255, 216, ...body])));
 });
+
+test("meal markers use percentages and cannot carry arbitrary metadata", () => {
+  const plate = example("plate");
+  for (const point of [
+    { x: -1, y: 30 },
+    { x: 55, y: 101 },
+    { x: 20, y: 40, info: "ignored" },
+  ])
+    assert.throws(() =>
+      parseResult("plate", { ...plate, items: [{ ...plate.items[0], point }] }),
+    );
+  for (const point of [null, { x: 0, y: 100 }])
+    assert.deepEqual(
+      parseResult("plate", { ...plate, items: [{ ...plate.items[0], point }] })
+        .items[0].point,
+      point,
+    );
+});

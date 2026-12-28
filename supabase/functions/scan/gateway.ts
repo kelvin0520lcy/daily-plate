@@ -58,7 +58,7 @@ export async function handle(
     const actor = await identity.json();
     if (typeof actor !== "string" || !actor) return reject(401);
     const data = await read(req).catch(() => null);
-    if (!data) return reject(400);
+    if (!data || (data.mode !== "plate" && data.hint)) return reject(400);
     const ticket = data.id;
     async function rpc(name: string, fields: object, timeout: AbortSignal) {
       const response = await send(cfg!.url + "/rest/v1/rpc/" + name, {
@@ -90,7 +90,16 @@ export async function handle(
       );
     if (signal.aborted) return reject(408);
     stage = "provider";
-    const receipt = await analyse(cfg, data.mode, data.image, send, signal);
+    const level = req.headers.get("x-plate-details");
+    const receipt = await analyse(
+      cfg,
+      data.mode,
+      data.image,
+      send,
+      signal,
+      level === "3",
+      data.hint,
+    );
     stage = "settlement";
     const settled = await rpc(
       "settle_scan",
@@ -105,9 +114,9 @@ export async function handle(
     stage = "response validation";
     const result = receipt.read();
     if (!result) return reject(422);
-    const level = req.headers.get("x-plate-details");
+
     const payload =
-      result.mode !== "plate" || level === "2"
+      result.mode !== "plate" || level === "2" || level === "3"
         ? result
         : {
             version: result.version,

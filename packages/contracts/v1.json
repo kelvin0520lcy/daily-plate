@@ -10,6 +10,12 @@
         "format": "uuid",
         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
       },
+      "hint": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[\\p{L}\\p{N}\\p{M} .,&’'()/-]+$"
+      },
       "image": {
         "type": "string",
         "minLength": 4,
@@ -38,6 +44,20 @@
           "type": "object",
           "properties": {
             "name": { "type": "string", "minLength": 1, "maxLength": 90 },
+            "point": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "x": { "type": "number", "minimum": 0, "maximum": 100 },
+                    "y": { "type": "number", "minimum": 0, "maximum": 100 }
+                  },
+                  "required": ["x", "y"],
+                  "additionalProperties": false
+                },
+                { "type": "null" }
+              ]
+            },
             "grams": {
               "type": "number",
               "exclusiveMinimum": 0,

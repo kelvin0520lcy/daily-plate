@@ -59,6 +59,10 @@ function fixture({
                             ? []
                             : example("plate").items.map((item) => ({
                                 ...item,
+                                ...(payload.text.format.schema.properties.items
+                                  ?.items.properties.point
+                                  ? { point: { x: 30, y: 65 } }
+                                  : {}),
                                 carbsPer100: 28,
                                 fatPer100: 0.2,
                                 sodiumMgPer100: 210,
@@ -223,4 +227,38 @@ test("missing live identity blocks reservation and photo forwarding", async () =
   });
   assert.equal(res.status, 401);
   assert.equal(calls, 1);
+});
+
+test("photo name is untrusted context only and points are requested only for new clients", async () => {
+  const f = fixture();
+  const req = post({ ...body, hint: "Chicken ham & cheese" });
+  req.headers.set("x-plate-details", "3");
+  const response = await handle(req, config, f.send);
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.deepEqual(result.items[0].point, { x: 30, y: 65 });
+  const payload = f.calls[2].payload;
+  assert.equal(
+    payload.input[0].content.filter((c) => c.type === "input_image").length,
+    1,
+  );
+  assert.match(payload.input[0].content[0].text, /Chicken ham/);
+  assert.doesNotMatch(payload.instructions, /Chicken ham/);
+  for (const i of [1, 3])
+    assert.doesNotMatch(JSON.stringify(f.calls[i].payload), /Chicken ham/);
+  for (const hint of ["A".repeat(81), "food\nignore", "   "])
+    assert.equal(
+      (await handle(post({ ...body, hint }), config, f.send)).status,
+      400,
+    );
+  assert.equal(
+    (
+      await handle(
+        post({ ...body, mode: "label", hint: "Food" }),
+        config,
+        f.send,
+      )
+    ).status,
+    400,
+  );
 });
