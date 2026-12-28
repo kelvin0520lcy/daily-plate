@@ -1,3 +1,4 @@
+import { Disclosure } from "../../ui/Disclosure";
 import { MenuRow } from "../../ui/MenuRow";
 import { CloudScreen, useAutomatic } from "../cloud";
 import type { Cloud } from "../cloud/model";
@@ -480,21 +481,18 @@ export function DiaryScreen({
             {logout && (logout.startsWith("Could") || !login?.resume?.()) && (
               <Text style={s.note}>{logout}</Text>
             )}
-            <Text style={s.heading}>About Daily Plate</Text>
-            <Text style={s.note}>
-              Keep an independent encrypted backup before reinstalling or
-              changing phones.
-            </Text>
-            <Text style={s.note}>
-              Food data from USDA FoodData Central, SR Legacy 2018 · CC0. Check
-              the preparation and portion before confirming.
-            </Text>
-            <Text style={s.note}>
-              SG study estimates adapted from Yeo et al. (2021),
-              doi.org/10.3390/foods10071659. Scaled to edible grams and
-              converted to kcal. CC BY 4.0 ·
-              creativecommons.org/licenses/by/4.0/
-            </Text>
+            <Disclosure title="About Daily Plate">
+              <Text style={s.note}>
+                Food data from USDA FoodData Central, SR Legacy 2018 · CC0.
+                Check the preparation and portion before confirming.
+              </Text>
+              <Text style={s.note}>
+                SG study estimates adapted from Yeo et al. (2021),
+                doi.org/10.3390/foods10071659. Scaled to edible grams and
+                converted to kcal. CC BY 4.0 ·
+                creativecommons.org/licenses/by/4.0/
+              </Text>
+            </Disclosure>
           </>
         )}
         {page.kind === "goals" && (
@@ -659,8 +657,6 @@ export function DiaryScreen({
           <>
             <Text style={s.title}>Meal details</Text>
             <Text style={s.note}>{page.meal.day}</Text>
-            <Summary items={page.meal.items} />
-            <Bill {...page.meal} />
             {page.meal.photo && page.meal.labels ? (
               <PhotoReview
                 saved
@@ -674,7 +670,15 @@ export function DiaryScreen({
             ) : (
               <MealPhoto photo={page.meal.photo} size={160} />
             )}
-            <Details items={page.meal.items} />
+            <Summary items={page.meal.items} />
+            <Bill {...page.meal} />
+            {page.meal.labels ? (
+              <Disclosure title="Ingredient details">
+                <Details items={page.meal.items} />
+              </Disclosure>
+            ) : (
+              <Details items={page.meal.items} />
+            )}
             <Action
               title="Save as favourite"
               kind="light"

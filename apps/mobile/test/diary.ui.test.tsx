@@ -496,6 +496,11 @@ test("portable backup requires matching secrets and replaces photos only after e
   await setup({ archive });
   await press("Settings");
   await press("Backup & restore");
+  expect(screen.queryByText("Export JSON backup")).toBeNull();
+  expect(screen.queryByText("Reset local data")).toBeNull();
+  await press("More data options");
+  expect(screen.getByText("Export JSON backup")).toBeTruthy();
+  await press("More data options");
   await press("Create encrypted backup");
   expect(screen.getByLabelText("Backup passphrase").props.secureTextEntry).toBe(
     true,
@@ -593,6 +598,7 @@ test("restore requires sync to be off, export remains available", async () => {
       done={jest.fn()}
     />,
   );
+  await press("More data options");
   await press("Restore from JSON");
   await press("Restore encrypted backup");
   expect(pick).not.toHaveBeenCalled();

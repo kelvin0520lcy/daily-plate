@@ -57,5 +57,11 @@ name: Phase 2 upgrade on an isolated installation with one Toast meal
 - takeScreenshot: week
 - tapOn: "Settings"
 - tapOn: "Backup & restore"
-- assertVisible: "Export JSON backup"
+- assertVisible: "Create encrypted backup"
+- assertNotVisible: "Export JSON backup"
+- scrollUntilVisible:
+    element: "More data options"
+- tapOn: "More data options"
+- scrollUntilVisible:
+    element: "Export JSON backup"
 - takeScreenshot: backup

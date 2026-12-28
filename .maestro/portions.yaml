@@ -26,6 +26,9 @@ name: Portion guide on an offline synthetic plate
     element: "hainanese chicken rice"
 - tapOn: "hainanese chicken rice"
 - scrollUntilVisible:
+    element: "Adjust ingredients & price"
+- tapOn: "Adjust ingredients & price"
+- scrollUntilVisible:
     element: "Adjust White rice"
     direction: DOWN
 - tapOn: "Adjust White rice"

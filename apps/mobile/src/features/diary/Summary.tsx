@@ -21,7 +21,6 @@ import {
 } from "@diary/core";
 import { color, styles as s, Action } from "../../ui/controls";
 import { PlateMeter } from "./PlateMeter";
-import { Checks } from "../../ui/art";
 import { Arrows } from "../../ui/Navigation";
 import { type Meal, shift } from "./model";
 
@@ -39,7 +38,7 @@ export function Summary({
       i < 2 ||
       (!!items.length &&
         (goals
-          ? goals.pins.includes(k) || expanded
+          ? (goals.pins.includes(k) && values[k].known > 0) || expanded
           : (i === 2 &&
               values[k].known > 0 &&
               values[k].known < values[k].count) ||
@@ -263,29 +262,31 @@ export function DayView({
         style={{
           gap: 2,
           backgroundColor: "#F7EACD",
-          paddingBottom: 12,
+          paddingBottom:
+            meals.length || Object.keys(goals.limits).length ? 10 : 0,
           borderRadius: 10,
           overflow: "hidden",
         }}
       >
-        <Checks />
         <View style={{ paddingHorizontal: 14, gap: 3 }}>
           <View style={[s.row, { justifyContent: "space-between" }]}>
-            <Text style={[s.kicker, { color: color.ink }]}>Daily spend</Text>
+            <Text style={[s.kicker, { color: color.ink }]}>
+              {meals.length || Object.keys(goals.limits).length
+                ? "Daily spend"
+                : "Daily goals"}
+            </Text>
             <Pressable
               accessibilityRole="button"
               style={{ minHeight: 48, justifyContent: "center" }}
               onPress={editGoals}
             >
-              <Text style={[s.label, { color: color.green }]}>
-                Edit goals ↗
-              </Text>
+              <Text style={[s.label, { color: color.green }]}>Edit goals</Text>
             </Pressable>
           </View>
           {currencies.map((c) => {
             const left = remaining(cash, c, goals.limits[c]);
             if (
-              c === "MYR" &&
+              (c === "MYR" || !meals.length) &&
               left === null &&
               !meals.some(
                 (m) =>
@@ -368,7 +369,7 @@ export function DayView({
       >
         <View>
           <Text style={s.heading}>Logged meals</Text>
-          <Text style={s.note}>{meals.length} logged</Text>
+          {!!meals.length && <Text style={s.note}>{meals.length} logged</Text>}
         </View>
         <Pressable
           accessibilityLabel="Add meal"

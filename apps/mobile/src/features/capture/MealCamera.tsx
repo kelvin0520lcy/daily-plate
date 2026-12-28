@@ -253,8 +253,13 @@ export function MealCamera({
     try {
       const list = await vision.classify(image);
       if (op.signal.aborted) return;
-      setGuesses(list.filter((g) => estimate(g.name, orders).length > 0));
-      if (list[0] && list[0].score >= 0.4) {
+      const supported = list.filter((g) => estimate(g.name, orders).length > 0);
+      setGuesses(supported);
+      if (
+        list[0] &&
+        list[0].score >= 0.4 &&
+        (!supported.length || supported[0] === list[0])
+      ) {
         select(list[0].name);
         notify(reason);
       } else
@@ -333,9 +338,9 @@ export function MealCamera({
         <Text style={s.title}>What’s on your plate?</Text>
         {scan && (
           <Text style={s.note}>
-            GPT auto · Each photo and optional dish name go to OpenAI via
-            Supabase. Keep faces out of frame. Turn off GPT analysis in Settings
-            for offline analysis. Encrypted sync is separate.
+            GPT auto · Photos and dish names go to OpenAI via Supabase. Keep
+            faces out of frame. Turn off GPT analysis in Settings. Encrypted
+            sync is separate.
           </Text>
         )}
         <TextInput
@@ -429,11 +434,12 @@ export function MealCamera({
         <>
           {!cloud && login && !scan && (
             <>
-              <Text style={s.note}>
-                Sign in to send this and future photos with any optional dish
-                name to OpenAI automatically. Avoid personal details. OpenAI may
-                retain inputs for up to 30 days.
-              </Text>
+              {signing && (
+                <Text style={s.note}>
+                  Sign in to send this photo and its dish name now. Avoid
+                  personal details. OpenAI may retain inputs for up to 30 days.
+                </Text>
+              )}
               {signing ? (
                 <SignIn
                   login={login}

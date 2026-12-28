@@ -1,3 +1,4 @@
+import { Disclosure } from "../../ui/Disclosure";
 import { PhotoReview, type Corrections, type Point } from "./PhotoReview";
 import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
@@ -232,7 +233,7 @@ export function Portions({
           t.protein.known !== list.length
             ? "Partial totals · check missing values"
             : cloud
-              ? "Estimated serving · adjust only if needed"
+              ? "Estimated serving"
               : "Typical portions · not measured from the photo"}
         </Text>
       </View>
@@ -311,154 +312,172 @@ export function Portions({
           />
         </>
       )}
-      {weight === null ? (
-        <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
-      ) : (
-        <>
-          <Text style={s.note}>
-            Exclude the container and leftovers. This scales all ingredients in
-            their current proportions. Their ratios remain estimates.
-          </Text>
-          <Field title="Net weight (g)" numeric value={weight} change={weigh} />
-          {!!weight && !weights && (
+      <Disclosure
+        title="Adjust ingredients & price"
+        initiallyOpen={foods.length === 1}
+        required={!validPrice || invalid || weight !== null}
+      >
+        {weight === null ? (
+          <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
+        ) : (
+          <>
             <Text style={s.note}>
-              Check each portion and use up to 10,000 g with at most two decimal
-              places.
+              Exclude the container and leftovers. This scales all ingredients
+              in their current proportions. Their ratios remain estimates.
             </Text>
-          )}
-          <View style={s.row}>
-            <Action
-              title="Apply weight"
-              disabled={!weights}
-              onPress={() => {
-                if (!weights) return;
-                set(
-                  rows.map((row, i) => ({
-                    ...row,
-                    food: { ...row.food, amount: weights[i]! },
-                    grams: String(weights[i]!),
-                  })),
-                );
-                weigh(null);
-              }}
+            <Field
+              title="Net weight (g)"
+              numeric
+              value={weight}
+              change={weigh}
             />
-            <Action title="Cancel" kind="light" onPress={() => weigh(null)} />
-          </View>
-        </>
-      )}
-      {study && !(rows.length === 1 && rows[0]?.food.name === study.name) && (
-        <>
-          {weight === null && (
-            <Action
-              title={
-                compare ? "Hide Singapore recipe" : "Compare Singapore recipe"
-              }
-              kind="light"
-              disabled={invalid && !compare}
-              onPress={() => showComparison(!compare)}
-            />
-          )}
-          {(weight !== null || compare) && (
-            <StudyComparison
-              study={study}
-              target={target}
-              apply={(amount) => {
-                edit(0);
-                set([
-                  {
-                    id: -1,
-                    uncertain: undefined,
-                    food: {
-                      ...study,
-                      amount:
-                        weight || base > 10000 || base <= 0 ? amount : base,
-                    },
-                    detail:
-                      "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
-                    grams: String(amount),
-                  },
-                ]);
-                weigh(null);
-                showComparison(false);
-              }}
-            />
-          )}
-        </>
-      )}
-      <View style={{ gap: 8 }}>
-        <View style={[s.row, { justifyContent: "space-between" }]}>
-          <Text style={s.kicker}>Ingredients · {rows.length}</Text>
-          <Text style={s.note}>Tap to adjust</Text>
-        </View>
-        <View
-          style={{
-            borderRadius: 16,
-            overflow: "hidden",
-            borderColor: color.line,
-            borderWidth: 1,
-          }}
-        >
-          {rows.map(({ food, grams, detail }, i) => {
-            const change = (v: string) =>
-              set(
-                rows.map((r, j) =>
-                  j === i
-                    ? {
-                        ...r,
-                        grams: v,
-                        food:
-                          readDecimal(v) > 0 && readDecimal(v) <= 10000
-                            ? { ...r.food, amount: readDecimal(v) }
-                            : r.food,
-                      }
-                    : r,
-                ),
-              );
-            return (
-              <IngredientRow
-                key={i + "-" + food.name}
-                food={food}
-                grams={grams}
-                detail={detail}
-                open={editing === i}
-                toggle={() => edit(editing === i ? null : i)}
-                change={change}
-                remove={
-                  rows.length > 1
-                    ? () => {
-                        set(rows.filter((_, j) => j !== i));
-                        edit(null);
-                      }
-                    : undefined
-                }
+            {!!weight && !weights && (
+              <Text style={s.note}>
+                Check each portion and use up to 10,000 g with at most two
+                decimal places.
+              </Text>
+            )}
+            <View style={s.row}>
+              <Action
+                title="Apply weight"
+                disabled={!weights}
+                onPress={() => {
+                  if (!weights) return;
+                  set(
+                    rows.map((row, i) => ({
+                      ...row,
+                      food: { ...row.food, amount: weights[i]! },
+                      grams: String(weights[i]!),
+                    })),
+                  );
+                  weigh(null);
+                }}
               />
-            );
-          })}
+              <Action title="Cancel" kind="light" onPress={() => weigh(null)} />
+            </View>
+          </>
+        )}
+        {study && !(rows.length === 1 && rows[0]?.food.name === study.name) && (
+          <>
+            {weight === null && (
+              <Action
+                title={
+                  compare ? "Hide Singapore recipe" : "Compare Singapore recipe"
+                }
+                kind="light"
+                disabled={invalid && !compare}
+                onPress={() => showComparison(!compare)}
+              />
+            )}
+            {(weight !== null || compare) && (
+              <StudyComparison
+                study={study}
+                target={target}
+                apply={(amount) => {
+                  edit(0);
+                  set([
+                    {
+                      id: -1,
+                      uncertain: undefined,
+                      food: {
+                        ...study,
+                        amount:
+                          weight || base > 10000 || base <= 0 ? amount : base,
+                      },
+                      detail:
+                        "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
+                      grams: String(amount),
+                    },
+                  ]);
+                  weigh(null);
+                  showComparison(false);
+                }}
+              />
+            )}
+          </>
+        )}
+        <View style={{ gap: 8 }}>
+          <View
+            style={{
+              borderRadius: 16,
+              overflow: "hidden",
+              borderColor: color.line,
+              borderWidth: 1,
+            }}
+          >
+            {rows.map(({ food, grams, detail }, i) => {
+              const change = (v: string) =>
+                set(
+                  rows.map((r, j) =>
+                    j === i
+                      ? {
+                          ...r,
+                          grams: v,
+                          food:
+                            readDecimal(v) > 0 && readDecimal(v) <= 10000
+                              ? { ...r.food, amount: readDecimal(v) }
+                              : r.food,
+                        }
+                      : r,
+                  ),
+                );
+              return (
+                <IngredientRow
+                  key={i + "-" + food.name}
+                  food={food}
+                  grams={grams}
+                  detail={detail}
+                  open={editing === i}
+                  toggle={() => edit(editing === i ? null : i)}
+                  change={change}
+                  remove={
+                    rows.length > 1
+                      ? () => {
+                          set(rows.filter((_, j) => j !== i));
+                          edit(null);
+                        }
+                      : undefined
+                  }
+                />
+              );
+            })}
+          </View>
         </View>
-      </View>
-      <View style={s.row}>
-        <Field
-          title="Price (S$) · optional"
-          label="Meal price"
-          numeric
-          value={cost}
-          change={price}
-        />
+        <View style={s.row}>
+          <Field
+            title="Price (S$) · 0 for free"
+            label="Meal price"
+            numeric
+            value={cost}
+            change={price}
+          />
+          <Action
+            kind="light"
+            title="Undo portions"
+            onPress={() => {
+              set(initial());
+              edit(foods.length === 1 ? 0 : null);
+              showComparison(false);
+              weigh(null);
+            }}
+          />
+        </View>
         <Action
+          title="Edit ingredients & payment"
           kind="light"
-          title="Undo portions"
-          onPress={() => {
-            set(initial());
-            edit(foods.length === 1 ? 0 : null);
-            showComparison(false);
-            weigh(null);
-          }}
+          disabled={invalid || weight !== null}
+          onPress={() => submit(true)}
         />
-      </View>
+      </Disclosure>
+      {cost.trim() && validPrice ? (
+        <Text style={s.note}>
+          Meal price · S${(cents(cost) / 100).toFixed(2)}
+        </Text>
+      ) : null}
       {!cost.trim() && (
         <Text style={s.note}>
-          {displayPrice(estimatePrice([dish, ...list.map((f) => f.name)]))} if
-          blank · enter 0 for free
+          {displayPrice(estimatePrice([dish, ...list.map((f) => f.name)]))} ·
+          estimated price
         </Text>
       )}
       {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
@@ -466,12 +485,6 @@ export function Portions({
         title="Confirm meal"
         disabled={!complete || !validPrice || weight !== null}
         onPress={() => submit(false)}
-      />
-      <Action
-        title="Edit ingredients & payment"
-        kind="light"
-        disabled={invalid || weight !== null}
-        onPress={() => submit(true)}
       />
     </>
   );

@@ -29,6 +29,9 @@ name: Compare half of a local plate without weighing
     element: "Half plate"
 - tapOn: "Half plate"
 - scrollUntilVisible:
+    element: "Adjust ingredients & price"
+- tapOn: "Adjust ingredients & price"
+- scrollUntilVisible:
     element: "Compare Singapore recipe"
 - tapOn: "Compare Singapore recipe"
 - scrollUntilVisible:

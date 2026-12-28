@@ -93,10 +93,16 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await screen.findByText("Hainanese chicken rice");
   expect(classify).toHaveBeenCalledWith("AAAA");
   expect(screen.getByText("About 412 g in total")).toBeTruthy();
+  expect(screen.queryByLabelText("Meal price")).toBeNull();
+  await press("Adjust ingredients & price");
   await press("Adjust White rice");
   await press("Half White rice");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("107.79");
   await type("Meal price", "5.50");
+  await press("Adjust ingredients & price");
+  expect(screen.queryByLabelText("Meal price")).toBeNull();
+  await press("Adjust ingredients & price");
+  expect(screen.getByLabelText("Meal price").props.value).toBe("5.50");
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
   expect(apply.mock.calls[0]![0][0].amount).toBe(107.79);
@@ -326,6 +332,7 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
+  await press("Adjust ingredients & price");
   await press("Weigh meal");
   await type("Net weight (g)", "-2");
   expect(screen.getByRole("button", { name: "Apply weight" })).toBeDisabled();
@@ -390,6 +397,7 @@ test("study estimates require a matching dish and explicit selection, scaling so
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
+  await press("Adjust ingredients & price");
   await press("Weigh meal");
   await type("Net weight (g)", "206");
   await press("Use study estimate");
@@ -485,6 +493,7 @@ test("portion editing rejects scientific notation and accepts comma decimals", a
     />,
   );
   await press("Test shot");
+  await press("Adjust ingredients & price");
   await press("Adjust White rice");
   await type("White rice grams", "1e3");
   expect(screen.getByRole("button", { name: "Confirm meal" })).toBeDisabled();
@@ -587,6 +596,7 @@ test("mixed dishes identify the uncertain ingredient and let me remove a duplica
   await press("Test shot");
   await screen.findByText(/Check the whole dish/);
   expect(screen.getByText(/Check Egg before saving/)).toBeTruthy();
+  await press("Adjust ingredients & price");
   await press("Adjust Egg");
   await press("Remove Egg");
   expect(screen.queryByText(/Check the whole dish/)).toBeNull();
@@ -611,6 +621,7 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
+  await press("Adjust ingredients & price");
   await press("Adjust White rice");
   await press("Portion guide for White rice");
   await press("½ cup");
@@ -705,6 +716,7 @@ test("saved ingredient weights are opt-in, scale once, and undo returns to the p
     screen.getByRole("button", { name: "¾ plate" }).props.accessibilityState
       .selected,
   ).toBe(true);
+  await press("Adjust ingredients & price");
   await press("Undo portions");
   expect(screen.getByText("About 250 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
@@ -726,6 +738,7 @@ test("compare a local dish at the current fraction without typing a weight", asy
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
   await press("Half plate");
+  await press("Adjust ingredients & price");
   await press("Compare Singapore recipe");
   expect(
     screen.getByText(/206 g · 388.5 kcal · 19.2 g protein · 319 mg sodium/),
@@ -755,6 +768,7 @@ test("seasoning adjustments update the selected row only and never log automatic
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
   expect(screen.queryByLabelText("Cooking oil grams")).toBeNull();
+  await press("Adjust ingredients & price");
   await press("Adjust Cooking oil");
   await press("1 tsp");
   expect(screen.getByLabelText("Cooking oil grams").props.value).toBe("4.5");
@@ -813,6 +827,7 @@ test("dish context is optional, pins and sodium update with the draft", async ()
   expect(screen.queryByText("Next ingredient")).toBeNull();
   await press("Inspect Cheese");
   expect(screen.getByText(/Cheese · 100 g/)).toBeTruthy();
+  await press("Adjust ingredients & price");
   await press("Adjust Cheese");
   await press("Half Cheese");
   expect(screen.getByText(/Cheese · 50 g/)).toBeTruthy();
@@ -875,6 +890,7 @@ test("offline exact name uses a reference without claiming visual recognition", 
   await screen.findByText(/Typical 577 g serving/);
   expect(classify).not.toHaveBeenCalled();
   expect(screen.queryByText(/photo identifies/)).toBeNull();
+  await press("Sign in for GPT analysis");
   expect(screen.getByText(/optional dish name/)).toBeTruthy();
 });
 
@@ -923,6 +939,7 @@ test("all six protein contributions stay visible even while inspecting a marker"
   expect(screen.getByLabelText("Approximate position of Greens")).toBeTruthy();
   await press("Inspect Greens");
   expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
+  await press("Adjust ingredients & price");
   await press("Adjust Egg");
   await press("Remove Egg");
   expect(screen.queryByLabelText("Approximate position of Egg")).toBeNull();
@@ -966,6 +983,7 @@ test("a misplaced marker can be corrected in photo space without changing amount
     screen.getByLabelText("Your position of Rice").props.accessibilityValue
       .text,
   ).toBe("27%, 66%");
+  await press("Adjust ingredients & price");
   await press("Adjust Rice");
   await type("Rice grams", "");
   expect(screen.queryByLabelText("Meal crop")).toBeNull();
@@ -1088,4 +1106,24 @@ test("an offline name without a local recipe explains the missing estimate and p
   expect(screen.queryByText("Confirm meal")).toBeNull();
   await press("Enter manually");
   expect(manual).toHaveBeenCalledWith("sample");
+});
+test("unsupported high score keeps other usable suggestions", async () => {
+  const classify = async () => [
+    { name: "Unsupported synthetic dish", score: 210 / 256 },
+    { name: "Char kway teow", score: 31 / 256 },
+  ];
+  await render(
+    <MealCamera
+      camera={camera}
+      vision={{ classify }}
+      orders={[]}
+      manual={jest.fn()}
+      apply={jest.fn()}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText(/Unsure/);
+  expect(screen.queryByText("Confirm meal")).toBeNull();
+  await press("Char kway teow");
+  expect(screen.getByText("Confirm meal")).toBeTruthy();
 });

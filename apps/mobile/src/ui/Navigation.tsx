@@ -153,9 +153,6 @@ export function Masthead() {
           Daily Plate<Text style={{ color: color.red }}>.</Text>
         </Text>
       </View>
-      <Text style={[s.kicker, { color: color.red, fontSize: 14 }]}>
-        FOOD DIARY
-      </Text>
     </View>
   );
 }

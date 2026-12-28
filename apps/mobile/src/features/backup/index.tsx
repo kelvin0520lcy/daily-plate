@@ -1,3 +1,4 @@
+import { Disclosure } from "../../ui/Disclosure";
 import { Protected } from "./Protected";
 import { useState, useRef } from "react";
 import { Text, View } from "react-native";
@@ -135,52 +136,8 @@ export function Files({
         )}
       </>
     );
-  return (
+  const options = (
     <>
-      <Text style={s.title}>Your data</Text>
-      {archive.secure ? (
-        <>
-          <Text style={s.text}>
-            Back up meals, saved orders, goals and retained photos to a private
-            .plate file. Up to 16 MB including 5 MB of records.
-          </Text>
-          <Action
-            title="Create encrypted backup"
-            disabled={busy}
-            onPress={() => protect({})}
-          />
-          {syncing && (
-            <Text style={s.note}>
-              Turn off Cloud sync on this phone before restoring a file. A local
-              reset leaves your cloud copy intact.
-            </Text>
-          )}
-          <Action
-            title="Restore encrypted backup"
-            kind="light"
-            disabled={busy || syncing}
-            onPress={() =>
-              run(async () => {
-                try {
-                  const file = await archive.secure!.pick();
-                  if (file) protect({ file });
-                } catch {
-                  setMessage(
-                    "Couldn’t open this file. Choose a Daily Plate encrypted backup up to 16 MB.",
-                  );
-                }
-              })
-            }
-          />
-        </>
-      ) : (
-        <Text style={s.note}>
-          Install a current native build for encrypted backups.
-        </Text>
-      )}
-      <Text accessibilityLiveRegion="polite" style={s.note}>
-        {busy ? "Working…" : message}
-      </Text>
       <Text style={s.heading}>Unencrypted exports</Text>
       <Text style={s.text}>
         Exports are unencrypted and contain private information. Choose a folder
@@ -224,6 +181,59 @@ export function Files({
         kind="danger"
         onPress={() => setClearing(true)}
       />
+    </>
+  );
+  return (
+    <>
+      <Text style={s.title}>Your data</Text>
+      {archive.secure ? (
+        <>
+          <Text style={s.text}>
+            Save meals, favourites, goals and photos to an encrypted .plate file
+            before changing phones. Up to 16 MB including 5 MB of records.
+          </Text>
+          <Action
+            title="Create encrypted backup"
+            disabled={busy}
+            onPress={() => protect({})}
+          />
+          {syncing && (
+            <Text style={s.note}>
+              Turn off Cloud sync on this phone before restoring a file. A local
+              reset leaves your cloud copy intact.
+            </Text>
+          )}
+          <Action
+            title="Restore encrypted backup"
+            kind="light"
+            disabled={busy || syncing}
+            onPress={() =>
+              run(async () => {
+                try {
+                  const file = await archive.secure!.pick();
+                  if (file) protect({ file });
+                } catch {
+                  setMessage(
+                    "Couldn’t open this file. Choose a Daily Plate encrypted backup up to 16 MB.",
+                  );
+                }
+              })
+            }
+          />
+        </>
+      ) : (
+        <Text style={s.note}>
+          Install a current native build for encrypted backups.
+        </Text>
+      )}
+      <Text accessibilityLiveRegion="polite" style={s.note}>
+        {busy ? "Working…" : message}
+      </Text>
+      {archive.secure ? (
+        <Disclosure title="More data options">{options}</Disclosure>
+      ) : (
+        options
+      )}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, G, Ellipse, Rect } from "react-native-svg";
+import Svg, { Circle, Path, G, Ellipse } from "react-native-svg";
 
 // Original two-colour diner crockery and breakfast illustration.
 export function Plate({ size = 122 }: { size?: number }) {
@@ -137,22 +137,6 @@ export function Icon({
         strokeLinejoin="round"
         strokeLinecap="round"
       />
-    </Svg>
-  );
-}
-export function Checks() {
-  return (
-    <Svg height={10} width="100%" accessible={false}>
-      {Array.from({ length: 65 }, (_, i) => (
-        <Rect
-          key={i}
-          x={i * 10}
-          y={i % 2 ? 5 : 0}
-          width={10}
-          height={5}
-          fill="#244DA8"
-        />
-      ))}
     </Svg>
   );
 }

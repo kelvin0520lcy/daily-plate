@@ -36,7 +36,7 @@ export function WeekView({
   return (
     <>
       <View style={[s.row, { justifyContent: "space-between" }]}>
-        <Text style={s.title}>The week</Text>
+        <Text style={s.title}>Progress</Text>
         <Arrows
           name="week"
           previous={() => setAnchor(shift(first, -7))}
@@ -167,56 +167,66 @@ export function WeekView({
           })}
         </View>
       </View>
-      <Text style={s.note}>
-        Tap a day to open it. A dash means no data. Averages use logged days
-        only.
-      </Text>
-      <View style={[s.card, { borderRadius: 18, gap: 6 }]}>
-        <View style={s.row}>
-          <Text style={[s.kicker, { flex: 1 }]}>Nutrient</Text>
-          <Text style={s.kicker}>Total</Text>
-          <Text style={[s.kicker, { width: 62, textAlign: "right" }]}>Avg</Text>
-        </View>
-        {keys.map((k) => {
-          const n = data.total[k];
-          return (
-            <View key={k} style={[s.row, s.rule]}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.label}>
-                  {nutrients[k].label} ({nutrients[k].unit})
-                </Text>
-                <Text style={s.note}>
-                  {n.known}/{n.count} items
-                </Text>
-              </View>
-              <Text style={s.number}>{display(n.value)}</Text>
-              <Text style={[s.number, { width: 62, textAlign: "right" }]}>
-                {display(data.average[k])}
+      {data.logged ? (
+        <>
+          <Text style={s.note}>
+            Tap a day for meals. Averages use logged days only. A dash means no
+            data.
+          </Text>
+          <View style={[s.card, { borderRadius: 18, gap: 6 }]}>
+            <View style={s.row}>
+              <Text style={[s.kicker, { flex: 1 }]}>Nutrient</Text>
+              <Text style={s.kicker}>Total</Text>
+              <Text style={[s.kicker, { width: 62, textAlign: "right" }]}>
+                Avg
               </Text>
             </View>
-          );
-        })}
-      </View>
-      <Text style={s.heading}>Spending</Text>
-      {currencies.map((c) => (
-        <Text style={s.number} key={c}>
-          {c} ·{" "}
-          {data.logged
-            ? money(data.cash[c], c) +
-              " total  /  " +
-              money(data.cash[c] / data.logged, c) +
-              " per logged day" +
-              (data.cash.estimated[c]
-                ? " · " + money(data.cash.estimated[c], c) + " estimated"
-                : "")
-            : "—"}
+            {keys.map((k) => {
+              const n = data.total[k];
+              return (
+                <View key={k} style={[s.row, s.rule]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={s.label}>
+                      {nutrients[k].label} ({nutrients[k].unit})
+                    </Text>
+                    <Text style={s.note}>
+                      {n.known}/{n.count} items
+                    </Text>
+                  </View>
+                  <Text style={s.number}>{display(n.value)}</Text>
+                  <Text style={[s.number, { width: 62, textAlign: "right" }]}>
+                    {display(data.average[k])}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text style={s.heading}>Spending</Text>
+          {currencies.map((c) => (
+            <Text style={s.number} key={c}>
+              {c} ·{" "}
+              {data.logged
+                ? money(data.cash[c], c) +
+                  " total  /  " +
+                  money(data.cash[c] / data.logged, c) +
+                  " per logged day" +
+                  (data.cash.estimated[c]
+                    ? " · " + money(data.cash.estimated[c], c) + " estimated"
+                    : "")
+                : "—"}
+            </Text>
+          ))}
+          <Text style={s.note}>
+            {data.cash.missing} unpriced · {data.cash.prepaid} prepaid. Unpriced
+            meals are excluded from these figures. Partial nutrient totals
+            include known amounts only.
+          </Text>
+        </>
+      ) : (
+        <Text style={s.note}>
+          No meals this week. Tap a day to start logging.
         </Text>
-      ))}
-      <Text style={s.note}>
-        {data.cash.missing} unpriced · {data.cash.prepaid} prepaid. Unpriced
-        meals are excluded from these figures. Partial nutrient totals include
-        known amounts only.
-      </Text>
+      )}
     </>
   );
 }

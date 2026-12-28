@@ -26,6 +26,9 @@ name: Check oil and soy separately
     element: "hainanese chicken rice"
 - tapOn: "hainanese chicken rice"
 - scrollUntilVisible:
+    element: "Adjust ingredients & price"
+- tapOn: "Adjust ingredients & price"
+- scrollUntilVisible:
     element: "Adjust Cooking oil"
 - tapOn: "Adjust Cooking oil"
 - scrollUntilVisible:

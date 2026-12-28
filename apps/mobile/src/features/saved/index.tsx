@@ -51,7 +51,7 @@ export function Saved({
   return (
     <>
       <View style={[s.row, { justifyContent: "space-between" }]}>
-        <Text style={s.title}>Usual orders</Text>
+        <Text style={s.title}>Saved meals</Text>
         <Text style={s.kicker}>{orders.length} saved</Text>
       </View>
       {!!photos.length && reuse && (
@@ -79,21 +79,22 @@ export function Saved({
           </ScrollView>
         </>
       )}
-
-      <View style={s.row}>
-        <Field
-          title="Find a saved meal"
-          placeholder="Order, stall or ingredient"
-          value={query}
-          change={setQuery}
-        />
-      </View>
+      {(!!orders.length || !!recent.length || !!query) && (
+        <View style={s.row}>
+          <Field
+            title="Find a saved meal"
+            placeholder="Order, stall or ingredient"
+            value={query}
+            change={setQuery}
+          />
+        </View>
+      )}
       <Action title="Create saved meal" onPress={create} />
       {!list.length && !photos.length && (
         <Text style={s.note}>
           {query
             ? "No matches."
-            : "Save a single label, a favourite combination or a recipe here."}
+            : "Save a meal or recipe here to log it again in a few taps."}
         </Text>
       )}
       {error && (
@@ -129,11 +130,17 @@ export function Saved({
                 <Text style={s.kicker}>
                   {o.yieldGrams
                     ? "Recipe · " + o.portion + " g"
-                    : o.stall || "Saved meal"}{" "}
+                    : o.stall || "Tap to repeat"}{" "}
                 </Text>
 
-                <Text style={s.heading}>{o.title} ↗</Text>
-                <Text style={s.note}>{o.foods.map(shortName).join(", ")}</Text>
+                <Text style={s.heading}>{o.title}</Text>
+                {(o.foods.length !== 1 ||
+                  shortName(o.foods[0]!).toLowerCase() !==
+                    o.title.toLowerCase()) && (
+                  <Text style={s.note}>
+                    {o.foods.map(shortName).join(", ")}
+                  </Text>
+                )}
                 <Text style={s.number}>
                   {display(n.energy.value)} kcal · {display(n.protein.value)} g
                   protein

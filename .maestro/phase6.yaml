@@ -61,4 +61,10 @@ name: Catalogue recipe, price and weekly nutrition on an empty test diary
 - tapOn: "Protein"
 - tapOn: "Settings"
 - tapOn: "Backup & restore"
-- assertVisible: "Export JSON backup"
+- assertVisible: "Create encrypted backup"
+- assertNotVisible: "Export JSON backup"
+- scrollUntilVisible:
+    element: "More data options"
+- tapOn: "More data options"
+- scrollUntilVisible:
+    element: "Export JSON backup"
