@@ -12,6 +12,10 @@ Tap the **centre camera** to photograph a meal or choose an existing image. Andr
 
 See the [Phase 2 review](docs/phase-2.md) for test evidence, schema changes and limitations. The app works without an account, paid service or network connection.
 
+## Ingredient regions · S04 and Q02
+
+The phone independently segments matching colour regions in the thumbnail for supported ingredients. It checks the suggested position against a connected area, rejecting isolated pixels and holes. Similar colours can still be confused. Unsupported foods rely on the model and absent positions remain unmarked. These masks do not measure depth or weight. No new service, permission, dependency or scan charge. See the [weighed portion comparison](docs/phase-16.md).
+
 ## Android 0.17.4 · Build 23
 
 Use an original meal photo for the clearest result. Gallery import looks for the meal square in tall Daily Plate screenshots, allowing for JPEG noise around the edges. Existing labels baked into a screenshot cannot be removed. Sandwich pins are checked against the visible layers before display, with finer sampling for thin fillings. An ingredient can have an estimate without a reliable position. See the [marker checks](docs/decisions/photo-marker-checks.md).

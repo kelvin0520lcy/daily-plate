@@ -32,3 +32,7 @@ Run `npm run check`, SQLCipher, native portable backup, PostgreSQL race and Deno
 Replaying six previously scanned, weighed Nutrition5k plates produced the same draft mean absolute errors as build 17 (37.78 g, 64.35 kcal, 1.45 g protein). The three archived label cases retained the same 20.83 g mean carbohydrate error. These cases remain development data. No new GPT calls were used.
 
 Build 18 retained 240 kcal and 18 g protein after a signed upgrade from build 17. Both cold emulators initially displayed a System UI timeout. Dismissing the system dialog and restarting with the empty test fixtures resolved it. The first spoon assertion also looked below the viewport. Scroll to each editable field before reading it. For the synthetic Hainanese chicken rice plate, 4.5 g of oil and 3 g of soy sauce yield 268.1 mg sodium across all ingredients. This checks the arithmetic for the example only.
+
+## Build 24 follow-up
+
+Using the same 32 weighed local portions, compare the pooled mean against the previous reference and pooled median. Each validation fold excludes that stall. Only fried carrot cake improves over both alternatives, with mean absolute error of 43.31 g versus 44.56 g for the median. Use the rounded pooled mean of 321 g. The small gain is exploratory because model selection reused these cases. No matching photos or true individual weights were supplied. An explicit mass cue now prevents applying a second reference adjustment.

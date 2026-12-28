@@ -485,9 +485,10 @@ test("typical stir-fried plates use multiple measured stalls and preserve size q
       0,
     );
   assert.equal(grams("Char kway teow"), 458);
-  assert.equal(grams("fried carrot cake"), 310);
+  assert.equal(grams("fried carrot cake"), 321);
   assert.equal(grams("Char kway teow", "one plate"), 392);
   assert.equal(grams("Char kway teow", "small plate"), 370);
+  assert.equal(grams("Char kway teow", "one plate, 370 grams"), 370);
   assert.equal(grams("Char kway teow", "1.5 plates"), 370);
   assert.equal(grams("Char kway teow with extra egg"), 370);
 });

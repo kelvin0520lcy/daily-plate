@@ -9,7 +9,7 @@ type Match = (r: number, g: number, b: number) => boolean;
 // cannot identify a food. Never search the rest of the plate for a colour.
 const anchovySide =
   /^(?:(?:fried|roasted|crispy) )?(?:peanuts (?:and|&) )?(?:anchovies|ikan bilis)(?: (?:and|&) peanuts)?$/i;
-function appearance(name: string): Match | undefined {
+export function appearance(name: string): Match | undefined {
   if (
     /\b(?:lettuce|herbs?|cilantro|coriander|scallions?|spring onions?)\b/i.test(
       name,

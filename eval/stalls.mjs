@@ -34,7 +34,17 @@ for (const [dish, sample, weights, adopt] of groups) {
   const candidate = error((i) =>
     median([sample, ...weights.filter((_, j) => j !== i)]),
   );
-  const expected = adopt ? median([sample, ...weights]) : sample;
+  const mean = (values) => values.reduce((a, b) => a + b, 0) / values.length;
+  const meanError = error((i) =>
+    mean([sample, ...weights.filter((_, j) => i !== j)]),
+  );
+  const useMean = dish === "Fried carrot cake";
+  if (useMean) assert.ok(meanError < candidate && meanError < baseline);
+  const expected = useMean
+    ? Math.round(mean([sample, ...weights]))
+    : adopt
+      ? median([sample, ...weights])
+      : sample;
   const draft = localPortion(dish, [{ amount: 200 }, { amount: 100 }]).foods;
   assert.equal(Math.round(draft[0].amount + draft[1].amount), expected);
   console.log(
@@ -45,6 +55,8 @@ for (const [dish, sample, weights, adopt] of groups) {
     baseline,
     "g · median MAE",
     candidate,
+    "g · mean MAE",
+    meanError,
     "g · reference",
     expected,
     "g",

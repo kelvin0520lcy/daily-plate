@@ -19,10 +19,10 @@ const portions: Record<string, number> = {
   "yang zhou fried rice": 388,
   "yangzhou fried rice": 388,
 };
-// Median of the eight stall weights and one 2021 sample. See eval/stalls.mjs.
+// Pooled median for noodles, mean for carrot cake using eight stall weights and one 2021 sample. See eval/stalls.mjs.
 function multiStall(key: string) {
   if (/^(char k[wu]ay teow|炒粿条)$/.test(key)) return 458;
-  if (/^(fried carrot cake|chai tow kway)$/.test(key)) return 310;
+  if (/^(fried carrot cake|chai tow kway)$/.test(key)) return 321;
 }
 const exceptions =
   /\b(small|large|extra|mini|half|double|two|multiple|few|partial\w*|leftovers?|share\w*|eaten|bite\w*|pack\w*|wrapper|label\w*|net|tray|box\w*|jumbo|family|less|more)\b|\d+\s*(?:servings|bowls|plates|pieces)|[¼½¾/]/i;
@@ -33,9 +33,9 @@ export function localPortion(
   photoEvidence?: string,
 ): { foods: Food[]; note?: string } {
   const key = dish.trim().toLowerCase();
-  const median = multiStall(key);
+  const pooled = multiStall(key);
   const ref =
-    median ??
+    pooled ??
     studyFood(key)?.basis ??
     (Object.hasOwn(portions, key) ? portions[key] : undefined);
   if (!ref || foods.length < 2 || foods.some((f) => f.batch)) return { foods };
@@ -45,6 +45,7 @@ export function localPortion(
     cloud &&
     (includesDish(foods, dish) ||
       exceptions.test(photoEvidence) ||
+      /\d\s*(?:kg|g|grams?)\b/i.test(photoEvidence) ||
       raw < ref * 0.7 ||
       raw > ref * 1.3)
   )
@@ -56,7 +57,7 @@ export function localPortion(
     String(target),
   );
   if (!weights || target === raw) return { foods };
-  const reference = median ? "Singapore stall median" : "Singapore sample";
+  const reference = pooled ? "Singapore stall reference" : "Singapore sample";
   return {
     foods: foods.map((food, i) => ({ ...food, amount: weights[i]! })),
     note: cloud

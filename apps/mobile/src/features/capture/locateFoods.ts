@@ -1,4 +1,5 @@
-import { bestPatch, checkPoint, type Pixels } from "./pointCheck";
+import { regionPoint } from "./regions";
+import { bestPatch, appearance, checkPoint, type Pixels } from "./pointCheck";
 import { visiblePoints, type Point, type Position } from "./plateLayout";
 type Observation = { name: string; point: Point };
 type Match = (r: number, g: number, b: number) => boolean;
@@ -65,13 +66,16 @@ export function locateFoods(items: Observation[], image: Pixels | undefined) {
     if (!point) return null;
     const { name } = items[i]!;
     const kind = kinds[i];
-    if (layered && kind)
-      return image &&
-        image.width === image.height &&
-        image.width >= 32 &&
-        image.data.length === image.width * image.height * 4
+    const sandwich = layered && kind;
+    const estimate = sandwich
+      ? image
         ? anchor(kind, point, image)
-        : null;
-    return checkPoint(name, point, image);
+        : null
+      : checkPoint(name, point, image);
+    const match = sandwich ? layers[kind] : appearance(name.trim());
+    if (!image || !match) return estimate;
+    // Do not expand the range of a local correction or attach unrelated
+    // tableware to a label. A missing model location stays unplaced.
+    return estimate ? regionPoint(image, match, estimate, 3) : null;
   });
 }
