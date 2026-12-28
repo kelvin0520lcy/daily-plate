@@ -13,10 +13,11 @@ const layers = {
     r - b > 14,
   greens: (r, g, b) => g > 70 && g > r * 1.02 && g > b * 1.55,
   cheese: (r, g, b) =>
-    r > 163 && g > 117 && r > g && r < g * 1.52 && g > b * 1.37 && r - b > 84,
+    r > 163 && g > 117 && r > g && r < g * 1.4 && g > b * 1.37 && r - b > 84,
   ham: (r, g, b) =>
     r > 135 && r > g * 1.13 && b > g * 0.81 && b > 72 && r - b < 122,
-  tomato: (r, g, b) => r > 106 && r > g * 1.82 && r > b * 2.2 && g < 111,
+  tomato: (r, g, b) =>
+    r > 106 && g > r * 0.16 && r > g * 2.1 && r > b * 2.2 && g < 111,
 } satisfies Record<string, Match>;
 type Layer = keyof typeof layers;
 function layer(name: string): Layer | undefined {
@@ -40,7 +41,14 @@ function anchor(kind: Layer, point: Position, image: Pixels) {
   // The broad toast surface may be well away from a point in the filling.
   // Use finer sampling to avoid skipping thin folds of sliced meat.
   const radius = kind === "bread" ? 32 : 18;
-  const step = kind === "bread" ? 2.6 : kind === "ham" ? 0.65 : 1;
+  const step =
+    kind === "bread"
+      ? 2.6
+      : kind === "ham"
+        ? 0.65
+        : kind === "cheese" || kind === "tomato"
+          ? 0.8
+          : 1;
   return bestPatch(image, point, layers[kind], {
     radius,
     threshold: 15,

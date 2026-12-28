@@ -1059,3 +1059,30 @@ test("two visible sandwiches can be scaled to one without logging both or counti
   expect(screen.getByText("About 200 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
 });
+
+test("an offline name without a local recipe explains the missing estimate and preserves the scan limit reason", async () => {
+  const scan = jest.fn(async () => {
+    throw new Error("Scan: Scan limit reached. Use offline portions.");
+  });
+  const manual = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      login={Object.assign(async () => scan, { resume: () => scan })}
+      vision={{
+        thumbnail: async () => "sample",
+        classify: async () => [{ name: "Ham and cheese sandwich", score: 0.9 }],
+      }}
+      orders={[]}
+      apply={jest.fn()}
+      manual={manual}
+    />,
+  );
+  await press("Test shot");
+  await screen.findByText("Ham and cheese sandwich");
+  expect(screen.getByText(/No offline nutrition match/)).toBeTruthy();
+  expect(screen.getByText(/Scan limit reached/)).toBeTruthy();
+  expect(screen.queryByText("Confirm meal")).toBeNull();
+  await press("Enter manually");
+  expect(manual).toHaveBeenCalledWith("sample");
+});

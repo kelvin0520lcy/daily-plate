@@ -14,17 +14,21 @@ export function mealFrame(im: Raster, width: number, height: number) {
   function paper(x: number, y: number) {
     const i = (y * w + x) * 4;
     return (
-      data[i]! > 239 &&
-      Math.abs(data[i + 1]! - 248) <= 14 &&
-      Math.abs(data[i + 2]! - 233) <= 14
+      data[i]! > 228 &&
+      Math.abs(data[i + 1]! - 248) <= 25 &&
+      Math.abs(data[i + 2]! - 233) <= 32
     );
   }
   const spans: { y: number; left: number; right: number }[][] = [];
   for (let y = 0; y < h; y++) {
     let left = 0,
       right = w - 1;
-    while (left < w && paper(left, y)) left++;
-    while (right >= 0 && paper(right, y)) right--;
+    // Android JPEG subsampling bleeds colour into pale borders. Ignore
+    // one- and two-pixel specks when locating the horizontal edges.
+    const edge = (x: number) =>
+      !paper(x, y) && !paper(x + 1, y) && !paper(x + 2, y);
+    while (left < w - 2 && !edge(left)) left++;
+    while (right >= 2 && !edge(right - 2)) right--;
     if (
       left < w * 0.025 ||
       left > w * 0.13 ||
@@ -49,7 +53,7 @@ export function mealFrame(im: Raster, width: number, height: number) {
     bottom = rows.at(-1)!.y;
   const span = right - left + 1;
   if (
-    Math.abs(bottom - top + 1 - span) > w * 0.035 ||
+    Math.abs(bottom - top + 1 - span) > w * 0.055 ||
     top < 4 ||
     bottom >= h - 4
   )

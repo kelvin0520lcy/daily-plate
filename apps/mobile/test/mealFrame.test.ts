@@ -33,3 +33,18 @@ test("do not guess an inset for normal photos, blank pages or non-square blocks"
     assert.equal(mealFrame(im, 640, 1400), undefined);
   assert.equal(mealFrame(preview(105, 142, 9), 640, 640), undefined);
 });
+
+test("Android JPEG block noise in the paper margin cannot shrink the span or join a separate caption", () => {
+  const im = preview(70, 142, 9);
+  for (let y = 70; y < 212; y++) {
+    const edge = y < 80 || y >= 208;
+    for (const x of [edge ? 0 : 5, edge ? 159 : 153])
+      im.data.set([242, 235, 212, 255], (y * 160 + x) * 4);
+  }
+  for (let y = 218; y < 230; y++)
+    for (let x = 12; x < 148; x++)
+      im.data.set([12, 25, 30, 255], (y * 160 + x) * 4);
+  const frame = mealFrame(im, 640, 1400)!;
+  assert.ok(frame && frame.originY >= 280 && frame.originY <= 288);
+  assert.ok(frame.originY + frame.height <= 848 && frame.height >= 552);
+});

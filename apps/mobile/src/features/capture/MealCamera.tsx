@@ -491,11 +491,12 @@ export function MealCamera({
               cloud={cloud}
               portion={portion}
             />
-          ) : (
-            <Text style={s.note}>
-              For a new photo, fit the whole meal inside the square.
+          ) : !foods.length && title ? (
+            <Text accessibilityLiveRegion="polite" style={s.text}>
+              No offline nutrition match for this suggestion. Choose another
+              dish or enter the ingredients manually.
             </Text>
-          )}
+          ) : null}
           {!cloud && (
             <>
               <View style={s.row}>

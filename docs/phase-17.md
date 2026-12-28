@@ -57,3 +57,9 @@ Four approved live test responses covered three repeats of the same sandwich pho
 On an explicit pair of sandwiches the portion control can show counts. Select one to halve the whole estimate including sodium, then switch back to two to check reversibility. This assumes equal sandwiches. For different fillings or sizes edit ingredients individually. Payment is separate. Ambiguous counts keep the ordinary serving control. Check that bread labelled “sandwich bread” does not produce a whole-dish duplication warning.
 
 Replay the captured results locally without shipping private photos. The Android preview showed the five sandwich layers on all three repeats. The fried anchovy check moved the side dish marker away from rice. Automatic alignment is approximate, particularly in soup and mixed noodles. On six archived Nutrition5k inputs mean absolute draft errors remained 37.78 g, 64.35 kcal and 1.45 g protein. The three archived panels still include a 60.4 g carbohydrate transcription error flagged by the existing consistency warning. Review the printed panel where available.
+
+### Android gallery regression
+
+Test in airplane mode. Import an off-centre meal square with cream margins and text below the image. Check that all four photo edges survive and the text is excluded. A desktop resize alone missed the effect of Android JPEG colour bleed. Repeat with a real unannotated screenshot. If local recognition can name a dish but has no nutrition for it, the app explains why and offers manual entry. Do not infer a recipe from the predicted name alone.
+
+For the sandwich fixture, perturb each input coordinate by up to three percentage points on either axis. A wide brown crust could previously attract the cheese dot. The regression includes a thin cheese strip and a broad brown surface, with ten different starting heights. This is a stability test on known cases, not an independent estimate of accuracy.

@@ -787,3 +787,27 @@ test("a fried anchovy side stays off rice and the centre of a pin has supporting
     y: 50,
   });
 });
+
+test("a thin cheese layer beats a wide brown crust even with jitter in the predicted point", async () => {
+  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const data = new Uint8Array(224 * 224 * 4);
+  for (let i = 0; i < 224 * 224; i++) {
+    const y = Math.floor(i / 224);
+    data.set(
+      y >= 116 && y < 123
+        ? [214, 175, 91, 255]
+        : y > 145
+          ? [208, 143, 80, 255]
+          : [55, 47, 27, 255],
+      4 * i,
+    );
+  }
+  for (let y = 59; y <= 68; y++) {
+    const items = ["bread", "ham", "cheese"].map((name) => ({
+      name,
+      point: { x: 52, y },
+    }));
+    const p = locateFoods(items, { width: 224, height: 224, data })[2];
+    assert.ok(p && p.y >= 52 && p.y < 55);
+  }
+});
