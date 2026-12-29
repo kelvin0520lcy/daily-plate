@@ -1,5 +1,5 @@
 import { servings, type Food, type Order } from "@diary/core";
-import { ingredient, search } from "../catalogue/model";
+import { ingredient, exactIngredient } from "../catalogue/model";
 type Portion = [number, number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
@@ -79,5 +79,6 @@ export function estimate(name: string, orders: Order[]): Food[] {
   const recipe = dishes.find(([names]) => names.split("|").includes(key));
   if (recipe)
     return recipe[1].map(([id, amount]) => ({ ...ingredient(id), amount }));
-  return search(key).slice(0, 1);
+  const exact = exactIngredient(key);
+  return exact ? [exact] : [];
 }

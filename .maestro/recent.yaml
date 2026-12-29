@@ -20,7 +20,7 @@ name: Repeat a recent entry and check the goal for the logged date
 - assertVisible: "480 kcal"
 - tapOn: "Progress"
 - tapOn: "Protein"
-- assertVisible: "Protein goal met on 0 of 1 tracked days"
+- assertVisible: "Protein goal met on 0 of 1 tracked day"
 - takeScreenshot: protein-week
 - tapOn: "Previous week"
 - assertNotVisible: "Protein goal met.*"

@@ -112,19 +112,22 @@ export function WeekView({
             {display(data.average[metric]) + " " + nutrients[metric].unit}
           </Text>
         </View>
-        {metric === "protein" && progress.tracked > 0 && (
-          <View style={{ gap: 4 }}>
-            <Text style={[s.label, { color: color.green }]}>
-              Protein goal met on {progress.met} of {progress.tracked} tracked
-              days
-            </Text>
-            {progress.incomplete > 0 && (
-              <Text style={s.note}>
-                Partial days with missing protein values are excluded.
-              </Text>
-            )}
-          </View>
-        )}
+        {metric === "protein" &&
+          (progress.tracked > 0 || progress.incomplete > 0) && (
+            <View style={{ gap: 4 }}>
+              {progress.tracked > 0 && (
+                <Text style={[s.label, { color: color.green }]}>
+                  Protein goal met on {progress.met} of {progress.tracked}{" "}
+                  tracked {progress.tracked === 1 ? "day" : "days"}
+                </Text>
+              )}
+              {progress.incomplete > 0 && (
+                <Text style={s.note}>
+                  Partial days with missing protein values are excluded.
+                </Text>
+              )}
+            </View>
+          )}
         <View style={{ flexDirection: "row", gap: 3, alignItems: "flex-end" }}>
           {data.days.map(({ day, values }, i) => {
             const n = values[metric].value;

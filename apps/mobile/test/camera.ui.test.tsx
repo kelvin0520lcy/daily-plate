@@ -1229,3 +1229,25 @@ test("broth amounts change independently without reducing the noodles or saving 
   await press("Confirm meal");
   expect(apply.mock.calls[0][0]).toEqual([{ ...foods[0], amount: 70 }]);
 });
+
+test("offline egg lookup names the exact preparation before using its nutrients", async () => {
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      manual={jest.fn()}
+      orders={[]}
+      vision={{ classify: async () => [] }}
+      apply={apply}
+    />,
+  );
+  await type("Dish name (optional)", "egg");
+  await press("Test shot");
+  await screen.findByText(/Choose a matching dish/);
+  expect(screen.queryByLabelText("egg")).toBeNull();
+  await press("Boiled egg");
+  expect(screen.getByText(/100 g reference/)).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0][0].source.id).toBe("173424");
+});

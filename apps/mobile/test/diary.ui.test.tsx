@@ -740,7 +740,7 @@ test("progress uses the protein goal on the logged date and labels incomplete da
   await press("Progress");
   await press("Protein");
   expect(
-    screen.getByText("Protein goal met on 1 of 1 tracked days"),
+    screen.getByText("Protein goal met on 1 of 1 tracked day"),
   ).toBeTruthy();
   await press("Previous week");
   expect(screen.queryByText(/Protein goal met/)).toBeNull();

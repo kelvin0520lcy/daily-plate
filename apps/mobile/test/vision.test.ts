@@ -58,3 +58,10 @@ test("regional names select the same editable portions", () => {
       assert.deepEqual(estimate(other, []), base);
   }
 });
+
+test("a generic name never takes nutrients from the first substring match", () => {
+  for (const term of ["egg", "chicken", "rice", "chick", "telur", "面"])
+    assert.deepEqual(estimate(term, []), [], term);
+  assert.equal(estimate("Boiled egg", [])[0]?.source?.id, "173424");
+  assert.equal(estimate("White rice", [])[0]?.source?.id, "168878");
+});

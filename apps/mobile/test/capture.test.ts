@@ -812,3 +812,69 @@ test("a thin cheese layer beats a wide brown crust even with jitter in the predi
     assert.ok(p && p.y >= 52 && p.y < 55);
   }
 });
+
+test("whole-bowl soup volume constrains conflicting weights once and preserves the raw estimate", () => {
+  const base = example("plate");
+  if (base.mode !== "plate") throw Error();
+  const items = ["Broth", "Egg noodles", "Spring onion"].map((name, i) => ({
+    ...base.items[0]!,
+    name,
+    preparation: "cooked",
+    confidence: "medium" as const,
+    grams: [310, 255, 15][i]!,
+  }));
+  const estimate = (
+    portion: string,
+    dish = "Beef noodle soup",
+    rows: typeof base.items = items,
+  ) => photoPortion({ ...base, dish, items: rows, portion }, []);
+  const revised = estimate(
+    "1 medium bowl, about 1.5–2 cups; exact ingredients uncertain.",
+  );
+  assert.equal(
+    revised.foods.reduce((n, f) => n + f.amount, 0),
+    496,
+  );
+  assert.equal(revised.raw[0]?.amount, 310);
+  assert.deepEqual(
+    revised.foods.map((f) => f.name),
+    items.map((f) => f.name),
+  );
+  assert.match(revised.note ?? "", /whole bowl/i);
+  for (const text of [
+    "1 bowl, 2 cups of broth",
+    "1 bowl, 2 cups noodles",
+    "1 bowl, 1–2 cups per serving",
+    "1 bowl, 2 cups and a side",
+    "2 bowls, about 2 cups",
+    "1 bowl, about 2 cups; 620 g net",
+    "1 bowl, 2-1 cups",
+    "1 bowl, 0 cups",
+    "1 bowl, 4 cups",
+    "1 bowl, 0.5 cups",
+    "1 bowl, 2 cups; 1 cup broth",
+    "1 bowl, 2 cups; leftovers",
+    "1 bowl, about 2 cups of rice",
+  ]) {
+    assert.equal(estimate(text).note, undefined, text);
+  }
+  for (const dish of [
+    "Laksa",
+    "Soup",
+    "Chicken noodle soup with bread",
+    "Creamy noodle soup",
+  ])
+    assert.equal(estimate("1 bowl, 2 cups", dish).note, undefined, dish);
+  assert.equal(
+    estimate("1 bowl, 2 cups", undefined, items.slice(1)).note,
+    undefined,
+  );
+  assert.equal(
+    estimate(
+      "1 bowl, 2 cups",
+      undefined,
+      items.map((f, i) => (i ? f : { ...f, confidence: "low" as const })),
+    ).note,
+    undefined,
+  );
+});

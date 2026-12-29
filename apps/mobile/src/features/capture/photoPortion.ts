@@ -1,3 +1,4 @@
+import { soupPortion } from "./soupPortion";
 import { spoonAdjustments } from "./seasoning";
 import type { Food } from "@diary/core";
 import type { Result } from "@diary/contracts";
@@ -85,6 +86,8 @@ export function photoPortion(
     return { ...base, ...spoonAdjustments(text, raw, result.items) };
   }
   if (/\bcups?\b/i.test(text)) {
+    const soup = soupPortion(result, raw);
+    if (soup) return { ...base, ...soup };
     const cue = cupCue(text);
     if (!cue || includesDish(raw, dish)) return base;
     const candidates = raw.flatMap((food, i) => {

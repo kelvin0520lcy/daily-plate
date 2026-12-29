@@ -53,6 +53,14 @@ export function search(query: string): Food[] {
     .filter((f) => terms.every((t) => f.name.toLowerCase().includes(t)))
     .slice(0, 12);
 }
+export function exactIngredient(name: string) {
+  const key = name.trim().toLowerCase();
+  if (!key) return;
+  const matches = foods.filter(
+    (f) => f.name.toLowerCase() === key || shortName(f).toLowerCase() === key,
+  );
+  if (matches.length === 1) return ingredient(Number(matches[0]!.source.id));
+}
 export function approved(food: Food) {
   return (
     !!food.source &&

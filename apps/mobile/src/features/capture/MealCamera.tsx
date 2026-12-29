@@ -147,6 +147,12 @@ export function MealCamera({
       const adjusted = localPortion(dish, raw);
       replace(adjusted.foods);
       if (adjusted.note) setPortion(adjusted.note);
+      else if (
+        raw.length === 1 &&
+        raw[0]?.source &&
+        !menu.includes(dish.trim().toLowerCase())
+      )
+        setPortion("100 g reference · choose the amount you ate.");
     }
     notify("");
     search("");
