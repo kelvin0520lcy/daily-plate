@@ -1,6 +1,10 @@
 # Daily Plate build history
 
-These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 28 guide](build-28.md).
+These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 29 guide](build-29.md).
+
+## Android 0.22.1 · Build 29
+
+[Android review and recovery](build-29.md) covers the new ingredient table for scans and saved photos, shared regional search and corrected item replacement. Existing diaries require no migration.
 
 ## Android 0.22.0 · Build 28
 

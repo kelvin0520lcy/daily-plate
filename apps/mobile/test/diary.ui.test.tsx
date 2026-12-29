@@ -113,6 +113,58 @@ test("manual confirmation, partial coverage, edit, copy and delete", async () =>
   await press("Previous day");
   expect(screen.getByText("160 kcal")).toBeTruthy();
 });
+test.each([
+  { format: "without labels", labels: undefined },
+  {
+    format: "with overlapping legacy points",
+    labels: [
+      { point: { x: 50, y: 50 }, uncertain: true },
+      { point: { x: 50, y: 50 }, uncertain: false },
+    ],
+  },
+])(
+  "reopen a saved photo $format without guessing positions",
+  async ({ labels }) => {
+    const diary = await setup();
+    jest.spyOn(diary, "list").mockImplementation((day) => [
+      {
+        id: "saved",
+        revision: 1,
+        day,
+        createdAt: day + "T12:00:00Z",
+        zone: "UTC",
+        photo: "/9j/AAAA",
+        labels,
+        items: preview(day, [
+          {
+            name: "Boiled egg",
+            basis: 100,
+            amount: 50,
+            values: { protein: 13 },
+          },
+          {
+            name: "Anchovies",
+            basis: 100,
+            amount: 8,
+            values: { protein: 42.5 },
+          },
+        ]),
+      },
+    ]);
+    await press("Previous day");
+    await press("Open Boiled egg, Anchovies");
+    await press("Enlarge meal photo");
+    expect(screen.queryByLabelText(/Approximate position/)).toBeNull();
+    expect(
+      screen.getByLabelText("Inspect Boiled egg").props.accessibilityHint,
+    ).toContain("6.5 grams protein");
+    expect(
+      screen.getByLabelText("Inspect Anchovies").props.accessibilityHint,
+    ).toContain("3.4 grams protein");
+    expect(diary.save).not.toHaveBeenCalled();
+  },
+);
+
 test("failed saves keep drafts and stale revisions offer a reload", async () => {
   const diary = await setup();
   await fill();
