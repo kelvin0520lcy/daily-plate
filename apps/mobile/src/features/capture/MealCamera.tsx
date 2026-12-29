@@ -469,6 +469,7 @@ export function MealCamera({
               ) : (
                 <Action
                   title="Sign in for GPT analysis"
+                  kind="light"
                   onPress={() => sign(true)}
                 />
               )}

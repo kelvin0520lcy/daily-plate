@@ -1,0 +1,29 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Backup passphrase and reset safeguards
+---
+- launchApp
+- tapOn: "Settings"
+- tapOn: "Backup & restore"
+- tapOn: "Create encrypted backup"
+- assertVisible: "Protect your diary"
+- tapOn: "Backup passphrase"
+- inputText: "SyntheticOnly17"
+- hideKeyboard
+- tapOn: "Repeat passphrase"
+- inputText: "SyntheticOnly18"
+- hideKeyboard
+- assertVisible: "Passphrases must match."
+- assertVisible:
+    text: "Choose backup folder"
+    enabled: false
+- tapOn: "Back to backups"
+- tapOn: "More data options"
+- scrollUntilVisible:
+    element: "Reset local data"
+- tapOn: "Reset local data"
+- assertVisible:
+    text: "Erase current diary"
+    enabled: false
+- tapOn: "Keep diary"
+- assertVisible: "Your data"
+- tapOn: "Cancel"

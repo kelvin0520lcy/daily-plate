@@ -67,6 +67,7 @@ test("owner comes from the confirmed auth response and GPT consent is separate",
       async (url, init) => {
         assert.match(String(url), /auth\/v1\/token/);
         assert.equal(init?.method, "POST");
+        assert.equal(init?.redirect, "error");
         return Response.json({
           user: u,
           access_token: "short",
@@ -113,6 +114,7 @@ test("registration sends only the username and credentials, metadata never selec
   const { registerProfile } = await import("../src/platform/profiles");
   const send: typeof fetch = async (url, init) => {
     assert.match(String(url), /auth\/v1\/signup$/);
+    assert.equal(init?.redirect, "error");
     assert.deepEqual(JSON.parse(String(init?.body)), {
       email: "food@example.invalid",
       password: "synthetic violet meadow",

@@ -14,13 +14,15 @@ export function Transcribe({ accept }: { accept: (foods: Food[]) => void }) {
     name.trim().length <= 100 &&
     readDecimal(basis) > 0 &&
     readDecimal(amount) > 0 &&
+    (energy.trim() || protein.trim()) &&
     (!energy || readDecimal(energy) >= 0) &&
     (!protein || readDecimal(protein) >= 0);
   return (
     <View style={s.card}>
       <Text style={s.heading}>Read it yourself</Text>
       <Text style={s.note}>
-        Use the photo as a reference. Only the fields go into your draft.
+        Enter energy, protein or both from the same column. You can add other
+        nutrients in the editor.
       </Text>
       <View style={s.row}>
         <Field title="Food name" value={name} change={setName} />

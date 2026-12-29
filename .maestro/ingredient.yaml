@@ -1,0 +1,37 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: An ambiguous offline ingredient asks for its preparation
+---
+- launchApp:
+    permissions:
+      camera: allow
+- tapOn: "Photograph meal"
+- tapOn: "Dish name .*"
+- inputText: "egg"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Take photo"
+      enabled: true
+    timeout: 20000
+- tapOn: "Take photo"
+- scrollUntilVisible:
+    element: "Boiled egg"
+- assertVisible: "Fried egg"
+- assertNotVisible: "Confirm meal"
+- takeScreenshot: egg-choices
+- tapOn: "Boiled egg"
+- scrollUntilVisible:
+    element: ".*100 g reference.*"
+- scrollUntilVisible:
+    element: "Portion guide for Boiled egg"
+- tapOn: "Portion guide for Boiled egg"
+- scrollUntilVisible:
+    element: "1 egg"
+- tapOn: "1 egg"
+- scrollUntilVisible:
+    element: "About 50 g in total"
+    direction: UP
+- scrollUntilVisible:
+    element: "Cancel"
+    direction: UP
+- tapOn: "Cancel"

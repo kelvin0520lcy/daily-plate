@@ -65,3 +65,23 @@ test("a generic name never takes nutrients from the first substring match", () =
   assert.equal(estimate("Boiled egg", [])[0]?.source?.id, "173424");
   assert.equal(estimate("White rice", [])[0]?.source?.id, "168878");
 });
+
+test("every bundled ingredient resolves to the original source after choosing its display name", async () => {
+  const { shortName, exactIngredient } =
+    await import("../src/features/catalogue/model");
+  const data = JSON.parse(
+    readFileSync("apps/mobile/src/features/catalogue/usda.json", "utf8"),
+  ) as ReturnType<typeof search>;
+  assert.equal(data.length, 100);
+  for (const food of data) {
+    const title = shortName(food);
+    const choice =
+      exactIngredient(title)?.source?.id === food.source?.id
+        ? title
+        : food.name;
+    const selected = estimate(choice, []);
+    assert.equal(selected.length, 1, choice);
+    assert.equal(selected[0]?.source?.id, food.source?.id, choice);
+    assert.deepEqual(selected[0]?.values, food.values, choice);
+  }
+});

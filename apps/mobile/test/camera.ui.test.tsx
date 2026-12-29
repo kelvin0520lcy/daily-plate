@@ -35,6 +35,8 @@ test("barcode miss can be linked to an offline photo transcription", async () =>
   await press("Test shot");
   await type("Food name", "Oats");
   await type("Portion (g)", "40");
+  await press("Add to draft");
+  expect(add).not.toHaveBeenCalled();
   await type("Protein (g)", "8");
   await press("Add to draft");
   expect(add).toHaveBeenCalledWith([
@@ -1245,6 +1247,10 @@ test("offline egg lookup names the exact preparation before using its nutrients"
   await press("Test shot");
   await screen.findByText(/Choose a matching dish/);
   expect(screen.queryByLabelText("egg")).toBeNull();
+  expect(
+    screen.getAllByRole("button", { name: /^scrambled eggs$/i }),
+  ).toHaveLength(1);
+  expect(screen.getByLabelText("Egg noodles")).toBeTruthy();
   await press("Boiled egg");
   expect(screen.getByText(/100 g reference/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();

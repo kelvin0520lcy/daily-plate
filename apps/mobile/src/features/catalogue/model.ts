@@ -18,6 +18,10 @@ const aliases: Record<string, string> = {
 };
 const names: Record<string, string> = {
   "168878": "White rice",
+  "169704": "Brown rice",
+  "172392": "Chicken wing",
+  "169732": "Egg noodles",
+  "172183": "Raw egg white",
   "171477": "Chicken breast",
   "172388": "Chicken thigh",
   "173424": "Boiled egg",
@@ -36,7 +40,7 @@ const names: Record<string, string> = {
 };
 export function shortName(food: Pick<Food, "name" | "source">) {
   return food.source
-    ? (names[food.source.id] ?? food.name.split(",").slice(0, 2).join(", "))
+    ? (names[food.source.id] ?? food.name.split(/,\s*/).slice(0, 2).join(", "))
     : food.name;
 }
 export function ingredient(id: number): Food {

@@ -21,6 +21,7 @@ export function exchangeFor(
     if (!access || signal.aborted) throw new LoginRequired();
     const response = await send(testing + "/rest/v1/rpc/plate_sync", {
       method: "POST",
+      redirect: "error",
       signal,
       headers: {
         apikey: key,

@@ -18,6 +18,7 @@ test("only encrypted bytes and expected revision go to the authenticated RPC", a
     () => {},
     async (url, req) => {
       assert.match(String(url), /\/rpc\/plate_sync$/);
+      assert.equal(req?.redirect, "error");
       assert.equal(
         new Headers(req?.headers).get("Authorization"),
         "Bearer access",

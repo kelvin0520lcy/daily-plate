@@ -18,24 +18,7 @@ export function DishSearch({
   replaceScan: boolean;
 }) {
   const term = query.trim().toLowerCase();
-  // A substring is a search term, never a food identity. The selected
-  // name must resolve back to the same ingredient, including preparation.
-  const recipes = [...orders.map((o) => o.title), ...menu];
-  const candidates = term
-    ? [
-        ...new Set([
-          ...recipes.filter((n) => n.toLowerCase().includes(term)),
-          ...(!replaceScan
-            ? search(term).map((food) => {
-                const title = shortName(food);
-                return exactIngredient(title)?.source?.id === food.source?.id
-                  ? title
-                  : food.name;
-              })
-            : []),
-        ]),
-      ].slice(0, 6)
-    : [];
+  const candidates = term ? dishChoices(term, orders, replaceScan) : [];
   return (
     <>
       <View style={s.row}>
@@ -54,7 +37,7 @@ export function DishSearch({
         </Text>
       )}
       {!!candidates.length && (
-        <View style={s.row}>
+        <View style={[s.row, { gap: 8 }]}>
           {candidates.map((n) => (
             <Action key={n} title={n} kind="light" onPress={() => select(n)} />
           ))}
@@ -62,4 +45,37 @@ export function DishSearch({
       )}
     </>
   );
+}
+
+// Only show preparation names that resolve back to the same catalogue entry.
+// The same dish can occur in the user's library, recipes and ingredients.
+export function dishChoices(
+  term: string,
+  orders: Order[],
+  replaceScan: boolean,
+) {
+  const names = new Map<string, string>();
+  const add = (title: string) => {
+    const key = title.trim().toLowerCase();
+    if (!names.has(key)) names.set(key, title);
+  };
+  for (const name of [...orders.map((o) => o.title), ...menu]) {
+    if (name.toLowerCase().includes(term)) add(name);
+  }
+  if (!replaceScan) {
+    for (const food of search(term)) {
+      const title = shortName(food);
+      add(
+        exactIngredient(title)?.source?.id === food.source?.id
+          ? title
+          : food.name,
+      );
+    }
+  }
+  return [...names.values()]
+    .sort(
+      (a, b) =>
+        Number(b.toLowerCase() === term) - Number(a.toLowerCase() === term),
+    )
+    .slice(0, 6);
 }

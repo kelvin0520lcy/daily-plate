@@ -218,7 +218,13 @@ export function WeekView({
                       {nutrients[k].label} ({nutrients[k].unit})
                     </Text>
                     <Text style={s.note}>
-                      {n.known}/{n.count} items · {data.available[k]}d
+                      {n.known}/{n.count} items
+                      {data.available[k] !== data.logged &&
+                      data.available[k] > 0
+                        ? " · " +
+                          data.available[k] +
+                          (data.available[k] === 1 ? " day" : " days")
+                        : ""}
                     </Text>
                   </View>
                   <Text style={s.number}>{display(n.value)}</Text>

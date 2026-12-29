@@ -121,6 +121,7 @@ export async function authenticateProfile(
   if (!key.startsWith("sb_publishable_")) throw Error("Unavailable");
   const response = await send(testing + "/auth/v1/token?grant_type=password", {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json", apikey: key },
     signal,
     body: JSON.stringify({ email: email.trim(), password }),
@@ -161,6 +162,7 @@ export async function registerProfile(
     throw Error("Invalid details");
   const response = await send(testing + "/auth/v1/signup", {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json", apikey: key },
     signal,
     body: JSON.stringify({
