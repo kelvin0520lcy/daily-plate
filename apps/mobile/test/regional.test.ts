@@ -1,11 +1,12 @@
-import { satayOffer, malaysianFood } from "../src/features/capture/malaysian";
+import { satayOffer } from "../src/features/capture/satay";
+import { malaysianFood } from "../src/features/catalogue/model";
 import { localPortion } from "../src/features/capture/localPortion";
 import { regionalHint } from "../src/features/capture/model";
 import {
   studyNames,
   studyName,
   studyFood,
-} from "../src/features/capture/study";
+} from "../src/features/catalogue/study";
 import { estimate } from "../src/features/capture/estimate";
 import { scale, type Food } from "@diary/core";
 import test from "node:test";
@@ -158,4 +159,14 @@ test("whole-dish photo scaling defers to specific evidence and alternate names",
     regionalHint("Rice noodles", ["rice noodles", "sambal", "peanuts"]),
     undefined,
   );
+});
+test("regional spelling variants keep the same offline recipe", () => {
+  for (const [left, right] of [
+    ["char kway teow", "char koay teow"],
+    ["yangzhou fried rice", "扬州炒饭"],
+    ["laksa", "katong laksa"],
+    ["海南鸡饭", "steamed chicken rice"],
+  ] as const) {
+    assert.deepEqual(estimate(left, []), estimate(right, []));
+  }
 });

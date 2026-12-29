@@ -1,4 +1,11 @@
-import { projectedPrice, type Draft, type Input, empty } from "./draft";
+import {
+  foodInput,
+  nutrientText,
+  projectedPrice,
+  type Draft,
+  type Input,
+  empty,
+} from "./draft";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { price, keys, nutrients, type Food } from "@diary/core";
@@ -55,18 +62,7 @@ function ItemEditor({
         <>
           <SearchFoods
             personal={personal}
-            choose={(food) =>
-              update({
-                barcode: food.barcode ?? input.barcode,
-                name: food.name,
-                basis: String(food.basis),
-                amount: String(food.amount),
-                source: food.source,
-                values: Object.fromEntries(
-                  Object.entries(food.values).map(([k, v]) => [k, String(v)]),
-                ),
-              })
-            }
+            choose={(food) => update(foodInput(food))}
           />
 
           {input.barcode && (
@@ -96,7 +92,7 @@ function ItemEditor({
           <View style={s.row}>
             <Field
               numeric
-              title="Label basis (g)"
+              title="Basis (g)"
               label={prefix + " label grams"}
               value={input.basis}
               change={(basis) => update({ ...input, basis, source: undefined })}
@@ -110,8 +106,7 @@ function ItemEditor({
             />
           </View>
           <Text style={s.note}>
-            Enter nutrients per {input.basis || "…"} g on the label. Leave
-            unknown values blank.
+            Nutrients per {input.basis || "…"} g. Leave unknown values blank.
           </Text>
           <View style={s.row}>
             {keys.slice(0, more ? keys.length : 2).map((key) => (
@@ -120,7 +115,7 @@ function ItemEditor({
                 numeric
                 title={nutrients[key].label + " (" + nutrients[key].unit + ")"}
                 label={prefix + " " + nutrients[key].label}
-                value={input.values[key] ?? ""}
+                value={nutrientText(input.values[key])}
                 placeholder="—"
                 change={(text) =>
                   update({

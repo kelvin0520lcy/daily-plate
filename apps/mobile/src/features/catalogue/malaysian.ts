@@ -76,36 +76,3 @@ export function malaysianServing(dish: string) {
       " g). Adjust to your serving."
     );
 }
-// Require the person to confirm chicken and the count. Keep sides, sauce
-// and their pins independent. Never infer the meat from a stick count.
-export function satayOffer(dish: string, portion: string, foods: Food[]) {
-  if (
-    !/\b(?:satay|sate)\b/i.test(dish) ||
-    /\b(?:beef|pork|mutton|fish|lamb|vegan|tofu|padang|mixed|combo|each|per|pack\w*|net|label|leftover\w*|half|large|small (?:sticks?|skewers?)|count uncertain|number uncertain|jumbo|mini|or \d)\b/i.test(
-      dish + " " + portion,
-    )
-  )
-    return;
-  const match =
-    /^(?:about |roughly |approximately )?([1-9]|1\d|20) (?:sticks?|skewers?)(?=[,;.]|$| (?:on|of|with|in|total)\b)/i.exec(
-      portion.trim(),
-    );
-  if (!match || portion.match(/\b(?:sticks?|skewers?)\b/gi)?.length !== 1)
-    return;
-  const candidates = foods.flatMap((food, index) =>
-    !food.barcode &&
-    !food.batch &&
-    !food.source &&
-    /^(?:grilled )?(?:(?:meat|chicken) )?(?:satay|sate)(?: ayam| skewers?)?$/i.test(
-      food.name.trim(),
-    )
-      ? [index]
-      : [],
-  );
-  if (candidates.length !== 1) return;
-  const index = candidates[0]!;
-  const food = malaysianFood("chicken satay")!;
-  const count = Number(match[1]);
-  food.amount = (count * food.amount) / 10;
-  return { index, count, food };
-}

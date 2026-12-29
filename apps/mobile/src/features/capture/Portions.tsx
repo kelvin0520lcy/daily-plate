@@ -23,12 +23,11 @@ import {
   type Food,
   type Order,
 } from "@diary/core";
-import { satayOffer } from "./malaysian";
-import { studyFood } from "./study";
+import { satayOffer } from "./satay";
 import { distribute } from "./measurement";
 import { useState } from "react";
 import { View, Text } from "react-native";
-import { shortName } from "../catalogue/model";
+import { shortName, studyFood } from "../catalogue/model";
 import { styles as s, Action, color, Field } from "../../ui/controls";
 
 export type ApplyMeal = (

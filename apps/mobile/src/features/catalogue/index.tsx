@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable, View, Text } from "react-native";
-import { type Food } from "@diary/core";
+import { type Food, display, scale } from "@diary/core";
 import { styles as s, Field, Action } from "../../ui/controls";
-import { search } from "./model";
+import { search, regionalSearch } from "./model";
 export function SearchFoods({
   choose,
   personal,
@@ -16,6 +16,7 @@ export function SearchFoods({
       <Action kind="light" title="Find a food" onPress={() => setQuery("")} />
     );
   const matches = search(query);
+  const dishes = regionalSearch(query);
   const saved = personal
     .filter((f) => f.name.toLowerCase().includes(query.trim().toLowerCase()))
     .slice(0, 4);
@@ -23,9 +24,9 @@ export function SearchFoods({
     <>
       <View style={s.row}>
         <Field
-          title="Search 100 ingredients"
+          title="Search foods and dishes"
           value={query}
-          placeholder="e.g. chicken breast"
+          placeholder="e.g. chicken breast or mee rebus"
           change={setQuery}
         />
       </View>
@@ -44,7 +45,37 @@ export function SearchFoods({
           <Text style={s.note}>Saved ingredient · {f.amount} g</Text>
         </Pressable>
       ))}
-      <Text style={s.note}>USDA FoodData Central · SR Legacy · per 100 g</Text>
+      {dishes.length > 0 && (
+        <Text style={s.note}>
+          Regional servings · adjust the grams to your plate
+        </Text>
+      )}
+      {dishes.map((food) => {
+        const portion = scale(food).scaled;
+        return (
+          <Pressable
+            key={food.name}
+            accessibilityRole="button"
+            accessibilityLabel={"Use " + food.name}
+            style={s.rule}
+            onPress={() => {
+              choose(food);
+              setQuery(undefined);
+            }}
+          >
+            <Text style={s.label}>{food.name}</Text>
+            <Text style={s.note}>
+              {food.amount} g · {display(portion.energy ?? null)} kcal ·{" "}
+              {display(portion.protein ?? null)} g protein
+            </Text>
+          </Pressable>
+        );
+      })}
+      {matches.length > 0 && (
+        <Text style={s.note}>
+          USDA FoodData Central · SR Legacy · per 100 g
+        </Text>
+      )}
       {matches.slice(0, 5).map((food) => (
         <Pressable
           key={food.source!.id}
@@ -61,7 +92,7 @@ export function SearchFoods({
           </Text>
         </Pressable>
       ))}
-      {!matches.length && !saved.length && (
+      {!matches.length && !dishes.length && !saved.length && (
         <Text style={s.note}>No match. Enter your own label below.</Text>
       )}
       <Action

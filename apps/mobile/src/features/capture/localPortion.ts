@@ -1,19 +1,7 @@
 import { includesDish } from "./review";
 import type { Food } from "@diary/core";
 import { distribute } from "./measurement";
-import { studyFood, studyName } from "./study";
-
-// Pooled median for noodles and mean for carrot cake. See eval/stalls.mjs.
-export function servingGrams(dish: string) {
-  switch (studyName(dish)) {
-    case "Char kway teow":
-      return 458;
-    case "Fried carrot cake":
-      return 321;
-    default:
-      return studyFood(dish)?.basis;
-  }
-}
+import { studyFood, studyName, servingGrams } from "../catalogue/model";
 const exceptions =
   /\b(sides?|plus|each|per|weighed|unclear|unknown|sticks?|oz|lbs?|ml|litres?|liters?|pieces?|skewers?|quarter|third|thirds|portions|servings|plates|bowls)\b|[×⅓⅔]|\d\s*(?:oz|lbs?|ml|l)\b/i;
 const sizeQualifiers =

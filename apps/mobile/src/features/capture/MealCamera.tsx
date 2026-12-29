@@ -2,8 +2,7 @@ import type { Pixels } from "./pointCheck";
 import { locateFoods } from "./locateFoods";
 import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
-import { malaysianServing, malaysianFood } from "./malaysian";
-import { studyFood, studyName } from "./study";
+import { dishKey, malaysianServing, studyFood } from "../catalogue/model";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
 import { useMemo, useEffect, useState, useRef } from "react";
@@ -215,11 +214,9 @@ export function MealCamera({
           result.items.map((item) => item.name),
         );
         const candidate = dishHint.trim() || hint;
-        const key = (s: string) =>
-          studyName(s) ?? malaysianFood(s)?.name ?? s.trim().toLowerCase();
         if (
           candidate &&
-          key(candidate) !== key(result.dish ?? "") &&
+          dishKey(candidate) !== dishKey(result.dish ?? "") &&
           estimate(candidate, orders).length &&
           (menu.includes(candidate.toLowerCase()) ||
             orders.some(

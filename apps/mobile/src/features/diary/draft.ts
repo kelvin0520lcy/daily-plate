@@ -19,6 +19,27 @@ export interface Input {
   amount: string;
   values: Partial<Record<Nutrient, string>>;
 }
+// Keep full precision in the draft. A long computed decimal only needs
+// rounding in the text field, never in storage or scaling.
+export function nutrientText(text = "") {
+  if (text.length <= 10) return text;
+  const n = Number(text);
+  if (!Number.isFinite(n) || n === 0 || Math.abs(n) < 0.01) return text;
+  return String(Number(n.toFixed(2)));
+}
+export function foodInput(food: Food): Input {
+  return {
+    barcode: food.barcode,
+    source: food.source,
+    batch: food.batch,
+    name: food.name,
+    basis: String(food.basis),
+    amount: food.amount ? String(food.amount) : "",
+    values: Object.fromEntries(
+      Object.entries(food.values).map(([key, value]) => [key, String(value)]),
+    ),
+  };
+}
 export const empty = (): Input => ({
   name: "",
   basis: "100",
@@ -62,17 +83,7 @@ export function startDraft(
         ? source.purchase.currency
         : "SGD",
     prepaid: source?.purchase?.kind === "prepaid",
-    inputs: source?.items.map((food) => ({
-      barcode: food.barcode,
-      source: food.source,
-      batch: food.batch,
-      name: food.name,
-      basis: String(food.basis),
-      amount: String(food.amount),
-      values: Object.fromEntries(
-        Object.entries(food.values).map(([key, value]) => [key, String(value)]),
-      ),
-    })) ?? [empty()],
+    inputs: source?.items.map(foodInput) ?? [empty()],
   };
 }
 function decimal(text: string) {
@@ -106,18 +117,28 @@ function parse(input: Input): Food {
     values,
   };
 }
-export function projectedPrice(draft: Draft) {
-  const { purchase, inputs, currency, dish, originalNames } = draft;
-  const unchanged =
+function sameFoods({ originalNames, inputs }: Draft) {
+  return (
     originalNames?.length === inputs.length &&
-    inputs.every((v, i) => v.name.trim() === originalNames[i]);
+    inputs.every((v, i) => v.name.trim() === originalNames[i])
+  );
+}
+export function projectedPrice(draft: Draft) {
+  const { purchase, inputs, currency, dish } = draft;
+  const unchanged = sameFoods(draft);
   if (
     unchanged &&
     purchase?.kind === "estimated" &&
     purchase.currency === currency
   )
     return purchase;
-  return estimatePrice([dish ?? "", ...inputs.map((f) => f.name)], currency);
+  return estimatePrice(
+    [
+      unchanged ? (dish ?? draft.caption ?? "") : "",
+      ...inputs.map((f) => f.name),
+    ],
+    currency,
+  );
 }
 
 export function review(draft: Draft, today: string) {
@@ -155,23 +176,11 @@ export function review(draft: Draft, today: string) {
   return {
     command: {
       ...metadata,
-      labels:
-        metadata.photo &&
-        originalNames?.length === inputs.length &&
-        originalNames.every((n, i) => n === inputs[i]?.name.trim())
-          ? metadata.labels
+      labels: metadata.photo && sameFoods(draft) ? metadata.labels : undefined,
+      caption:
+        metadata.photo && sameFoods(draft)
+          ? (dish || metadata.caption)?.trim().slice(0, 100)
           : undefined,
-      caption: metadata.photo
-        ? (
-            dish ||
-            (originalNames?.length === inputs.length &&
-            originalNames.every((n, i) => inputs[i]?.name.trim() === n)
-              ? metadata.caption
-              : undefined)
-          )
-            ?.trim()
-            .slice(0, 100)
-        : undefined,
       foods,
       purchase,
       stall: metadata.stall?.trim() || undefined,

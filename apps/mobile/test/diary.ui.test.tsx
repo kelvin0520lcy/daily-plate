@@ -234,7 +234,7 @@ test("making a recipe from catalogue food stays out of the diary", async () => {
   await press("Meals");
   await press("Create saved meal");
   await press("Find a food");
-  await type("Search 100 ingredients", "rice white");
+  await type("Search foods and dishes", "rice white");
   await fireEvent.press(screen.getByText(/Rice, white, long-grain/));
   await press("Review meal");
   await press("Name saved meal");
@@ -422,7 +422,7 @@ test("personal search results do not also report no matches", async () => {
   await setup({ library });
   await press("Add meal");
   await press("Find a food");
-  await type("Search 100 ingredients", "Custom bun");
+  await type("Search foods and dishes", "Custom bun");
   expect(screen.getByText("Custom bun")).toBeTruthy();
   expect(screen.queryByText(/No match\./)).toBeNull();
 });
@@ -744,4 +744,39 @@ test("progress uses the protein goal on the logged date and labels incomplete da
   ).toBeTruthy();
   await press("Previous week");
   expect(screen.queryByText(/Protein goal met/)).toBeNull();
+});
+test("manual dish search preserves precision and uses the reference for the amount eaten", async () => {
+  const diary = await setup();
+  await press("Add meal");
+  await press("Find a food");
+  await type("Search foods and dishes", "mi rebus");
+  await press("Use Mee rebus · SG study");
+  expect(screen.getByLabelText("Food 1 Energy").props.value).toBe("656.56");
+  expect(screen.getByLabelText("Food 1 Protein").props.value).toBe("21.53");
+  expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("582");
+  await type("Food 1 eaten grams", "291");
+  await press("Review meal");
+  expect(screen.getByText("328.3 kcal")).toBeTruthy();
+  expect(diary.save).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  const food = (diary.save as jest.Mock).mock.calls[0][0].foods[0];
+  expect(food.values.energy).toBeCloseTo((472 / 4.184) * 5.82, 9);
+  expect(food.values.sodium).toBe(1170);
+});
+test("replacing a packaged item does not attach its barcode to another food", async () => {
+  const diary = await setup();
+  await press("Add meal");
+  await press("Packaged food");
+  await type("Barcode", "001234567890");
+  await press("Enter label");
+  await type("Food 1 name", "Breakfast oats");
+  await press("Find a food");
+  await type("Search foods and dishes", "rice white");
+  await fireEvent.press(screen.getByText(/Rice, white, long-grain/));
+  expect(screen.queryByText("001234567890")).toBeNull();
+  await press("Review meal");
+  await press("Confirm meal");
+  expect(
+    (diary.save as jest.Mock).mock.calls[0][0].foods[0].barcode,
+  ).toBeUndefined();
 });

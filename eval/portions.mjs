@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const { scale, totals, kcalFromKj } = require("@diary/core");
-const { studyFood } = require("../apps/mobile/src/features/capture/study.ts");
+const { studyFood } = require("../apps/mobile/src/features/catalogue/study.ts");
 const { estimate } = require("../apps/mobile/src/features/capture/estimate.ts");
 const {
   distribute,

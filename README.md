@@ -10,6 +10,8 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 
 *Android screenshots from Build 25 using synthetic meals.*
 
+**In review** · Manual food search now includes the regional serving references used by photo review. Replacing an ingredient clears stale barcodes, photo labels and dish-based price hints. Editing a serving keeps the underlying nutrient precision.
+
 ## Log a meal
 
 1. **Capture.** Tap the centre camera to take or choose a photo. Add a dish name if you know it, or leave the field blank for automatic recognition.

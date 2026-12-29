@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { Action, styles as s, color } from "../../ui/controls";
 import { localDay, StaleMeal, type Meal, type Diary } from "./model";
-import { startDraft, review, type Draft } from "./draft";
+import { foodInput, startDraft, review, type Draft } from "./draft";
 import {
   MealCamera,
   ScanUsage,
@@ -296,17 +296,7 @@ export function DiaryScreen({
                   labels,
                   originalNames: foods.map((f) => f.name.trim()),
                   dish,
-                  inputs: foods.map((food) => ({
-                    ...food,
-                    amount: String(food.amount),
-                    basis: String(food.basis),
-                    values: Object.fromEntries(
-                      Object.entries(food.values).map(([k, v]) => [
-                        k,
-                        String(v),
-                      ]),
-                    ),
-                  })),
+                  inputs: foods.map(foodInput),
                 };
                 if (edit) return form(draft);
                 try {
@@ -612,22 +602,7 @@ export function DiaryScreen({
                   );
                   form({
                     ...page.draft,
-                    inputs: [
-                      ...inputs,
-                      ...foods.map((food) => ({
-                        name: food.name,
-                        barcode: food.barcode,
-                        basis: String(food.basis),
-                        amount: food.amount ? String(food.amount) : "",
-                        source: food.source,
-                        values: Object.fromEntries(
-                          Object.entries(food.values).map(([k, v]) => [
-                            k,
-                            String(v),
-                          ]),
-                        ),
-                      })),
-                    ],
+                    inputs: [...inputs, ...foods.map(foodInput)],
                   });
                 }}
               />

@@ -1,8 +1,11 @@
 import { servings, type Food, type Order } from "@diary/core";
-import { ingredient, exactIngredient } from "../catalogue/model";
-import { studyNames, studyFood } from "./study";
-import { servingGrams } from "./localPortion";
-import { malaysianNames, malaysianFood } from "./malaysian";
+import {
+  ingredient,
+  exactIngredient,
+  regionalNames,
+  regionalFood,
+  dishKey,
+} from "../catalogue/model";
 type Portion = [number, number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
@@ -72,11 +75,15 @@ const dishes: [string, Portion[]][] = [
   ],
   ["char siu", [[168250, 130], soy, [169655, 10]]],
 ];
+// Use the same ingredient breakdown for every spelling of a study dish.
+const recipes = new Map<string, Portion[]>();
+for (const [names, ingredients] of dishes) {
+  for (const name of names.split("|")) recipes.set(dishKey(name), ingredients);
+}
 export const menu = [
   ...new Set([
     ...dishes.flatMap(([names]) => names.split("|")),
-    ...studyNames,
-    ...malaysianNames,
+    ...regionalNames,
   ]),
 ];
 export function estimate(name: string, orders: Order[]): Food[] {
@@ -85,12 +92,10 @@ export function estimate(name: string, orders: Order[]): Food[] {
   const saved = orders.find((o) => o.title.toLowerCase() === key);
   if (saved)
     return servings(saved).map((f) => ({ ...f, values: { ...f.values } }));
-  const recipe = dishes.find(([names]) => names.split("|").includes(key));
+  const recipe = recipes.get(dishKey(key));
   if (recipe)
-    return recipe[1].map(([id, amount]) => ({ ...ingredient(id), amount }));
-  const study = studyFood(key);
-  if (study) return [{ ...study, amount: servingGrams(key) ?? study.basis }];
-  const regional = malaysianFood(key);
+    return recipe.map(([id, amount]) => ({ ...ingredient(id), amount }));
+  const regional = regionalFood(key);
   if (regional) return [regional];
   const exact = exactIngredient(key);
   return exact ? [exact] : [];

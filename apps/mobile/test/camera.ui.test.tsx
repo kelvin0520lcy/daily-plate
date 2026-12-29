@@ -6,7 +6,7 @@ import { Capture, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
 import { Correction } from "../src/features/capture/Correction";
 import { distribute, inconsistent } from "../src/features/capture/measurement";
-import { studyFood } from "../src/features/capture/study";
+import { studyFood } from "../src/features/catalogue/study";
 
 const originalState = AppState.currentState;
 beforeEach(() => {

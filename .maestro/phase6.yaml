@@ -8,7 +8,7 @@ name: Catalogue recipe, price and weekly nutrition on an empty test diary
 - scrollUntilVisible:
     element: "Find a food"
 - tapOn: "Find a food"
-- tapOn: "Search 100 ingredients"
+- tapOn: "Search foods and dishes"
 - inputText: "rice white"
 - hideKeyboard
 - scrollUntilVisible:

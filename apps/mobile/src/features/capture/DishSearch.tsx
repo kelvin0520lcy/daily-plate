@@ -1,10 +1,13 @@
 import type { Order } from "@diary/core";
 import { View, Text } from "react-native";
 import { Action, Field, styles as s } from "../../ui/controls";
-import { malaysianFood } from "./malaysian";
-import { studyName } from "./study";
 import { menu } from "./estimate";
-import { search, shortName, exactIngredient } from "../catalogue/model";
+import {
+  dishKey,
+  search,
+  shortName,
+  exactIngredient,
+} from "../catalogue/model";
 
 export function DishSearch({
   query,
@@ -64,14 +67,13 @@ export function dishChoices(
   for (const { title } of orders)
     if (title.toLowerCase().includes(term)) add(title);
   // Keep exact spellings selectable without filling the list with synonyms.
-  const seen = new Set<string>();
+  const choices = new Map<string, string>();
   for (const name of menu) {
     if (!name.includes(term)) continue;
-    const group = studyName(name) ?? malaysianFood(name)?.name ?? name;
-    if (seen.has(group) && name !== term) continue;
-    seen.add(group);
-    add(name);
+    const key = dishKey(name);
+    if (name === term || !choices.has(key)) choices.set(key, name);
   }
+  for (const name of choices.values()) add(name);
   if (!replaceScan) {
     for (const food of search(term)) {
       const title = shortName(food);

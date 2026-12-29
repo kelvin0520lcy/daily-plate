@@ -149,3 +149,22 @@ test("a repeated paid meal follows its new diary day, edits preserve the origina
     });
   }
 });
+test("renaming a scanned dish removes the previous caption, pins and price hint", () => {
+  const draft = {
+    ...make(),
+    dish: "Chicken rice",
+    photo: "/9j/AAAA",
+    originalNames: ["Snack"],
+    labels: [{ point: null, uncertain: false }],
+  };
+  assert.equal(review(draft, day).command.caption, "Chicken rice");
+  draft.inputs[0]!.name = "Kaya toast";
+  const replacement = review(draft, day).command;
+  assert.equal(replacement.caption, undefined);
+  assert.equal(replacement.labels, undefined);
+  assert.deepEqual(replacement.purchase, {
+    kind: "estimated",
+    currency: "SGD",
+    cents: 250,
+  });
+});
