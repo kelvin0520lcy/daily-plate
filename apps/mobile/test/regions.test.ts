@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { regionPoint } from "../src/features/capture/regions";
+import { regionPoint } from "../../../eval/legacy-pins/regions";
 test("connected components exclude specks and holes without assuming a rectangular food", () => {
   const data = new Uint8Array(100 * 100 * 4);
   const add = (x: number, y: number) => {
@@ -37,7 +37,7 @@ test("connected components exclude specks and holes without assuming a rectangul
 });
 
 test("a lime pin prefers a compact yellow cut face over a green backdrop and never relocates onto a border band", async () => {
-  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const { locateFoods } = await import("../../../eval/legacy-pins/locateFoods");
   const data = new Uint8Array(100 * 100 * 4);
   const check = () =>
     locateFoods([{ name: "Lime", point: { x: 25, y: 58 } }], {

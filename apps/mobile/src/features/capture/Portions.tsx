@@ -1,7 +1,7 @@
 import { BrothPicker } from "./BrothPicker";
 import { brothAmount, isBroth, type Share } from "./broth";
 import { Disclosure } from "../../ui/Disclosure";
-import { PhotoReview, type Corrections, type Point } from "./PhotoReview";
+import { PhotoReview } from "./PhotoReview";
 import { StudyComparison } from "./StudyComparison";
 import { ServingPicker } from "./ServingPicker";
 import {
@@ -36,14 +36,13 @@ export type ApplyMeal = (
   edit: boolean,
   dish?: string,
   photo?: string,
-  labels?: { point: NonNullable<Point> | null; uncertain: boolean }[],
+  labels?: { point: null; uncertain: boolean }[],
 ) => void;
 export function Portions({
   reviewOptions,
   changeDish,
   photo,
   history = [],
-  points = [],
   orders = [],
   dish,
   portion = "",
@@ -59,7 +58,6 @@ export function Portions({
   changeDish?: React.ReactNode;
   photo?: string;
   history?: PreviousPlate[];
-  points?: Point[];
   orders?: Order[];
   dish: string;
   portion?: string;
@@ -180,7 +178,6 @@ export function Portions({
     } catch {
       validPrice = false;
     }
-  const [custom, correct] = useState<Corrections>({});
   const submit = (edit: boolean) =>
     apply(
       list,
@@ -189,31 +186,48 @@ export function Portions({
       dish,
       undefined,
       photo && rows.length <= 8
-        ? rows.map(({ id, uncertain }) => ({
-            point:
-              (Object.hasOwn(custom, id) ? custom[id] : points[id]) ?? null,
-            uncertain: !!uncertain,
-          }))
+        ? rows.map(({ uncertain }) => ({ point: null, uncertain: !!uncertain }))
         : undefined,
     );
   const summaryColor = photo ? color.ink : color.paper;
+  const weightLabel = (
+    <Text accessibilityLiveRegion="polite" style={s.number}>
+      {invalid
+        ? "Check portions"
+        : "About " + Math.round(current) + " g in total"}
+    </Text>
+  );
+  const headline = (
+    <>
+      {pair && (
+        <Text style={s.kicker}>
+          {current === base
+            ? "Serving · 2 sandwiches"
+            : current === Math.round(base * 50) / 100
+              ? "Serving · 1 of 2 sandwiches"
+              : "Adjusted from 2 sandwiches"}
+        </Text>
+      )}
+      <Text style={[s.heading, { color: summaryColor }]}>
+        {display(t.energy.value)} kcal{photo ? "\n" : " / "}
+        {display(t.protein.value)} g protein
+      </Text>
+    </>
+  );
   return (
     <>
       {photo && (
         <PhotoReview
           photo={photo}
-          custom={custom}
-          correct={correct}
-          rows={
-            invalid
-              ? []
-              : rows.map((row, i) => ({
-                  ...row,
-                  point: points[row.id],
-                  food: list[i]!,
-                }))
-          }
-        />
+          rows={rows.map(({ id, uncertain }, i) => ({
+            id,
+            uncertain,
+            food: list[i]!,
+          }))}
+        >
+          {headline}
+          {weightLabel}
+        </PhotoReview>
       )}
       <View
         style={{
@@ -224,18 +238,7 @@ export function Portions({
           borderBottomLeftRadius: 4,
         }}
       >
-        {pair && (
-          <Text style={s.kicker}>
-            {current === base
-              ? "Serving · 2 sandwiches"
-              : current === Math.round(base * 50) / 100
-                ? "Serving · 1 of 2 sandwiches"
-                : "Adjusted from 2 sandwiches"}
-          </Text>
-        )}
-        <Text style={[s.heading, { color: summaryColor }]}>
-          {display(t.energy.value)} kcal / {display(t.protein.value)} g protein
-        </Text>
+        {!photo && headline}
         {!invalid && (
           <Text style={[s.text, { color: summaryColor }]}>
             {t.carbs.known === list.length ? display(t.carbs.value) : "—"} g
@@ -270,13 +273,7 @@ export function Portions({
               : "Typical portions · not measured from the photo"}
         </Text>
       </View>
-      <Text accessibilityLiveRegion="polite" style={s.number}>
-        {invalid
-          ? "Check portions"
-          : "About " +
-            Math.round(list.reduce((sum, f) => sum + f.amount, 0)) +
-            " g in total"}
-      </Text>
+      {!photo && weightLabel}
       {reviewOptions}
       {warnings.map((text) => (
         <Text

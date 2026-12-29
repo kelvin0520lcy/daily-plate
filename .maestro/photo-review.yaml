@@ -21,19 +21,17 @@ name: Name a local dish offline and inspect the photo
 - assertVisible: "Inspect Prawns"
 - assertVisible: "Inspect Coconut milk"
 - tapOn: "Inspect Coconut milk"
-- assertVisible: "Coconut milk · .*"
+- assertVisible: ".*mg sodium.*"
 - assertVisible: "Inspect Rice noodles"
 - assertVisible: "Inspect Prawns"
 - takeScreenshot: photo-review
+- assertNotVisible: "Move marker"
+- assertNotVisible: "Place marker"
 - scrollUntilVisible:
-    element: "Place marker"
-- tapOn: "Place marker"
-- tapOn: "Place Coconut milk"
-- assertVisible: "Your position of Coconut milk.*"
-- tapOn: "Hide marker"
-- assertVisible: "Place marker"
-- tapOn: "Place marker"
-- tapOn: "Place Coconut milk"
+    element: "Enlarge meal photo"
+    direction: UP
+- tapOn: "Enlarge meal photo"
+- tapOn: "Reduce meal photo"
 - scrollUntilVisible:
     element: "Confirm meal"
 - tapOn: "Confirm meal"
@@ -44,7 +42,7 @@ name: Name a local dish offline and inspect the photo
 - tapOn: "Open .*"
 - scrollUntilVisible:
     element: "Inspect Coconut milk"
-- assertVisible: "Approximate position of Coconut milk.*"
+- assertNotVisible: "Approximate position of .*"
 - tapOn: "Inspect Coconut milk"
 - assertNotVisible: "Move marker"
 - takeScreenshot: labelled-history

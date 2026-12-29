@@ -403,7 +403,7 @@ test("study estimates require a matching dish and explicit selection, scaling so
   await press("Weigh meal");
   await type("Net weight (g)", "206");
   await press("Use study estimate");
-  expect(screen.getByText(/388.5 kcal \/ 19.2 g protein/)).toBeTruthy();
+  expect(screen.getByText(/388.5 kcal\s+(?:\/ )?19.2 g protein/)).toBeTruthy();
   expect(screen.getByText(/Sodium 319 mg/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
@@ -550,7 +550,7 @@ test("mini snack retains its size, flags oversized estimates and lets me use a r
   expect(screen.getByText("About 6 g in total")).toBeTruthy();
   await press("One serving");
   expect(screen.queryByText(/Check the mini/)).toBeNull();
-  expect(screen.getByText(/60 kcal \/ 0.6 g protein/)).toBeTruthy();
+  expect(screen.getByText(/60 kcal\s+(?:\/ )?0.6 g protein/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
   expect(apply.mock.calls[0][0][0]).toMatchObject({
@@ -786,7 +786,7 @@ test("seasoning adjustments update the selected row only and never log automatic
   ).toEqual([215.58, 131.75, 41.91, 4.5, 3]);
 });
 
-test("dish context is optional, pins and sodium update with the draft", async () => {
+test("dish context is optional, ingredients and sodium update with the draft", async () => {
   const scan = jest.fn(async () => ({
     mode: "plate" as const,
     version: 1 as const,
@@ -822,26 +822,31 @@ test("dish context is optional, pins and sodium update with the draft", async ()
     expect.anything(),
     "Ham sandwich",
   );
-  expect(
-    screen.getByLabelText("Approximate position of Chicken ham sandwich"),
-  ).toBeTruthy();
+  expect(screen.getByLabelText("Inspect Chicken ham sandwich")).toBeTruthy();
+  expect(screen.queryByLabelText(/position of/)).toBeNull();
   expect(screen.getByText(/already included/)).toBeTruthy();
   expect(screen.queryByText("Next ingredient")).toBeNull();
   await press("Inspect Cheese");
-  expect(screen.getByText(/Cheese · 100 g/)).toBeTruthy();
+  expect(screen.getByText("437 mg sodium")).toBeTruthy();
+  expect(
+    screen.queryByText(/200 kcal · 12 g protein · 437 mg sodium/),
+  ).toBeNull();
+  expect(
+    screen.getByLabelText("Inspect Cheese").props.accessibilityHint,
+  ).toContain("100 grams");
   await press("Adjust ingredients & price");
   await press("Adjust Cheese");
   await press("Half Cheese");
-  expect(screen.getByText(/Cheese · 50 g/)).toBeTruthy();
   expect(
-    screen.getByText(/100 kcal · 6 g protein · 219 mg sodium/),
-  ).toBeTruthy();
+    screen.getByLabelText("Inspect Cheese").props.accessibilityHint,
+  ).toContain("50 grams");
+  expect(screen.getByText("219 mg sodium")).toBeTruthy();
   await press("Retake");
   expect(screen.getByLabelText("Dish name (optional)").props.value).toBe("");
   expect(apply).not.toHaveBeenCalled();
 });
 
-test("recent corrected portions are optional and plate fractions change the overlay", async () => {
+test("recent corrected portions are optional and plate fractions change the breakdown", async () => {
   const food = {
     name: "Laksa",
     basis: 100,
@@ -867,11 +872,17 @@ test("recent corrected portions are optional and plate fractions change the over
   );
   await press("Use usual portions · 440 g");
   await press("Inspect Laksa");
-  expect(screen.getByText(/Laksa · 440 g/)).toBeTruthy();
+  expect(
+    screen.getByLabelText("Inspect Laksa").props.accessibilityHint,
+  ).toContain("440 grams");
   await press("½ serving");
-  expect(screen.getByText(/Laksa · 220 g/)).toBeTruthy();
+  expect(
+    screen.getByLabelText("Inspect Laksa").props.accessibilityHint,
+  ).toContain("220 grams");
   await press("Undo portions");
-  expect(screen.getByText(/Laksa · 500 g/)).toBeTruthy();
+  expect(
+    screen.getByLabelText("Inspect Laksa").props.accessibilityHint,
+  ).toContain("500 grams");
   expect(apply).not.toHaveBeenCalled();
 });
 
@@ -896,59 +907,66 @@ test("offline exact name uses a reference without claiming visual recognition", 
   expect(screen.getByText(/optional dish name/)).toBeTruthy();
 });
 
-test("all six protein contributions stay visible even while inspecting a marker", async () => {
-  const foods = ["Rice", "Egg", "Tofu", "Chicken", "Greens", "Sambal"].map(
-    (name) => ({
-      name,
-      amount: 100,
-      basis: 100,
-      values: { energy: 100, protein: 4 },
-    }),
-  );
-  const points = [
-    { x: 51, y: 22 },
-    { x: 80, y: 10 },
-    { x: 10, y: 23 },
-    { x: 14, y: 65 },
-    { x: 80, y: 70 },
-    null,
+test("seven foods remain readable together when the egg points to anchovies and one location is missing", async () => {
+  const names = [
+    "Fried chicken",
+    "White rice",
+    "Cucumber",
+    "Boiled egg",
+    "Peanuts",
+    "Chili sambal",
+    "Anchovies",
   ];
+  const grams = [180, 220, 35, 50, 15, 35, 8];
+  const kcal = [450, 286, 5.3, 77.5, 87.8, 38.5, 16.8];
+  const protein = [37.6, 5.9, 0.2, 6.5, 3.9, 0.5, 3.4];
+  const scan = jest.fn(async () => ({
+    mode: "plate" as const,
+    version: 1 as const,
+    dish: "Fried chicken rice plate",
+    items: names.map((name, i) => ({
+      name,
+      grams: grams[i]!,
+      preparation: "as served",
+      kcalPer100: (kcal[i]! * 100) / grams[i]!,
+      proteinPer100: (protein[i]! * 100) / grams[i]!,
+      confidence: "medium" as const,
+      alternative: null,
+      point: i === 6 ? null : { x: 18, y: 69 },
+    })),
+  }));
+  const apply = jest.fn();
   await render(
-    <Portions
-      dish="Mixed rice"
-      photo="AAAA"
-      foods={foods}
-      points={points}
-      details={[]}
-      apply={jest.fn()}
-      cost=""
-      price={jest.fn()}
-      cloud
+    <MealCamera
+      camera={camera}
+      login={Object.assign(async () => scan, { resume: () => scan })}
+      vision={{ thumbnail: async () => "sample" }}
+      orders={[]}
+      manual={jest.fn()}
+      apply={apply}
     />,
   );
-  expect(screen.getAllByRole("button", { name: /^Inspect / })).toHaveLength(6);
-  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
-  expect(screen.getByText(/600 kcal \/ 24 g protein/)).toBeTruthy();
-  await press("Inspect Greens");
-  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
-  expect(screen.getAllByTestId("plate-protein")).toHaveLength(6);
-  expect(
-    screen
-      .getAllByTestId("plate-protein")
-      .every((t) => t.props.children.join("") === "4 g protein"),
-  ).toBe(true);
-  expect(screen.queryByText("Next ingredient")).toBeNull();
-  expect(screen.getByLabelText("Approximate position of Greens")).toBeTruthy();
-  await press("Inspect Greens");
-  expect(screen.getAllByLabelText(/^Approximate position/)).toHaveLength(5);
-  await press("Adjust ingredients & price");
-  await press("Adjust Egg");
-  await press("Remove Egg");
-  expect(screen.queryByLabelText("Approximate position of Egg")).toBeNull();
-  expect(screen.getByText(/500 kcal \/ 20 g protein/)).toBeTruthy();
+  await press("Test shot");
+  await screen.findByText("Keep photo with meal ✓");
+  for (const [i, name] of names.entries())
+    expect(
+      screen.getByLabelText("Inspect " + name).props.accessibilityHint,
+    ).toContain(protein[i] + " grams protein");
+  expect(screen.queryByLabelText(/position of/)).toBeNull();
+  await press("Inspect Boiled egg");
+  expect(screen.getAllByTestId("plate-protein")).toHaveLength(7);
+  expect(screen.queryByText("Move marker")).toBeNull();
+  await press("Enlarge meal photo");
+  expect(screen.getByLabelText("Inspect Anchovies")).toBeTruthy();
+  await press("Reduce meal photo");
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][5]).toEqual(
+    names.map(() => ({ point: null, uncertain: false })),
+  );
+  expect(scan).toHaveBeenCalledTimes(1);
 });
 
-test("a misplaced marker can be corrected in photo space without changing amounts", async () => {
+test("missing grams never hide the image or assign a different food to an open row", async () => {
   const apply = jest.fn();
   const foods = ["Egg", "Rice"].map((name) => ({
     name,
@@ -961,10 +979,6 @@ test("a misplaced marker can be corrected in photo space without changing amount
       dish="Egg rice"
       photo="AAAA"
       foods={foods}
-      points={[
-        { x: 20, y: 40 },
-        { x: 64, y: 41 },
-      ]}
       details={[]}
       apply={apply}
       cost=""
@@ -972,37 +986,31 @@ test("a misplaced marker can be corrected in photo space without changing amount
       cloud
     />,
   );
-  await fireEvent(screen.getByTestId("plate-photo"), "layout", {
-    nativeEvent: { layout: { width: 300, height: 300 } },
-  });
   await press("Inspect Rice");
-  await press("Move marker");
-  expect(screen.queryByLabelText("Inspect Rice")).toBeNull();
-  await fireEvent.press(screen.getByLabelText("Place Rice"), {
-    nativeEvent: { locationX: 81, locationY: 198 },
-  });
-  expect(
-    screen.getByLabelText("Your position of Rice").props.accessibilityValue
-      .text,
-  ).toBe("27%, 66%");
   await press("Adjust ingredients & price");
   await press("Adjust Rice");
   await type("Rice grams", "");
-  expect(screen.queryByLabelText("Meal crop")).toBeNull();
+  expect(screen.getByLabelText("Meal crop")).toBeTruthy();
+  expect(
+    screen.getByLabelText("Inspect Rice").props.accessibilityState.expanded,
+  ).toBe(true);
+  expect(
+    screen.getByLabelText("Confirm meal").props.accessibilityState.disabled,
+  ).toBe(true);
   await type("Rice grams", "100");
-  expect(screen.getByLabelText("Your position of Rice")).toBeTruthy();
   await press("Adjust Egg");
   await press("Remove Egg");
-  expect(screen.getByLabelText("Your position of Rice")).toBeTruthy();
+  expect(screen.queryByLabelText("Inspect Egg")).toBeNull();
+  expect(
+    screen.getByLabelText("Inspect Rice").props.accessibilityHint,
+  ).toContain("100 grams");
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
   expect(apply.mock.calls[0][0]).toEqual([foods[1]]);
-  expect(apply.mock.calls[0][5]).toEqual([
-    { point: { x: 27, y: 66 }, uncertain: false },
-  ]);
+  expect(apply.mock.calls[0][5]).toEqual([{ point: null, uncertain: false }]);
 });
 
-test("catalogue nutrition lookup must not bypass the white rice location check", async () => {
+test("catalogue lookup keeps the detected ingredient without showing the guessed location", async () => {
   const scan = jest.fn(async () => ({
     mode: "plate" as const,
     version: 1 as const,
@@ -1027,11 +1035,6 @@ test("catalogue nutrition lookup must not bypass the white rice location check",
       login={Object.assign(async () => scan, { resume: () => scan })}
       vision={{
         thumbnail: async () => "sample",
-        pixels: () => ({
-          width: 100,
-          height: 100,
-          data: new Uint8Array(40000),
-        }),
       }}
       orders={[]}
       manual={jest.fn()}
@@ -1051,12 +1054,11 @@ test("two visible sandwiches can be scaled to one without logging both or counti
     values: { energy: 200, protein: 8, sodium: 600 },
   }));
   const apply = jest.fn();
-  const view = (x: number) => (
+  const view = () => (
     <Portions
       dish="Ham sandwich"
       photo="AAAA"
       foods={foods}
-      points={[null, { x, y: 60 }]}
       portion="2 toasted sandwiches, about 1 serving total"
       details={[]}
       cost=""
@@ -1065,18 +1067,17 @@ test("two visible sandwiches can be scaled to one without logging both or counti
       cloud
     />
   );
-  await render(view(30));
+  await render(view());
   expect(screen.queryByText(/Check the whole dish/)).toBeNull();
   await press("1 sandwich");
   expect(screen.getByText("Serving · 1 of 2 sandwiches")).toBeTruthy();
   expect(screen.getByText("About 100 g in total")).toBeTruthy();
-  expect(screen.getByText(/200 kcal \/ 8 g protein/)).toBeTruthy();
+  expect(screen.getByText(/200 kcal\s+(?:\/ )?8 g protein/)).toBeTruthy();
   expect(screen.getByText(/Sodium 600 mg/)).toBeTruthy();
-  await screen.rerender(view(42));
+  await screen.rerender(view());
   expect(
-    screen.getByLabelText("Approximate position of Ham").props
-      .accessibilityValue.text,
-  ).toBe("42%, 60%");
+    screen.getByLabelText("Inspect Ham").props.accessibilityHint,
+  ).toContain("50 grams");
   expect(screen.getByText("About 100 g in total")).toBeTruthy();
   await press("2 sandwiches");
   expect(screen.getByText("About 200 g in total")).toBeTruthy();
@@ -1130,7 +1131,7 @@ test("unsupported high score keeps other usable suggestions", async () => {
   expect(screen.getByText("Confirm meal")).toBeTruthy();
 });
 
-test("replace a mistaken cloud dish locally without saving, resending or inheriting its pins", async () => {
+test("replace a mistaken cloud dish locally without saving, resending or inheriting its ingredients", async () => {
   const base = example("plate");
   if (base.mode !== "plate") throw Error();
   const scan = jest.fn(async () => ({
@@ -1296,7 +1297,6 @@ test("a satay count is optional and reversible, with the original sauce left int
       dish="Grilled meat satay"
       foods={foods}
       photo="AAAA"
-      points={[null, null]}
       portion="About 5 skewers, roughly 180 g total including sauce"
       cloud
       cost=""

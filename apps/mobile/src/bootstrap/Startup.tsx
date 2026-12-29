@@ -1,4 +1,3 @@
-import { thumbnailPixels } from "../platform/thumbnailPixels";
 import { BrandMark } from "../ui/Navigation";
 import Constants from "expo-constants";
 import { useState, useEffect } from "react";
@@ -140,7 +139,6 @@ export function Startup() {
           classify: recognise,
           pick: pickPlate,
           thumbnail,
-          pixels: thumbnailPixels,
         }}
         camera={NativeCamera}
         diary={diary.diary}

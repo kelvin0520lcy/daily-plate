@@ -37,7 +37,7 @@ export function DishSearch({
       {!!term && replaceScan && (
         <Text style={s.note}>
           {candidates.length
-            ? "Choose a saved meal or recipe to replace this estimate and its pins. No new scan needed."
+            ? "Choose a saved meal or recipe to replace these ingredients. No new scan needed."
             : "No local recipe found. Try another name or enter manually."}
         </Text>
       )}

@@ -522,7 +522,7 @@ test("history requires repeated similar matching meals and transfers only amount
 
 test("photo label leaders finish at the original point and avoid other labels and markers", async () => {
   const { placeLabels, visiblePoints } =
-    await import("../src/features/capture/plateLayout");
+    await import("../../../eval/legacy-pins/plateLayout");
   const points = [
     { x: 51, y: 22 },
     { x: 80, y: 10 },
@@ -574,7 +574,7 @@ test("photo label leaders finish at the original point and avoid other labels an
 });
 
 test("local colour check recovers a nearby rice patch but refuses a tomato on a potato", async () => {
-  const { checkPoint } = await import("../src/features/capture/pointCheck");
+  const { checkPoint } = await import("../../../eval/legacy-pins/pointCheck");
   const data = new Uint8Array(100 * 100 * 4);
   for (let i = 0; i < 10000; i++)
     data.set(
@@ -593,7 +593,7 @@ test("local colour check recovers a nearby rice patch but refuses a tomato on a 
   assert.equal(checkPoint("rice", null, pixels), null);
 });
 test("every subset of eight model locations fits without lost labels, even on narrow and enlarged displays", async () => {
-  const { plateLayout } = await import("../src/features/capture/plateLayout");
+  const { plateLayout } = await import("../../../eval/legacy-pins/plateLayout");
   for (const [side, scale] of [
     [245, 1],
     [300, 1],
@@ -642,7 +642,7 @@ test("every subset of eight model locations fits without lost labels, even on na
 });
 
 test("adjacent sandwich layers keep separate markers and soup garnishes move off tableware", async () => {
-  const { checkPoint } = await import("../src/features/capture/pointCheck");
+  const { checkPoint } = await import("../../../eval/legacy-pins/pointCheck");
   const data = new Uint8Array(100 * 100 * 4);
   for (let i = 0; i < 10000; i++) {
     const y = Math.floor(i / 100);
@@ -664,7 +664,7 @@ test("adjacent sandwich layers keep separate markers and soup garnishes move off
 });
 
 test("a badly shifted sandwich uses distinct visible layers, never the same point for all fillings", async () => {
-  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const { locateFoods } = await import("../../../eval/legacy-pins/locateFoods");
   const data = new Uint8Array(100 * 100 * 4);
   for (let i = 0; i < 10000; i++) {
     const y = Math.floor(i / 100);
@@ -718,7 +718,7 @@ test("a badly shifted sandwich uses distinct visible layers, never the same poin
 });
 
 test("absent coordinates cannot be promoted by matching pixels", async () => {
-  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const { locateFoods } = await import("../../../eval/legacy-pins/locateFoods");
   const data = new Uint8Array(100 * 100 * 4);
   for (let i = 0; i < 10000; i++) data.set([230, 204, 170, 255], i * 4);
   const items = ["bread", "ham", "tomato"].map((name) => ({
@@ -733,7 +733,7 @@ test("absent coordinates cannot be promoted by matching pixels", async () => {
 });
 
 test("thin, folded ham can be located without shifting to the crust", async () => {
-  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const { locateFoods } = await import("../../../eval/legacy-pins/locateFoods");
   const data = new Uint8Array(224 * 224 * 4);
   for (let i = 0; i < 224 * 224; i++) {
     const y = Math.floor(i / 224);
@@ -774,7 +774,7 @@ test("only explicit whole sandwich pairs justify a count selector", async () => 
 });
 
 test("a fried anchovy side stays off rice and the centre of a pin has supporting pixels", async () => {
-  const { checkPoint } = await import("../src/features/capture/pointCheck");
+  const { checkPoint } = await import("../../../eval/legacy-pins/pointCheck");
   const data = new Uint8Array(40000);
   const image = { width: 100, height: 100, data };
   for (let i = 0; i < 10000; i++)
@@ -790,7 +790,7 @@ test("a fried anchovy side stays off rice and the centre of a pin has supporting
 });
 
 test("a thin cheese layer beats a wide brown crust even with jitter in the predicted point", async () => {
-  const { locateFoods } = await import("../src/features/capture/locateFoods");
+  const { locateFoods } = await import("../../../eval/legacy-pins/locateFoods");
   const data = new Uint8Array(224 * 224 * 4);
   for (let i = 0; i < 224 * 224; i++) {
     const y = Math.floor(i / 224);

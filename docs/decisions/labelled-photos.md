@@ -1,9 +1,21 @@
-# Labelled diary photos · Build 24
+# How saved meals show ingredients
 
-S04, D05 and Q03. A saved diary photo should open without sending another image to the scan service. The existing private 224-pixel thumbnail stays unchanged. Store a small overlay separately so names, weights, energy and protein render at the device's text size and can reflect a corrected serving. This is an in-app view, not an exported annotated JPEG.
+Build 29 · S04, D05 and Q03
 
-Local migration 7 adds nullable labels to meal_photos. A label is a nullable point in crop percentages and a flag for uncertain identification. Store up to eight in confirmed ingredient order, including marker corrections. The photo and labels share the meal transaction, ownership and deletion. Neither the temporary region masks nor the original full-size image is retained. A name or membership change clears the overlay to prevent stale positions. Existing entries without points retain their previous view. Favourites retain their original thumbnail format.
+A photo can help someone recognise a repeat order even when the scan cannot reliably locate the individual ingredients. On a fried chicken rice plate, the egg marker pointed at the anchovies and one label fell outside the image. Moving the labels around the screen cannot correct a bad location.
 
-The encrypted snapshot accepts optional labels, checks the count against the meal and rejects out-of-bounds coordinates. Backup, recovery and sync carry the meal photo and labels together. Plain JSON and CSV omit them. No server migration, new permission or service is needed. Older clients reject the extra encrypted snapshot field. Update all devices before enabling sync on this version. Make a pre-upgrade backup and keep its password. A rollback requires a compatible pre-upgrade backup and a separate clean installation. Never downgrade a live database.
+## Display
 
-Run the photo-review flow on an isolated Android test diary. Place a marker, confirm, restart offline, open the meal and inspect the marker, then delete the test entry. Run the database and sync tests for restore, deletion and failed writes.
+Show the unobstructed thumbnail beside the summary. Tapping it enlarges the image. List ingredients in meal order with grams, energy and protein. Each row opens additional nutrient information. On small screens and at large text sizes the values wrap below the name.
+
+The scan review and diary history both render from the foods, including when every position is missing. Use a stable ingredient ID during edits. Recompute each row from its current amount. The uncertainty flag can still prompt someone to check a food. Coordinates have no effect on the view. The legacy placement code is retained under `eval/legacy-pins` for offline comparisons only.
+
+## Compatibility and recovery
+
+Migration 7 added optional labels to `meal_photos` in Build 24. The existing 224-pixel thumbnail and optional metadata stay in the same transaction as the meal. Previously saved points can remain in the database. New labels use `point: null` and retain only the uncertainty flag for up to eight foods. The image never needs to be uploaded again to view the breakdown.
+
+Encrypted backup and sync keep the existing photo format and validation. Plain JSON and CSV exclude photos. No schema, permission, dependency or service change is required. Keep a pre-upgrade encrypted backup. Restore it on a compatible clean installation if rollback is necessary.
+
+## Verification
+
+Run the camera UI tests and the [Android photo review flow](../../.maestro/photo-review.yaml) on an isolated diary. Check that all rows remain accessible, inspect a nutrient, enlarge and reduce the image, confirm the meal, restart offline and reopen it. Verify that the same foods appear and no positioning controls return.

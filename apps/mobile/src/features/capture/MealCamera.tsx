@@ -1,13 +1,10 @@
-import type { Pixels } from "./pointCheck";
-import { locateFoods } from "./locateFoods";
 import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
 import { dishKey, malaysianServing, studyFood } from "../catalogue/model";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
-import { useMemo, useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { request } from "@diary/contracts";
-import type { Point } from "./PhotoReview";
 import {
   TextInput,
   AppState,
@@ -31,7 +28,6 @@ import {
 
 type Guess = { name: string; score: number };
 export type Vision = {
-  pixels?: (thumb: string) => Pixels | undefined;
   thumbnail?: (photo: string) => Promise<string>;
   classify?: (image: string) => Promise<Guess[]>;
   pick?: () => Promise<string | undefined>;
@@ -61,19 +57,12 @@ export function MealCamera({
   );
   const [dishHint, setHint] = useState("");
   const [foods, replace] = useState<Food[]>([]);
-  const [points, mark] = useState<{ name: string; point: Point }[]>([]);
   const validHint =
     !dishHint.trim() || request.shape.hint.safeParse(dishHint.trim()).success;
   const [photo, setPhoto] = useState("");
   const [thumb, setThumb] = useState<string | null>(null);
   const [keep, setKeep] = useState(true);
   const thumbnail = vision?.thumbnail;
-  const pixels = vision?.pixels;
-  const checked = useMemo(() => {
-    if (!pixels || !points.length) return points.map((p) => p.point);
-    const image = thumb ? pixels(thumb) : undefined;
-    return locateFoods(points, image);
-  }, [thumb, points, pixels]);
   useEffect(() => {
     if (!photo || !thumbnail) return;
     let live = true;
@@ -136,7 +125,6 @@ export function MealCamera({
   function select(dish: string) {
     if (dish) setGuesses([]);
     suggest(undefined);
-    mark([]);
     setPortion("");
     setDetails([]);
     setUncertain([]);
@@ -200,7 +188,6 @@ export function MealCamera({
         const { rows, raw } = adjusted;
         replace(adjusted.foods);
         if (adjusted.note) remember(raw);
-        mark(result.items.map(({ name, point }) => ({ name, point })));
         remote(true);
         name(
           result.dish?.trim() ||
@@ -333,7 +320,7 @@ export function MealCamera({
             {dishHint.trim()
               ? "Your dish name differs from the scan."
               : "Possible local dish."}{" "}
-            Replace the estimate and its pins with a local serving?
+            Use a local serving in place of these ingredients?
           </Text>
           <Action
             kind="light"
@@ -532,7 +519,6 @@ export function MealCamera({
               changeDish={cloud ? dishSearch : undefined}
               history={history}
               photo={photo}
-              points={checked}
               orders={orders}
               key={title + String(cloud) + String(!!original)}
               foods={foods}

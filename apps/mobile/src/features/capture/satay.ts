@@ -1,7 +1,7 @@
 import type { Food } from "@diary/core";
 import { malaysianFood } from "../catalogue/model";
 // Require the person to confirm chicken and the count. Keep sides, sauce
-// and their pins independent. Never infer the meat from a stick count.
+// independent. Never infer the meat from a stick count.
 export function satayOffer(dish: string, portion: string, foods: Food[]) {
   if (
     !/\b(?:satay|sate)\b/i.test(dish) ||

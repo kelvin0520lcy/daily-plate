@@ -2,22 +2,22 @@
 
 Daily Plate is an offline-first food diary for tracking nutrition and spending. Photograph a meal, check the estimated ingredients and portions, then confirm it. You can also enter food manually or repeat a saved meal without scanning it again.
 
-**Android pilot · 0.22.0 · Build 28** &nbsp; [Run locally](#run-locally) · [Accuracy and test report](docs/build-28.md) · [Architecture](docs/architecture.md)
+**Android pilot · 0.22.1 · Build 29** &nbsp; [Run locally](#run-locally) · [Previous accuracy results](docs/build-28.md) · [Architecture](docs/architecture.md)
 
-| Home | Portion review | Weekly progress |
+| Today | Meal review | Weekly progress |
 |:---:|:---:|:---:|
-| ![Home showing 480 kcal, 36 g protein and S$7 left in the daily budget](docs/screenshots/home.png) | ![Three-quarter plate selected with individual controls for rice, chicken and cucumber](docs/screenshots/portions.png) | ![Weekly energy chart with one logged day and a table of nutrient totals and averages](docs/screenshots/progress.png) |
+| ![Today showing sodium, calorie and protein goals and spending](docs/screenshots/home.png) | ![Chicken rice photo with five ingredients and their weights, calories and protein](docs/screenshots/portions.png) | ![Weekly protein chart and averages for two logged days](docs/screenshots/progress.png) |
 
-*Android screenshots from Build 25 using synthetic meals.*
+*Build 29 on Android with sample meals. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.*
 
-**In review** · Manual food search now includes the regional serving references used by photo review. Replacing an ingredient clears stale barcodes, photo labels and dish-based price hints. Editing a serving keeps the underlying nutrient precision.
+Photo review now lists all ingredients below the picture. The same view works for meals saved with older versions. Manual search includes regional servings. Replacing a food clears stale barcodes, photo labels and price hints.
 
 ## Log a meal
 
 1. **Capture.** Tap the centre camera to take or choose a photo. Add a dish name if you know it, or leave the field blank for automatic recognition.
-2. **Review.** Check the dish name and each ingredient’s estimated weight, calories and protein. Tap a label for details. If you ate half the plate, choose **Half plate** to scale the whole meal. If the scan lists broth separately, choose **None**, **Half** or **All**. Removing the other ingredients keeps the amount you drank.
-3. **Correct.** Open **Adjust ingredients & price** to change quantities, compare supported Singapore recipes or enter the actual price. When typing a single ingredient offline, choose the exact preparation and check the 100 g reference. If the estimated volume of a bowl of noodle soup conflicts with its ingredient weights, review the adjustment or tap **Use original photo estimate**. Label transcription requires at least one nutrition value. A blank price uses an estimate. Enter zero for a free meal. If GPT chose the wrong dish, **Change dish** replaces its ingredients and pins with a local recipe or favourite without another upload.
-4. **Confirm.** Choose **Keep photo with meal** to reopen the labelled thumbnail offline. Only **Confirm meal** writes the draft to the diary.
+2. **Review.** Check the dish name and each ingredient’s estimated weight, calories and protein. Tap a row for more nutrients or tap the photo to enlarge it. If you ate half the plate, choose **Half plate** to scale the whole meal. If the scan lists broth separately, choose **None**, **Half** or **All**. Removing the other ingredients keeps the amount you drank.
+3. **Correct.** Open **Adjust ingredients & price** to change quantities, compare supported Singapore recipes or enter the actual price. When typing a single ingredient offline, choose the exact preparation and check the 100 g reference. If the estimated volume of a bowl of noodle soup conflicts with its ingredient weights, review the adjustment or tap **Use original photo estimate**. Label transcription requires at least one nutrition value. A blank price uses an estimate. Enter zero for a free meal. If GPT chose the wrong dish, **Change dish** replaces its ingredients with a local recipe or favourite without another upload.
+4. **Confirm.** Choose **Keep photo with meal** to reopen the thumbnail and ingredient table offline. Only **Confirm meal** writes the draft to the diary.
 
 **Photo estimates can be wrong even when the total weight looks plausible.** In a [weighed regional meal check](docs/build-25.md#weighed-regional-photo-checks), the first scan matched a 300 g serving exactly but identified chicken porridge as coconut rice. The [subsequent six-photo check](docs/build-26.md) averaged 118.7 g absolute error, including a 360 g overestimate for soup. [Build 27](docs/build-27.md) reduced the average error to 99.7 g on those same six saved responses. Only the soup changed and it was still 246 g too high. Check the food name and amount before relying on the nutrient totals.
 

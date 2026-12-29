@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Image,
   Pressable,
@@ -7,299 +7,223 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import Svg, { Line } from "react-native-svg";
-import { display, scale, type Food } from "@diary/core";
+import { display, scale, type Food, type Values } from "@diary/core";
 import { shortName } from "../catalogue/model";
 import { color, styles as s } from "../../ui/controls";
-import {
-  plateLayout,
-  visiblePoints,
-  type Point,
-  type Position,
-} from "./plateLayout";
-export type { Point } from "./plateLayout";
-type Row = { id: number; food: Food; point: Point; uncertain?: boolean };
 
-export type Corrections = Record<number, Position | null>;
+type Row = { id: number; food: Food; uncertain?: boolean };
+
+function extraNutrients(n?: Values) {
+  if (!n) return "No nutrient details available.";
+  return (
+    [
+      n.sodium != null ? Math.round(n.sodium) + " mg sodium" : null,
+      n.carbs != null ? display(n.carbs) + " g carbs" : null,
+      n.fat != null ? display(n.fat) + " g fat" : null,
+      n.fibre != null ? display(n.fibre) + " g fibre" : null,
+      n.sugar != null ? display(n.sugar) + " g sugar" : null,
+      n.saturatedFat != null
+        ? display(n.saturatedFat) + " g saturated fat"
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ") || "No other nutrients recorded."
+  );
+}
+
+// Location data from older meals and the scan API is deliberately excluded.
+// Show the edible portions in their original order, keyed by ingredient id.
 export function PhotoReview({
   photo,
   rows,
-  custom = {},
-  correct,
   saved = false,
+  children,
 }: {
   photo: string;
   rows: Row[];
-  custom?: Corrections;
-  correct?: (values: Corrections) => void;
   saved?: boolean;
+  children: ReactNode;
 }) {
   const { width, fontScale } = useWindowDimensions();
-  const [side, measure] = useState(width - 48);
-  const [focus, select] = useState<number | null>(null);
-  const [placing, move] = useState(false);
-
-  // Keep local marker edits while a weight field is temporarily empty.
-  if (!rows.length) return null;
-  const index = rows.findIndex((r) => r.id === focus);
-  const current = rows[index];
-  const points = visiblePoints(rows).map((p, i) => {
-    const id = rows[i]!.id;
-    return Object.hasOwn(custom, id) ? custom[id] : p;
-  });
-  const { w, h, labels, height } = plateLayout(points, side, fontScale);
-  const visible = placing && current ? [] : labels;
-  const located = visible.filter((l) => points[l.index]);
-  const names = rows.map((r) => shortName(r.food));
-  const values = rows.map(({ food }) =>
-    Object.keys(food.values).length ? scale(food).scaled : undefined,
-  );
-  const nutrients = values[index];
-  const choose = (i: number) => {
-    move(false);
-    select(rows[i]!.id === focus ? null : rows[i]!.id);
-  };
-  const action = (label: string, press: () => void) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={styles.link}
-      onPress={press}
-    >
-      <Text style={[s.label, { color: color.green }]}>{label}</Text>
-    </Pressable>
-  );
+  const [expanded, toggle] = useState(false);
+  const [focus, inspect] = useState<number | null>(null);
+  const stacked = width < 350 * fontScale;
   return (
-    <View>
+    <View style={{ gap: 14 }}>
       <View
-        testID="plate-photo"
-        onLayout={(e) => {
-          const width = e.nativeEvent.layout.width;
-          if (width > 0) measure(width);
+        style={{
+          flexDirection: expanded || stacked ? "column" : "row",
+          alignItems: "center",
+          gap: 16,
         }}
-        style={{ height, borderRadius: 16, overflow: "hidden" }}
       >
-        <Image
-          accessibilityLabel={saved ? "Saved meal photo" : "Meal crop"}
-          source={{ uri: "data:image/jpeg;base64," + photo }}
-          resizeMode="contain"
-          style={{ width: "100%", height: side, borderRadius: 16 }}
-        />
-        <Svg
-          style={StyleSheet.absoluteFill}
-          width="100%"
-          height="100%"
-          pointerEvents="none"
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            expanded ? "Reduce meal photo" : "Enlarge meal photo"
+          }
+          accessibilityState={{ expanded }}
+          onPress={() => toggle(!expanded)}
+          style={{ width: expanded ? "100%" : 112, aspectRatio: 1 }}
         >
-          {located.map(({ x, y, ax, ay, index: i }) => (
-            <Line
-              key={i}
-              x1={ax}
-              y1={ay}
-              x2={x}
-              y2={y}
-              stroke="rgba(10,22,28,.45)"
-              strokeWidth={3.5}
-            />
-          ))}
-          {located.map(({ x, y, ax, ay, index: i }) => (
-            <Line
-              key={i}
-              x1={ax}
-              y1={ay}
-              x2={x}
-              y2={y}
-              stroke="white"
-              strokeWidth={1.5}
-            />
-          ))}
-        </Svg>
-        {visible.map(({ x, y, index: i, left, top }) => {
-          const p = points[i];
+          <Image
+            testID="plate-photo"
+            accessibilityLabel={saved ? "Saved meal photo" : "Meal crop"}
+            source={{ uri: "data:image/jpeg;base64," + photo }}
+            resizeMode="contain"
+            style={{ width: "100%", height: "100%", borderRadius: 16 }}
+          />
+        </Pressable>
+        <View
+          style={[
+            { gap: 4 },
+            expanded || stacked ? { width: "100%" } : { flex: 1 },
+          ]}
+        >
+          {children}
+        </View>
+      </View>
+      <View style={styles.sheet}>
+        <View style={styles.header}>
+          <Text style={[styles.heading, styles.name]}>Ingredients</Text>
+          {!stacked && (
+            <>
+              <Text style={[styles.heading, styles.mass]}>Grams</Text>
+              <Text style={[styles.heading, styles.energy]}>kcal</Text>
+              <Text style={[styles.heading, styles.protein]}>Protein</Text>
+            </>
+          )}
+        </View>
+        {rows.map(({ food, id, uncertain }) => {
+          const name = shortName(food);
+          const valid =
+            Number.isFinite(food.amount) &&
+            food.amount > 0 &&
+            (saved || food.amount <= 10000);
+          const n =
+            valid && Object.keys(food.values).length
+              ? scale(food).scaled
+              : undefined;
+          const grams = valid
+            ? food.amount < 0.1
+              ? "<0.1"
+              : display(food.amount)
+            : "—";
+          const kcal = display(n?.energy ?? null);
+          const protein = display(n?.protein ?? null);
+          const open = focus === id;
           return (
-            <View
-              style={StyleSheet.absoluteFill}
-              key={rows[i]!.id}
-              pointerEvents="box-none"
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              accessibilityLabel={"Inspect " + name}
+              accessibilityState={{ expanded: open }}
+              accessibilityHint={
+                (uncertain ? "Check ingredient. " : "") +
+                grams +
+                " grams, " +
+                kcal +
+                " calories, " +
+                protein +
+                " grams protein. " +
+                (open ? extraNutrients(n) : "Tap for details.")
+              }
+              onPress={() => inspect(open ? null : id)}
+              style={({ pressed }) => [
+                styles.row,
+                (pressed || open) && styles.selected,
+              ]}
             >
-              {p && (
-                <View
-                  accessible
-                  pointerEvents="none"
-                  accessibilityLabel={
-                    (custom[rows[i]!.id] ? "Your" : "Approximate") +
-                    " position of " +
-                    names[i]
-                  }
-                  accessibilityValue={{
-                    text: Math.round(p.x) + "%, " + Math.round(p.y) + "%",
-                  }}
-                  style={[styles.ring, { left: x - 8, top: y - 8 }]}
-                >
-                  <View style={styles.dot} />
-                </View>
-              )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={"Inspect " + names[i]}
-                accessibilityState={{ selected: i === index }}
-                accessibilityHint={
-                  (p ? "Approximate location. " : "No location. ") +
-                  display(rows[i]!.food.amount) +
-                  " grams, " +
-                  display(values[i]?.energy ?? null) +
-                  " calories, " +
-                  display(values[i]?.protein ?? null) +
-                  " grams protein"
-                }
-                onPress={() => choose(i)}
-                style={[
-                  styles.tag,
-                  { left, top, width: w, height: h },
-                  index === i && styles.active,
-                ]}
+              <View
+                style={stacked ? { gap: 5, paddingVertical: 10 } : styles.line}
               >
-                <Text
-                  maxFontSizeMultiplier={1.4}
-                  style={styles.title}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.76}
-                >
-                  {names[i]!.replace(
-                    /^mixed meat and seafood pieces$/i,
-                    "Meat & seafood",
-                  )}
-                  {rows[i]!.uncertain ? "?" : ""}
+                <Text style={[styles.label, !stacked && styles.name]}>
+                  {name}
+                  {uncertain ? (
+                    <Text style={{ color: color.red }}> · Check</Text>
+                  ) : null}
                 </Text>
-                <Text
-                  maxFontSizeMultiplier={1.4}
-                  style={styles.unit}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {display(rows[i]!.food.amount)} g ·{" "}
-                  {display(values[i]?.energy ?? null)} kcal
+                {stacked ? (
+                  <View style={[s.row, { columnGap: 12 }]}>
+                    <Text style={styles.value}>
+                      {grams} g · {kcal} kcal
+                    </Text>
+                    <Text testID="plate-protein" style={styles.highlight}>
+                      {protein} g protein
+                    </Text>
+                  </View>
+                ) : (
+                  <>
+                    <Text style={[styles.value, styles.mass]}>{grams}</Text>
+                    <Text style={[styles.value, styles.energy]}>{kcal}</Text>
+                    <Text
+                      testID="plate-protein"
+                      style={[styles.highlight, styles.protein]}
+                    >
+                      {protein}
+                      {n?.protein != null ? " g" : ""}
+                    </Text>
+                  </>
+                )}
+              </View>
+              {open && (
+                <Text style={[s.note, { paddingBottom: 12 }]}>
+                  {valid
+                    ? extraNutrients(n)
+                    : "Check the weight for this ingredient."}
                 </Text>
-                <Text
-                  testID="plate-protein"
-                  maxFontSizeMultiplier={1.4}
-                  style={styles.protein}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {display(values[i]?.protein ?? null)} g protein
-                </Text>
-              </Pressable>
-            </View>
+              )}
+            </Pressable>
           );
         })}
-        {placing && current && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={"Place " + names[index]}
-            style={{ position: "absolute", width: "100%", height: side }}
-            onPress={({ nativeEvent: { locationX, locationY } }) => {
-              if (!(
-                locationX >= 0 &&
-                locationY >= 0 &&
-                locationX <= side &&
-                locationY <= side
-              ))
-                return;
-              correct?.({
-                ...custom,
-                [current.id]: {
-                  x: (locationX * 100) / side,
-                  y: (locationY * 100) / side,
-                },
-              });
-              move(false);
-            }}
-          />
-        )}
       </View>
-      {current ? (
-        <View style={{ paddingTop: 8, gap: 2 }}>
-          <Text style={s.number} accessibilityLiveRegion="polite">
-            {names[index]}
-            {current.uncertain ? "?" : ""} · {current.food.amount} g
-          </Text>
-          {placing ? (
-            <Text style={s.text}>Tap the food on the photo.</Text>
-          ) : (
-            <Text style={s.text}>
-              {display(nutrients?.energy ?? null)} kcal ·{" "}
-              {display(nutrients?.protein ?? null)} g protein
-              {nutrients?.sodium != null
-                ? " · " + Math.round(nutrients.sodium) + " mg sodium"
-                : ""}
-            </Text>
-          )}
-          <View style={styles.row}>
-            {placing ? (
-              action("Cancel move", () => move(false))
-            ) : (
-              <>
-                {action("Done", () => select(null))}
-                {correct &&
-                  action(points[index] ? "Move marker" : "Place marker", () =>
-                    move(true),
-                  )}
-                {correct &&
-                  points[index] &&
-                  action("Hide marker", () =>
-                    correct?.({ ...custom, [current.id]: null }),
-                  )}
-              </>
-            )}
-          </View>
-        </View>
-      ) : null}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  active: { borderColor: color.orange, borderWidth: 2 },
-  protein: {
-    fontVariant: ["tabular-nums"],
-    color: "#B8F7E9",
-    fontSize: 12,
-    fontWeight: "700",
+  sheet: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: color.line,
+    overflow: "hidden",
+    backgroundColor: "#FFFDF6",
   },
-  row: {
+  header: {
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    backgroundColor: "#F4E9D3",
     flexDirection: "row",
     alignItems: "center",
-    flexWrap: "wrap",
-    columnGap: 12,
   },
-  link: { minHeight: 48, justifyContent: "center", paddingHorizontal: 3 },
-  tag: {
-    position: "absolute",
-    backgroundColor: "rgba(14,27,32,0.61)",
-    borderRadius: 12,
-    paddingHorizontal: 6,
-    justifyContent: "center",
-    borderColor: "rgba(255,255,255,0.46)",
-    borderWidth: 1,
-  },
-  title: {
-    fontSize: 14,
+  heading: {
     fontFamily: "Condensed",
+    fontSize: 15,
+    color: color.green,
+    letterSpacing: 0.5,
     textTransform: "uppercase",
-    color: "white",
   },
-  unit: { fontVariant: ["tabular-nums"], fontSize: 12, color: "white" },
-  ring: {
-    position: "absolute",
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: "white",
-    backgroundColor: "rgba(15,27,37,0.54)",
+  row: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.line,
+    paddingHorizontal: 12,
+  },
+  line: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
+    minHeight: 48,
+    paddingVertical: 7,
   },
-  dot: { backgroundColor: "white", width: 6, height: 6, borderRadius: 3 },
+  name: { flex: 1, paddingRight: 4 },
+  mass: { width: "16%", textAlign: "right" },
+  energy: { width: "19%", textAlign: "right" },
+  protein: { width: "23%", textAlign: "right" },
+  label: { fontWeight: "600", fontSize: 15, color: color.ink },
+  value: { fontVariant: ["tabular-nums"], fontSize: 14, color: color.ink },
+  highlight: {
+    fontVariant: ["tabular-nums"],
+    fontSize: 15,
+    fontWeight: "700",
+    color: color.green,
+  },
+  selected: { backgroundColor: "#F7EFDA" },
 });

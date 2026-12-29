@@ -649,22 +649,29 @@ export function DiaryScreen({
           <>
             <Text style={s.title}>Meal details</Text>
             <Text style={s.note}>{page.meal.day}</Text>
-            {page.meal.photo && page.meal.labels ? (
+            {page.meal.photo ? (
               <PhotoReview
                 saved
                 photo={page.meal.photo}
-                rows={page.meal.labels.map((l, id) => ({
-                  ...l,
+                rows={page.meal.items.map((food, id) => ({
+                  food,
                   id,
-                  food: page.meal.items[id]!,
+                  uncertain: page.meal.labels?.[id]?.uncertain,
                 }))}
-              />
-            ) : (
-              <MealPhoto photo={page.meal.photo} size={160} />
-            )}
+              >
+                <Text style={s.heading}>
+                  {page.meal.caption || "Saved meal"}
+                </Text>
+                <Text style={s.note}>
+                  {page.meal.items.length === 1
+                    ? "1 ingredient"
+                    : page.meal.items.length + " ingredients"}
+                </Text>
+              </PhotoReview>
+            ) : null}
             <Summary items={page.meal.items} />
             <Bill {...page.meal} />
-            {page.meal.labels ? (
+            {page.meal.photo ? (
               <Disclosure title="Ingredient details">
                 <Details items={page.meal.items} />
               </Disclosure>
