@@ -2,7 +2,7 @@
 
 Daily Plate is an offline-first food diary for tracking nutrition and spending. Photograph a meal, check the estimated ingredients and portions, then confirm it. You can also enter food manually or repeat a saved meal without scanning it again.
 
-**Android pilot · 0.21.0 · Build 27** &nbsp; [Run locally](#run-locally) · [Accuracy and test report](docs/build-27.md) · [Architecture](docs/architecture.md)
+**Android pilot · 0.22.0 · Build 28** &nbsp; [Run locally](#run-locally) · [Accuracy and test report](docs/build-27.md) · [Architecture](docs/architecture.md)
 
 | Home | Portion review | Weekly progress |
 |:---:|:---:|:---:|
@@ -81,6 +81,8 @@ npm run test:device
 The generated APK uses a development signing key and a development app ID. Use an isolated ARM64 emulator with a fresh install and Maestro on PATH. The device flow writes and deletes synthetic records. It never clears application data. Turn off connectivity on the test target to verify cold starts. See [Phase 1 evidence and rollback](docs/phase-1.md).
 
 </details>
+
+After a standalone release build, run `node tools/check-release.mjs` from the repository root. This checks the local Android release source map for the expected entry points, private test modules and flagged parser or tooling dependencies. Keep the map private. Verify the APK signature, permissions and version separately.
 
 ## Development
 

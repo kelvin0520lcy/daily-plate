@@ -1,0 +1,32 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Check a regional sample and adjust only once
+---
+- launchApp:
+    permissions:
+      camera: allow
+- tapOn: "Photograph meal"
+- tapOn: "Dish name .*"
+- inputText: "mee rebus"
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      text: "Take photo"
+      enabled: true
+    timeout: 20000
+- tapOn: "Take photo"
+- scrollUntilVisible:
+    element: "About 582 g in total"
+- assertVisible: ".*Singapore sample.*"
+- scrollUntilVisible:
+    element: "½ serving"
+- tapOn: "½ serving"
+- tapOn: "½ serving"
+- scrollUntilVisible:
+    element: "About 291 g in total"
+    direction: UP
+- assertVisible: ".*Sodium 585 mg.*"
+- takeScreenshot: regional-half
+- scrollUntilVisible:
+    element: "Cancel"
+    direction: UP
+- tapOn: "Cancel"
