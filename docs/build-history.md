@@ -1,6 +1,10 @@
 # Daily Plate build history
 
-These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 26 guide](build-26.md).
+These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 27 guide](build-27.md).
+
+## Android 0.21.0 · Build 27
+
+[Phase 19 evidence and private testing guide](build-27.md) covers recent manual meals, protein progress, payment dates, named ingredient choices and reversible soup adjustments. No new local data format or service changes.
 
 ## Android 0.20.0 · Build 26
 
