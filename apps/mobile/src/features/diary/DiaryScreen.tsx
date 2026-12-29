@@ -330,7 +330,10 @@ export function DiaryScreen({
         )}
         {page.kind === "Saved" && (
           <Saved
-            recent={diary.recentPhotos?.() ?? []}
+            recent={[
+              ...(diary.recentPhotos?.() ?? []),
+              ...(diary.recentEntries?.() ?? []),
+            ]}
             reuse={(meal) => {
               setOrigin(undefined);
               setCreating(false);
@@ -369,7 +372,13 @@ export function DiaryScreen({
           />
         )}
         {page.kind === "Week" && (
-          <WeekView diary={diary} date={day} today={today} open={show} />
+          <WeekView
+            goals={book.goals}
+            diary={diary}
+            date={day}
+            today={today}
+            open={show}
+          />
         )}
         {page.kind === "recover" && account?.label && account.review && (
           <Recovery

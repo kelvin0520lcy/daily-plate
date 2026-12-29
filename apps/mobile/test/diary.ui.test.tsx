@@ -22,6 +22,7 @@ async function setup(extra: Partial<Book> = {}) {
   const rows = new Map<string, Meal>();
   let n = 0;
   const diary: Diary = {
+    recentEntries: () => [...rows.values()].filter((m) => !m.photo),
     list: (day) => [...rows.values()].filter((m) => m.day === day),
     save: jest.fn(({ operation, foods, ...metadata }) => {
       rows.set(metadata.id, {
@@ -703,4 +704,44 @@ test("scan usage is opt-in, reports the personal allowance and handles an offlin
   await press("Check scan limit");
   await screen.findByText(/55 of 60 scans left/);
   expect(screen.queryByText("private")).toBeNull();
+});
+
+test("recent manual meals are searchable, previewed and copied independently", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Meals");
+  await type("Find a saved meal", "missing");
+  expect(screen.getByText("No matches.")).toBeTruthy();
+  await type("Find a saved meal", "a");
+  await press("Repeat recent A");
+  expect(diary.save).toHaveBeenCalledTimes(1);
+  await press("Confirm meal");
+  expect(screen.getByText("480 kcal")).toBeTruthy();
+  await press("Meals");
+  expect(screen.getAllByLabelText("Repeat recent A")).toHaveLength(1);
+});
+
+test("progress uses the protein goal on the logged date and labels incomplete days", async () => {
+  await setup({
+    goals: {
+      effective: (day) => ({
+        day,
+        targets: { protein: 18 },
+        limits: {},
+        pins: [],
+      }),
+      history: () => [],
+      set: jest.fn(),
+    },
+  });
+  await fill();
+  await press("Confirm meal");
+  await press("Progress");
+  await press("Protein");
+  expect(
+    screen.getByText("Protein goal met on 1 of 1 tracked days"),
+  ).toBeTruthy();
+  await press("Previous week");
+  expect(screen.queryByText(/Protein goal met/)).toBeNull();
 });

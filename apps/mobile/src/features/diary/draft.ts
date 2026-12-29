@@ -144,6 +144,7 @@ export function review(draft: Draft, today: string) {
           currency: currency ?? "SGD",
           cents: cents(cost),
           date:
+            metadata.revision > 0 &&
             old?.kind === "paid" &&
             old.cents === cents(cost) &&
             old.currency === currency

@@ -91,20 +91,7 @@ export function checkPhoto(photo: string) {
   if (photo.length > 130000 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))
     throw Error("Invalid thumbnail");
 }
-export function list(
-  db: Connection,
-  day: string,
-  photos = true,
-  only?: string,
-) {
-  const rows = db.getAllSync<Row>(
-    `SELECT m.*,i.position,i.provenance,i.name,i.basis,i.amount,n.nutrient,n.original,n.scaled
- FROM meals m JOIN meal_items i ON m.id=i.meal
- JOIN nutrient_snapshots n ON n.meal=m.id AND n.position=i.position
- WHERE m.day=? ${only ? "AND m.id=?" : ""} ORDER BY m.createdAt DESC,m.id,i.position`,
-    day,
-    ...(only ? [only] : []),
-  );
+function assemble(rows: Row[]) {
   const meals = new Map<string, Meal>();
   for (const row of rows) {
     const {
@@ -146,6 +133,24 @@ export function list(
     item.scaled[nutrient] = scaled;
     meal.items[position] = item;
   }
+  return meals;
+}
+
+export function list(
+  db: Connection,
+  day: string,
+  photos = true,
+  only?: string,
+) {
+  const rows = db.getAllSync<Row>(
+    `SELECT m.*,i.position,i.provenance,i.name,i.basis,i.amount,n.nutrient,n.original,n.scaled
+ FROM meals m JOIN meal_items i ON m.id=i.meal
+ JOIN nutrient_snapshots n ON n.meal=m.id AND n.position=i.position
+ WHERE m.day=? ${only ? "AND m.id=?" : ""} ORDER BY m.createdAt DESC,m.id,i.position`,
+    day,
+    ...(only ? [only] : []),
+  );
+  const meals = assemble(rows);
   if (photos && meals.size) {
     const images = db.getAllSync<{
       meal: string;
@@ -182,6 +187,22 @@ export function repository(db: Connection): Diary {
   }
   return {
     list: (day, photos = true) => list(db, day, photos),
+    // Limit meals before joining. A row limit here would truncate nutrients.
+    recentEntries: () => [
+      ...assemble(
+        db.getAllSync<Row>(
+          `WITH recent AS (
+         SELECT m.* FROM meals m WHERE NOT EXISTS
+           (SELECT 1 FROM meal_photos p WHERE p.meal=m.id)
+         ORDER BY m.createdAt DESC,m.id LIMIT 24
+       )
+       SELECT m.*,i.position,i.provenance,i.name,i.basis,i.amount,n.nutrient,n.original,n.scaled
+       FROM recent m JOIN meal_items i ON m.id=i.meal
+       JOIN nutrient_snapshots n ON n.meal=m.id AND n.position=i.position
+       ORDER BY m.createdAt DESC,m.id,i.position`,
+        ),
+      ).values(),
+    ],
     recentPhotos: () =>
       db
         .getAllSync<{ id: string; day: string }>(

@@ -22,8 +22,8 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 ## Daily tracking
 
 - **Home** shows calories, protein and spending against your goals. Open **More nutrients** for intake guidance and missing values. Set separate SGD and MYR budgets under **Edit goals**.
-- **Meals** keeps favourites, recipes and recent photos. Changing a repeated meal leaves the saved version intact.
-- **Progress** compares energy and protein across the week. Averages use logged days only. Tap a day to open its diary.
+- **Meals** searches favourites, recipes, recent entries and photos. Tap a recent meal to review a new copy. The payment date follows the new diary day. Changing a repeated meal leaves the saved version intact.
+- **Progress** compares energy and protein across the week. Each nutrient average uses days with data for that nutrient. Select **Protein** to check progress against the goal in effect each day. Days with incomplete protein coverage are excluded from the goal count. Tap a day to open its diary.
 
 ## Privacy and recovery
 

@@ -9,15 +9,19 @@ import {
   keys,
   currencies,
 } from "@diary/core";
+import type { Targets } from "../../book";
+import { proteinProgress } from "./proteinProgress";
 import type { Diary } from "../diary/model";
 import { Arrows } from "../../ui/Navigation";
 import { styles as s, color } from "../../ui/controls";
 export function WeekView({
+  goals,
   diary,
   date,
   today,
   open,
 }: {
+  goals: Targets;
   diary: Diary;
   date: string;
   today: string;
@@ -25,6 +29,10 @@ export function WeekView({
 }) {
   const [anchor, setAnchor] = useState(date);
   const data = week(anchor, (d) => diary.list(d, false));
+  const progress = proteinProgress(
+    data.days,
+    (day) => goals.effective(day).targets.protein,
+  );
   const first = data.days[0]!.day,
     last = data.days[6]!.day;
   const peak = Math.max(1, ...data.days.map((d) => d.values.energy.value ?? 0));
@@ -95,11 +103,28 @@ export function WeekView({
           ))}
         </View>
         <View style={[s.row, { justifyContent: "space-between" }]}>
-          <Text style={s.label}>Per logged day</Text>
+          <Text style={s.label}>
+            {data.available[metric] === data.logged
+              ? "Per logged day"
+              : "Per day with data"}
+          </Text>
           <Text style={s.number}>
             {display(data.average[metric]) + " " + nutrients[metric].unit}
           </Text>
         </View>
+        {metric === "protein" && progress.tracked > 0 && (
+          <View style={{ gap: 4 }}>
+            <Text style={[s.label, { color: color.green }]}>
+              Protein goal met on {progress.met} of {progress.tracked} tracked
+              days
+            </Text>
+            {progress.incomplete > 0 && (
+              <Text style={s.note}>
+                Partial days with missing protein values are excluded.
+              </Text>
+            )}
+          </View>
+        )}
         <View style={{ flexDirection: "row", gap: 3, alignItems: "flex-end" }}>
           {data.days.map(({ day, values }, i) => {
             const n = values[metric].value;
@@ -170,8 +195,8 @@ export function WeekView({
       {data.logged ? (
         <>
           <Text style={s.note}>
-            Tap a day for meals. Averages use logged days only. A dash means no
-            data.
+            Tap a day for meals. Each average uses days with values for that
+            nutrient. A dash means no data.
           </Text>
           <View style={[s.card, { borderRadius: 18, gap: 6 }]}>
             <View style={s.row}>
@@ -190,7 +215,7 @@ export function WeekView({
                       {nutrients[k].label} ({nutrients[k].unit})
                     </Text>
                     <Text style={s.note}>
-                      {n.known}/{n.count} items
+                      {n.known}/{n.count} items · {data.available[k]}d
                     </Text>
                   </View>
                   <Text style={s.number}>{display(n.value)}</Text>

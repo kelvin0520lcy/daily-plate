@@ -11,8 +11,9 @@ import {
 import { MealPhoto } from "../../ui/MealPhoto";
 import { type Meal } from "../diary/model";
 import { shortName } from "../catalogue/model";
+import { RecentMeals, distinctMeals } from "./RecentMeals";
 import { useState } from "react";
-import { Text, View, Pressable, ScrollView } from "react-native";
+import { Text, View, Pressable } from "react-native";
 import { type Library } from "../../book";
 import { Action, Field, color, styles as s } from "../../ui/controls";
 
@@ -46,7 +47,9 @@ export function Saved({
       .toLowerCase()
       .includes(term);
   }
-  const photos = recent.filter((m) => matches(m.caption, m.stall, m.items));
+  const entries = distinctMeals(recent).filter((m) =>
+    matches(m.caption, m.stall, m.items),
+  );
   const list = orders.filter((o) => matches(o.title, o.stall, o.foods));
   return (
     <>
@@ -54,31 +57,6 @@ export function Saved({
         <Text style={s.title}>Saved meals</Text>
         <Text style={s.kicker}>{orders.length} saved</Text>
       </View>
-      {!!photos.length && reuse && (
-        <>
-          <Text style={s.kicker}>Recent photos · tap to repeat</Text>
-          <ScrollView horizontal contentContainerStyle={{ gap: 12 }}>
-            {photos.map((m) => (
-              <Pressable
-                key={m.id}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  "Repeat photo " +
-                  (m.caption || m.items.map(shortName).join(", "))
-                }
-                style={{ width: 108, gap: 4 }}
-                onPress={() => reuse(m)}
-              >
-                <MealPhoto photo={m.photo} size={108} />
-                <Text numberOfLines={2} style={s.label}>
-                  {m.caption || m.stall || m.items.map(shortName).join(", ")}
-                </Text>
-                <Text style={s.note}>{m.day}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </>
-      )}
       {(!!orders.length || !!recent.length || !!query) && (
         <View style={s.row}>
           <Field
@@ -89,8 +67,11 @@ export function Saved({
           />
         </View>
       )}
+      {reuse && !!entries.length && (
+        <RecentMeals meals={entries} reuse={reuse} />
+      )}
       <Action title="Create saved meal" onPress={create} />
-      {!list.length && !photos.length && (
+      {!list.length && !entries.length && (
         <Text style={s.note}>
           {query
             ? "No matches."

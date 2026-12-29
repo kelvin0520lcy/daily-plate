@@ -127,14 +127,17 @@ export function week(
   const total = totals(meals.flatMap((m) => m.items));
   const logged = days.filter((d) => d.meals.length).length;
   const average = {} as Record<Nutrient, number | null>;
+  const available = {} as Record<Nutrient, number>;
   for (const key of keys) {
     const n = total[key].value;
-    average[key] = n === null ? null : n / logged;
+    available[key] = days.filter((d) => d.values[key].known > 0).length;
+    average[key] = n === null ? null : n / available[key];
   }
   return {
     days,
     total,
     average,
+    available,
     logged,
     cash: spending(meals.map((m) => m.purchase)),
   };

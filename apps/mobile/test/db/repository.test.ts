@@ -123,3 +123,35 @@ test("failed bootstrap leaves no partially migrated schema", () => {
   assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 7);
   sqlite.close();
 });
+
+test("recent diary entries include complete non-photo servings, isolated by diary and ordered by creation", () => {
+  const { diary } = open();
+  diary.save(command);
+  diary.save({
+    ...command,
+    id: "recent",
+    operation: "another",
+    day: "2026-12-24",
+    createdAt: "2026-12-25T08:00:00Z",
+  });
+  diary.save({
+    ...command,
+    id: "picture",
+    operation: "photo",
+    photo: "/9j/AAAA",
+  });
+  assert.deepEqual(
+    diary.recentEntries?.().map((m) => m.id),
+    ["recent", "meal"],
+  );
+  assert.deepEqual(
+    diary.recentEntries?.()[0]?.items,
+    diary.list("2026-12-24")[0]?.items,
+  );
+  assert.deepEqual(open().diary.recentEntries?.(), []);
+  diary.remove("erase", "recent", 1);
+  assert.deepEqual(
+    diary.recentEntries?.().map((m) => m.id),
+    ["meal"],
+  );
+});

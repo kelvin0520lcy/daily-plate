@@ -81,3 +81,30 @@ test("Monday weeks count only logged days and keep nutrient coverage", () => {
   assert.equal(summary.days[1]!.values.energy.value, null);
   assert.equal(week("2026-01-01", () => []).average.protein, null);
 });
+
+test("unknown days never depress the weekly mean, measured zero still counts", () => {
+  const summary = week("2026-12-22", (day) =>
+    day > "2026-12-23"
+      ? []
+      : [
+          {
+            items: [
+              scale({
+                ...ingredient,
+                basis: 100,
+                amount: 100,
+                values:
+                  day === "2026-12-21"
+                    ? { energy: 123 }
+                    : { protein: day === "2026-12-22" ? 40 : 0 },
+              }),
+            ],
+          },
+        ],
+  );
+  assert.equal(summary.average.energy, 123);
+  assert.equal(summary.average.protein, 20);
+  assert.equal(summary.available.protein, 2);
+  assert.equal(summary.available.sodium, 0);
+  assert.equal(summary.logged, 3);
+});

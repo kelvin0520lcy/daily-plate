@@ -129,3 +129,23 @@ test("photo labels follow portion edits and copies but never another food or a d
     assert.equal(review(draft, day).command.labels, undefined);
   }
 });
+
+test("a repeated paid meal follows its new diary day, edits preserve the original receipt", () => {
+  const source: Meal = {
+    id: "one",
+    revision: 1,
+    day,
+    zone: "UTC",
+    createdAt: "2026-12-25T01:00:00Z",
+    items: review(make(), day).items,
+    purchase: { kind: "paid", currency: "MYR", cents: 350, date: day },
+  };
+  for (const copy of [true, false]) {
+    const d = startDraft(day, () => "new", source, copy);
+    d.day = "2026-12-24";
+    assert.deepEqual(review(d, day).command.purchase, {
+      ...source.purchase,
+      date: copy ? d.day : day,
+    });
+  }
+});
