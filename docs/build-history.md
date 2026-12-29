@@ -1,6 +1,10 @@
 # Daily Plate build history
 
-These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 27 guide](build-27.md).
+These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 28 guide](build-28.md).
+
+## Android 0.22.0 · Build 28
+
+[Phase 20 results and testing guide](build-28.md) covers regional recipes, dish replacement, counted chicken satay, twelve new paired photographs, identity grading and release checks. Private testing continues. No diary migration or backend change.
 
 ## Android 0.21.0 · Build 27
 

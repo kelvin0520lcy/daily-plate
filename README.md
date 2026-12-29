@@ -2,7 +2,7 @@
 
 Daily Plate is an offline-first food diary for tracking nutrition and spending. Photograph a meal, check the estimated ingredients and portions, then confirm it. You can also enter food manually or repeat a saved meal without scanning it again.
 
-**Android pilot · 0.22.0 · Build 28** &nbsp; [Run locally](#run-locally) · [Accuracy and test report](docs/build-27.md) · [Architecture](docs/architecture.md)
+**Android pilot · 0.22.0 · Build 28** &nbsp; [Run locally](#run-locally) · [Accuracy and test report](docs/build-28.md) · [Architecture](docs/architecture.md)
 
 | Home | Portion review | Weekly progress |
 |:---:|:---:|:---:|
@@ -21,11 +21,11 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 
 ### Regional dishes
 
-Type a local name before taking the photo or use **Change dish** during review. The Phase 20 branch includes 37 Singapore dish references adapted from [Yeo et al., Foods 2021](https://www.mdpi.com/2304-8158/10/7/1659) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Names, units and serving sizes are adapted for the diary. For example, **mee siam** now has its own published serving instead of using a generic fried noodle recipe. A Singapore sample describes one preparation. Adjust the serving to yours. Saved meals with the same name take priority offline.
+Type a local name before taking the photo or use **Change dish** during review. Build 28 includes 37 Singapore dish references adapted from [Yeo et al., Foods 2021](https://www.mdpi.com/2304-8158/10/7/1659) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Names, units and serving sizes are adapted for the diary. For example, **mee siam** now has its own published serving instead of using a generic fried noodle recipe. A Singapore sample describes one preparation. Adjust the serving to yours. Saved meals with the same name take priority offline.
 
 For **pisang goreng**, **bihun goreng** and **chicken satay**, the app also offers Malaysian food references. If a supported name you supplied differs from GPT’s guess, you can replace the draft without sending another photo. For a counted satay photo, only use the chicken option if the meat and stick count match. It changes the meat alone. Check sauce and sides separately. **Undo portions** restores the scan.
 
-In the twelve new weighed atlas scans, four drafts fell within 20% of the reference weight. Only one also identified the dish precisely. The [offline evaluation guide](eval/README.md) explains how to record both outcomes separately.
+**Private testing only.** In the [12 new weighed atlas scans](docs/build-28.md#new-paired-photographs), four drafts fell within 20% of the reference weight. Only one also identified the dish precisely. Check the dish before adjusting its size. The [offline evaluation guide](eval/README.md) explains how to record both outcomes separately.
 
 ## Daily tracking
 
@@ -91,7 +91,7 @@ Start at the [route](apps/mobile/app/index.tsx) and [startup code](apps/mobile/s
 | Task | Guide |
 | --- | --- |
 | Add a feature | [Contributor guide](AGENTS.md) · [Architecture](docs/architecture.md) |
-| Verify a change | [Test protocol](eval/README.md) · [Android walkthrough](docs/build-27.md) |
+| Verify a change | [Test protocol](eval/README.md) · [Android walkthrough](docs/build-28.md) |
 | Configure optional services | [Testing backend](docs/decisions/testing-backend.md) · [GPT analysis](docs/decisions/automatic-analysis.md) · [Cloud sync](docs/decisions/cloud-sync.md) |
 | Review a release | [Roadmap](docs/roadmap.md) · [Build history](docs/build-history.md) · [Delivery and recovery](docs/delivery.md) · [Pilot criteria](docs/pilot.md) · [Local trial report](eval/README.md#fourteen-day-review) |
 
