@@ -104,18 +104,34 @@ export function regionalHint(dish: string, items: string[]) {
   const clues = items.join(" ").toLowerCase();
   if (
     !/lemak/i.test(dish) &&
-    /\brice\b/.test(clues) &&
+    /\brice\b(?! (?:noodles?|cakes?|vermicelli|crackers?))/.test(clues) &&
     /sambal/.test(clues) &&
     /anchov|ikan bilis|peanut/.test(clues)
   )
     return "Nasi lemak";
   if (
+    !/rice (?:cake|cube)/.test(clues) &&
     !/laksa/i.test(dish) &&
     /noodle|mee|vermicelli/.test(clues) &&
     /coconut/.test(clues) &&
     /curry|chili|chilli/.test(clues)
   )
     return "Laksa";
+  if (
+    !/bakso/i.test(dish) &&
+    /\bmeatballs?\b/.test(clues) &&
+    /\b(?:noodles?|mee|mie)\b/.test(clues) &&
+    /\b(?:broth|soup)\b/.test(clues) &&
+    !/spaghetti|pasta|tomato/.test(clues)
+  )
+    return "Mee bakso";
+  if (
+    !/lontong/i.test(dish) &&
+    /\brice (?:cakes?|cubes?)\b/.test(clues) &&
+    /coconut/.test(clues) &&
+    /vegetables?|cabbage|long beans?/.test(clues)
+  )
+    return "Lontong sayur";
   return undefined;
 }
 export function timedScan(

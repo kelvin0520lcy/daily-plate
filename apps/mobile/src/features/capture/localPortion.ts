@@ -15,6 +15,8 @@ export function servingGrams(dish: string) {
   }
 }
 const exceptions =
+  /\b(sides?|plus|each|per|weighed|unclear|unknown|sticks?|oz|lbs?|ml|litres?|liters?|pieces?|skewers?|quarter|third|thirds|portions|servings|plates|bowls)\b|[×⅓⅔]|\d\s*(?:oz|lbs?|ml|l)\b/i;
+const sizeQualifiers =
   /\b(small|large|extra|mini|half|double|two|multiple|few|partial\w*|leftovers?|share\w*|eaten|bite\w*|pack\w*|wrapper|label\w*|net|tray|box\w*|jumbo|family|less|more)\b|\d+\s*(?:servings|bowls|plates|pieces)|[¼½¾/]/i;
 
 export function localPortion(
@@ -24,13 +26,16 @@ export function localPortion(
 ): { foods: Food[]; note?: string } {
   const ref = servingGrams(dish);
   const pooled = ref !== studyFood(dish)?.basis;
-  if (!ref || foods.length < 2 || foods.some((f) => f.batch)) return { foods };
+  if (!ref || foods.length < 2 || foods.some((f) => f.batch || f.barcode))
+    return { foods };
   const raw = foods.reduce((sum, f) => sum + f.amount, 0);
   const cloud = photoEvidence !== undefined;
   if (
     cloud &&
     (includesDish(foods, dish) ||
+      foods.some((f) => studyName(f.name) === studyName(dish)) ||
       exceptions.test(photoEvidence) ||
+      sizeQualifiers.test(photoEvidence) ||
       /\d\s*(?:kg|g|grams?)\b/i.test(photoEvidence) ||
       raw < ref * 0.7 ||
       raw > ref * 1.3)

@@ -23,6 +23,8 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 
 Type a local name before taking the photo or use **Change dish** during review. The Phase 20 branch includes 37 Singapore dish references adapted from [Yeo et al., Foods 2021](https://www.mdpi.com/2304-8158/10/7/1659) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Names, units and serving sizes are adapted for the diary. For example, **mee siam** now has its own published serving instead of using a generic fried noodle recipe. A Singapore sample describes one preparation. Adjust the serving to yours. Saved meals with the same name take priority offline.
 
+For **pisang goreng**, **bihun goreng** and **chicken satay**, the app also offers Malaysian food references. If a supported name you supplied differs from GPT’s guess, you can replace the draft without sending another photo. For a counted satay photo, only use the chicken option if the meat and stick count match. It changes the meat alone. Check sauce and sides separately. **Undo portions** restores the scan.
+
 ## Daily tracking
 
 - **Home** shows calories, protein and spending against your goals. Open **More nutrients** for intake guidance and missing values. Set separate SGD and MYR budgets under **Edit goals**.

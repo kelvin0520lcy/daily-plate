@@ -23,6 +23,7 @@ import {
   type Food,
   type Order,
 } from "@diary/core";
+import { satayOffer } from "./malaysian";
 import { studyFood } from "./study";
 import { distribute } from "./measurement";
 import { useState } from "react";
@@ -134,6 +135,19 @@ export function Portions({
     !rows.some((r) => r.uncertain) &&
     rows.length === foods.length &&
     list.every((f, i) => f.amount === foods[i]!.amount);
+  const satay =
+    cloud &&
+    !invalid &&
+    weight === null &&
+    rows.length === foods.length &&
+    rows.every(
+      (r, i) =>
+        r.id === i &&
+        r.food === foods[i] &&
+        list[i]?.amount === foods[i]?.amount,
+    )
+      ? satayOffer(dish, portion, foods)
+      : undefined;
   const order =
     eligible && cloud ? personalAmounts(dish, foods, orders) : undefined;
   const saved =
@@ -274,6 +288,41 @@ export function Portions({
           {text}
         </Text>
       ))}
+      {satay && (
+        <>
+          <Text style={s.note}>
+            Chicken satay? Check the count. MyFCD estimates 15 g per stick.
+            Check sauce and rice separately.
+          </Text>
+          <Action
+            kind="light"
+            title={
+              satay.count +
+              " chicken " +
+              (satay.count === 1 ? "stick" : "sticks") +
+              " · " +
+              satay.food.amount +
+              " g"
+            }
+            onPress={() => {
+              replacePortions(
+                rows.map((r, i) =>
+                  i === satay.index
+                    ? {
+                        ...r,
+                        food: satay.food,
+                        grams: String(satay.food.amount),
+                        detail:
+                          "Chicken satay · Malaysian reference without sauce",
+                        uncertain: false,
+                      }
+                    : r,
+                ),
+              );
+            }}
+          />
+        </>
+      )}
       {pack !== undefined && weight === null && list[0]?.amount !== pack && (
         <>
           <Text style={s.note}>

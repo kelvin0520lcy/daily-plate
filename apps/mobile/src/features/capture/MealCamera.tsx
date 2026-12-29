@@ -2,7 +2,8 @@ import type { Pixels } from "./pointCheck";
 import { locateFoods } from "./locateFoods";
 import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
-import { studyFood } from "./study";
+import { malaysianServing, malaysianFood } from "./malaysian";
+import { studyFood, studyName } from "./study";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
 import { useMemo, useEffect, useState, useRef } from "react";
@@ -92,6 +93,7 @@ export function MealCamera({
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [title, name] = useState("");
 
+  const [alternative, suggest] = useState<string>();
   const [original, remember] = useState<Food[]>();
   const [portion, setPortion] = useState("");
   const [uncertain, setUncertain] = useState<boolean[]>([]);
@@ -134,6 +136,7 @@ export function MealCamera({
   }, [title, busy, reveal, cloud]);
   function select(dish: string) {
     if (dish) setGuesses([]);
+    suggest(undefined);
     mark([]);
     setPortion("");
     setDetails([]);
@@ -148,6 +151,7 @@ export function MealCamera({
       const adjusted = localPortion(dish, raw);
       replace(adjusted.foods);
       if (adjusted.note) setPortion(adjusted.note);
+      else if (malaysianServing(dish)) setPortion(malaysianServing(dish)!);
       else if (raw.length === 1 && raw[0]!.name === studyFood(dish)?.name) {
         const { amount, basis } = raw[0]!;
         setPortion(
@@ -210,15 +214,20 @@ export function MealCamera({
           result.dish ?? "",
           result.items.map((item) => item.name),
         );
-        setPortion(
-          [
-            hint ? "Possible local dish · " + hint : undefined,
-            result.portion,
-            adjusted.note,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-        );
+        const candidate = dishHint.trim() || hint;
+        const key = (s: string) =>
+          studyName(s) ?? malaysianFood(s)?.name ?? s.trim().toLowerCase();
+        if (
+          candidate &&
+          key(candidate) !== key(result.dish ?? "") &&
+          estimate(candidate, orders).length &&
+          (menu.includes(candidate.toLowerCase()) ||
+            orders.some(
+              (o) => o.title.toLowerCase() === candidate.toLowerCase(),
+            ))
+        )
+          suggest(candidate);
+        setPortion([result.portion, adjusted.note].filter(Boolean).join("\n"));
         setUncertain(result.items.map((i) => i.confidence === "low"));
         setDetails(
           rows.map((r, i) => {
@@ -273,13 +282,18 @@ export function MealCamera({
       if (op.signal.aborted) return;
       const supported = list.filter((g) => estimate(g.name, orders).length > 0);
       setGuesses(supported);
-      if (
-        list[0] &&
-        list[0].score >= 0.4 &&
-        (!supported.length || supported[0] === list[0])
-      ) {
+      if (list[0] && list[0].score >= 0.4 && supported[0] === list[0]) {
         select(list[0].name);
         notify(reason);
+      } else if (list[0] && list[0].score >= 0.4 && !supported.length) {
+        notify(
+          (
+            reason +
+            " Unsure about “" +
+            list[0].name +
+            "”. No offline nutrition match. Try another name."
+          ).trim(),
+        );
       } else
         notify(
           (reason + " Unsure which dish this is. Try a name below.").trim(),
@@ -315,6 +329,21 @@ export function MealCamera({
           {cloud ? "Photo notes · " : ""}
           {portion}
         </Text>
+      )}
+      {cloud && alternative && (
+        <>
+          <Text style={s.note}>
+            {dishHint.trim()
+              ? "Your dish name differs from the scan."
+              : "Possible local dish."}{" "}
+            Replace the estimate and its pins with a local serving?
+          </Text>
+          <Action
+            kind="light"
+            title={"Use " + alternative + " instead"}
+            onPress={() => select(alternative)}
+          />
+        </>
       )}
       {original && (
         <Action

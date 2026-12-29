@@ -1,6 +1,7 @@
 import type { Order } from "@diary/core";
 import { View, Text } from "react-native";
 import { Action, Field, styles as s } from "../../ui/controls";
+import { malaysianFood } from "./malaysian";
 import { studyName } from "./study";
 import { menu } from "./estimate";
 import { search, shortName, exactIngredient } from "../catalogue/model";
@@ -66,7 +67,7 @@ export function dishChoices(
   const seen = new Set<string>();
   for (const name of menu) {
     if (!name.includes(term)) continue;
-    const group = studyName(name) ?? name;
+    const group = studyName(name) ?? malaysianFood(name)?.name ?? name;
     if (seen.has(group) && name !== term) continue;
     seen.add(group);
     add(name);

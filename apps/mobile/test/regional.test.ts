@@ -1,10 +1,13 @@
+import { satayOffer, malaysianFood } from "../src/features/capture/malaysian";
+import { localPortion } from "../src/features/capture/localPortion";
+import { regionalHint } from "../src/features/capture/model";
 import {
   studyNames,
   studyName,
   studyFood,
 } from "../src/features/capture/study";
 import { estimate } from "../src/features/capture/estimate";
-import { scale } from "@diary/core";
+import { scale, type Food } from "@diary/core";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -62,4 +65,97 @@ test("per-serving sodium and per-100 g macros are scaled once, including pooled 
   assert.equal(cake.basis, 271);
   assert.equal(cake.amount, 321);
   assert.equal(cake.values.sodium, 427);
+});
+
+test("counted chicken skewers exclude sauce, rice cake and non-chicken preparations", () => {
+  const meat = {
+    name: "grilled meat satay",
+    amount: 150,
+    basis: 100,
+    values: { energy: 221 },
+  };
+  const sauce = { ...meat, name: "peanut sauce", amount: 30 };
+  const pick = (text: string, rows: Food[] = [sauce, meat]) =>
+    satayOffer("grilled meat satay skewers", text, rows);
+  const offer = pick("About 5 skewers, roughly 180 g total including sauce");
+  assert.equal(offer?.index, 1);
+  assert.equal(offer?.food.amount, 75);
+  assert.equal(offer?.food.values.protein, 18.9);
+  for (const invalid of [
+    "2 to 5 skewers",
+    "5-6 sticks",
+    "5 skewers or 6",
+    "half of 5 skewers",
+    "5 large skewers",
+    "1.5 sticks",
+    "3 sticks each",
+    "5 skewers, 3 sticks",
+    "5 skewers per pack",
+    "5 skewers of beef",
+  ])
+    assert.equal(pick(invalid), undefined, invalid);
+  for (const name of [
+    "lamb satay",
+    "chicken satay and rice",
+    "satay sauce",
+    "satay noodles",
+    "tofu skewers",
+    "satay padang",
+  ])
+    assert.equal(pick("5 skewers", [{ ...meat, name }]), undefined);
+  assert.equal(pick("5 skewers", [meat, meat]), undefined);
+  assert.equal(pick("5 skewers", [{ ...meat, barcode: "123" }]), undefined);
+  assert.equal(malaysianFood("pisang goreng")?.amount, 65);
+  assert.equal(estimate("fried bee hoon", [])[0]?.amount, 170);
+});
+test("whole-dish photo scaling defers to specific evidence and alternate names", () => {
+  const food = {
+    name: "rice",
+    amount: 210,
+    basis: 100,
+    values: { energy: 130 },
+  };
+  const other = { ...food, name: "chicken", amount: 150 };
+  const rows = [food, other];
+  for (const cue of [
+    "one bowl with a side",
+    "1.5 servings",
+    "3 bowls",
+    "two sticks",
+    "1 portion each",
+    "12 oz",
+    "weighed",
+    "1 litre",
+    "1 plate plus soup",
+    "1 plate, 300 ml",
+    "1 plate, unclear size",
+    "about 1.5 bowls",
+    "one and a half",
+  ])
+    assert.equal(localPortion("海南鸡饭", rows, cue).foods, rows, cue);
+  const duplicate = [food, { ...other, name: "Chicken rice" }];
+  assert.equal(
+    localPortion("海南鸡饭", duplicate, "one plate").foods,
+    duplicate,
+  );
+  assert.equal(
+    regionalHint("Noodle soup", [
+      "beef meatballs",
+      "yellow noodles",
+      "clear broth",
+    ]),
+    "Mee bakso",
+  );
+  assert.equal(
+    regionalHint("Pasta", ["spaghetti", "meatballs", "tomato sauce"]),
+    undefined,
+  );
+  assert.equal(
+    regionalHint("Mixed bowl", ["rice cakes", "coconut broth", "vegetables"]),
+    "Lontong sayur",
+  );
+  assert.equal(
+    regionalHint("Rice noodles", ["rice noodles", "sambal", "peanuts"]),
+    undefined,
+  );
 });

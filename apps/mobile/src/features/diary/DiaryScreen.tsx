@@ -500,6 +500,10 @@ export function DiaryScreen({
                 Check the preparation and portion before confirming.
               </Text>
               <Text style={s.note}>
+                Malaysian serving estimates from MyFCD 1997 · 213023, 221013 and
+                222016. Check sides and sauces separately.
+              </Text>
+              <Text style={s.note}>
                 SG study estimates adapted from Yeo et al. (2021),
                 doi.org/10.3390/foods10071659. Scaled to edible grams and
                 converted to kcal. CC BY 4.0 ·

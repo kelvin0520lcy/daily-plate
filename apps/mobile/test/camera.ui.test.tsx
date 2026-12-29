@@ -1102,7 +1102,7 @@ test("an offline name without a local recipe explains the missing estimate and p
     />,
   );
   await press("Test shot");
-  await screen.findByText("Ham and cheese sandwich");
+  await screen.findByText(/Unsure about “Ham and cheese sandwich”/);
   expect(screen.getByText(/No offline nutrition match/)).toBeTruthy();
   expect(screen.getByText(/Scan limit reached/)).toBeTruthy();
   expect(screen.queryByText("Confirm meal")).toBeNull();
@@ -1256,4 +1256,64 @@ test("offline egg lookup names the exact preparation before using its nutrients"
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
   expect(apply.mock.calls[0][0][0].source.id).toBe("173424");
+});
+test("a typed dish can replace a wrong guess before confirmation without another upload", async () => {
+  const base = example("plate");
+  if (base.mode !== "plate") throw Error();
+  const scan = jest.fn(async () => ({ ...base, dish: "Fried pastry" }));
+  const apply = jest.fn();
+  await render(
+    <MealCamera
+      camera={camera}
+      login={Object.assign(async () => scan, { resume: () => scan })}
+      orders={[]}
+      manual={jest.fn()}
+      apply={apply}
+    />,
+  );
+  await type("Dish name (optional)", "Pisang goreng");
+  await press("Test shot");
+  await screen.findByText("Fried pastry");
+  await press("Use Pisang goreng instead");
+  expect(screen.getByText("About 65 g in total")).toBeTruthy();
+  expect(screen.queryByText("Fried pastry")).toBeNull();
+  expect(apply).not.toHaveBeenCalled();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0][0].amount).toBe(65);
+  expect(scan).toHaveBeenCalledTimes(1);
+});
+test("a satay count is optional and reversible, with the original sauce left intact", async () => {
+  const apply = jest.fn();
+  const meat = {
+    name: "Grilled meat satay",
+    basis: 100,
+    amount: 150,
+    values: { energy: 200 },
+  };
+  const foods = [meat, { ...meat, name: "Peanut sauce", amount: 30 }];
+  await render(
+    <Portions
+      dish="Grilled meat satay"
+      foods={foods}
+      photo="AAAA"
+      points={[null, null]}
+      portion="About 5 skewers, roughly 180 g total including sauce"
+      cloud
+      cost=""
+      price={jest.fn()}
+      details={[]}
+      apply={apply}
+    />,
+  );
+  const use = "5 chicken sticks · 75 g";
+  expect(screen.getByText("About 180 g in total")).toBeTruthy();
+  await press(use);
+  expect(screen.getByText("About 105 g in total")).toBeTruthy();
+  await press("Adjust ingredients & price");
+  await press("Undo portions");
+  expect(screen.getByText("About 180 g in total")).toBeTruthy();
+  expect(apply).not.toHaveBeenCalled();
+  await press(use);
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0][1]).toEqual(foods[1]);
 });
