@@ -25,6 +25,8 @@ Type a local name before taking the photo or use **Change dish** during review. 
 
 For **pisang goreng**, **bihun goreng** and **chicken satay**, the app also offers Malaysian food references. If a supported name you supplied differs from GPT’s guess, you can replace the draft without sending another photo. For a counted satay photo, only use the chicken option if the meat and stick count match. It changes the meat alone. Check sauce and sides separately. **Undo portions** restores the scan.
 
+In the twelve new weighed atlas scans, four drafts fell within 20% of the reference weight. Only one also identified the dish precisely. The [offline evaluation guide](eval/README.md) explains how to record both outcomes separately.
+
 ## Daily tracking
 
 - **Home** shows calories, protein and spending against your goals. Open **More nutrients** for intake guidance and missing values. Set separate SGD and MYR budgets under **Edit goals**.

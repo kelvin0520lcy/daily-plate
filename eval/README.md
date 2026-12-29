@@ -14,6 +14,8 @@ Provide a nonempty JSON array of unique cases. Each case has a pseudonymous stri
 
 The output includes per-case values, eligible counts, mean absolute error, signed bias (prediction minus reference) and worst absolute error. Raw uses the current food resolver before the portion adjustment. Draft includes automatic corrections. Weighed applies the known total proportionally, a diagnostic for recipe error. A total entered as a reference cannot be counted as a successful prediction. Missing or incomplete nutrient totals do not contribute to the corresponding metric. Failed drafts remain in the denominator.
 
+To audit identification independently, an evaluator may add `"identification": "match"`, `"partial"` or `"miss"` alongside the result. Judge the dish against the known identity before looking at grams. A match includes the defining ingredients and preparation, partial credit means the family is right with key details missing, and a miss is a different or unusably generic food. The report counts failed and unreviewed attempts separately, shows drafts within ±20% by mass, and counts those that also match the dish. The 20% band is descriptive. It cannot qualify a release or verify nutrient accuracy. Without grades the previous output is unchanged.
+
 ## Fourteen-day review
 
 Run `node eval/pilot.mjs < /path/to/private/trial.json` locally with Node 24.24 or later. No network or diary access is required. Use an external private file. Never include names, account identifiers, photos, free text or credentials. Record the candidate and device conditions separately. The CLI rejects unknown fields and prints aggregate results to standard output.

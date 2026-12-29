@@ -21,3 +21,35 @@ export function summarize(rows) {
   }
   return report;
 }
+
+// Identification is an independent reviewer judgement. A plausible total
+// or even a perfect weighed replay must never promote a wrong dish.
+export function reviewedDrafts(rows) {
+  const counts = {
+    attempts: rows.length,
+    match: 0,
+    partial: 0,
+    miss: 0,
+    unreviewed: 0,
+    failed: 0,
+    within20Percent: 0,
+    matchWithin20Percent: 0,
+  };
+  for (const { identification, draft, ref } of rows) {
+    if (
+      identification !== undefined &&
+      !["match", "partial", "miss"].includes(identification)
+    )
+      throw Error("Invalid identification grade");
+    if (!draft) {
+      counts.failed++;
+      continue;
+    }
+    counts[identification ?? "unreviewed"]++;
+    if (Math.abs(draft.grams - ref.grams) <= ref.grams * 0.2) {
+      counts.within20Percent++;
+      if (identification === "match") counts.matchWithin20Percent++;
+    }
+  }
+  return counts;
+}

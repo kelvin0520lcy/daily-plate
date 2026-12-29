@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarize } from "./errors.mjs";
+import { summarize, reviewedDrafts } from "./errors.mjs";
 
 test("measured errors include failures in coverage and exclude partial values", () => {
   const ref = { grams: 50, energy: 80, protein: 5 };
@@ -58,7 +58,12 @@ test("CLI replays plate, label and failed attempt without a network request", ()
       encoding: "utf8",
       input: JSON.stringify([
         { id: "a", ref: { grams: 60, protein: 7.5 }, result: label },
-        { id: "b", ref: { grams: 170 }, result: plate },
+        {
+          id: "b",
+          ref: { grams: 170 },
+          identification: "match",
+          result: plate,
+        },
         { id: "c", ref: { grams: 40 }, result: null },
       ]),
     },
@@ -67,8 +72,40 @@ test("CLI replays plate, label and failed attempt without a network request", ()
   const { metrics, comparisons } = JSON.parse(run.stdout);
   assert.equal(metrics.raw.attempts, 3);
   assert.equal(metrics.draft.usable, 2);
+  assert.equal(metrics.identification.matchWithin20Percent, 1);
+  assert.equal(metrics.identification.failed, 1);
+  assert.equal(metrics.identification.unreviewed, 1);
   assert.equal(comparisons[1].raw.grams, 180);
   assert.equal(comparisons[1].draft.grams, 158);
   assert.equal(metrics.weighed.protein.mae, 0);
   assert.equal(metrics.draft.protein.n, 1);
+});
+
+test("correct mass never compensates for mistaken identity or a failed scan", () => {
+  const row = (identification, grams) => ({
+    identification,
+    ref: { grams: 100 },
+    draft: grams ? { grams } : null,
+  });
+  assert.deepEqual(
+    reviewedDrafts([
+      row("miss", 100),
+      row("partial", 101),
+      row("match", 120),
+      row("match", 79),
+      row(undefined, 105),
+      row("match", null),
+    ]),
+    {
+      attempts: 6,
+      match: 2,
+      partial: 1,
+      miss: 1,
+      unreviewed: 1,
+      failed: 1,
+      within20Percent: 4,
+      matchWithin20Percent: 1,
+    },
+  );
+  assert.throws(() => reviewedDrafts([row("possible", 100)]), /grade/);
 });

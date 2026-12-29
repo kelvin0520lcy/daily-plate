@@ -1,7 +1,7 @@
 // Local development replay only. No account, model calls or images required.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { summarize } from "./errors.mjs";
+import { summarize, reviewedDrafts } from "./errors.mjs";
 const require = createRequire(import.meta.url);
 const { scale, totals } = require("@diary/core");
 const { parseResult } = require("@diary/contracts");
@@ -80,4 +80,13 @@ const metrics = Object.fromEntries(
     summarize(comparisons.map((row) => ({ ref: row.ref, values: row[stage] }))),
   ]),
 );
+if (input.some((row) => row.identification !== undefined)) {
+  metrics.identification = reviewedDrafts(
+    comparisons.map(({ draft, ref }, i) => ({
+      draft,
+      ref,
+      identification: input[i].identification,
+    })),
+  );
+}
 console.log(JSON.stringify({ comparisons, metrics }, null, 2));
