@@ -2,6 +2,7 @@ import type { Pixels } from "./pointCheck";
 import { locateFoods } from "./locateFoods";
 import type { PreviousPlate } from "./personalAmounts";
 import { photoPortion } from "./photoPortion";
+import { studyFood } from "./study";
 import { localPortion } from "./localPortion";
 import { Portions, type ApplyMeal } from "./Portions";
 import { useMemo, useEffect, useState, useRef } from "react";
@@ -147,7 +148,17 @@ export function MealCamera({
       const adjusted = localPortion(dish, raw);
       replace(adjusted.foods);
       if (adjusted.note) setPortion(adjusted.note);
-      else if (
+      else if (raw.length === 1 && raw[0]!.name === studyFood(dish)?.name) {
+        const { amount, basis } = raw[0]!;
+        setPortion(
+          (amount === basis
+            ? "Singapore sample"
+            : "Singapore stall reference") +
+            " · " +
+            amount +
+            " g. Adjust to your serving.",
+        );
+      } else if (
         raw.length === 1 &&
         raw[0]?.source &&
         !menu.includes(dish.trim().toLowerCase())

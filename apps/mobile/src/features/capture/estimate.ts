@@ -1,5 +1,7 @@
 import { servings, type Food, type Order } from "@diary/core";
 import { ingredient, exactIngredient } from "../catalogue/model";
+import { studyNames, studyFood } from "./study";
+import { servingGrams } from "./localPortion";
 type Portion = [number, number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
@@ -27,7 +29,7 @@ const dishes: [string, Portion[]][] = [
     [rice, egg, prawn, oil, soy],
   ],
   [
-    "char kway teow|炒粿条|mee siam|fried noodles|chow mein|mee goreng",
+    "char kway teow|炒粿条|fried noodles|chow mein|mee goreng",
     [noodles, egg, prawn, [169138, 45], oil, soy],
   ],
   [
@@ -69,7 +71,9 @@ const dishes: [string, Portion[]][] = [
   ],
   ["char siu", [[168250, 130], soy, [169655, 10]]],
 ];
-export const menu = dishes.flatMap(([names]) => names.split("|"));
+export const menu = [
+  ...new Set([...dishes.flatMap(([names]) => names.split("|")), ...studyNames]),
+];
 export function estimate(name: string, orders: Order[]): Food[] {
   const key = name.trim().toLowerCase();
   if (!key) return [];
@@ -79,6 +83,8 @@ export function estimate(name: string, orders: Order[]): Food[] {
   const recipe = dishes.find(([names]) => names.split("|").includes(key));
   if (recipe)
     return recipe[1].map(([id, amount]) => ({ ...ingredient(id), amount }));
+  const study = studyFood(key);
+  if (study) return [{ ...study, amount: servingGrams(key) ?? study.basis }];
   const exact = exactIngredient(key);
   return exact ? [exact] : [];
 }

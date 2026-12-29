@@ -19,6 +19,10 @@ Daily Plate is an offline-first food diary for tracking nutrition and spending. 
 
 **Photo estimates can be wrong even when the total weight looks plausible.** In a [weighed regional meal check](docs/build-25.md#weighed-regional-photo-checks), the first scan matched a 300 g serving exactly but identified chicken porridge as coconut rice. The [subsequent six-photo check](docs/build-26.md) averaged 118.7 g absolute error, including a 360 g overestimate for soup. [Build 27](docs/build-27.md) reduced the average error to 99.7 g on those same six saved responses. Only the soup changed and it was still 246 g too high. Check the food name and amount before relying on the nutrient totals.
 
+### Regional dishes
+
+Type a local name before taking the photo or use **Change dish** during review. The Phase 20 branch includes 37 Singapore dish references adapted from [Yeo et al., Foods 2021](https://www.mdpi.com/2304-8158/10/7/1659) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Names, units and serving sizes are adapted for the diary. For example, **mee siam** now has its own published serving instead of using a generic fried noodle recipe. A Singapore sample describes one preparation. Adjust the serving to yours. Saved meals with the same name take priority offline.
+
 ## Daily tracking
 
 - **Home** shows calories, protein and spending against your goals. Open **More nutrients** for intake guidance and missing values. Set separate SGD and MYR budgets under **Edit goals**.

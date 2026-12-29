@@ -1,6 +1,7 @@
 import type { Order } from "@diary/core";
 import { View, Text } from "react-native";
 import { Action, Field, styles as s } from "../../ui/controls";
+import { studyName } from "./study";
 import { menu } from "./estimate";
 import { search, shortName, exactIngredient } from "../catalogue/model";
 
@@ -59,8 +60,16 @@ export function dishChoices(
     const key = title.trim().toLowerCase();
     if (!names.has(key)) names.set(key, title);
   };
-  for (const name of [...orders.map((o) => o.title), ...menu]) {
-    if (name.toLowerCase().includes(term)) add(name);
+  for (const { title } of orders)
+    if (title.toLowerCase().includes(term)) add(title);
+  // Keep exact spellings selectable without filling the list with synonyms.
+  const seen = new Set<string>();
+  for (const name of menu) {
+    if (!name.includes(term)) continue;
+    const group = studyName(name) ?? name;
+    if (seen.has(group) && name !== term) continue;
+    seen.add(group);
+    add(name);
   }
   if (!replaceScan) {
     for (const food of search(term)) {
