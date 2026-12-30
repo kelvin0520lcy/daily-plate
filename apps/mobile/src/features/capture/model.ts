@@ -137,9 +137,9 @@ export function regionalHint(dish: string, items: string[]) {
     return "Lontong sayur";
   return undefined;
 }
-// The service answers within about 19 seconds. Giving up sooner would lose a
+// The service answers within about 27 seconds. Giving up sooner would lose a
 // scan that has already been counted and paid for.
-const scanLimit = 25000;
+const scanLimit = 32000;
 const signInLimit = 10000;
 
 export async function timedScan(
