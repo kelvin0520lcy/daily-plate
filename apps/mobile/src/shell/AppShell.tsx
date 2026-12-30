@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  AppState,
-  BackHandler,
-  KeyboardAvoidingView,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { AppState, BackHandler, ScrollView, Text, View } from "react-native";
 import {
   dayInSentence,
   dayName,
@@ -58,6 +51,7 @@ import { SettingsScreen } from "../features/settings";
 import { ActionBarHost } from "../ui/ActionBar";
 import { Action, color, styles as s } from "../ui/controls";
 import { type Notice, Toast } from "../ui/Toast";
+import { KeyboardSpace } from "../ui/KeyboardSpace";
 import { MealPhoto } from "../ui/MealPhoto";
 import { Masthead, Navigation, type Tab } from "../ui/Navigation";
 
@@ -245,14 +239,18 @@ export function AppShell({
       notify("Changes saved");
       return;
     }
+    // One operation ID per notice makes a double tap harmless.
+    const operation = uuid();
     notify("Meal saved to " + place, {
       title: "Undo",
-      run: () => undo(command.day, () => diary.remove(uuid(), command.id, 1)),
+      run: () =>
+        undo(command.day, () => diary.remove(operation, command.id, 1)),
     });
   }
   function removed(meal: Meal) {
     show(meal.day);
     const { items, id: _, revision: __, ...metadata } = meal;
+    const restored = { id: uuid(), operation: uuid() };
     notify("Meal deleted", {
       title: "Undo",
       run: () =>
@@ -260,8 +258,7 @@ export function AppShell({
           // A new ID keeps the deletion intact for other synced phones.
           diary.save({
             ...metadata,
-            id: uuid(),
-            operation: uuid(),
+            ...restored,
             revision: 0,
             foods: items.map(({ scaled, ...food }) => food),
           }),
@@ -377,7 +374,7 @@ export function AppShell({
   return (
     <ActionBarHost>
       {(pinned) => (
-        <KeyboardAvoidingView style={s.page} behavior="padding">
+        <KeyboardSpace>
           <ScrollView
             ref={scroll}
             key={page.kind + day}
@@ -831,7 +828,7 @@ export function AppShell({
               </View>
             )
           )}
-        </KeyboardAvoidingView>
+        </KeyboardSpace>
       )}
     </ActionBarHost>
   );

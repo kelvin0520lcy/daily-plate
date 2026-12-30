@@ -1037,7 +1037,12 @@ test("a saved or deleted meal can be undone", async () => {
   await press("Delete");
   await press("Delete meal");
   expect(screen.getByText("No meals yet")).toBeTruthy();
-  await press("Undo");
+  const undo = screen.getByRole("button", { name: "Undo" }).props.onClick;
+  await act(async () => {
+    undo();
+    undo();
+  });
+  expect(screen.getByText("1 logged")).toBeTruthy();
   expect(screen.getByText("240 kcal")).toBeTruthy();
   const restored = jest.mocked(diary.save).mock.calls.at(-1)![0];
   expect(restored).toMatchObject({
