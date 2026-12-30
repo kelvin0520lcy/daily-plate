@@ -4,7 +4,8 @@ name: Name a local dish offline and inspect the photo
 - launchApp:
     permissions:
       camera: allow
-- tapOn: "Photograph meal"
+- tapOn: "Add meal"
+- tapOn: "Take a photo"
 - tapOn: "Dish name .*"
 - inputText: "Laksa"
 - hideKeyboard

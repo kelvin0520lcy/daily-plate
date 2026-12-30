@@ -5,6 +5,7 @@ name: Correct an impossible label and recover a cancelled edit
 - scrollUntilVisible:
     element: "Add meal"
 - tapOn: "Add meal"
+- tapOn: "Type it in"
 - tapOn: "Food 1 name"
 - inputText: "Test snack"
 - hideKeyboard

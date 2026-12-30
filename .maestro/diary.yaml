@@ -2,8 +2,9 @@ appId: com.kelvinlee10.dailyplate.dev
 name: Offline diary on a fresh test installation
 ---
 - launchApp
-- assertVisible: "No meals yet"
+- assertVisible: "(Add your first meal today|No meals yet)"
 - tapOn: "Add meal"
+- tapOn: "Type it in"
 - tapOn: "Food 1 name"
 - inputText: "Toast"
 - hideKeyboard
@@ -84,8 +85,8 @@ name: Offline diary on a fresh test installation
     element: "Open Toast, Salt"
 - tapOn: "Open Toast, Salt"
 - scrollUntilVisible:
-    element: "Copy"
-- tapOn: "Copy"
+    element: "Log again"
+- tapOn: "Log again"
 - tapOn: "Yesterday"
 - tapOn: "Review meal"
 - tapOn: "Confirm meal"
@@ -97,7 +98,7 @@ name: Offline diary on a fresh test installation
     element: "Delete"
 - tapOn: "Delete"
 - tapOn: "Delete meal"
-- assertVisible: "No meals yet"
+- assertVisible: "(Add your first meal today|No meals yet)"
 - tapOn: "Previous day"
 - assertVisible: "160 kcal"
 - scrollUntilVisible:
@@ -107,4 +108,4 @@ name: Offline diary on a fresh test installation
     element: "Delete"
 - tapOn: "Delete"
 - tapOn: "Delete meal"
-- assertVisible: "No meals yet"
+- assertVisible: "(Add your first meal today|No meals yet)"

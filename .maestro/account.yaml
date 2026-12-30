@@ -23,4 +23,4 @@ name: Device diary remains available without account consent
     enabled: false
 - tapOn: "Back to sign in"
 - tapOn: "Back"
-- tapOn: "Home"
+- tapOn: "Back"

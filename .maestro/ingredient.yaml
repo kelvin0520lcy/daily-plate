@@ -4,7 +4,8 @@ name: An ambiguous offline ingredient asks for its preparation
 - launchApp:
     permissions:
       camera: allow
-- tapOn: "Photograph meal"
+- tapOn: "Add meal"
+- tapOn: "Take a photo"
 - tapOn: "Dish name .*"
 - inputText: "egg"
 - hideKeyboard
