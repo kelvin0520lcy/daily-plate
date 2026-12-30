@@ -124,6 +124,8 @@ export function scanClient(
         headers: {
           ...headers,
           "x-plate-details": "2",
+          "x-plate-points": "1",
+          "x-plate-regions": "1",
           Authorization: "Bearer " + token,
         },
         signal,
