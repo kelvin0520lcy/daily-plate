@@ -1,5 +1,6 @@
 import { spoonGuide } from "./seasoning";
 import type { Food } from "@diary/core";
+import { scoops } from "../../catalogue/model";
 
 // USDA SR Legacy (April 2018), food_portion.csv. Measures apply only
 // to the specific prepared food. See docs/phases/phase-11.md for the archive.
@@ -23,6 +24,8 @@ export function cupMeasure(food: Food) {
 export function portionGuide(food: Food) {
   const spoons = spoonGuide(food);
   if (spoons) return spoons;
+  const powder = scoops(food);
+  if (powder) return powder;
   const measure = cupMeasure(food);
   if (measure)
     return {
@@ -37,7 +40,8 @@ export function portionGuide(food: Food) {
       ).map(([label, n]) => ({ label, grams: measure.cup * n })),
     };
   const id = food.source?.id;
-  const egg = id === "173424" ? 50 : id === "173423" ? 46 : undefined;
+  const eggs: Record<string, number> = { 173424: 50, 173423: 46, 171287: 50 };
+  const egg = id && Object.hasOwn(eggs, id) ? eggs[id] : undefined;
   if (egg)
     return {
       description: "large eggs without shells",

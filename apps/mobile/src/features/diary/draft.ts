@@ -3,6 +3,7 @@ import {
   readDecimal,
   massError,
   labelWarning,
+  scale,
   cents,
   estimatePrice,
   keys,
@@ -147,6 +148,27 @@ function parse(input: Input): Food {
     amount,
     values,
   };
+}
+/** The nutrients in the amount eaten, once both weights are usable. */
+export function portionValues(input: Input) {
+  try {
+    return scale(parse(input)).scaled;
+  } catch {
+    // Half-typed numbers and unnamed foods have no portion yet.
+  }
+}
+/** The food as entered, for looking up reference notes while it is edited. */
+export function inputFood(input: Input) {
+  try {
+    return parse(input);
+  } catch {
+    // A missing weight shouldn't hide what is known about the food.
+    try {
+      return parse({ ...input, amount: "100" });
+    } catch {
+      return undefined;
+    }
+  }
 }
 function sameFoods({ originalNames, inputs }: Draft) {
   return (

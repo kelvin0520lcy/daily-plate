@@ -11,6 +11,15 @@ export function FoodSources() {
         preparation and portion before confirming.
       </Text>
       <Text style={s.note}>
+        Protein powders are the middle of what brands print on their labels,
+        from USDA FoodData Central branded foods, October 2026 (CC0). Brands
+        differ, so scan your own tub when you can.
+      </Text>
+      <Text style={s.note}>
+        The weight of a roti canai comes from Haron et al. (2022),
+        ncbi.nlm.nih.gov/pmc/articles/PMC9739403. Licensed under CC BY 4.0.
+      </Text>
+      <Text style={s.note}>
         Malaysian serving estimates from MyFCD 1997, entries 213023, 221013 and
         222016. Check sides and sauces separately.
       </Text>

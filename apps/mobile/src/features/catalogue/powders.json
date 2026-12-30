@@ -1,0 +1,90 @@
+{
+  "release": "2026-10-29",
+  "powders": [
+    {
+      "name": "Whey protein powder",
+      "values": {
+        "protein": 70.0,
+        "fat": 5.6,
+        "carbs": 13.3,
+        "energy": 387.0,
+        "fibre": 1.1,
+        "sodium": 353.0,
+        "saturatedFat": 3.0,
+        "sugar": 6.1
+      },
+      "scoop": 32,
+      "brands": 59,
+      "labels": 859,
+      "protein": [56, 77]
+    },
+    {
+      "name": "Whey protein isolate",
+      "values": {
+        "protein": 78.1,
+        "fat": 1.5,
+        "carbs": 6.7,
+        "energy": 364.0,
+        "fibre": 2.8,
+        "sodium": 380.0,
+        "saturatedFat": 0.0,
+        "sugar": 2.6
+      },
+      "scoop": 32,
+      "brands": 37,
+      "labels": 374,
+      "protein": [50, 86]
+    },
+    {
+      "name": "Casein protein powder",
+      "values": {
+        "protein": 76.9,
+        "fat": 2.1,
+        "carbs": 9.1,
+        "energy": 353.0,
+        "fibre": 1.9,
+        "sodium": 673.0,
+        "saturatedFat": 0.0,
+        "sugar": 2.9
+      },
+      "scoop": 33,
+      "brands": 5,
+      "labels": 32,
+      "protein": [47, 79]
+    },
+    {
+      "name": "Soy protein powder",
+      "values": {
+        "protein": 70.8,
+        "fat": 3.3,
+        "carbs": 10.9,
+        "energy": 366.0,
+        "fibre": 2.0,
+        "sodium": 898.0,
+        "saturatedFat": 0.0,
+        "sugar": 2.1
+      },
+      "scoop": 33,
+      "brands": 8,
+      "labels": 74,
+      "protein": [33, 84]
+    },
+    {
+      "name": "Plant protein powder",
+      "values": {
+        "protein": 58.3,
+        "fat": 7.1,
+        "carbs": 21.2,
+        "energy": 381.0,
+        "fibre": 7.0,
+        "sodium": 684.0,
+        "saturatedFat": 1.0,
+        "sugar": 2.9
+      },
+      "scoop": 33,
+      "brands": 102,
+      "labels": 1489,
+      "protein": [45, 74]
+    }
+  ]
+}

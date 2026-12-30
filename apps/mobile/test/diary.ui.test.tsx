@@ -329,7 +329,7 @@ test("making a recipe from catalogue food stays out of the diary", async () => {
   await press("Create saved meal");
   await press("Find a food");
   await type("Search foods and dishes", "rice white");
-  await fireEvent.press(screen.getByText(/Rice, white, long-grain/));
+  await fireEvent.press(screen.getByText("White rice"));
   await press("Review meal");
   await press("Name saved meal");
   await press("Recipe options");
@@ -395,7 +395,7 @@ test("settings displays the build version", async () => {
   expect(
     screen.getByRole("button", { name: "About Daily Plate", expanded: true }),
   ).toBeTruthy();
-  expect(screen.getByText(/USDA FoodData Central/)).toBeTruthy();
+  expect(screen.getByText(/SR Legacy 2018/)).toBeTruthy();
 });
 test("daily sodium is explained and unpinned nutrients are discoverable", async () => {
   await render(
@@ -875,6 +875,46 @@ test("manual dish search preserves precision and uses the reference for the amou
   expect(food.values.energy).toBeCloseTo((472 / 4.184) * 5.82, 9);
   expect(food.values.sodium).toBe(1170);
 });
+test("a known food only asks for the weight and every nutrient follows it", async () => {
+  const diary = await setup();
+  await press("Add meal");
+  await press("Find a food");
+  await type("Search foods and dishes", "chicken breast");
+  await fireEvent.press(screen.getByText("Chicken breast"));
+  expect(screen.getByText("In 100 g")).toBeTruthy();
+  expect(screen.getByText("165 kcal")).toBeTruthy();
+  expect(screen.queryByLabelText("Food 1 Protein")).toBeNull();
+  await type("Food 1 eaten grams", "180");
+  expect(screen.getByText("297 kcal")).toBeTruthy();
+  expect(screen.getByText(/^55.8 g protein.*133 mg sodium$/)).toBeTruthy();
+  // The same scale reading before cooking is a different amount of chicken.
+  await press("I weighed it before cooking");
+  expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("180");
+  expect(screen.getByText("216 kcal")).toBeTruthy();
+  await press("I weighed it after cooking");
+  await type("Food 1 eaten grams", "");
+  expect(screen.queryByText(/^In /)).toBeNull();
+  await type("Food 1 eaten grams", "180");
+  await press("Review meal");
+  await press("Confirm meal");
+  const food = (diary.save as jest.Mock).mock.calls[0][0].foods[0];
+  expect(food).toMatchObject({ amount: 180, source: { id: "171477" } });
+});
+test("protein powder goes in by the scoop and its values can be replaced", async () => {
+  await setup();
+  await press("Add meal");
+  await press("Find a food");
+  await type("Search foods and dishes", "whey protein powder");
+  await fireEvent.press(screen.getByText("Whey protein powder"));
+  expect(screen.getByText("In 32 g")).toBeTruthy();
+  expect(screen.getByText(/brands.*barcode or label/)).toBeTruthy();
+  await press("2 scoops");
+  expect(screen.getByText("In 64 g")).toBeTruthy();
+  expect(screen.getByText("248 kcal")).toBeTruthy();
+  await press("Edit values for Food 1");
+  await type("Food 1 Protein", "80");
+  expect(screen.getByText(/^51.2 g protein/)).toBeTruthy();
+});
 test("replacing a packaged item does not attach its barcode to another food", async () => {
   const diary = await setup();
   await press("Add meal");
@@ -884,7 +924,7 @@ test("replacing a packaged item does not attach its barcode to another food", as
   await type("Food 1 name", "Breakfast oats");
   await press("Find a food");
   await type("Search foods and dishes", "rice white");
-  await fireEvent.press(screen.getByText(/Rice, white, long-grain/));
+  await fireEvent.press(screen.getByText("White rice"));
   expect(screen.queryByText("001234567890")).toBeNull();
   await press("Review meal");
   await press("Confirm meal");
