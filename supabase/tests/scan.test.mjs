@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import jpeg from "jpeg-js";
 import { example, cleanJpeg } from "../../packages/contracts/src/index.ts";
-import { handle } from "../functions/scan/gateway.ts";
+import { handle, scanLimit } from "../functions/scan/gateway.ts";
 import { portionNote } from "../functions/scan/note.ts";
 const image = Buffer.from(
   cleanJpeg(jpeg.encode({ width: 8, height: 8, data: Buffer.alloc(256) }).data),
@@ -391,4 +391,43 @@ test("portion notes end on a full sentence and fit older builds", () => {
   const listed = portionNote("Approx. 120 g of " + "leafy greens ".repeat(12));
   assert.ok(listed.length <= 140 && listed.length > 100);
   assert.match(listed, /(leafy|greens)\.$/);
+});
+
+test("a slow model gets 25 seconds, then the scan times out unsettled", async (t) => {
+  const { timeout } = AbortSignal;
+  const limits = [];
+  t.after(() => (AbortSignal.timeout = timeout));
+  // Same clock, a thousand times faster.
+  AbortSignal.timeout = (ms) => {
+    limits.push(ms);
+    return timeout.call(AbortSignal, ms / 1000);
+  };
+  const called = [];
+  const reply = await handle(
+    new Request("https://test.invalid", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer user",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    }),
+    config,
+    async (url, { signal }) => {
+      called.push(url.split("/").at(-1));
+      if (url.endsWith("/plate_identity")) return Response.json(user);
+      if (url.endsWith("/reserve_scan")) return Response.json("reserved");
+      return new Promise((_, reject) => {
+        const hold = setInterval(() => {}, 1000);
+        signal.addEventListener("abort", () => {
+          clearInterval(hold);
+          reject(signal.reason);
+        });
+      });
+    },
+  );
+  assert.equal(scanLimit, 25_000);
+  assert.deepEqual(limits, [scanLimit]);
+  assert.equal(reply.status, 504);
+  assert.deepEqual(called, ["plate_identity", "reserve_scan", "responses"]);
 });
