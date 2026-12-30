@@ -1,62 +1,156 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  type GestureResponderEvent,
   Image,
   Pressable,
   Text,
+  useWindowDimensions,
   View,
-  type GestureResponderEvent,
 } from "react-native";
-import { amount, display, scale } from "@diary/core";
 import { shortName } from "../../catalogue/model";
 import { color, styles as s } from "../../../ui/controls";
+import { brand, font } from "../../../ui/theme";
 import type { Row } from "./IngredientTable";
+import { arrange, type Box, type Tag } from "./labels";
 import { locate, nearest, place, spread, type Point } from "./markers";
 
-const dot = 28;
+const dot = 26;
 const target = 48;
-const label = 176;
+const glass = 124;
+const zoom = 2.4;
 
-function Callout({ row, at, side }: { row: Row; at: Point; side: number }) {
-  const { food } = row;
-  const energy =
-    food.amount > 0 && Object.keys(food.values).length
-      ? scale(food).scaled.energy
-      : undefined;
-  const below = at.y < side * 0.3;
+/** An enlarged round view of the spot under the finger, kept clear of it. */
+function Magnifier({
+  photo,
+  at,
+  side,
+}: {
+  photo: string;
+  at: Point;
+  side: number;
+}) {
+  const above = at.y > glass + 44;
+  const left = above
+    ? Math.min(side - glass - 6, Math.max(6, at.x - glass / 2))
+    : at.x > side / 2
+      ? Math.max(6, at.x - glass - 50)
+      : Math.min(side - glass - 6, at.x + 50);
+  const top = above ? at.y - glass - 40 : 6;
   return (
     <View
+      testID="magnifier"
       pointerEvents="none"
       style={{
         position: "absolute",
-        width: label,
-        left: Math.min(side - label - 8, Math.max(8, at.x - label / 2)),
-        ...(below
-          ? { top: at.y + dot / 2 + 6 }
-          : { bottom: side - at.y + dot / 2 + 6 }),
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 14,
-        backgroundColor: color.ink,
+        left,
+        top,
+        width: glass,
+        height: glass,
+        borderRadius: glass / 2,
+        borderWidth: 4,
+        borderColor: brand.white,
+        backgroundColor: brand.ink,
+        overflow: "hidden",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 5,
+        elevation: 6,
+      }}
+    >
+      <Image
+        source={{ uri: "data:image/jpeg;base64," + photo }}
+        style={{
+          position: "absolute",
+          width: side * zoom,
+          height: side * zoom,
+          left: glass / 2 - 4 - at.x * zoom,
+          top: glass / 2 - 4 - at.y * zoom,
+        }}
+      />
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 12,
+          borderWidth: 3,
+          borderColor: brand.yolk,
+        }}
+      />
+    </View>
+  );
+}
+
+function Face({
+  number,
+  tag,
+  active,
+  hidden,
+  size,
+}: {
+  number: number;
+  tag?: Tag;
+  active: boolean;
+  /** The name lies beside the number instead of around it. */
+  hidden: boolean;
+  size: number;
+}) {
+  const ink = active ? brand.ink : brand.white;
+  const beside = tag && tag.side !== "over" && !hidden;
+  return (
+    <View
+      pointerEvents="none"
+      key={(active ? "on" : "off") + (beside ? tag.side : "")}
+      style={{
+        position: "absolute",
+        height: beside ? tag.box.h : dot,
+        width: beside ? tag.box.w : dot,
+        ...(beside && tag.side === "left"
+          ? { right: (target - dot) / 2 }
+          : { left: (target - dot) / 2 }),
+        borderRadius: dot,
+        borderWidth: 1.5,
+        borderColor: brand.white,
+        backgroundColor: active ? brand.yolk : "rgba(12,59,46,0.88)",
+        flexDirection: beside && tag.side === "left" ? "row-reverse" : "row",
         alignItems: "center",
       }}
     >
       <Text
-        numberOfLines={2}
-        style={[s.label, { color: color.paper, textAlign: "center" }]}
+        allowFontScaling={false}
+        style={{
+          width: dot - 3,
+          textAlign: "center",
+          color: ink,
+          fontFamily: font.bold,
+          fontSize: 13,
+        }}
       >
-        {shortName(food)}
+        {number}
       </Text>
-      <Text style={[s.note, { color: "#E9E3D2" }]}>
-        {food.amount > 0 ? display(food.amount) + " g" : "Check the weight"}
-        {energy !== undefined && ", " + amount("energy", energy) + " kcal"}
-      </Text>
+      {beside && (
+        <Text
+          allowFontScaling={false}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          style={{
+            flex: 1,
+            marginHorizontal: 5,
+            textAlign: tag.side === "left" ? "right" : "left",
+            color: ink,
+            fontFamily: font.semi,
+            fontSize: size,
+          }}
+        >
+          {tag.text}
+        </Text>
+      )}
     </View>
   );
 }
 
 /**
- * The whole square photo with a numbered dot on each located ingredient. The
- * numbers match the ingredient table. A selected dot can be dragged.
+ * The whole square photo with a number and a short name on each located food.
+ * The numbers match the strip and the table. A selected dot can be dragged.
  */
 export function MarkedPhoto({
   photo,
@@ -65,30 +159,62 @@ export function MarkedPhoto({
   focus,
   inspect,
   move,
+  moving,
+  endMove,
+  children,
+  bare = false,
 }: {
   photo: string;
   description: string;
   rows: Row[];
   focus: number | null;
   inspect: (id: number | null) => void;
-  move?: (id: number, point: Point) => void;
+  move?: (id: number, point: Point | null) => void;
+  /** Every touch places the selected dot, until Done. Cancel puts it back. */
+  moving?: { from: Point | null };
+  endMove?: () => void;
+  /** Buttons in the top right corner. */
+  children?: ReactNode;
+  /** Fills the width of the screen, without rounded corners. */
+  bare?: boolean;
 }) {
+  const { fontScale } = useWindowDimensions();
   const [side, setSide] = useState(0);
   const [drag, setDrag] = useState<Point>();
+  const [names, showNames] = useState(true);
   const start = useRef({ x: 0, y: 0, dot: { x: 0, y: 0 }, moved: false });
-  const marked = rows.flatMap((row, i) =>
-    row.point ? [{ row, number: i + 1, point: row.point }] : [],
+  const size = 12.5 * Math.min(1.25, Math.max(1, fontScale));
+  const marked = useMemo(
+    () =>
+      rows.flatMap((row, i) =>
+        row.point ? [{ row, number: i + 1, point: row.point }] : [],
+      ),
+    [rows],
   );
-  const dots = side
-    ? spread(
-        marked.map(({ point }) => place(point, side, dot / 2)),
-        dot,
-        side,
-        dot / 2,
-      )
-    : [];
   const selected = marked.findIndex(({ row }) => row.id === focus);
+  const { dots, tags } = useMemo(() => {
+    if (!side) return { dots: [], tags: [] };
+    const blocked: Box[] = [
+      ...(children ? [{ x: side - 172, y: 0, w: 172, h: 64 }] : []),
+      { x: 0, y: side - (bare ? 78 : 54), w: 128, h: 78 },
+    ];
+    const dots = spread(
+      marked.map(({ point }) => place(point, side, dot / 2)),
+      dot,
+      side,
+      dot / 2,
+    );
+    return {
+      dots,
+      tags: arrange(
+        dots,
+        marked.map(({ row }) => shortName(row.food)),
+        { side, dot, size, first: selected, blocked },
+      ),
+    };
+  }, [bare, children, marked, selected, side, size]);
   const at = drag ?? dots[selected];
+  const lifted = !!moving && selected >= 0;
 
   // Tap areas of close dots overlap, so the closest number wins.
   function press(index: number, { nativeEvent }: GestureResponderEvent) {
@@ -112,6 +238,54 @@ export function MarkedPhoto({
       },
     };
   }
+  /** Drags one dot, from its own spot or from wherever the photo is touched. */
+  const pull = (id: number, centre: Point | undefined, index: number) => ({
+    onStartShouldSetResponder: () => true,
+    onResponderTerminationRequest: () => false,
+    onResponderGrant: ({ nativeEvent }: GestureResponderEvent) => {
+      const from = centre ?? {
+        x: nativeEvent.locationX,
+        y: nativeEvent.locationY,
+      };
+      start.current = {
+        x: nativeEvent.pageX,
+        y: nativeEvent.pageY,
+        dot: from,
+        moved: !centre,
+      };
+      if (!centre) setDrag(place(locate(from, side), side, dot / 2));
+      // Only this answer keeps the page from scrolling on Android.
+      return true;
+    },
+    onResponderMove: (event: GestureResponderEvent) => {
+      const { dx, dy, to } = dragged(event);
+      if (!start.current.moved && Math.hypot(dx, dy) < 6) return;
+      start.current.moved = true;
+      setDrag(place(locate(to, side), side, dot / 2));
+    },
+    onResponderRelease: (event: GestureResponderEvent) => {
+      setDrag(undefined);
+      if (start.current.moved) move?.(id, locate(dragged(event).to, side));
+      else press(index, event);
+    },
+    onResponderTerminate: () => setDrag(undefined),
+  });
+  const corner = bare ? 0 : 24;
+  const tight = side < 340 * fontScale;
+  const link = (title: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={{ minHeight: 48, justifyContent: "center" }}
+    >
+      <Text
+        maxFontSizeMultiplier={1.15}
+        style={[s.label, { color: color.green }]}
+      >
+        {title}
+      </Text>
+    </Pressable>
+  );
   return (
     <View
       testID="marked-photo"
@@ -128,13 +302,15 @@ export function MarkedPhoto({
           accessibilityLabel={description}
           source={{ uri: "data:image/jpeg;base64," + photo }}
           resizeMode="contain"
-          style={{ width: "100%", height: "100%", borderRadius: 24 }}
+          style={{ width: "100%", height: "100%", borderRadius: corner }}
         />
       </Pressable>
       {dots.map((centre, i) => {
         const { row, number } = marked[i]!;
         const active = i === selected;
+        if ((!names || lifted) && !active) return null;
         const position = active && at ? at : centre;
+        const tag = active && (drag || !names) ? undefined : tags[i];
         const common = {
           accessibilityRole: "button" as const,
           accessibilityLabel: number + ", " + shortName(row.food),
@@ -145,40 +321,51 @@ export function MarkedPhoto({
             top: position.y - target / 2,
             width: target,
             height: target,
-            alignItems: "center" as const,
             justifyContent: "center" as const,
-            zIndex: active ? 1 : 0,
+            zIndex: active ? 2 : 1,
           },
         };
         const face = (
+          <Face
+            number={number}
+            tag={tag}
+            active={active}
+            hidden={!names}
+            size={size}
+          />
+        );
+        const name = tag?.side === "over" && (
           <View
+            key={"name" + row.id}
             pointerEvents="none"
-            key={active ? "on" : "off"}
             style={{
-              width: active ? dot + 6 : dot,
-              height: active ? dot + 6 : dot,
-              borderRadius: dot,
-              borderWidth: 2,
-              borderColor: "#FFFDF6",
-              backgroundColor: active ? color.red : color.green,
+              position: "absolute",
+              left: tag.box.x,
+              top: tag.box.y,
+              width: tag.box.w,
+              height: tag.box.h,
+              borderRadius: tag.box.h / 2,
               alignItems: "center",
               justifyContent: "center",
+              backgroundColor: active ? brand.yolk : "rgba(12,59,46,0.88)",
             }}
           >
             <Text
               allowFontScaling={false}
+              numberOfLines={1}
               style={{
-                color: color.paper,
-                fontFamily: "Condensed",
-                fontSize: 16,
+                fontFamily: font.semi,
+                fontSize: size,
+                color: active ? brand.ink : brand.white,
               }}
             >
-              {number}
+              {tag.text}
             </Text>
           </View>
         );
-        if (!active || !move)
-          return (
+        return [
+          name,
+          !active || !move ? (
             <Pressable
               key={row.id}
               {...common}
@@ -186,48 +373,134 @@ export function MarkedPhoto({
             >
               {face}
             </Pressable>
-          );
-        // Only the selected dot takes the drag, so the page still scrolls.
-        return (
-          <View
-            key={row.id}
-            {...common}
-            accessible
-            accessibilityActions={[{ name: "activate" }]}
-            onAccessibilityAction={() => inspect(null)}
-            onStartShouldSetResponder={() => true}
-            onResponderTerminationRequest={() => false}
-            onResponderGrant={({ nativeEvent }) => {
-              start.current = {
-                x: nativeEvent.pageX,
-                y: nativeEvent.pageY,
-                dot: centre,
-                moved: false,
-              };
-              // Only this answer keeps the page from scrolling on Android.
-              return true;
-            }}
-            onResponderMove={(event) => {
-              const { dx, dy, to } = dragged(event);
-              if (!start.current.moved && Math.hypot(dx, dy) < 6) return;
-              start.current.moved = true;
-              setDrag(place(locate(to, side), side, dot / 2));
-            }}
-            onResponderRelease={(event) => {
-              setDrag(undefined);
-              if (start.current.moved)
-                move(row.id, locate(dragged(event).to, side));
-              else press(i, event);
-            }}
-            onResponderTerminate={() => setDrag(undefined)}
-          >
-            {face}
-          </View>
-        );
+          ) : (
+            // Only the selected dot takes the drag, so the page still scrolls.
+            <View
+              key={row.id}
+              {...common}
+              accessible
+              accessibilityActions={[{ name: "activate" }]}
+              onAccessibilityAction={() => inspect(null)}
+              {...pull(row.id, centre, i)}
+            >
+              {face}
+            </View>
+          ),
+        ];
       })}
-      {selected >= 0 && at && !drag && (
-        <Callout row={marked[selected]!.row} at={at} side={side} />
+      {marked.length > 0 && !drag && !lifted && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: names }}
+          onPress={() => showNames(!names)}
+          style={{
+            position: "absolute",
+            left: 8,
+            bottom: bare ? 30 : 4,
+            minHeight: 48,
+            justifyContent: "center",
+            zIndex: 3,
+          }}
+        >
+          <View
+            style={{
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+              borderRadius: 16,
+              backgroundColor: "rgba(255,255,255,0.92)",
+            }}
+          >
+            <Text
+              maxFontSizeMultiplier={1.2}
+              style={{ fontFamily: font.semi, fontSize: 13, color: brand.ink }}
+            >
+              {names ? "Hide names" : "Show names"}
+            </Text>
+          </View>
+        </Pressable>
       )}
+      {!lifted && !drag && (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: "absolute",
+            top: 10,
+            right: 12,
+            flexDirection: "row",
+            gap: 8,
+            zIndex: 3,
+          }}
+        >
+          {children}
+        </View>
+      )}
+      {lifted && (
+        <>
+          <View
+            testID="move-area"
+            accessible={false}
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: 0,
+              zIndex: 4,
+            }}
+            {...pull(marked[selected]!.row.id, undefined, selected)}
+          />
+          {!drag && tight && (
+            <View
+              pointerEvents="none"
+              style={{
+                position: "absolute",
+                left: 12,
+                top: 12,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: 20,
+                backgroundColor: color.float,
+                zIndex: 6,
+              }}
+            >
+              <Text maxFontSizeMultiplier={1.3} style={s.label}>
+                Drag to the food
+              </Text>
+            </View>
+          )}
+          {!drag && (
+            <View
+              style={{
+                position: "absolute",
+                left: 12,
+                right: 12,
+                bottom: bare ? 34 : 10,
+                paddingHorizontal: 18,
+                paddingVertical: 2,
+                borderRadius: 26,
+                backgroundColor: color.float,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                columnGap: 14,
+                zIndex: 6,
+              }}
+            >
+              {!tight && <Text style={s.label}>Drag to the food</Text>}
+              {link("Hide dot", () => {
+                move?.(marked[selected]!.row.id, null);
+                endMove?.();
+              })}
+              {link("Cancel", () => {
+                move?.(marked[selected]!.row.id, moving.from);
+                endMove?.();
+              })}
+              {link("Done", () => endMove?.())}
+            </View>
+          )}
+        </>
+      )}
+      {drag && <Magnifier photo={photo} at={drag} side={side} />}
     </View>
   );
 }

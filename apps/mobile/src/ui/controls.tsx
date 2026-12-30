@@ -1,87 +1,93 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { color, font, themed } from "./theme";
 
-export const color = {
-  ink: "#192934",
-  green: "#224AA4",
-  paper: "#FFF8E9",
-  muted: "#5E5C54",
-  orange: "#FFB831",
-  line: "#D9CFBB",
-  red: "#BD391D",
-};
-export const styles = StyleSheet.create({
-  kicker: {
-    fontFamily: "Condensed",
-    color: color.green,
-    fontSize: 16,
-    letterSpacing: 1.4,
-    textTransform: "uppercase",
-  },
-  rule: {
-    borderBottomWidth: 1,
-    borderBottomColor: color.line,
-    paddingVertical: 12,
-    gap: 5,
-  },
-  number: {
-    fontVariant: ["tabular-nums"],
-    fontSize: 17,
-    fontWeight: "700",
-    color: color.ink,
-  },
-  page: { flex: 1, backgroundColor: color.paper },
-  body: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    gap: 18,
-    width: "100%",
-    maxWidth: 640,
-    alignSelf: "center",
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    flexWrap: "wrap",
-  },
-  title: {
-    fontSize: 37,
-    fontFamily: "Fraunces",
-    letterSpacing: -1,
-    color: color.ink,
-  },
-  heading: { fontSize: 21, fontFamily: "Fraunces", color: color.ink },
-  text: { fontSize: 16, lineHeight: 23, color: color.ink },
-  note: { fontSize: 14, lineHeight: 21, color: color.muted },
-  label: { fontSize: 14, fontWeight: "600", color: color.ink },
-  card: {
-    backgroundColor: "#FFFDF6",
-    borderWidth: 1,
-    borderColor: color.line,
-    borderRadius: 5,
-    padding: 18,
-    gap: 14,
-  },
-  button: {
-    backgroundColor: color.green,
-    minHeight: 50,
-    borderRadius: 7,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  field: {
-    backgroundColor: color.paper,
-    borderRadius: 5,
-    borderColor: color.line,
-    borderWidth: 1,
-    minHeight: 48,
-    paddingHorizontal: 12,
-    fontSize: 17,
-    color: color.ink,
-  },
-});
+export { color };
+export const styles = themed((c) =>
+  StyleSheet.create({
+    kicker: { fontFamily: font.semi, color: c.muted, fontSize: 15 },
+    rule: {
+      borderBottomWidth: 1,
+      borderBottomColor: c.line,
+      paddingVertical: 12,
+      gap: 5,
+    },
+    number: {
+      fontFamily: font.bold,
+      fontVariant: ["tabular-nums"],
+      fontSize: 17,
+      color: c.ink,
+    },
+    page: { flex: 1, backgroundColor: c.paper },
+    body: {
+      paddingHorizontal: 20,
+      paddingVertical: 18,
+      gap: 18,
+      width: "100%",
+      maxWidth: 640,
+      alignSelf: "center",
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      flexWrap: "wrap",
+    },
+    title: {
+      fontSize: 26,
+      lineHeight: 32,
+      fontFamily: font.display,
+      letterSpacing: -0.4,
+      color: c.ink,
+    },
+    heading: {
+      fontSize: 19,
+      lineHeight: 25,
+      fontFamily: font.display,
+      color: c.ink,
+    },
+    text: { fontFamily: font.text, fontSize: 16, lineHeight: 23, color: c.ink },
+    note: {
+      fontFamily: font.text,
+      fontSize: 14,
+      lineHeight: 20,
+      color: c.muted,
+    },
+    label: { fontFamily: font.semi, fontSize: 15, color: c.ink },
+    big: {
+      fontFamily: font.heavy,
+      fontSize: 40,
+      lineHeight: 46,
+      letterSpacing: -1,
+      color: c.ink,
+    },
+    card: {
+      backgroundColor: c.soft,
+      borderRadius: 24,
+      padding: 18,
+      gap: 14,
+    },
+    button: {
+      backgroundColor: c.green,
+      minHeight: 52,
+      borderRadius: 26,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 20,
+      paddingVertical: 12,
+    },
+    field: {
+      backgroundColor: c.paper,
+      borderRadius: 16,
+      borderColor: c.edge,
+      borderWidth: 1,
+      minHeight: 52,
+      paddingHorizontal: 14,
+      fontFamily: font.text,
+      fontSize: 17,
+      color: c.ink,
+    },
+  }),
+);
 
 export function Action({
   title,
@@ -105,7 +111,7 @@ export function Action({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        kind === "light" && { backgroundColor: "#F1E7D2" },
+        kind === "light" && { backgroundColor: color.quiet },
         kind === "danger" && { backgroundColor: color.red },
         disabled && { opacity: 0.5 },
         pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
@@ -113,9 +119,10 @@ export function Action({
     >
       <Text
         style={{
-          fontWeight: "700",
+          fontFamily: font.bold,
           fontSize: 16,
-          color: kind === "light" ? color.ink : "white",
+          textAlign: "center",
+          color: kind === "light" ? color.green : color.paper,
         }}
       >
         {title}
@@ -153,7 +160,7 @@ export function Field({
         onChangeText={change}
         accessibilityLabel={label}
         placeholder={placeholder}
-        placeholderTextColor="#6A7973"
+        placeholderTextColor={color.muted}
         keyboardType={
           digits ? "number-pad" : numeric ? "decimal-pad" : "default"
         }

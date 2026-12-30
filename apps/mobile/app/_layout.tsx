@@ -1,12 +1,24 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { useColorScheme } from "react-native";
+import { brand, color } from "../src/ui/theme";
 export default function Layout() {
+  useColorScheme();
+  // The strip behind the status bar continues the green header of every page.
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#FFF8E9" }}>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }} />
+      <SafeAreaView
+        edges={["top", "left", "right"]}
+        style={{ flex: 1, backgroundColor: brand.green }}
+      >
+        <SafeAreaView
+          edges={["bottom"]}
+          style={{ flex: 1, backgroundColor: color.paper }}
+        >
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false }} />
+        </SafeAreaView>
       </SafeAreaView>
     </SafeAreaProvider>
   );

@@ -1,19 +1,40 @@
 import { amount, nutrients, type Goals, type totals } from "@diary/core";
-import { Animated, Text, View } from "react-native";
-import { color, styles as s } from "./controls";
+import type { ReactNode } from "react";
+import {
+  Animated,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Svg, { Path } from "react-native-svg";
+import { styles as s } from "./controls";
+import { brand, color, font } from "./theme";
 import { useReveal } from "./useReveal";
 
-const inks = { protein: "#87DFD7", carbs: "#FFCB57", fat: "#FFB3A0" } as const;
+type Totals = ReturnType<typeof totals>;
+export const macros = ["protein", "carbs", "fat"] as const;
+const energyPerGram = { protein: 4, carbs: 4, fat: 9 };
+const short = (k: keyof Totals) =>
+  k === "carbs" ? "Carbs" : nutrients[k].label;
 
-function Bar({ ratio, ink }: { ratio: number; ink: string }) {
+function Bar({
+  ratio,
+  ink,
+  over,
+}: {
+  ratio: number;
+  ink: string;
+  over: boolean;
+}) {
   const progress = useReveal(Math.min(1, ratio));
   return (
     <View
       style={{
         height: 6,
         borderRadius: 3,
-        overflow: "hidden",
-        backgroundColor: "#4A6DB6",
+        backgroundColor: brand.veil,
+        marginVertical: 3,
       }}
     >
       <Animated.View
@@ -27,68 +48,329 @@ function Bar({ ratio, ink }: { ratio: number; ink: string }) {
           }),
         }}
       />
+      {over && (
+        // Where the limit sits once the bar has passed it.
+        <View
+          style={{
+            position: "absolute",
+            top: -3,
+            left: 100 / ratio + "%",
+            width: 2,
+            height: 12,
+            backgroundColor: brand.white,
+          }}
+        />
+      )}
     </View>
   );
 }
 
-/**
- * Protein, carbs and fat side by side on a blue panel. With goals, the bars
- * fill towards them. Without, they compare the three by weight.
- */
-export function Macros({
+/** Protein, carbs, fat and sodium against their goals, on the green header. */
+export function GoalBars({
   values,
   goals,
+  sodium,
+  openSodium,
 }: {
-  values: ReturnType<typeof totals>;
-  goals?: Goals;
+  values: Totals;
+  goals: Goals;
+  /** Sodium joins the row when it is chosen for Today. */
+  sodium: boolean;
+  openSodium: () => void;
 }) {
-  const keys = (["protein", "carbs", "fat"] as const).filter(
-    (k) => k === "protein" || values[k].known > 0,
-  );
-  const heaviest = Math.max(...keys.map((k) => values[k].value ?? 0), 1);
+  const { width, fontScale } = useWindowDimensions();
+  const keys = [
+    ...macros.filter((k) => k === "protein" || values[k].known > 0),
+    ...(sodium && values.sodium.known > 0 ? (["sodium"] as const) : []),
+  ];
+  // Four columns, or two rows of two when the text needs the space.
+  const paired = keys.length > 3 && width < 340 * fontScale;
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+    <View
+      style={{
+        flexDirection: "row",
+        flexWrap: paired ? "wrap" : "nowrap",
+        columnGap: 14,
+        rowGap: 12,
+      }}
+    >
       {keys.map((k) => {
         const { value, known, count } = values[k];
-        const target = goals?.targets[k];
+        const limit = k === "sodium";
+        const target = goals.targets[k] ?? (limit ? 2000 : undefined);
         const whole = known === count && value !== null;
-        const ratio = goals
-          ? whole && target
-            ? value / target
-            : 0
-          : (value ?? 0) / heaviest;
-        return (
-          <View key={k} style={{ flexGrow: 1, flexBasis: 70, gap: 4 }}>
-            <Text style={[s.note, { color: "#DCE6FF" }]}>
-              {k === "carbs" ? "Carbs" : nutrients[k].label}
+        const over = !!target && value !== null && value > target;
+        const ink = limit
+          ? brand.yolk
+          : brand[k as Exclude<typeof k, "sodium">];
+        const column = { flex: paired ? undefined : 1, minWidth: 0 } as const;
+        const inside: ReactNode = (
+          <>
+            <Text style={[s.note, { fontSize: 13, color: brand.soft }]}>
+              {short(k)}
             </Text>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
               style={{
-                color: color.paper,
-                fontFamily: "Condensed",
-                fontSize: 23,
+                color: brand.white,
+                fontFamily: font.display,
+                fontSize: 19,
+                lineHeight: 25,
                 fontVariant: ["tabular-nums"],
               }}
             >
-              {value === null ? "No data" : amount(k, value) + " g"}
+              {value === null
+                ? "No data"
+                : amount(k, value) + (target ? "" : " " + nutrients[k].unit)}
             </Text>
-            {(!goals || !!target) && <Bar ratio={ratio} ink={inks[k]} />}
-            {known < count && value !== null ? (
-              <Text style={[s.note, { color: "#DCE6FF" }]}>
-                {known} of {count} known
-              </Text>
-            ) : target ? (
-              <Text style={[s.note, { color: "#DCE6FF" }]}>
-                {value !== null && value >= target && k === "protein"
-                  ? "Goal met"
-                  : "of " + amount(k, target) + " g"}
-              </Text>
-            ) : null}
+            {!!target && (
+              <Bar
+                ratio={whole || (limit && over) ? value! / target : 0}
+                ink={ink}
+                over={limit && over}
+              />
+            )}
+            <Text
+              numberOfLines={known < count ? 2 : 1}
+              adjustsFontSizeToFit={known === count}
+              style={[
+                s.note,
+                {
+                  fontSize: 12,
+                  lineHeight: 16,
+                  color: limit && over ? brand.yolk : brand.soft,
+                },
+              ]}
+            >
+              {known < count && value !== null
+                ? known + " of " + count + " known"
+                : !target
+                  ? ""
+                  : over && k !== "protein"
+                    ? amount(k, value! - target) +
+                      " " +
+                      nutrients[k].unit +
+                      " over"
+                    : value !== null && value >= target && k === "protein"
+                      ? "Goal met"
+                      : "of " + amount(k, target) + " " + nutrients[k].unit}
+            </Text>
+          </>
+        );
+        return limit ? (
+          <Pressable
+            key={k}
+            accessibilityRole="button"
+            accessibilityLabel="Show sodium and other nutrients"
+            onPress={openSodium}
+            style={[column, paired && { flexBasis: "45%", flexGrow: 1 }]}
+          >
+            {inside}
+          </Pressable>
+        ) : (
+          <View
+            key={k}
+            style={[column, paired && { flexBasis: "45%", flexGrow: 1 }]}
+          >
+            {inside}
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/** Calories from protein, carbs and fat. Undefined unless all three are known. */
+export function energySplit(values: Totals) {
+  if (macros.some((k) => values[k].value === null)) return;
+  const parts = macros.map((k) => values[k].value! * energyPerGram[k]);
+  const sum = parts.reduce((a, b) => a + b, 0);
+  return sum > 0 ? parts.map((n) => n / sum) : undefined;
+}
+
+function slice(from: number, to: number, outer: number, inner: number) {
+  const at = (turn: number, r: number) =>
+    [
+      50 + r * Math.sin(turn * 2 * Math.PI),
+      50 - r * Math.cos(turn * 2 * Math.PI),
+    ].join(" ");
+  const large = to - from > 0.5 ? 1 : 0;
+  return `M${at(from, outer)}A${outer} ${outer} 0 ${large} 1 ${at(to, outer)}L${at(to, inner)}A${inner} ${inner} 0 ${large} 0 ${at(from, inner)}Z`;
+}
+
+/** Where the calories come from, as a ring with room for a number inside. */
+export function Donut({
+  values,
+  size,
+  children,
+}: {
+  values: Totals;
+  size: number;
+  children?: ReactNode;
+}) {
+  const split = energySplit(values);
+  const inks = macros.map((k) => color[k]);
+  const starts = split?.map((_, i) =>
+    split.slice(0, i).reduce((sum, n) => sum + n, 0),
+  );
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Svg
+        width={size}
+        height={size}
+        viewBox="0 0 100 100"
+        style={{ position: "absolute" }}
+        accessible={false}
+      >
+        {split ? (
+          split.map((part, i) =>
+            // Below this a slice would be thinner than the gap beside it.
+            part > 0.012 ? (
+              <Path
+                key={macros[i]}
+                d={slice(
+                  starts![i]! + (part < 0.98 ? 0.004 : 0),
+                  Math.min(starts![i]! + part - 0.004, starts![i]! + 0.9999),
+                  49,
+                  children ? 33 : 30,
+                )}
+                fill={inks[i]}
+              />
+            ) : null,
+          )
+        ) : (
+          <Path
+            d={
+              slice(0, 0.5, 49, children ? 33 : 30) +
+              slice(0.5, 1, 49, children ? 33 : 30)
+            }
+            fill={color.track}
+          />
+        )}
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+/** One thin bar split into protein, carbs and fat. */
+export function SplitBar({
+  values,
+  height = 8,
+}: {
+  values: Totals;
+  height?: number;
+}) {
+  const split = energySplit(values);
+  if (!split) return null;
+  return (
+    <View style={{ flexDirection: "row", gap: 2, height }}>
+      {split.map((part, i) => (
+        <View
+          key={macros[i]}
+          style={{
+            flex: Math.max(part, 0.01),
+            borderRadius: height / 2,
+            backgroundColor: color[macros[i]!],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function Dot({ ink }: { ink: string }) {
+  return (
+    <View
+      style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: ink }}
+    />
+  );
+}
+
+/** Exact grams beside the colours used in the ring and bars. */
+export function MacroList({
+  values,
+  extra = [],
+}: {
+  values: Totals;
+  extra?: ("sodium" | "fibre")[];
+}) {
+  return (
+    <View style={{ gap: 7 }}>
+      {[...macros, ...extra]
+        .filter((k) => k === "protein" || values[k].known > 0)
+        .map((k) => {
+          const { value, known, count } = values[k];
+          return (
+            <View
+              key={k}
+              accessible
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              <Dot
+                ink={
+                  k === "protein" || k === "carbs" || k === "fat"
+                    ? color[k]
+                    : "transparent"
+                }
+              />
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                maxFontSizeMultiplier={1.15}
+                style={[s.text, { flex: 1, color: color.muted }]}
+              >
+                {short(k)}
+              </Text>
+              <Text
+                maxFontSizeMultiplier={1.15}
+                style={[s.number, { fontSize: 16 }]}
+              >
+                {value === null
+                  ? "No data"
+                  : amount(k, value) +
+                    " " +
+                    nutrients[k].unit +
+                    (known < count ? " or more" : "")}
+              </Text>
+            </View>
+          );
+        })}
+    </View>
+  );
+}
+
+/** Names the colours of a split bar. */
+export function MacroKey({ values }: { values: Totals }) {
+  if (!energySplit(values)) return null;
+  return (
+    <View
+      accessible
+      accessibilityLabel={macros
+        .map((k) => amount(k, values[k].value) + " grams " + short(k))
+        .join(", ")}
+      style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16 }}
+    >
+      {macros.map((k) => (
+        <View
+          key={k}
+          style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+        >
+          <Dot ink={color[k]} />
+          <Text style={s.note}>
+            {short(k)} {amount(k, values[k].value)} g
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

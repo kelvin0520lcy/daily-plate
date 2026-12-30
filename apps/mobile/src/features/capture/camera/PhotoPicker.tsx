@@ -1,5 +1,6 @@
 import { Text, TextInput, View } from "react-native";
 import { Action, color, styles as s } from "../../../ui/controls";
+import { brand } from "../../../ui/theme";
 import type { Camera } from "../model";
 import type { Vision } from "./useMealAnalysis";
 
@@ -28,7 +29,6 @@ export function PhotoPicker({
 }) {
   return (
     <>
-      <Text style={s.title}>What’s on your plate?</Text>
       {scanning && (
         <Text style={s.note}>
           GPT analysis is on. Photos and dish names go to OpenAI via Supabase.
@@ -40,7 +40,7 @@ export function PhotoPicker({
         style={s.field}
         accessibilityLabel="Dish name (optional)"
         placeholder="Auto-detect or type a dish name"
-        placeholderTextColor={color.green}
+        placeholderTextColor={color.muted}
         value={dishHint}
         maxLength={80}
         onChangeText={changeDishHint}
@@ -56,8 +56,9 @@ export function PhotoPicker({
           style={{
             padding: 12,
             gap: 10,
-            backgroundColor: color.ink,
-            borderRadius: 10,
+            backgroundColor: brand.green,
+            borderRadius: 28,
+            overflow: "hidden",
           }}
         >
           <Lens photo={capture} />
@@ -66,18 +67,22 @@ export function PhotoPicker({
       {validHint && (vision?.pick || vision?.browse) && (
         <View style={[s.row, { flexWrap: "wrap" }]}>
           {vision.pick && (
-            <Action
-              title="Choose meal photo"
-              kind="light"
-              onPress={() => choosePhoto("pick")}
-            />
+            <View style={{ flexGrow: 1 }}>
+              <Action
+                title="Choose meal photo"
+                kind="light"
+                onPress={() => choosePhoto("pick")}
+              />
+            </View>
           )}
           {vision.browse && (
-            <Action
-              title="Browse files"
-              kind="light"
-              onPress={() => choosePhoto("browse")}
-            />
+            <View style={{ flexGrow: 1 }}>
+              <Action
+                title="Browse files"
+                kind="light"
+                onPress={() => choosePhoto("browse")}
+              />
+            </View>
           )}
         </View>
       )}

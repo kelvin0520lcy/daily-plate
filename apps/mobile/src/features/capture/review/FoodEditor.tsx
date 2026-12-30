@@ -5,7 +5,6 @@ import { BringIntoView } from "../../../ui/BringIntoView";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
 import { FoodMatches } from "../../catalogue";
 import { shortName } from "../../catalogue/model";
-import { fraction } from "../estimation/measurement";
 import { spoonGuide } from "../estimation/seasoning";
 import { PortionGuide } from "./PortionGuide";
 
@@ -19,159 +18,126 @@ const plain = ({ name, basis, amount, values, source, barcode }: Food) => ({
   ...(barcode && { barcode }),
 });
 
-/** Corrects one food on the photo: what it is, how much, or not there at all. */
-export function FoodEditor({
+/** What the scan said about one food, household sizes, and a new name. */
+export function FoodDetail({
   food,
   grams,
   detail,
-  fresh,
+  renaming,
+  close,
   personal,
   change,
   replace,
-  remove,
-  mark,
 }: {
   food: Food;
   grams: string;
   detail?: string;
-  fresh: boolean;
+  renaming: boolean;
+  close: () => void;
   personal: Food[];
   change: (grams: string) => void;
   replace: (food: Food) => void;
-  remove?: () => void;
-  mark?: () => void;
 }) {
   const label = shortName(food);
   const [name, setName] = useState(label);
   const eaten = readDecimal(grams);
-  const valid = eaten > 0 && eaten <= 10000;
-  const half = fraction([eaten], 0.5)?.[0];
   const spoons = spoonGuide(food);
   const typed = name.trim();
   const renamed = !!typed && typed !== label;
-  return (
-    <View style={{ paddingBottom: 12 }}>
-      <BringIntoView when={renamed || fresh}>
-        <View style={s.row}>
-          <Field
-            title="Food"
-            label={label + " name"}
-            value={name}
-            change={setName}
-          />
-        </View>
-        {renamed ? (
-          <>
-            <Text style={s.note}>
-              Pick a match to update the nutrients. The weight stays the same.
-            </Text>
-            <FoodMatches
-              query={typed}
-              personal={personal}
-              none="No match for this name."
-              choose={(match) =>
-                replace({ ...plain(match), amount: food.amount })
-              }
+  if (renaming)
+    return (
+      <View style={{ paddingBottom: 12 }}>
+        <BringIntoView when>
+          <View style={s.row}>
+            <Field
+              title="Food"
+              label={label + " name"}
+              value={name}
+              change={setName}
             />
-            <Action
-              title="Only change the name"
-              kind="light"
-              onPress={() => {
-                // A changed name no longer matches its reference entry.
-                const { source: _source, ...rest } = food;
-                replace({
-                  ...rest,
-                  name: typed.slice(0, 1).toUpperCase() + typed.slice(1),
-                });
-              }}
-            />
-            <Action
-              title="Keep the old name"
-              kind="light"
-              onPress={() => setName(label)}
-            />
-          </>
-        ) : (
-          <>
-            {!!detail && <Text style={s.note}>{detail}</Text>}
-            {spoons ? (
-              <>
-                <Text style={s.note}>Estimate {spoons.description}.</Text>
-                <View style={[s.row, { gap: 5 }]}>
-                  {spoons.choices.map((c) => (
-                    <Pressable
-                      key={c.label}
-                      accessibilityRole="button"
-                      accessibilityLabel={c.label}
-                      accessibilityState={{ selected: c.grams === eaten }}
-                      onPress={() => change(String(c.grams))}
-                      style={{
-                        flexGrow: 1,
-                        minWidth: 58,
-                        minHeight: 48,
-                        alignItems: "center",
-                        justifyContent: "center",
-                        backgroundColor:
-                          eaten === c.grams ? color.green : color.paper,
-                        borderRadius: 10,
-                      }}
-                    >
-                      <Text
-                        style={[
-                          s.label,
-                          {
-                            color: eaten === c.grams ? color.paper : color.ink,
-                          },
-                        ]}
-                      >
-                        {c.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </>
-            ) : (
-              <PortionGuide food={food} label={label} choose={change} />
-            )}
-            <View style={[s.row, { alignItems: "flex-end", gap: 6 }]}>
-              <Field
-                numeric
-                title="Grams"
-                label={label + " grams"}
-                value={grams}
-                change={change}
+          </View>
+          {renamed && (
+            <>
+              <Text style={s.note}>
+                Pick a match to update the nutrients. The weight stays the same.
+              </Text>
+              <FoodMatches
+                query={typed}
+                personal={personal}
+                none="No match for this name."
+                choose={(match) =>
+                  replace({ ...plain(match), amount: food.amount })
+                }
               />
               <Action
+                title="Only change the name"
                 kind="light"
-                title="Half"
-                label={"Half " + label}
-                disabled={!valid || !half}
-                onPress={() => change(String(half))}
+                onPress={() => {
+                  // A changed name no longer matches its reference entry.
+                  const { source: _source, ...rest } = food;
+                  replace({
+                    ...rest,
+                    name: typed.slice(0, 1).toUpperCase() + typed.slice(1),
+                  });
+                }}
               />
-            </View>
-            {(mark || remove) && (
-              <View style={s.row}>
-                {mark && (
-                  <Action
-                    title="Mark on photo"
-                    label={"Mark " + label + " on photo"}
-                    kind="light"
-                    onPress={mark}
-                  />
-                )}
-                {remove && (
-                  <Action
-                    title="Remove"
-                    label={"Remove " + label}
-                    kind="light"
-                    onPress={remove}
-                  />
-                )}
-              </View>
-            )}
-          </>
-        )}
-      </BringIntoView>
+            </>
+          )}
+          <Action
+            title="Keep the old name"
+            kind="light"
+            onPress={() => {
+              setName(label);
+              close();
+            }}
+          />
+        </BringIntoView>
+      </View>
+    );
+  return (
+    <View style={{ gap: 10 }}>
+      {!!detail && (
+        <Text style={s.note}>
+          {detail.slice(0, 1).toUpperCase() + detail.slice(1)}
+        </Text>
+      )}
+      {spoons ? (
+        <>
+          <Text style={s.note}>Estimate {spoons.description}.</Text>
+          <View style={[s.row, { gap: 6 }]}>
+            {spoons.choices.map((c) => (
+              <Pressable
+                key={c.label}
+                accessibilityRole="button"
+                accessibilityLabel={c.label}
+                accessibilityState={{ selected: c.grams === eaten }}
+                onPress={() => change(String(c.grams))}
+                style={{
+                  flexGrow: 1,
+                  minWidth: 58,
+                  minHeight: 48,
+                  paddingHorizontal: 10,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: eaten === c.grams ? color.green : color.soft,
+                  borderRadius: 24,
+                }}
+              >
+                <Text
+                  style={[
+                    s.label,
+                    { color: eaten === c.grams ? color.paper : color.green },
+                  ]}
+                >
+                  {c.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : (
+        <PortionGuide food={food} label={label} choose={change} />
+      )}
     </View>
   );
 }

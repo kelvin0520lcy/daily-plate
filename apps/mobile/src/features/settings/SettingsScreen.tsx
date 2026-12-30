@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { MenuRow } from "../../ui/MenuRow";
-import { Action, color, styles as s } from "../../ui/controls";
+import { Action, styles as s } from "../../ui/controls";
 import type { Accounts } from "../account";
 import { ScanUsage, type Login } from "../capture";
 import type { Cloud } from "../cloud/model";
@@ -28,41 +28,20 @@ export function SettingsScreen({
   const [notice, setNotice] = useState("");
   return (
     <>
-      <View style={[s.row, { justifyContent: "space-between" }]}>
-        <Text accessibilityRole="header" style={s.title}>
-          Settings
-        </Text>
-        <Text style={s.note}>Version {version}</Text>
-      </View>
-      <View
-        style={{
-          borderRadius: 18,
-          overflow: "hidden",
-          borderWidth: 1,
-          borderColor: color.line,
-        }}
-      >
-        <MenuRow
-          label="Profile"
-          note="Your details and estimated daily needs"
-          icon="Profile"
-          onPress={() => open("profile")}
-        />
+      <View>
         <MenuRow
           label="Daily goals"
           note="Nutrition and spending limits"
-          icon="Goals"
           onPress={() => open("goals")}
         />
         <MenuRow
           label="Backup & restore"
           note="Encrypted files, exports and reset"
-          icon="Saved"
           onPress={() => open("backup")}
         />
       </View>
       {account && (
-        <View style={[s.card, { borderRadius: 18, gap: 10 }]}>
+        <View style={[s.card, { gap: 10 }]}>
           <Text style={s.heading}>
             {account.label ? account.label : "Shared device diary"}
           </Text>
@@ -121,6 +100,7 @@ export function SettingsScreen({
         <Text style={s.note}>{notice}</Text>
       )}
       <FoodSources />
+      <Text style={[s.note, { textAlign: "center" }]}>Version {version}</Text>
     </>
   );
 }

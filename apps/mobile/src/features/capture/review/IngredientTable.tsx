@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -16,7 +15,8 @@ import {
 } from "@diary/core";
 import { shortName } from "../../catalogue/model";
 import type { Point } from "./markers";
-import { color, styles as s } from "../../../ui/controls";
+import { styles as s } from "../../../ui/controls";
+import { font, themed } from "../../../ui/theme";
 
 export type Row = {
   id: number;
@@ -46,14 +46,11 @@ export function IngredientTable({
   rows,
   focus,
   inspect,
-  editor,
   saved = false,
 }: {
   rows: Row[];
   focus: number | null;
   inspect: (id: number | null) => void;
-  /** Shown inside the open row, to correct that food. */
-  editor?: (id: number) => ReactNode;
   saved?: boolean;
 }) {
   const { width, fontScale } = useWindowDimensions();
@@ -61,7 +58,7 @@ export function IngredientTable({
   const numbered = rows.some((row) => row.point);
   const stacked = width < 350 * fontScale;
   return (
-    <View style={styles.sheet}>
+    <View>
       <View style={styles.header}>
         <Text style={[styles.heading, styles.name]}>Ingredients</Text>
         {!stacked && (
@@ -152,74 +149,66 @@ export function IngredientTable({
                 </Text>
               )}
             </Pressable>
-            {open && editor?.(id)}
           </View>
         );
       })}
     </View>
   );
 }
-const styles = StyleSheet.create({
-  sheet: {
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: color.line,
-    overflow: "hidden",
-    backgroundColor: "#FFFDF6",
-  },
-  header: {
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    backgroundColor: "#F4E9D3",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  heading: {
-    fontFamily: "Condensed",
-    fontSize: 15,
-    color: color.green,
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
-  },
-  row: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.line,
-    paddingHorizontal: 12,
-  },
-  line: {
-    flexDirection: "row",
-    alignItems: "center",
-    minHeight: 48,
-    paddingVertical: 7,
-  },
-  name: { flex: 1, paddingRight: 4 },
-  mass: { width: "16%", textAlign: "right" },
-  energy: { width: "19%", textAlign: "right" },
-  protein: { width: "23%", textAlign: "right" },
-  label: { fontWeight: "600", fontSize: 15, color: color.ink },
-  number: {
-    minWidth: 14,
-    fontFamily: "Condensed",
-    fontSize: 17,
-    color: color.green,
-  },
-  value: { fontVariant: ["tabular-nums"], fontSize: 14, color: color.ink },
-  highlight: {
-    fontVariant: ["tabular-nums"],
-    fontSize: 15,
-    fontWeight: "700",
-    color: color.green,
-  },
-  check: {
-    alignSelf: "flex-start",
-    overflow: "hidden",
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    fontSize: 13,
-    fontWeight: "600",
-    color: color.red,
-    backgroundColor: "#FBE3DA",
-  },
-  selected: { backgroundColor: "#F7EFDA" },
-});
+const styles = themed((color) =>
+  StyleSheet.create({
+    header: { paddingBottom: 8, flexDirection: "row", alignItems: "center" },
+    heading: { fontFamily: font.text, fontSize: 13, color: color.muted },
+    row: {
+      borderTopWidth: 1,
+      borderTopColor: color.line,
+      marginHorizontal: -10,
+      paddingHorizontal: 10,
+    },
+    line: {
+      flexDirection: "row",
+      alignItems: "center",
+      minHeight: 50,
+      paddingVertical: 7,
+    },
+    name: { flex: 1, paddingRight: 4 },
+    mass: { width: "16%", textAlign: "right" },
+    energy: { width: "19%", textAlign: "right" },
+    protein: { width: "23%", textAlign: "right" },
+    label: { fontFamily: font.semi, fontSize: 15, color: color.ink },
+    number: {
+      minWidth: 14,
+      fontFamily: font.bold,
+      fontSize: 15,
+      color: color.muted,
+    },
+    value: {
+      fontFamily: font.text,
+      fontVariant: ["tabular-nums"],
+      fontSize: 14,
+      color: color.ink,
+    },
+    highlight: {
+      fontVariant: ["tabular-nums"],
+      fontSize: 15,
+      fontFamily: font.bold,
+      color: color.ink,
+    },
+    check: {
+      alignSelf: "flex-start",
+      overflow: "hidden",
+      borderRadius: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      fontSize: 13,
+      fontFamily: font.semi,
+      color: color.red,
+      backgroundColor: color.blush,
+    },
+    selected: {
+      backgroundColor: color.soft,
+      borderRadius: 14,
+      borderTopColor: "transparent",
+    },
+  }),
+);

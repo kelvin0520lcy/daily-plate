@@ -11,7 +11,7 @@ function Dish({ amount }: { amount: number }) {
         cy={16}
         r={15}
         fill={color.paper}
-        stroke={color.green}
+        stroke={color.edge}
         strokeWidth={1.5}
       />
       {amount === 1 ? (
@@ -68,8 +68,8 @@ export function ServingPicker({
               disabled={!weights}
               onPress={() => weights && choose(weights)}
               style={({ pressed }) => ({
-                backgroundColor: selected ? color.green : "#F1E7D2",
-                borderRadius: 12,
+                backgroundColor: selected ? color.green : color.soft,
+                borderRadius: 24,
                 flexGrow: 1,
                 flexBasis: paired ? "46%" : 68,
                 minHeight: 48,

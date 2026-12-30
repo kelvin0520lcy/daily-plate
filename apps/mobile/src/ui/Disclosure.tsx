@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
+import { Icon } from "./art";
 import { color, styles as s } from "./controls";
 
 export function Disclosure({
@@ -26,8 +27,8 @@ export function Disclosure({
         style={[
           s.row,
           {
-            minHeight: 48,
-            paddingHorizontal: 4,
+            minHeight: 52,
+            flexWrap: "nowrap",
             borderTopWidth: 1,
             borderColor: color.line,
           },
@@ -35,9 +36,7 @@ export function Disclosure({
       >
         <Text style={[s.label, { color: color.green, flex: 1 }]}>{title}</Text>
         {!required && (
-          <Text style={{ color: color.green, fontSize: 23 }}>
-            {expanded ? "−" : "+"}
-          </Text>
+          <Icon name={expanded ? "Less" : "Add"} tint={color.green} size={20} />
         )}
       </Pressable>
       {expanded && children}

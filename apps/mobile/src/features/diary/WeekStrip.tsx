@@ -2,11 +2,12 @@ import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { amount, shortDay, week } from "@diary/core";
-import { color, styles as s } from "../../ui/controls";
+import { onHeader } from "../../ui/Header";
+import { brand, font } from "../../ui/theme";
 import type { Meal } from "./model";
 
-const size = 40;
-const radius = 17.5;
+const size = 38;
+const radius = 17;
 const length = 2 * Math.PI * radius;
 
 /** The week around `day`. Rings fill towards a goal. A dot means logged. */
@@ -54,19 +55,20 @@ export function WeekStrip({
             onPress={() => select(date)}
             style={({ pressed }) => ({
               flex: 1,
-              minHeight: 64,
+              minHeight: 62,
               alignItems: "center",
               justifyContent: "center",
-              gap: 4,
+              gap: 3,
               opacity: future ? 0.4 : pressed ? 0.6 : 1,
             })}
           >
             <Text
               numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
               style={[
-                s.note,
+                onHeader.note,
                 { fontSize: 13 },
-                selected && { color: color.green, fontWeight: "700" },
+                selected && { color: brand.white, fontFamily: font.bold },
               ]}
             >
               {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}
@@ -80,7 +82,7 @@ export function WeekStrip({
                 borderRadius: size / 2,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: selected ? color.green : "transparent",
+                backgroundColor: selected ? brand.white : "transparent",
               }}
             >
               <Svg
@@ -94,8 +96,8 @@ export function WeekStrip({
                   cy={size / 2}
                   r={radius}
                   fill="none"
-                  strokeWidth={3}
-                  stroke={selected ? "#4A6DB6" : "#EADFC7"}
+                  strokeWidth={2.5}
+                  stroke={selected ? "#DCE4DF" : brand.veil}
                 />
                 {ratio > 0 && (
                   <Circle
@@ -103,9 +105,9 @@ export function WeekStrip({
                     cy={size / 2}
                     r={radius}
                     fill="none"
-                    strokeWidth={3}
+                    strokeWidth={2.5}
                     strokeLinecap="round"
-                    stroke={color.orange}
+                    stroke={brand.yolk}
                     rotation={-90}
                     origin={size / 2 + "," + size / 2}
                     strokeDasharray={[length * ratio, length]}
@@ -113,10 +115,11 @@ export function WeekStrip({
                 )}
               </Svg>
               <Text
+                maxFontSizeMultiplier={1.2}
                 style={{
-                  fontFamily: "Condensed",
-                  fontSize: 16,
-                  color: selected ? color.paper : color.ink,
+                  fontFamily: font.bold,
+                  fontSize: 14,
+                  color: selected ? brand.ink : brand.white,
                 }}
               >
                 {Number(date.slice(-2))}
@@ -129,7 +132,7 @@ export function WeekStrip({
                     width: 5,
                     height: 5,
                     borderRadius: 3,
-                    backgroundColor: color.orange,
+                    backgroundColor: brand.yolk,
                   }}
                 />
               )}

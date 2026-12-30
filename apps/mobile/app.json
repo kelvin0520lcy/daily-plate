@@ -4,7 +4,7 @@
     "slug": "daily-plate",
     "scheme": "dailyplate",
     "version": "0.24.0",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.kelvinlee10.dailyplate.dev",
       "buildNumber": "34"
@@ -21,7 +21,7 @@
       "versionCode": 34,
       "adaptiveIcon": {
         "foregroundImage": "./assets/foreground.png",
-        "backgroundColor": "#2046AA"
+        "backgroundColor": "#0C3B2E"
       }
     },
     "plugins": [

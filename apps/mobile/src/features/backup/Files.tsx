@@ -196,7 +196,6 @@ export function Files({
   );
   return (
     <>
-      <Text style={s.title}>Your data</Text>
       {archive.secure ? (
         <>
           <Text style={s.text}>

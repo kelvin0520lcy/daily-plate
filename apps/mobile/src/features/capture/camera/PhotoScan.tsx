@@ -2,7 +2,8 @@ import { useEffect, useState, useRef } from "react";
 import { Text, View, Image, AppState } from "react-native";
 import { example, type Mode, type Result } from "@diary/contracts";
 import { type Food } from "@diary/core";
-import { Action, styles as s, color } from "../../../ui/controls";
+import { Action, styles as s } from "../../../ui/controls";
+import { brand } from "../../../ui/theme";
 import { type Camera, timedScan, type Scanner, type Login } from "../model";
 import { SignIn } from "./SignIn";
 import { Transcribe } from "./Transcribe";
@@ -137,7 +138,14 @@ export function PhotoScan({
           )}
         </>
       ) : Lens ? (
-        <View style={{ backgroundColor: color.ink, padding: 12, gap: 12 }}>
+        <View
+          style={{
+            backgroundColor: brand.green,
+            borderRadius: 28,
+            padding: 12,
+            gap: 12,
+          }}
+        >
           <Lens photo={setImage} />
         </View>
       ) : null}

@@ -185,7 +185,6 @@ export function CloudScreen({
   );
   return (
     <>
-      <Text style={s.title}>Cloud sync</Text>
       <Text style={s.kicker}>{enabled ? "Automatic sync on" : "Sync off"}</Text>
       {!!notice && (
         <Text accessibilityLiveRegion="polite" style={s.text}>
