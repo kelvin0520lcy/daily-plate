@@ -1,6 +1,25 @@
-# Daily Plate build history
+# Releases
 
-These notes describe the build named in each section. For current instructions see the [README](../../README.md) and [Build 30 guide](build-30.md).
+Each section describes the build it names. Installation steps are in the [project README](../../README.md#install-on-android).
+
+## Build a release APK
+
+Install the tools listed under [Development](../../README.md#development) and set `ANDROID_HOME`. Then, from a clean checkout:
+
+```sh
+npm ci
+npm run build:apk
+```
+
+The script regenerates the Android project, builds for ARM64, checks the bundled modules and writes `dist/DailyPlate-<version>-arm64.apk`. For a build that can sign in, scan and sync, put the testing project's publishable key in `apps/mobile/.env.local` as `EXPO_PUBLIC_PLATE_TEST_KEY`.
+
+Test builds use the development key from Expo's Android template, so every machine produces the same signer. Anyone can sign with that key. Create a private release key before distributing the app beyond the pilot. Moving to it needs a fresh install, restored from an encrypted backup.
+
+Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
+
+## Android 0.23.0 · Build 32
+
+[Release notes](build-32.md) cover the new interface, the source layout, spelling-tolerant search and the scan model waiting for deployment.
 
 ## Android 0.22.2 · Build 30
 

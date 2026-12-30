@@ -1,83 +1,126 @@
-# Daily Plate
+<h1 align="center">
+  <img src="apps/mobile/assets/daily-plate.png" width="72" alt=""><br>
+  Daily Plate
+</h1>
 
-Daily Plate is an offline-first food diary for Android. Take a photo, check the portions and see how the meal fits your nutrition goals and daily budget. You can also type a dish name or log a favourite again without taking another photo.
+<p align="center">
+  An offline-first food diary for Android. Photograph a meal, check the portions, and see calories, protein and spending against your own goals.
+</p>
 
-**Private Android pilot · 0.22.2 (Build 30)** &nbsp; [Run locally](#run-locally) · [Install the test build](docs/releases/build-30.md#install-on-android) · [Architecture](docs/architecture.md)
+<p align="center">
+  <a href="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml"><img src="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
+</p>
 
-| Today | Meal review | Weekly progress |
-|:---:|:---:|:---:|
-| ![Today showing sodium, calorie and protein goals and spending](docs/screenshots/home.png) | ![Chicken rice photo with five ingredients and their weights, calories and protein](docs/screenshots/portions.png) | ![Weekly protein chart and averages for two logged days](docs/screenshots/progress.png) |
+| Today | Meal estimate | Progress | Saved meals |
+|:---:|:---:|:---:|:---:|
+| ![Today with energy, protein, sodium and spending](docs/screenshots/home.png) | ![Chicken rice estimate listing five ingredients](docs/screenshots/estimate.png) | ![Weekly energy chart with a goal line](docs/screenshots/progress.png) | ![Recent meals and a favourite](docs/screenshots/meals.png) |
 
-*Build 29 on Android with sample meals. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.*
+<sub>Version 0.23.0 with sample meals, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-## Using the diary
+**Status:** private Android pilot, version 0.23.0 (Build 32). See the [release notes](docs/releases/build-32.md).
 
-- **Log a meal.** Tap the camera to take or choose a photo. On Android, **Browse files** also opens an image through the system document picker. A dish name is optional. For manual entry, try searching for `mi rebus` or `mee rebus`. Both find the same regional serving.
-- **Check the estimate.** Tap the photo to enlarge it. Each ingredient has a row for grams, calories and protein. Tap a row for more nutrients. **Change dish** replaces a wrong guess without another upload. **Half plate** scales the meal, and **Adjust ingredients & price** lets you change individual amounts. A blank price uses an estimate. Enter zero for a free meal, or choose **Price unknown** to exclude it from spending.
-- **Save or repeat.** Select **Keep photo with meal** to reopen the image and ingredient breakdown offline. **Confirm meal** writes the entry. In **Meals**, choose a favourite or recent order to start a new copy.
-- **Track the week.** **Home** compares intake and spending with your goals. Set separate SGD and MYR budgets under **Edit goals**. **Progress** shows daily energy and protein. Tap a day to see its meals. Averages use days with any recorded amount for that nutrient. Protein goal checks require complete entries and a target for that day. A dash means data is missing.
+## Contents
 
-Choosing a recipe in **Find a food** adds editable ingredient rows. Check the listed toppings, sauces and broth. For a single fried chicken piece you can choose the cut without weighing the bones. The [portion comparison](eval/README.md#edible-fried-chicken-portions) shows where a generic weight still falls short.
+- [Features](#features)
+- [Install on Android](#install-on-android)
+- [Accuracy](#accuracy)
+- [Privacy](#privacy)
+- [Development](#development)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Food data](#food-data)
 
-For supported dishes such as laksa, compare the ingredients with a published serving at the same weight. **Use study estimate** replaces the ingredient list. **Return to ingredients** restores your edits. The [Android review](docs/releases/build-30.md#review-findings) shows how much the sodium estimates differ.
+## Features
 
-If you cancel a manual edit or Android recreates the screen, look for **Resume draft** on Home. Saving a different logged meal as a favourite keeps this edit. A successful restore discards it after a warning. One draft stays in memory for up to 30 minutes in the same session. A new edit replaces it. Closing the process or switching accounts ends recovery.
+- **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
+- **Works offline.** The diary, search, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
+- **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
+- **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
+- **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
+- **Your data.** The diary is encrypted on the phone, with optional encrypted backups and sync.
 
-Use kcal and grams from the same label column. The editor checks implausible calories and conflicting totals even when some nutrients are blank.
+## Install on Android
 
-**Check the dish before trusting the numbers.** In the [12-photo regional evaluation](docs/releases/build-28.md#new-paired-photographs), four estimates were within 20% of the reference weight. Only one of those four also identified the dish correctly. These results have yet to be validated against independent local meals.
+1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
+2. Open the APK on a 64-bit ARM phone and choose **Update**.
+3. Check that **Settings** shows Build 32 and that an older meal still opens.
 
-## Privacy and recovery
+If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 
-The local diary needs no account. Each signed-in account has its own encrypted diary. Cloud sync and automatic photo analysis are separate choices.
+## Accuracy
 
-| Option | What happens |
+Treat every estimate as a starting point and check the dish and portion before you confirm. Sauces, oil and hidden ingredients are the hardest to judge from a photo.
+
+The [photo benchmark](eval/README.md#photo-benchmark) compares estimates with published photos of known weight. The [recognition model decision](docs/decisions/recognition-model.md) lists the results and the improved scan model, which takes effect once the scan service is deployed.
+
+## Privacy
+
+| Option | What leaves the phone |
 | --- | --- |
-| [Photo analysis](docs/decisions/automatic-analysis.md) | Android can suggest supported dishes offline. With GPT enabled, the cropped photo and optional dish name go through Supabase to OpenAI. Approved accounts can check [scan limits](docs/decisions/account-scan-limits.md) in Settings. |
-| [Cloud sync](docs/phases/phase-14-sync.md) | Use the same account and sync passphrase on each device. Review conflicting changes before choosing which to keep. Deletions also sync. |
-| [Backup and restore](docs/phases/phase-12.md) | In **Settings → Backup & restore**, create an encrypted `.plate` file including retained photos. Keep its password separately. Turn sync off before restoring. Confirming a restore replaces the local diary. |
+| Offline diary | Nothing |
+| [Photo analysis](docs/decisions/automatic-analysis.md) | The cropped photo and optional dish name go through Supabase to OpenAI. Off until you sign in for it |
+| [Cloud sync](docs/decisions/cloud-sync.md) | An encrypted copy of the diary that only your passphrase can open |
+| [Encrypted backup](docs/decisions/encrypted-backups.md) | A `.plate` file, saved where you choose |
 
-Keep a separate backup before upgrading or changing phones. JSON and CSV exports under **More data options** are unencrypted and exclude photos.
+JSON and CSV exports are not encrypted and leave out photos.
 
-## Run locally
+## Development
 
-Use Node.js 24.24.0 and npm. Android development requires JDK 17 and the Android SDK. For iOS development, use macOS, Xcode and CocoaPods. The app requires a native Expo build because Expo Go lacks SQLCipher.
-
-From the repository root, start an Android emulator or connect a development phone, then run the following commands.
+You need Node.js 24.24, JDK 17 and the Android SDK. The app uses SQLCipher, so it runs as a native build and not in Expo Go.
 
 ```sh
+git clone https://github.com/kelvin0520lcy/daily-plate.git
+cd daily-plate
 nvm install
 npm ci
-npm run android
+npm run android   # with an emulator running or a phone connected
 ```
 
-For iOS, use `npm run ios` in place of the last command. Start later Metro sessions with `npm start`. Rebuild after changing native dependencies or Expo config plugins. No backend credentials are needed for the offline diary. Keep provider keys on the [server](docs/decisions/testing-backend.md).
+The offline diary needs no credentials. To use online scans, follow the [scan service guide](docs/decisions/testing-backend.md).
 
-## Testing
-
-Run `npm audit` and `npm audit --omit=dev` after a clean `npm ci`. The [dependency decision](docs/decisions/build-31-dependencies.md) explains the Expo tooling and SVG overrides and how to recheck them.
-
-| Command | Coverage |
+| Command | Purpose |
 | --- | --- |
-| `npm run check` | Formatting, lint, module boundaries, types, contracts, calculations, database, UI, gateway and offline evaluation |
-| `npm run test:cipher` | Database encryption and recovery. Requires a C compiler on macOS or Linux and OpenSSL development headers on Linux |
-| `npm run test:device` | One Maestro diary walkthrough on a fresh, disposable Android installation. It creates, edits and deletes test meals |
+| `npm start` | Start Metro for an installed development build |
+| `npm run check` | Format, lint, module boundaries, types, contracts, tests and offline evaluation |
+| `npm run test:ui` | Screen tests only |
+| `npm run test:cipher` | Database encryption and recovery. Needs a C compiler and, on Linux, OpenSSL headers |
+| `npm run test:device` | A [Maestro](.maestro) walkthrough on a disposable Android install |
 
-See the [Build 30 test report](docs/releases/build-30.md) for the standalone APK build, Android walkthroughs and open checks. The [evaluation guide](eval/README.md) covers food identification and portion measurements. CI uses synthetic data and makes no live model calls.
+To build a standalone APK, follow the [release guide](docs/releases/README.md#build-a-release-apk).
 
-## Contributing
+## Project structure
 
-Read the [contributor guide](CONTRIBUTING.md) and [architecture](docs/architecture.md) before changing the app. Start with a regression test, run `npm run check` and exercise the affected device flows. Keep personal diaries, credentials, signing keys and test builds out of Git.
+```text
+apps/mobile/
+  app/              Expo Router entry
+  modules/          Native Android and iOS modules (classifier, backup cipher)
+  src/
+    bootstrap/      Startup and wiring
+    shell/          Navigation between screens
+    features/       One folder per capability: capture, diary, goals, saved…
+    platform/       Storage, backup, sync, camera and account adapters
+    ui/             Shared controls
+packages/
+  core/             Nutrition, money and planning rules in plain TypeScript
+  contracts/        Scan request and response schemas
+supabase/           Scan function, database migrations and their tests
+eval/               Accuracy benchmarks
+```
 
-| Directory | Responsibility |
+Features cannot import each other's internals or the platform layer. `npm run lint` checks this. [Architecture](docs/architecture.md) explains why.
+
+## Documentation
+
+| Topic | Read |
 | --- | --- |
-| [apps/mobile/src](apps/mobile/src) | Screens, native adapters, encrypted storage and startup |
-| [packages/core](packages/core) | Shared calculations and diary rules |
-| [packages/contracts](packages/contracts) | Data exchanged between the app and the scan service |
-| [supabase](supabase) | Database migrations, access controls and scan functions |
+| How it fits together | [Architecture](docs/architecture.md) · [Decision records](docs/decisions) |
+| What changed | [Release notes](docs/releases/README.md) · [Roadmap](docs/roadmap.md) |
+| How to contribute | [Contributing](CONTRIBUTING.md) · [Review and release process](docs/delivery.md) |
+| How it is measured | [Evaluation guide](eval/README.md) · [Pilot criteria](docs/pilot.md) |
 
-[Roadmap](docs/roadmap.md) · [Build history](docs/releases/README.md) · [Delivery and recovery](docs/delivery.md) · [Pilot criteria](docs/pilot.md)
+## Food data
 
-## Food references
-
-The diary includes 37 Singapore dish references adapted from [Yeo et al., *Foods* (2021)](https://www.mdpi.com/2304-8158/10/7/1659), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names, units and serving sizes were adapted for the diary. Malaysian references include pisang goreng, bihun goreng and chicken satay. A published serving describes one preparation. Adjust the amount to match your meal.
+- [USDA FoodData Central](https://fdc.nal.usda.gov/), SR Legacy 2018, CC0.
+- 37 Singapore dishes adapted from [Yeo et al., *Foods* (2021)](https://www.mdpi.com/2304-8158/10/7/1659), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names, units and serving sizes were changed for the diary.
+- Malaysian servings from MyFCD 1997.
+- The offline classifier is Google's AIY food model. See its [notice](apps/mobile/modules/plate-vision/NOTICE.md).
