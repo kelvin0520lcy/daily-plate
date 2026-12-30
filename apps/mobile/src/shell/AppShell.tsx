@@ -1,12 +1,4 @@
-import { holdDraft, forgetDraft, pendingDraft } from "./pending";
-import { Disclosure } from "../../ui/Disclosure";
-import { MenuRow } from "../../ui/MenuRow";
-import { CloudScreen, useAutomatic } from "../cloud";
-import type { Cloud } from "../cloud/model";
-import { Recovery, Account, type Accounts } from "../account";
-import { MealPhoto } from "../../ui/MealPhoto";
-import { shortName } from "../catalogue/model";
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AppState,
   BackHandler,
@@ -16,27 +8,48 @@ import {
   Text,
   View,
 } from "react-native";
-import { Action, styles as s, color } from "../../ui/controls";
-import { localDay, StaleMeal, type Meal, type Diary } from "./model";
-import { foodInput, startDraft, review, type Draft } from "./draft";
+import { type Order, scale, servings } from "@diary/core";
+import type { Book } from "../book";
+import { Account, type Accounts, Recovery } from "../features/account";
+import { Files } from "../features/backup";
 import {
-  MealCamera,
-  ScanUsage,
-  PhotoReview,
-  type Vision,
-  PackagedFood,
-  type Login,
   type Camera,
-} from "../capture";
-import { Editor } from "./Editor";
-import { type Order, servings, scale } from "@diary/core";
-import type { Book } from "../../book";
-import { Navigation, Masthead, type Tab } from "../../ui/Navigation";
-import { Saved, SaveOrder } from "../saved";
-import { GoalEditor } from "../goals";
-import { WeekView } from "../insights";
-import { Files } from "../backup";
-import { DayView, Details, Summary, Bill } from "./Summary";
+  type Login,
+  MealCamera,
+  PackagedFood,
+  type Vision,
+} from "../features/capture";
+import { CloudScreen, useAutomatic } from "../features/cloud";
+import type { Cloud } from "../features/cloud/model";
+import {
+  Bill,
+  DayView,
+  Details,
+  type Draft,
+  DraftNotice,
+  Editor,
+  foodInput,
+  forgetDraft,
+  holdDraft,
+  MealDetails,
+  pendingDraft,
+  review,
+  startDraft,
+  Summary,
+} from "../features/diary";
+import {
+  type Diary,
+  localDay,
+  type Meal,
+  StaleMeal,
+} from "../features/diary/model";
+import { GoalEditor } from "../features/goals";
+import { WeekView } from "../features/insights";
+import { orderFromMeal, Saved, SaveOrder } from "../features/saved";
+import { SettingsScreen } from "../features/settings";
+import { Action, color, styles as s } from "../ui/controls";
+import { MealPhoto } from "../ui/MealPhoto";
+import { Masthead, Navigation, type Tab } from "../ui/Navigation";
 
 type Screen =
   | { kind: "camera"; draft: Draft }
@@ -65,7 +78,7 @@ function read(diary: Diary, day: string) {
   }
 }
 
-export function DiaryScreen({
+export function AppShell({
   diary,
   uuid,
   book,
@@ -97,7 +110,6 @@ export function DiaryScreen({
       scroll.current?.scrollTo({ y: 0, animated: false }),
     );
   }, []);
-  const [logout, setLogout] = useState("");
   const [page, setPage] = useState<Screen>({ kind: "list" });
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
@@ -254,24 +266,11 @@ export function DiaryScreen({
     }
   }
   function saveOrder(meal: Meal, replace = false) {
-    const old = replace ? origin : undefined;
-    const { items, stall, purchase } = meal;
-    const recipe = old?.yieldGrams !== undefined;
-    const foods = items.map(({ scaled, ...food }) => food);
-    const order: Order = {
-      id: old?.id ?? uuid(),
-      version: (old?.version ?? 0) + 1,
-      photo: meal.photo,
-      title:
-        old?.title ??
-        meal.caption ??
-        items.map(shortName).join(" + ").slice(0, 100),
-      stall,
-      purchase,
-      foods: recipe && !creating ? old.foods : foods,
-      yieldGrams: old?.yieldGrams,
-      portion: recipe ? (creating ? old.portion : items[0]!.amount) : undefined,
-    };
+    const order = orderFromMeal(meal, {
+      id: uuid,
+      previous: replace ? origin : undefined,
+      editing: creating,
+    });
     navigate({
       kind: "saveOrder",
       order,
@@ -427,117 +426,14 @@ export function DiaryScreen({
           />
         )}
         {page.kind === "More" && (
-          <>
-            <View style={[s.row, { justifyContent: "space-between" }]}>
-              <Text style={s.title}>Settings</Text>
-              <Text style={s.note}>Version {version}</Text>
-            </View>
-            <View
-              style={{
-                borderRadius: 18,
-                overflow: "hidden",
-                borderWidth: 1,
-                borderColor: color.line,
-              }}
-            >
-              <MenuRow
-                label="Daily goals"
-                note="Nutrition and spending limits"
-                icon="Goals"
-                onPress={() => navigate({ kind: "goals" })}
-              />
-              <MenuRow
-                label="Backup & restore"
-                note="Encrypted files, exports and reset"
-                icon="Saved"
-                onPress={() => navigate({ kind: "backup" })}
-              />
-            </View>
-            {account && (
-              <View style={[s.card, { borderRadius: 18, gap: 10 }]}>
-                <Text style={s.heading}>
-                  {account.label
-                    ? "Account · " + account.label
-                    : "Shared device diary"}
-                </Text>
-                <Text style={s.note}>
-                  {account.label
-                    ? cloud?.enabled()
-                      ? "Encrypted sync on."
-                      : "Automatic sync off."
-                    : "Anyone using this unlocked app can open this diary."}{" "}
-                  {login?.resume?.()
-                    ? "Automatic GPT analysis is on."
-                    : "Automatic GPT analysis is off."}
-                </Text>
-                {cloud && (
-                  <>
-                    <Action
-                      title="Cloud sync"
-                      onPress={() => navigate({ kind: "cloud" })}
-                    />
-                    {!!sync.message && (
-                      <Text style={s.note}>{sync.message}</Text>
-                    )}
-                  </>
-                )}
-                {account.label && account.review && (
-                  <Action
-                    kind="light"
-                    title="Find missing meals"
-                    onPress={() => navigate({ kind: "recover" })}
-                  />
-                )}
-                <Action
-                  title={account.label ? "Account & privacy" : "Sign in"}
-                  kind="light"
-                  onPress={() => navigate({ kind: "account" })}
-                />
-              </View>
-            )}
-            {login?.quota && login.resume?.() && (
-              <ScanUsage check={login.quota} />
-            )}
-            {login?.resume?.() && (
-              <Action
-                kind="light"
-                title="Turn off GPT analysis"
-                onPress={() => {
-                  try {
-                    login.signOut?.();
-                    setLogout(
-                      account?.label
-                        ? "GPT is off. Account diary stays open."
-                        : "Signed out. Meal photos stay offline.",
-                    );
-                  } catch {
-                    setLogout(
-                      "Could not clear sign-in. Unlock the device and retry.",
-                    );
-                  }
-                }}
-              />
-            )}
-            {logout && (logout.startsWith("Could") || !login?.resume?.()) && (
-              <Text style={s.note}>{logout}</Text>
-            )}
-            <Disclosure title="About Daily Plate">
-              <Text style={s.note}>
-                Food data from USDA FoodData Central, SR Legacy 2018 · CC0.
-                Check the preparation and portion before confirming.
-              </Text>
-              <Text style={s.note}>
-                Malaysian serving estimates from MyFCD 1997 · 213023, 221013 and
-                222016. Check sides and sauces separately.
-              </Text>
-              <Text style={s.note}>
-                SG study estimates adapted from Yeo et al. (2021),
-                doi.org/10.3390/foods10071659. Scaled to edible grams and
-                converted to kcal. CC BY 4.0 ·
-                creativecommons.org/licenses/by/4.0/
-              </Text>
-            </Disclosure>
-          </>
+          <SettingsScreen
+            version={version}
+            account={account}
+            cloud={cloud}
+            login={login}
+            syncMessage={sync.message}
+            open={(kind) => navigate({ kind })}
+          />
         )}
         {page.kind === "goals" && (
           <GoalEditor
@@ -572,24 +468,14 @@ export function DiaryScreen({
           />
         )}
         {page.kind === "list" && pending && (
-          <View style={s.card}>
-            <Text style={s.label}>Unfinished meal · {pending.draft.day}</Text>
-            <Text style={s.note}>
-              Available in this session for up to 30 minutes. A new edit
-              replaces it.
-            </Text>
-            <View style={s.row}>
-              <Action title="Resume draft" onPress={resumeDraft} />
-              <Action
-                title="Discard draft"
-                kind="light"
-                onPress={() => {
-                  forgetDraft(diary);
-                  refreshDraft();
-                }}
-              />
-            </View>
-          </View>
+          <DraftNotice
+            day={pending.draft.day}
+            resume={resumeDraft}
+            discard={() => {
+              forgetDraft(diary);
+              refreshDraft();
+            }}
+          />
         )}
         {page.kind === "list" && !account?.label && meals?.length === 0 && (
           <Text style={s.note}>
@@ -714,58 +600,13 @@ export function DiaryScreen({
           </>
         )}
         {page.kind === "details" && (
-          <>
-            <Text style={s.title}>Meal details</Text>
-            <Text style={s.note}>{page.meal.day}</Text>
-            {page.meal.photo ? (
-              <PhotoReview
-                saved
-                photo={page.meal.photo}
-                rows={page.meal.items.map((food, id) => ({
-                  food,
-                  id,
-                  uncertain: page.meal.labels?.[id]?.uncertain,
-                }))}
-              >
-                <Text style={s.heading}>
-                  {page.meal.caption || "Saved meal"}
-                </Text>
-                <Text style={s.note}>
-                  {page.meal.items.length === 1
-                    ? "1 ingredient"
-                    : page.meal.items.length + " ingredients"}
-                </Text>
-              </PhotoReview>
-            ) : null}
-            <Summary items={page.meal.items} />
-            <Bill {...page.meal} />
-            {page.meal.photo ? (
-              <Disclosure title="Ingredient details">
-                <Details items={page.meal.items} />
-              </Disclosure>
-            ) : (
-              <Details items={page.meal.items} />
-            )}
-            <Action
-              title="Save as favourite"
-              kind="light"
-              onPress={() => saveOrder(page.meal)}
-            />
-            <Action
-              title="Edit"
-              onPress={() => form(startDraft(day, uuid, page.meal))}
-            />
-            <Action
-              title="Copy"
-              kind="light"
-              onPress={() => form(startDraft(today, uuid, page.meal, true))}
-            />
-            <Action
-              title="Delete"
-              kind="danger"
-              onPress={() => navigate({ ...page, kind: "delete" })}
-            />
-          </>
+          <MealDetails
+            meal={page.meal}
+            saveAsFavourite={() => saveOrder(page.meal)}
+            edit={() => form(startDraft(day, uuid, page.meal))}
+            copy={() => form(startDraft(today, uuid, page.meal, true))}
+            remove={() => navigate({ ...page, kind: "delete" })}
+          />
         )}
         {page.kind === "delete" && (
           <>

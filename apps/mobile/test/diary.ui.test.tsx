@@ -2,7 +2,7 @@ import config from "../app.json";
 import { AppState } from "react-native";
 import { act, render, screen, fireEvent } from "@testing-library/react-native";
 import { type Book } from "../src/book";
-import { DiaryScreen } from "../src/features/diary";
+import { AppShell } from "../src/shell/AppShell";
 import {
   preview,
   type Diary,
@@ -47,7 +47,7 @@ async function setup(extra: Partial<Book> = {}) {
     ...extra,
   };
   await render(
-    <DiaryScreen
+    <AppShell
       version={config.expo.version}
       book={book}
       onReset={jest.fn()}
@@ -753,7 +753,7 @@ test("scan usage is opt-in, reports the personal allowance and handles an offlin
     },
   } as unknown as Book;
   await render(
-    <DiaryScreen
+    <AppShell
       book={book}
       login={login}
       diary={book.diary}

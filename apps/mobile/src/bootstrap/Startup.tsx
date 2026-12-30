@@ -16,7 +16,7 @@ import {
 } from "../platform/camera/photo";
 import { NativeCamera } from "../platform/camera/NativeCamera";
 import { openDiary, accounts } from "../platform/session";
-import { DiaryScreen } from "../features/diary";
+import { AppShell } from "../shell/AppShell";
 import { Action, styles } from "../ui/controls";
 
 import {
@@ -75,7 +75,7 @@ export function Startup() {
   }, [retry]);
   if (diary && (loaded || fontError))
     return (
-      <DiaryScreen
+      <AppShell
         version={
           (Constants.nativeAppVersion ??
             Constants.expoConfig?.version ??
