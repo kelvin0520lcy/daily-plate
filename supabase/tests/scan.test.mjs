@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import jpeg from "jpeg-js";
 import { example, cleanJpeg } from "../../packages/contracts/src/index.ts";
 import { handle } from "../functions/scan/gateway.ts";
+import { portionNote } from "../functions/scan/note.ts";
 const image = Buffer.from(
   cleanJpeg(jpeg.encode({ width: 8, height: 8, data: Buffer.alloc(256) }).data),
 ).toString("base64");
@@ -212,7 +213,7 @@ test("only clients requesting details receive dish, portion and additional nutri
   assert.equal(r.status, 200);
   const result = await r.json();
   assert.equal(result.dish, "Chicken rice");
-  assert.equal(result.portion, "One bowl");
+  assert.equal(result.portion, "One bowl.");
   assert.equal(result.items[0].carbsPer100, 28);
   for (const key of ["observation", "scale"])
     assert.equal(result[key], undefined);
@@ -355,4 +356,29 @@ test("every visibility pattern on a mixed plate keeps its identities and exposed
       }
     }
   }
+});
+
+test("portion notes end on a full sentence and fit older builds", () => {
+  const plate =
+    "One plate with roughly one mound of rice, a generous scoop of braised mince and one halved egg.";
+  assert.equal(
+    portionNote(
+      plate + " The meat type and amount of oil in the braise are uncertain.",
+    ),
+    plate,
+  );
+  assert.equal(
+    portionNote("One bowl, approx. 350 g"),
+    "One bowl, approx. 350 g.",
+  );
+  assert.equal(
+    portionNote("One bowl · about 350 g."),
+    "One bowl, about 350 g.",
+  );
+  const long = portionNote("one more spoonful of rice, ".repeat(9));
+  assert.ok(long.length <= 140);
+  assert.match(long, /rice\.$/);
+  const listed = portionNote("Approx. 120 g of " + "leafy greens ".repeat(12));
+  assert.ok(listed.length <= 140 && listed.length > 100);
+  assert.match(listed, /(leafy|greens)\.$/);
 });

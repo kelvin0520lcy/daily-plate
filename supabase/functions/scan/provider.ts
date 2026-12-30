@@ -1,3 +1,4 @@
+import { portionNote } from "./note.ts";
 import { separate } from "./separate.ts";
 import { z } from "zod";
 import {
@@ -34,7 +35,8 @@ const scene = (locate: boolean, regions = false) =>
     observation: z.string().min(1).max(240),
     scale: z.string().min(1).max(160),
     dish: outputs.plate.shape.dish.unwrap(),
-    portion: outputs.plate.shape.portion.unwrap(),
+    // Roomier than the phone allows, because the schema limit cuts mid-word.
+    portion: z.string().trim().min(1).max(300),
     items: z
       .array(regions ? layeredItem : locate ? pinnedItem : baseItem)
       .min(0)
@@ -90,7 +92,7 @@ export async function analyse(
               servings +
               ". Weigh what is pictured, which may be smaller or larger.",
             "Grams are cooked edible weight. Exclude bones, shells, skewers, leaves used as wrapping, packaging and inedible matter. Count pieces and multiply one piece by the count. Separate components such as rice and chicken where visible. Use one item for an inseparable mixture. Never count the same food twice. List up to 8 components.",
-            "Use dish for a short specific meal name, including a legible brand and size variant for snacks. Do not guess a brand. For a single packaged snack use the same product name for its item. In portion describe the serving in familiar units and the biggest uncertainty.",
+            "Use dish for a short specific meal name, including a legible brand and size variant for snacks. Do not guess a brand. For a single packaged snack use the same product name for its item. In portion write one or two short plain sentences, under 120 characters in total. Say how much food there is in familiar units, then the biggest uncertainty if it matters.",
             "For packaged meals return one item for the pictured serving. Prefer explicit edible package weight and a readable nutrition panel over generic food estimates. Check the serving basis and convert to 100 g. Never multiply a full package by serving count. A mini sweet is not a full bar.",
             "Estimate kcal, protein, carbs and fat per 100 g as served, from standard food composition tables for that preparation. Energy must be close to 4 kcal per g of protein and carbs plus 9 per g of fat. Include absorbed frying oil, coconut milk, gravy and sambal once, inside the food that carries them. Glossy or coated vegetables and salads carry oil or dressing, so do not give them raw vegetable values. Prepared meat and fish keep their cooking fat unless they look plainly boiled or steamed. Distinguish plain rice from rice cooked with oil or coconut milk. Also estimate sodium in mg, fibre, total sugar and saturated fat in grams, using null for unsupported estimates. Sugar cannot exceed carbs and saturated fat cannot exceed fat. Do not invent hidden ingredients. Use short English descriptions.",
           ] satisfies string[]
@@ -195,7 +197,7 @@ export async function analyse(
         version: 1,
         mode,
         dish,
-        portion,
+        portion: portionNote(portion),
         items: components,
       });
     },
