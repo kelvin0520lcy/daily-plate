@@ -1,5 +1,7 @@
 import foods from "./usda.json";
 import { readable, type Food } from "@diary/core";
+import { foodNames } from "./foodNames";
+import { powders, powderWords } from "./powders";
 const aliases: Record<string, string> = {
   白饭: "white rice",
   "nasi putih": "white rice",
@@ -15,40 +17,24 @@ const aliases: Record<string, string> = {
   米粉: "rice noodles",
   鱼: "fish",
   ikan: "fish",
-};
-const names: Record<string, string> = {
-  "168878": "White rice",
-  "169704": "Brown rice",
-  "172392": "Chicken wing",
-  "169732": "Egg noodles",
-  "172183": "Raw egg white",
-  "171477": "Chicken breast",
-  "172388": "Chicken thigh",
-  "173424": "Boiled egg",
-  "173423": "Fried egg",
-  "170391": "Bok choy",
-  "174278": "Soy sauce",
-  "168409": "Cucumber",
-  "172336": "Cooking oil",
-  "170172": "Coconut milk",
-  "173807": "Peanuts",
-  "175180": "Prawns",
-  "169138": "Bean sprouts",
-  "168914": "Rice noodles",
-  "172187": "Scrambled eggs",
-  "172411": "Roast duck",
-  "167532": "White bread",
-  "168431": "Lettuce",
-  "169230": "Garlic",
-  "169655": "Sugar",
-  "170457": "Tomato",
-  "171413": "Olive oil",
-  "173410": "Butter",
-  "174290": "Firm tofu",
+  三文鱼: "salmon",
+  鸡腿: "chicken thigh",
+  牛肉: "beef",
+  daging: "beef",
+  猪肉: "pork",
+  羊肉: "lamb",
+  itik: "duck",
+  虾: "prawns",
+  udang: "prawns",
+  牛奶: "milk",
+  susu: "milk",
+  豆浆: "soy milk",
+  蛋白粉: "protein powder",
 };
 export function shortName(food: Pick<Food, "name" | "source">) {
   return food.source
-    ? (names[food.source.id] ?? food.name.split(/,\s*/).slice(0, 2).join(", "))
+    ? (foodNames[food.source.id]?.[0] ??
+        food.name.split(/,\s*/).slice(0, 2).join(", "))
     : readable(food.name);
 }
 // Lists need a name people can scan. Sources stay in the meal details.
@@ -65,14 +51,49 @@ export function ingredient(id: number): Food {
   if (!food) throw Error("Missing ingredient");
   return { ...food, values: { ...food.values } };
 }
+// Read once. Every key press searches all of them.
+const index = [
+  ...foods.map((food) => ({ food, words: foodNames[food.source.id]?.[1] })),
+  ...powders.map((food) => ({ food, words: powderWords(food) })),
+].map(({ food, words }) => {
+  const name = shortName(food).toLowerCase();
+  return {
+    food: food as Food,
+    name,
+    text: [name, food.name.toLowerCase(), words].join(" "),
+  };
+});
+/**
+ * Closest names first. Raw and dry foods follow the ready-to-eat ones unless
+ * asked for, because most weights are taken at the table.
+ */
 export function search(query: string): Food[] {
   const key = query.trim().toLowerCase();
-  const terms = (Object.hasOwn(aliases, key) ? aliases[key]! : key).split(
-    /\s+/,
-  );
-  return foods
-    .filter((f) => terms.every((t) => f.name.toLowerCase().includes(t)))
-    .slice(0, 12);
+  const term = Object.hasOwn(aliases, key) ? aliases[key]! : key;
+  const terms = term.split(/[\s,]+/).filter(Boolean);
+  if (!terms.length) return [];
+  const uncooked = /\b(?:raw|dry|dried|uncooked)\b/;
+  const rank = (name: string) => {
+    if (name === term) return 0;
+    const words = name.split(/[\s,]+/);
+    const whole = terms.every(
+      (t) => words.includes(t) || words.includes(t + "s"),
+    );
+    const close = whole
+      ? name.startsWith(term)
+        ? 1
+        : 2
+      : terms.every((t) => name.includes(t))
+        ? 3
+        : 4;
+    return close + (uncooked.test(name) && !uncooked.test(term) ? 4 : 0);
+  };
+  return index
+    .filter(({ text }) => terms.every((t) => text.includes(t)))
+    .map(({ food, name }) => ({ food, rank: rank(name) }))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 12)
+    .map(({ food }) => ({ ...food, values: { ...food.values } }));
 }
 export function exactIngredient(name: string) {
   const key = name.trim().toLowerCase();
@@ -81,6 +102,8 @@ export function exactIngredient(name: string) {
     (f) => f.name.toLowerCase() === key || shortName(f).toLowerCase() === key,
   );
   if (matches.length === 1) return ingredient(Number(matches[0]!.source.id));
+  const powder = powders.find((f) => f.name.toLowerCase() === key);
+  if (powder) return { ...powder, values: { ...powder.values } };
 }
 export function approved(food: Food) {
   return (

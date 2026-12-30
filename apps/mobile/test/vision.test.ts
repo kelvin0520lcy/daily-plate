@@ -71,7 +71,7 @@ test("every bundled ingredient resolves to the original source after choosing it
   const data = JSON.parse(
     readFileSync("apps/mobile/src/features/catalogue/usda.json", "utf8"),
   ) as ReturnType<typeof search>;
-  assert.equal(data.length, 100);
+  assert.equal(data.length, 246);
   for (const food of data) {
     const title = shortName(food);
     const choice =

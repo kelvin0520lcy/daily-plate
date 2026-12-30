@@ -2079,5 +2079,3054 @@
       "dataset": "USDA SR Legacy 2018",
       "license": "CC0"
     }
+  },
+  {
+    "name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 2.62,
+      "energy": 120.0,
+      "saturatedFat": 0.563,
+      "sodium": 45.0,
+      "protein": 22.5,
+      "sugar": 0.0,
+      "carbs": 0.0,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "171077",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, grilled",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 30.54,
+      "fibre": 0.0,
+      "sodium": 52.0,
+      "saturatedFat": 0.992,
+      "fat": 3.17,
+      "carbs": 0.0,
+      "energy": 151.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "171534",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, breast, meat only, cooked, stewed",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 28.98,
+      "fibre": 0.0,
+      "sodium": 63.0,
+      "saturatedFat": 0.85,
+      "fat": 3.03,
+      "carbs": 0.0,
+      "energy": 151.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "171478",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, breast, meat and skin, cooked, roasted",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 197.0,
+      "fat": 7.78,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 71.0,
+      "saturatedFat": 2.19,
+      "protein": 29.8,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "171075",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 121.0,
+      "fat": 4.12,
+      "sodium": 95.0,
+      "protein": 19.66,
+      "saturatedFat": 1.097,
+      "sugar": 0.0,
+      "carbs": 0.0,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "173627",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, thigh, meat and skin, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 221.0,
+      "protein": 16.52,
+      "sodium": 81.0,
+      "saturatedFat": 4.524,
+      "fibre": 0.0,
+      "sugar": 0.0,
+      "fat": 16.61,
+      "carbs": 0.25
+    },
+    "source": {
+      "id": "172385",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, dark meat, drumstick, meat only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 116.0,
+      "fat": 3.71,
+      "sodium": 114.0,
+      "protein": 19.41,
+      "saturatedFat": 0.949,
+      "sugar": 0.0,
+      "fibre": 0.0,
+      "carbs": 0.0
+    },
+    "source": {
+      "id": "173614",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, dark meat, drumstick, meat only, cooked, roasted",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 24.24,
+      "sodium": 128.0,
+      "saturatedFat": 1.505,
+      "fat": 5.7,
+      "energy": 155.0,
+      "fibre": 0.0,
+      "carbs": 0.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "172376",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, broilers or fryers, wing, meat only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fibre": 0.0,
+      "saturatedFat": 0.94,
+      "sodium": 81.0,
+      "protein": 21.97,
+      "fat": 3.54,
+      "carbs": 0.0,
+      "energy": 126.0
+    },
+    "source": {
+      "id": "173632",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, ground, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 8.1,
+      "sugar": 0.0,
+      "fibre": 0.0,
+      "sodium": 60.0,
+      "saturatedFat": 2.301,
+      "protein": 17.44,
+      "carbs": 0.04,
+      "energy": 143.0
+    },
+    "source": {
+      "id": "171116",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chicken, ground, crumbles, cooked, pan-browned",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 3.11,
+      "protein": 23.28,
+      "fibre": 0.0,
+      "sodium": 75.0,
+      "fat": 10.92,
+      "carbs": 0.0,
+      "energy": 189.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "171117",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Turkey, whole, breast, meat only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 114.0,
+      "sugar": 0.05,
+      "fat": 1.48,
+      "protein": 23.66,
+      "sodium": 113.0,
+      "saturatedFat": 0.289,
+      "carbs": 0.14,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "171098",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Turkey, Ground, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 7.66,
+      "saturatedFat": 2.024,
+      "sodium": 58.0,
+      "protein": 19.66,
+      "energy": 148.0,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "171505",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Turkey, Ground, cooked",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 27.37,
+      "sodium": 78.0,
+      "saturatedFat": 2.669,
+      "energy": 203.0,
+      "fat": 10.4,
+      "fibre": 0.0,
+      "carbs": 0.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "171506",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Duck, domesticated, meat only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 0.94,
+      "energy": 135.0,
+      "protein": 18.28,
+      "fibre": 0.0,
+      "sodium": 74.0,
+      "saturatedFat": 2.32,
+      "fat": 5.95,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "172410",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 10.0,
+      "carbs": 0.0,
+      "sugar": 0.0,
+      "protein": 20.0,
+      "fibre": 0.0,
+      "sodium": 66.0,
+      "energy": 176.0,
+      "saturatedFat": 3.927
+    },
+    "source": {
+      "id": "174030",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 230.0,
+      "carbs": 0.0,
+      "sugar": 0.0,
+      "fibre": 0.0,
+      "sodium": 87.0,
+      "protein": 28.45,
+      "fat": 12.04,
+      "saturatedFat": 4.712
+    },
+    "source": {
+      "id": "171794",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beef, ground, 80% lean meat / 20% fat, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "protein": 17.17,
+      "fat": 20.0,
+      "carbs": 0.0,
+      "sugar": 0.0,
+      "energy": 254.0,
+      "sodium": 66.0,
+      "saturatedFat": 7.581
+    },
+    "source": {
+      "id": "174036",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beef, ground, 80% lean meat / 20% fat, patty, cooked, broiled",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 75.0,
+      "protein": 25.75,
+      "fat": 17.78,
+      "energy": 270.0,
+      "saturatedFat": 6.764
+    },
+    "source": {
+      "id": "171797",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beef, top sirloin, steak, separable lean only, trimmed to 1/8\" fat, all grades, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "protein": 22.09,
+      "sodium": 56.0,
+      "fat": 4.08,
+      "energy": 131.0,
+      "saturatedFat": 1.508
+    },
+    "source": {
+      "id": "174055",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beef, top sirloin, steak, separable lean only, trimmed to 0\" fat, all grades, cooked, broiled",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "energy": 183.0,
+      "saturatedFat": 2.205,
+      "fat": 5.79,
+      "carbs": 0.0,
+      "protein": 30.55,
+      "sodium": 64.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "168634",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pork, fresh, loin, tenderloin, separable lean only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fat": 2.17,
+      "saturatedFat": 0.698,
+      "sodium": 53.0,
+      "protein": 20.95,
+      "energy": 109.0,
+      "carbs": 0.0,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "168249",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pork, fresh, loin, center loin (chops), boneless, separable lean only, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.801,
+      "protein": 23.75,
+      "fibre": 0.0,
+      "sodium": 87.0,
+      "fat": 3.09,
+      "carbs": 0.0,
+      "energy": 123.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "168263",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pork, fresh, loin, center loin (chops), boneless, separable lean only, cooked, pan-broiled",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 4.65,
+      "carbs": 0.0,
+      "energy": 162.0,
+      "sugar": 0.0,
+      "protein": 30.02,
+      "fibre": 0.0,
+      "sodium": 91.0,
+      "saturatedFat": 1.658
+    },
+    "source": {
+      "id": "168285",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pork, fresh, ground, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "sodium": 56.0,
+      "protein": 16.88,
+      "saturatedFat": 7.87,
+      "fat": 21.19,
+      "carbs": 0.0,
+      "energy": 263.0
+    },
+    "source": {
+      "id": "167902",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pork, fresh, belly, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fat": 53.01,
+      "carbs": 0.0,
+      "energy": 518.0,
+      "fibre": 0.0,
+      "sodium": 32.0,
+      "protein": 9.34,
+      "saturatedFat": 19.33
+    },
+    "source": {
+      "id": "167812",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pork, cured, bacon, pre-sliced, cooked, pan-fried",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "sugar": 0.0,
+      "saturatedFat": 11.964,
+      "protein": 33.92,
+      "fat": 35.09,
+      "carbs": 1.7,
+      "energy": 468.0,
+      "sodium": 1684.0
+    },
+    "source": {
+      "id": "168322",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, salmon, Atlantic, wild, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.981,
+      "fibre": 0.0,
+      "sodium": 44.0,
+      "protein": 19.84,
+      "fat": 6.34,
+      "carbs": 0.0,
+      "energy": 142.0
+    },
+    "source": {
+      "id": "173686",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, salmon, Atlantic, farmed, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 208.0,
+      "fat": 13.42,
+      "saturatedFat": 3.05,
+      "protein": 20.42,
+      "sodium": 59.0,
+      "sugar": 0.0,
+      "fibre": 0.0,
+      "carbs": 0.0
+    },
+    "source": {
+      "id": "175167",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "saturatedFat": 2.397,
+      "fat": 12.35,
+      "carbs": 0.0,
+      "protein": 22.1,
+      "fibre": 0.0,
+      "sodium": 61.0,
+      "energy": 206.0
+    },
+    "source": {
+      "id": "175168",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, tilapia, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 1.7,
+      "protein": 20.08,
+      "sodium": 52.0,
+      "sugar": 0.0,
+      "fibre": 0.0,
+      "carbs": 0.0,
+      "energy": 96.0,
+      "saturatedFat": 0.585
+    },
+    "source": {
+      "id": "175176",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, cod, Pacific, raw (may have been previously frozen)",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "protein": 15.27,
+      "sodium": 303.0,
+      "saturatedFat": 0.085,
+      "fat": 0.41,
+      "energy": 69.0,
+      "fibre": 0.0,
+      "carbs": 0.0
+    },
+    "source": {
+      "id": "174191",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, cod, Atlantic, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "energy": 82.0,
+      "fibre": 0.0,
+      "sodium": 54.0,
+      "protein": 17.81,
+      "saturatedFat": 0.131,
+      "fat": 0.67,
+      "carbs": 0.0
+    },
+    "source": {
+      "id": "171955",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, cod, Atlantic, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "energy": 105.0,
+      "fat": 0.86,
+      "carbs": 0.0,
+      "protein": 22.83,
+      "fibre": 0.0,
+      "sodium": 78.0,
+      "saturatedFat": 0.168
+    },
+    "source": {
+      "id": "171956",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, mackerel, king, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 20.28,
+      "fibre": 0.0,
+      "sodium": 158.0,
+      "saturatedFat": 0.363,
+      "fat": 2.0,
+      "carbs": 0.0,
+      "energy": 105.0
+    },
+    "source": {
+      "id": "175122",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, mackerel, Pacific and jack, mixed species, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "protein": 25.73,
+      "fibre": 0.0,
+      "sodium": 110.0,
+      "saturatedFat": 2.881,
+      "fat": 10.12,
+      "carbs": 0.0,
+      "energy": 201.0
+    },
+    "source": {
+      "id": "171994",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, sea bass, mixed species, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 2.56,
+      "carbs": 0.0,
+      "energy": 124.0,
+      "protein": 23.63,
+      "saturatedFat": 0.655,
+      "fibre": 0.0,
+      "sodium": 87.0
+    },
+    "source": {
+      "id": "173694",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, grouper, mixed species, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 19.38,
+      "saturatedFat": 0.233,
+      "fibre": 0.0,
+      "sodium": 53.0,
+      "fat": 1.02,
+      "carbs": 0.0,
+      "energy": 92.0
+    },
+    "source": {
+      "id": "171962",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, grouper, mixed species, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 1.3,
+      "carbs": 0.0,
+      "energy": 118.0,
+      "fibre": 0.0,
+      "sodium": 53.0,
+      "saturatedFat": 0.299,
+      "protein": 24.84
+    },
+    "source": {
+      "id": "171963",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, milkfish, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 8.63,
+      "carbs": 0.0,
+      "energy": 190.0,
+      "fibre": 0.0,
+      "sodium": 92.0,
+      "protein": 26.32
+    },
+    "source": {
+      "id": "171995",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, tuna, light, canned in water, drained solids",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fat": 0.96,
+      "energy": 86.0,
+      "saturatedFat": 0.211,
+      "protein": 19.44,
+      "sodium": 247.0,
+      "fibre": 0.0,
+      "carbs": 0.0
+    },
+    "source": {
+      "id": "173709",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, tuna, yellowfin, fresh, cooked, dry heat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.205,
+      "protein": 29.15,
+      "fibre": 0.0,
+      "sodium": 54.0,
+      "fat": 0.59,
+      "carbs": 0.0,
+      "energy": 130.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "172006",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fish, anchovy, european, canned in oil, drained solids",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fat": 9.71,
+      "carbs": 0.0,
+      "energy": 210.0,
+      "saturatedFat": 2.203,
+      "fibre": 0.0,
+      "sodium": 3668.0,
+      "protein": 28.89
+    },
+    "source": {
+      "id": "174183",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Crustaceans, shrimp, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.51,
+      "carbs": 0.0,
+      "energy": 85.0,
+      "protein": 20.1,
+      "sodium": 119.0,
+      "saturatedFat": 0.101
+    },
+    "source": {
+      "id": "175179",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Mollusks, squid, mixed species, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "saturatedFat": 0.358,
+      "protein": 15.58,
+      "fibre": 0.0,
+      "sodium": 44.0,
+      "fat": 1.38,
+      "carbs": 3.08,
+      "energy": 92.0
+    },
+    "source": {
+      "id": "174223",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Mollusks, scallop, (bay and sea), cooked, steamed",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 20.54,
+      "fibre": 0.0,
+      "sodium": 667.0,
+      "saturatedFat": 0.218,
+      "fat": 0.84,
+      "carbs": 5.41,
+      "energy": 111.0,
+      "sugar": 0.0
+    },
+    "source": {
+      "id": "167742",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Crustaceans, crab, alaska king, imitation, made from surimi",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 6.25,
+      "protein": 7.62,
+      "fibre": 0.5,
+      "sodium": 529.0,
+      "fat": 0.46,
+      "carbs": 15.0,
+      "energy": 95.0,
+      "saturatedFat": 0.216
+    },
+    "source": {
+      "id": "174203",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Egg, whole, raw, fresh",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 143.0,
+      "saturatedFat": 3.126,
+      "protein": 12.56,
+      "sodium": 142.0,
+      "sugar": 0.37,
+      "fat": 9.51,
+      "carbs": 0.72,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "171287",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Egg, yolk, raw, fresh",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.56,
+      "fat": 26.54,
+      "protein": 15.86,
+      "sodium": 48.0,
+      "carbs": 3.59,
+      "energy": 322.0,
+      "saturatedFat": 9.551,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "172184",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Egg, whole, cooked, poached",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "energy": 143.0,
+      "fat": 9.47,
+      "carbs": 0.71,
+      "sugar": 0.37,
+      "protein": 12.51,
+      "sodium": 297.0,
+      "saturatedFat": 3.113
+    },
+    "source": {
+      "id": "172186",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Egg, whole, cooked, omelet",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "protein": 10.57,
+      "saturatedFat": 3.319,
+      "sodium": 155.0,
+      "fat": 11.66,
+      "carbs": 0.64,
+      "sugar": 0.31,
+      "energy": 154.0
+    },
+    "source": {
+      "id": "172185",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Egg, white, dried",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 5.4,
+      "protein": 81.1,
+      "fibre": 0.0,
+      "sodium": 1280.0,
+      "saturatedFat": 0.0,
+      "fat": 0.0,
+      "carbs": 7.8,
+      "energy": 382.0
+    },
+    "source": {
+      "id": "172204",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Egg, quail, whole, fresh, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.4,
+      "protein": 13.05,
+      "fibre": 0.0,
+      "sodium": 141.0,
+      "saturatedFat": 3.557,
+      "fat": 11.09,
+      "carbs": 0.41,
+      "energy": 158.0
+    },
+    "source": {
+      "id": "172191",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Yogurt, Greek, plain, nonfat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.0,
+      "protein": 10.19,
+      "saturatedFat": 0.117,
+      "sodium": 36.0,
+      "fat": 0.39,
+      "carbs": 3.6,
+      "energy": 59.0,
+      "sugar": 3.24
+    },
+    "source": {
+      "id": "170894",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cheese, cottage, lowfat, 2% milkfat",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 2.27,
+      "carbs": 4.76,
+      "energy": 81.0,
+      "sugar": 4.0,
+      "protein": 10.45,
+      "saturatedFat": 1.235,
+      "sodium": 308.0,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "172182",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cheese, mozzarella, whole milk",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 22.17,
+      "sodium": 486.0,
+      "saturatedFat": 13.9,
+      "sugar": 0.0,
+      "fat": 22.14,
+      "carbs": 2.4,
+      "energy": 299.0,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "170845",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cheese, parmesan, hard",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sodium": 1175.0,
+      "saturatedFat": 14.85,
+      "sugar": 0.11,
+      "fat": 25.0,
+      "fibre": 0.0,
+      "protein": 35.75,
+      "carbs": 3.22,
+      "energy": 392.0
+    },
+    "source": {
+      "id": "170848",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cheese, swiss",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 30.99,
+      "carbs": 1.44,
+      "energy": 393.0,
+      "sugar": 0.0,
+      "sodium": 187.0,
+      "protein": 26.96,
+      "saturatedFat": 18.227,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "171251",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cheese, feta",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fat": 21.49,
+      "carbs": 3.88,
+      "energy": 265.0,
+      "saturatedFat": 13.3,
+      "sodium": 1139.0,
+      "protein": 14.21,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "173420",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cheese, cream",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 6.15,
+      "saturatedFat": 20.213,
+      "fat": 34.44,
+      "carbs": 5.52,
+      "energy": 350.0,
+      "sugar": 3.76,
+      "sodium": 314.0,
+      "fibre": 0.0
+    },
+    "source": {
+      "id": "173418",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 3.3,
+      "fibre": 0.0,
+      "saturatedFat": 1.257,
+      "carbs": 4.8,
+      "energy": 50.0,
+      "sugar": 5.06,
+      "fat": 1.98,
+      "sodium": 47.0
+    },
+    "source": {
+      "id": "171267",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sodium": 44.0,
+      "protein": 3.37,
+      "fat": 0.97,
+      "saturatedFat": 0.633,
+      "carbs": 4.99,
+      "energy": 42.0,
+      "fibre": 0.0,
+      "sugar": 5.2
+    },
+    "source": {
+      "id": "170872",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Milk, dry, whole, with added vitamin D",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 496.0,
+      "protein": 26.32,
+      "fibre": 0.0,
+      "sodium": 371.0,
+      "saturatedFat": 16.742,
+      "fat": 26.71,
+      "carbs": 38.42,
+      "sugar": 38.42
+    },
+    "source": {
+      "id": "170876",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Milk, canned, condensed, sweetened",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 321.0,
+      "sugar": 54.4,
+      "fat": 8.7,
+      "carbs": 54.4,
+      "protein": 7.91,
+      "fibre": 0.0,
+      "sodium": 127.0,
+      "saturatedFat": 5.486
+    },
+    "source": {
+      "id": "171275",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Milk, canned, evaporated, with added vitamin D and without added vitamin A",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 134.0,
+      "protein": 6.81,
+      "fibre": 0.0,
+      "sodium": 106.0,
+      "saturatedFat": 4.591,
+      "fat": 7.56,
+      "carbs": 10.04,
+      "sugar": 10.04
+    },
+    "source": {
+      "id": "171276",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.8,
+      "energy": 83.0,
+      "sugar": 9.54,
+      "sodium": 60.0,
+      "protein": 3.17,
+      "saturatedFat": 2.104,
+      "fat": 3.39,
+      "carbs": 10.34
+    },
+    "source": {
+      "id": "170879",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Ice creams, vanilla",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.7,
+      "carbs": 23.6,
+      "sugar": 21.22,
+      "energy": 207.0,
+      "fat": 11.0,
+      "protein": 3.5,
+      "sodium": 80.0,
+      "saturatedFat": 6.79
+    },
+    "source": {
+      "id": "167575",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Tofu, raw, regular, prepared with calcium sulfate",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.62,
+      "carbs": 1.87,
+      "fibre": 0.3,
+      "fat": 4.78,
+      "energy": 76.0,
+      "protein": 8.08,
+      "saturatedFat": 0.691,
+      "sodium": 7.0
+    },
+    "source": {
+      "id": "172476",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Tofu, fried",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 2.72,
+      "carbs": 8.86,
+      "energy": 270.0,
+      "protein": 18.82,
+      "fat": 20.18,
+      "fibre": 3.9,
+      "sodium": 16.0,
+      "saturatedFat": 2.918
+    },
+    "source": {
+      "id": "172451",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Soymilk, original and vanilla, unfortified",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 1.75,
+      "carbs": 6.28,
+      "energy": 54.0,
+      "sugar": 3.99,
+      "saturatedFat": 0.205,
+      "fibre": 0.6,
+      "sodium": 51.0,
+      "protein": 3.27
+    },
+    "source": {
+      "id": "172446",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 10.7,
+      "carbs": 62.95,
+      "energy": 378.0,
+      "fibre": 12.2,
+      "protein": 20.47,
+      "saturatedFat": 0.603,
+      "sodium": 24.0,
+      "fat": 6.04
+    },
+    "source": {
+      "id": "173756",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Lentils, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 2.03,
+      "fat": 1.06,
+      "sodium": 6.0,
+      "fibre": 10.7,
+      "protein": 24.63,
+      "saturatedFat": 0.154,
+      "carbs": 63.35,
+      "energy": 352.0
+    },
+    "source": {
+      "id": "172420",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Rice, white, long-grain, regular, raw, enriched",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.66,
+      "carbs": 79.95,
+      "energy": 365.0,
+      "protein": 7.13,
+      "fibre": 1.3,
+      "sodium": 5.0,
+      "saturatedFat": 0.18,
+      "sugar": 0.12
+    },
+    "source": {
+      "id": "168877",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Rice, brown, long-grain, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.66,
+      "fat": 3.2,
+      "carbs": 76.25,
+      "energy": 367.0,
+      "fibre": 3.6,
+      "sodium": 5.0,
+      "protein": 7.54,
+      "saturatedFat": 0.591
+    },
+    "source": {
+      "id": "169703",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Rice noodles, dry",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.56,
+      "energy": 364.0,
+      "fibre": 1.6,
+      "sodium": 182.0,
+      "sugar": 0.12,
+      "protein": 5.95,
+      "carbs": 80.18,
+      "saturatedFat": 0.153
+    },
+    "source": {
+      "id": "169742",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Noodles, egg, dry, enriched",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 71.27,
+      "energy": 384.0,
+      "saturatedFat": 1.18,
+      "fibre": 3.3,
+      "sodium": 21.0,
+      "protein": 14.16,
+      "fat": 4.44,
+      "sugar": 1.88
+    },
+    "source": {
+      "id": "169731",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pasta, dry, unenriched",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 13.04,
+      "fibre": 3.2,
+      "fat": 1.51,
+      "saturatedFat": 0.277,
+      "sodium": 6.0,
+      "carbs": 74.67,
+      "energy": 371.0,
+      "sugar": 2.67
+    },
+    "source": {
+      "id": "168927",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pasta, cooked, unenriched, without added salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.93,
+      "protein": 5.8,
+      "fibre": 1.8,
+      "sodium": 1.0,
+      "carbs": 30.86,
+      "energy": 158.0,
+      "sugar": 0.56,
+      "saturatedFat": 0.176
+    },
+    "source": {
+      "id": "168928",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Noodles, japanese, soba, cooked",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.1,
+      "carbs": 21.44,
+      "energy": 99.0,
+      "sodium": 60.0,
+      "saturatedFat": 0.019,
+      "protein": 5.06
+    },
+    "source": {
+      "id": "168907",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Rice, white, glutinous, unenriched, cooked",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.05,
+      "fat": 0.19,
+      "carbs": 21.09,
+      "energy": 97.0,
+      "protein": 2.02,
+      "fibre": 1.0,
+      "sodium": 5.0,
+      "saturatedFat": 0.039
+    },
+    "source": {
+      "id": "169711",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Soup, ramen noodle, any flavor, dry",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 1.98,
+      "fat": 17.59,
+      "carbs": 60.26,
+      "energy": 440.0,
+      "saturatedFat": 8.117,
+      "fibre": 2.9,
+      "sodium": 1855.0,
+      "protein": 10.17
+    },
+    "source": {
+      "id": "171177",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Bread, chapati or roti, plain, commercially prepared",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 7.45,
+      "carbs": 46.36,
+      "energy": 297.0,
+      "sugar": 2.72,
+      "protein": 11.25,
+      "fibre": 4.9,
+      "sodium": 409.0,
+      "saturatedFat": 1.953
+    },
+    "source": {
+      "id": "171844",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Bread, naan, plain, commercially prepared, refrigerated",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 9.62,
+      "fibre": 2.2,
+      "sodium": 465.0,
+      "saturatedFat": 1.393,
+      "fat": 5.65,
+      "carbs": 50.43,
+      "energy": 291.0,
+      "sugar": 3.55
+    },
+    "source": {
+      "id": "171845",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Bread, paratha, whole wheat, commercially prepared, frozen",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 13.2,
+      "carbs": 45.35,
+      "energy": 326.0,
+      "sugar": 4.15,
+      "protein": 6.36,
+      "fibre": 9.6,
+      "sodium": 452.0,
+      "saturatedFat": 5.826
+    },
+    "source": {
+      "id": "174076",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 7.58,
+      "carbs": 49.27,
+      "energy": 297.0,
+      "sugar": 2.66,
+      "protein": 8.01,
+      "fibre": 2.4,
+      "sodium": 742.0,
+      "saturatedFat": 1.225
+    },
+    "source": {
+      "id": "167535",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Sweet potato, cooked, baked in skin, flesh, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 20.71,
+      "energy": 90.0,
+      "sodium": 36.0,
+      "fat": 0.15,
+      "sugar": 6.48,
+      "saturatedFat": 0.052,
+      "fibre": 3.3,
+      "protein": 2.01
+    },
+    "source": {
+      "id": "168483",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Potatoes, mashed, home-prepared, whole milk and butter added",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 1.43,
+      "fat": 4.22,
+      "carbs": 16.81,
+      "energy": 113.0,
+      "protein": 1.86,
+      "fibre": 1.5,
+      "sodium": 317.0,
+      "saturatedFat": 2.613
+    },
+    "source": {
+      "id": "168555",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Fast foods, potato, french fried in vegetable oil",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 2.336,
+      "protein": 3.43,
+      "fibre": 3.8,
+      "sodium": 210.0,
+      "fat": 14.73,
+      "carbs": 41.44,
+      "energy": 312.0,
+      "sugar": 0.3
+    },
+    "source": {
+      "id": "170698",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Corn, sweet, yellow, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 4.54,
+      "fat": 1.5,
+      "carbs": 20.98,
+      "energy": 96.0,
+      "protein": 3.41,
+      "fibre": 2.4,
+      "sodium": 1.0,
+      "saturatedFat": 0.197
+    },
+    "source": {
+      "id": "169999",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Taro, cooked, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "energy": 142.0,
+      "fat": 0.11,
+      "protein": 0.52,
+      "fibre": 5.1,
+      "sodium": 15.0,
+      "saturatedFat": 0.023,
+      "sugar": 0.49,
+      "carbs": 34.6
+    },
+    "source": {
+      "id": "168486",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Broccoli, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.114,
+      "sugar": 1.7,
+      "carbs": 6.64,
+      "energy": 34.0,
+      "fat": 0.37,
+      "protein": 2.82,
+      "fibre": 2.6,
+      "sodium": 33.0
+    },
+    "source": {
+      "id": "170379",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Spinach, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 2.86,
+      "sodium": 79.0,
+      "fibre": 2.2,
+      "sugar": 0.42,
+      "fat": 0.39,
+      "carbs": 3.63,
+      "energy": 23.0,
+      "saturatedFat": 0.063
+    },
+    "source": {
+      "id": "168462",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Carrots, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.032,
+      "sodium": 69.0,
+      "protein": 0.93,
+      "fat": 0.24,
+      "sugar": 4.74,
+      "carbs": 9.58,
+      "energy": 41.0,
+      "fibre": 2.8
+    },
+    "source": {
+      "id": "170393",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Mushrooms, white, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 1.98,
+      "saturatedFat": 0.05,
+      "fibre": 1.0,
+      "fat": 0.34,
+      "sodium": 5.0,
+      "protein": 3.09,
+      "carbs": 3.26,
+      "energy": 22.0
+    },
+    "source": {
+      "id": "169251",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cauliflower, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 2.08,
+      "carbs": 4.11,
+      "energy": 23.0,
+      "fibre": 2.3,
+      "sodium": 15.0,
+      "protein": 1.84,
+      "saturatedFat": 0.07,
+      "fat": 0.45
+    },
+    "source": {
+      "id": "170397",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cauliflower, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 4.97,
+      "energy": 25.0,
+      "saturatedFat": 0.13,
+      "protein": 1.92,
+      "fibre": 2.0,
+      "sugar": 1.91,
+      "sodium": 30.0,
+      "fat": 0.28
+    },
+    "source": {
+      "id": "169986",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cabbage, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.1,
+      "carbs": 5.8,
+      "energy": 25.0,
+      "sugar": 3.2,
+      "protein": 1.28,
+      "fibre": 2.5,
+      "sodium": 18.0,
+      "saturatedFat": 0.034
+    },
+    "source": {
+      "id": "169975",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cabbage, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.0,
+      "protein": 1.27,
+      "fibre": 1.9,
+      "fat": 0.06,
+      "carbs": 5.51,
+      "energy": 23.0,
+      "sugar": 2.79,
+      "sodium": 8.0
+    },
+    "source": {
+      "id": "169976",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Peppers, sweet, red, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 2.1,
+      "energy": 26.0,
+      "saturatedFat": 0.059,
+      "sodium": 4.0,
+      "sugar": 4.2,
+      "carbs": 6.03,
+      "protein": 0.99,
+      "fat": 0.3
+    },
+    "source": {
+      "id": "170108",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Peppers, sweet, green, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.17,
+      "protein": 0.86,
+      "fibre": 1.7,
+      "sodium": 3.0,
+      "saturatedFat": 0.058,
+      "carbs": 4.64,
+      "energy": 20.0,
+      "sugar": 2.4
+    },
+    "source": {
+      "id": "170427",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Onions, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 10.15,
+      "energy": 44.0,
+      "sugar": 4.73,
+      "saturatedFat": 0.031,
+      "protein": 1.36,
+      "fibre": 1.4,
+      "sodium": 3.0,
+      "fat": 0.19
+    },
+    "source": {
+      "id": "170001",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 2.33,
+      "energy": 32.0,
+      "fat": 0.19,
+      "protein": 1.83,
+      "fibre": 2.6,
+      "sodium": 16.0,
+      "saturatedFat": 0.032,
+      "carbs": 7.34
+    },
+    "source": {
+      "id": "170005",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Eggplant, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sodium": 1.0,
+      "sugar": 3.2,
+      "carbs": 8.73,
+      "energy": 35.0,
+      "protein": 0.83,
+      "fibre": 2.5,
+      "saturatedFat": 0.044,
+      "fat": 0.23
+    },
+    "source": {
+      "id": "169229",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Okra, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 2.4,
+      "fibre": 2.5,
+      "sodium": 6.0,
+      "fat": 0.21,
+      "carbs": 4.51,
+      "energy": 22.0,
+      "saturatedFat": 0.045,
+      "protein": 1.87
+    },
+    "source": {
+      "id": "169261",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Asparagus, cooked, boiled, drained",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 1.3,
+      "carbs": 4.11,
+      "energy": 22.0,
+      "saturatedFat": 0.048,
+      "fat": 0.22,
+      "fibre": 2.0,
+      "sodium": 14.0,
+      "protein": 2.4
+    },
+    "source": {
+      "id": "168390",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pumpkin, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 1.1,
+      "carbs": 4.9,
+      "energy": 20.0,
+      "sugar": 2.08,
+      "protein": 0.72,
+      "sodium": 1.0,
+      "saturatedFat": 0.037,
+      "fat": 0.07
+    },
+    "source": {
+      "id": "168449",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Radishes, oriental, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 3.43,
+      "energy": 17.0,
+      "sugar": 1.83,
+      "fat": 0.24,
+      "fibre": 1.6,
+      "sodium": 13.0,
+      "protein": 0.67,
+      "saturatedFat": 0.073
+    },
+    "source": {
+      "id": "168452",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Kale, cooked, boiled, drained, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 1.21,
+      "fat": 1.21,
+      "carbs": 5.3,
+      "energy": 36.0,
+      "fibre": 4.0,
+      "sodium": 16.0,
+      "protein": 2.94,
+      "saturatedFat": 0.175
+    },
+    "source": {
+      "id": "169238",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Peppers, hot chili, red, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 5.3,
+      "fibre": 1.5,
+      "sodium": 9.0,
+      "fat": 0.44,
+      "carbs": 8.81,
+      "energy": 40.0,
+      "protein": 1.87,
+      "saturatedFat": 0.042
+    },
+    "source": {
+      "id": "170106",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Pears, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.14,
+      "carbs": 15.23,
+      "energy": 57.0,
+      "sugar": 9.75,
+      "saturatedFat": 0.022,
+      "protein": 0.36,
+      "fibre": 3.1,
+      "sodium": 1.0
+    },
+    "source": {
+      "id": "169118",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Jackfruit, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.64,
+      "sugar": 19.08,
+      "fibre": 1.5,
+      "sodium": 2.0,
+      "protein": 1.72,
+      "saturatedFat": 0.195,
+      "carbs": 23.25,
+      "energy": 95.0
+    },
+    "source": {
+      "id": "174687",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Litchis, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.099,
+      "sugar": 15.23,
+      "fat": 0.44,
+      "carbs": 16.53,
+      "energy": 66.0,
+      "protein": 0.83,
+      "fibre": 1.3,
+      "sodium": 1.0
+    },
+    "source": {
+      "id": "169086",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Longans, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 1.31,
+      "fibre": 1.1,
+      "sodium": 0.0,
+      "fat": 0.1,
+      "carbs": 15.14,
+      "energy": 60.0
+    },
+    "source": {
+      "id": "169089",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Durian, raw or frozen",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 27.09,
+      "energy": 147.0,
+      "fat": 5.33,
+      "protein": 1.47,
+      "fibre": 3.8,
+      "sodium": 2.0
+    },
+    "source": {
+      "id": "168192",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Guavas, common, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.272,
+      "carbs": 14.32,
+      "energy": 68.0,
+      "sugar": 8.92,
+      "fibre": 5.4,
+      "sodium": 2.0,
+      "protein": 2.55,
+      "fat": 0.95
+    },
+    "source": {
+      "id": "173044",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Carambola, (starfruit), raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 6.73,
+      "energy": 31.0,
+      "saturatedFat": 0.019,
+      "fat": 0.33,
+      "sugar": 3.98,
+      "fibre": 2.8,
+      "sodium": 2.0,
+      "protein": 1.04
+    },
+    "source": {
+      "id": "171715",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Lemons, raw, without peel",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 2.5,
+      "protein": 1.1,
+      "fibre": 2.8,
+      "sodium": 2.0,
+      "saturatedFat": 0.039,
+      "fat": 0.3,
+      "carbs": 9.32,
+      "energy": 29.0
+    },
+    "source": {
+      "id": "167746",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Melons, cantaloupe, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sodium": 16.0,
+      "sugar": 7.86,
+      "carbs": 8.16,
+      "energy": 34.0,
+      "saturatedFat": 0.051,
+      "fibre": 0.9,
+      "protein": 0.84,
+      "fat": 0.19
+    },
+    "source": {
+      "id": "169092",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Melons, honeydew, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 0.8,
+      "sodium": 18.0,
+      "protein": 0.54,
+      "sugar": 8.12,
+      "fat": 0.14,
+      "saturatedFat": 0.038,
+      "carbs": 9.09,
+      "energy": 36.0
+    },
+    "source": {
+      "id": "169911",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Passion-fruit, (granadilla), purple, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.059,
+      "sugar": 11.2,
+      "fat": 0.7,
+      "carbs": 23.38,
+      "energy": 97.0,
+      "fibre": 10.4,
+      "sodium": 28.0,
+      "protein": 2.2
+    },
+    "source": {
+      "id": "169108",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Peanuts, all types, dry-roasted, without salt",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 8.4,
+      "saturatedFat": 7.723,
+      "protein": 24.35,
+      "carbs": 21.26,
+      "energy": 587.0,
+      "sugar": 4.9,
+      "sodium": 6.0,
+      "fat": 49.66
+    },
+    "source": {
+      "id": "173806",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Nuts, almond butter, plain, without salt added",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 55.5,
+      "fibre": 10.3,
+      "protein": 20.96,
+      "sodium": 7.0,
+      "sugar": 4.43,
+      "carbs": 18.82,
+      "energy": 614.0,
+      "saturatedFat": 4.152
+    },
+    "source": {
+      "id": "168588",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Nuts, pistachio nuts, dry roasted, without salt added",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 5.645,
+      "protein": 21.05,
+      "fibre": 10.3,
+      "fat": 45.82,
+      "carbs": 28.28,
+      "energy": 572.0,
+      "sodium": 6.0,
+      "sugar": 7.74
+    },
+    "source": {
+      "id": "170185",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Seeds, sunflower seed kernels, dried",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 4.455,
+      "protein": 20.78,
+      "fibre": 8.6,
+      "sodium": 9.0,
+      "fat": 51.46,
+      "sugar": 2.62,
+      "carbs": 20.0,
+      "energy": 584.0
+    },
+    "source": {
+      "id": "170562",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Seeds, pumpkin and squash seed kernels, dried",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "carbs": 10.71,
+      "energy": 559.0,
+      "protein": 30.23,
+      "fibre": 6.0,
+      "sodium": 7.0,
+      "saturatedFat": 8.659,
+      "sugar": 1.4,
+      "fat": 49.05
+    },
+    "source": {
+      "id": "170556",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Seeds, flaxseed",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 42.16,
+      "fibre": 27.3,
+      "sodium": 30.0,
+      "protein": 18.29,
+      "sugar": 1.55,
+      "carbs": 28.88,
+      "energy": 534.0,
+      "saturatedFat": 3.663
+    },
+    "source": {
+      "id": "169414",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Seeds, hemp seed, hulled",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 31.56,
+      "fibre": 4.0,
+      "sodium": 5.0,
+      "saturatedFat": 4.6,
+      "fat": 48.75,
+      "carbs": 8.67,
+      "energy": 553.0,
+      "sugar": 1.5
+    },
+    "source": {
+      "id": "170148",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beverages, tea, green, brewed, regular",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.0,
+      "carbs": 0.0,
+      "energy": 1.0,
+      "sugar": 0.0,
+      "protein": 0.22,
+      "fibre": 0.0,
+      "sodium": 1.0,
+      "saturatedFat": 0.0
+    },
+    "source": {
+      "id": "171917",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Nuts, coconut water (liquid from coconuts)",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.176,
+      "protein": 0.72,
+      "fibre": 1.1,
+      "sodium": 105.0,
+      "fat": 0.2,
+      "carbs": 3.71,
+      "energy": 19.0,
+      "sugar": 2.61
+    },
+    "source": {
+      "id": "170174",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beverages, carbonated, cola, regular",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.0,
+      "fat": 0.25,
+      "carbs": 10.36,
+      "energy": 42.0,
+      "sugar": 9.94,
+      "fibre": 0.0,
+      "sodium": 3.0,
+      "protein": 0.0
+    },
+    "source": {
+      "id": "174852",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, contains caffeine",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "carbs": 0.29,
+      "energy": 2.0,
+      "protein": 0.11,
+      "sodium": 8.0,
+      "fat": 0.03,
+      "fibre": 0.0,
+      "saturatedFat": 0.0
+    },
+    "source": {
+      "id": "175099",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beverages, malted drink mix, chocolate, powder",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fibre": 4.8,
+      "saturatedFat": 2.381,
+      "sodium": 190.0,
+      "fat": 4.76,
+      "protein": 5.1,
+      "carbs": 86.94,
+      "energy": 411.0,
+      "sugar": 66.67
+    },
+    "source": {
+      "id": "174866",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Orange juice, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 8.4,
+      "protein": 0.7,
+      "fibre": 0.2,
+      "sodium": 1.0,
+      "saturatedFat": 0.024,
+      "fat": 0.2,
+      "carbs": 10.4,
+      "energy": 45.0
+    },
+    "source": {
+      "id": "169098",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Beverages, chocolate drink, milk and soy based, ready to drink, fortified",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 1.69,
+      "carbs": 17.3,
+      "energy": 101.0,
+      "sugar": 8.44,
+      "protein": 4.22,
+      "fibre": 1.3,
+      "sodium": 63.0,
+      "saturatedFat": 0.422
+    },
+    "source": {
+      "id": "171873",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Salad dressing, mayonnaise, regular",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 11.703,
+      "sodium": 635.0,
+      "protein": 0.96,
+      "fat": 74.85,
+      "carbs": 0.57,
+      "energy": 680.0,
+      "fibre": 0.0,
+      "sugar": 0.57
+    },
+    "source": {
+      "id": "171009",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Catsup",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sodium": 907.0,
+      "protein": 1.04,
+      "fibre": 0.3,
+      "saturatedFat": 0.014,
+      "sugar": 21.27,
+      "fat": 0.1,
+      "carbs": 27.4,
+      "energy": 101.0
+    },
+    "source": {
+      "id": "168556",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Sauce, hot chile, sriracha",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "protein": 1.93,
+      "fibre": 2.2,
+      "sodium": 2124.0,
+      "fat": 0.93,
+      "carbs": 19.16,
+      "energy": 93.0,
+      "sugar": 15.11
+    },
+    "source": {
+      "id": "171186",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Sauce, peanut, made from coconut, water, sugar, peanuts",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 3.53,
+      "protein": 2.02,
+      "fibre": 1.1,
+      "sodium": 319.0,
+      "fat": 6.34,
+      "carbs": 28.46,
+      "energy": 179.0,
+      "sugar": 18.8
+    },
+    "source": {
+      "id": "171575",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Sauce, hoisin, ready-to-serve",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 3.39,
+      "carbs": 44.08,
+      "energy": 220.0,
+      "protein": 3.31,
+      "fibre": 2.8,
+      "sodium": 1615.0,
+      "saturatedFat": 0.568,
+      "sugar": 27.26
+    },
+    "source": {
+      "id": "172886",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Sauce, teriyaki, ready-to-serve",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.0,
+      "protein": 5.93,
+      "fibre": 0.1,
+      "sodium": 3833.0,
+      "sugar": 14.1,
+      "fat": 0.02,
+      "carbs": 15.56,
+      "energy": 89.0
+    },
+    "source": {
+      "id": "171167",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Candies, milk chocolate",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 18.509,
+      "fat": 29.66,
+      "fibre": 3.4,
+      "sodium": 79.0,
+      "protein": 7.65,
+      "sugar": 51.5,
+      "carbs": 59.4,
+      "energy": 535.0
+    },
+    "source": {
+      "id": "167587",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Snacks, potato chips, plain, salted",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.33,
+      "fat": 33.98,
+      "carbs": 53.83,
+      "energy": 532.0,
+      "protein": 6.39,
+      "fibre": 3.1,
+      "sodium": 527.0,
+      "saturatedFat": 3.4
+    },
+    "source": {
+      "id": "169677",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Sugars, brown",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "fat": 0.0,
+      "carbs": 98.09,
+      "energy": 380.0,
+      "sugar": 97.02,
+      "saturatedFat": 0.0,
+      "protein": 0.12,
+      "fibre": 0.0,
+      "sodium": 28.0
+    },
+    "source": {
+      "id": "168833",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Lamb, ground, raw",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "fat": 23.41,
+      "carbs": 0.0,
+      "energy": 282.0,
+      "protein": 16.56,
+      "fibre": 0.0,
+      "sodium": 59.0,
+      "saturatedFat": 10.19
+    },
+    "source": {
+      "id": "174370",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Lamb, ground, cooked, broiled",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "sugar": 0.0,
+      "saturatedFat": 8.12,
+      "protein": 24.75,
+      "fibre": 0.0,
+      "sodium": 81.0,
+      "fat": 19.65,
+      "carbs": 0.0,
+      "energy": 283.0
+    },
+    "source": {
+      "id": "172544",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
+  },
+  {
+    "name": "Cereals, oats, instant, fortified, plain, prepared with water (boiling water added or microwaved)",
+    "basis": 100,
+    "amount": 100,
+    "values": {
+      "saturatedFat": 0.226,
+      "sugar": 0.46,
+      "fat": 1.36,
+      "carbs": 11.67,
+      "energy": 68.0,
+      "fibre": 1.7,
+      "sodium": 49.0,
+      "protein": 2.37
+    },
+    "source": {
+      "id": "171662",
+      "revision": "2019-04-01",
+      "dataset": "USDA SR Legacy 2018",
+      "license": "CC0"
+    }
   }
 ]

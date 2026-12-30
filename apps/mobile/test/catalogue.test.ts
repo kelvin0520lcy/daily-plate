@@ -4,12 +4,21 @@ import foods from "../src/features/catalogue/usda.json";
 import {
   approved,
   estimate,
+  isReference,
+  manualDishes,
   mealTitle,
+  rawOrCooked,
+  scoops,
   search,
+  shortName,
+  weighing,
 } from "../src/features/catalogue/model";
+import { foodNames } from "../src/features/catalogue/foodNames";
+import { powders } from "../src/features/catalogue/powders";
+import { portionGuide } from "../src/features/capture/estimation/household";
 import { scale } from "@diary/core";
-test("all 100 reviewed USDA records carry identifiers, usable amounts and source data", () => {
-  assert.equal(new Set(foods.map((f) => f.source.id)).size, 100);
+test("every reviewed USDA records carry identifiers, usable amounts and source data", () => {
+  assert.equal(new Set(foods.map((f) => f.source.id)).size, 246);
   for (const f of foods) {
     assert.ok(approved(f));
     assert.deepEqual(scale(f).scaled, f.values);
@@ -57,4 +66,108 @@ test("meal titles drop source tags and shorten long ingredient lists", () => {
     mealTitle(estimate("chicken rice", [])),
     "White rice, Chicken breast + 3 more",
   );
+});
+
+const names = (query: string) => search(query).map(shortName);
+
+test("every bundled food has one short name of its own", () => {
+  const short = foods.map((f) => shortName(f).toLowerCase());
+  assert.equal(new Set(short).size, foods.length);
+  assert.deepEqual(
+    Object.keys(foodNames).sort(),
+    foods.map((f) => f.source.id).sort(),
+  );
+});
+
+test("search puts the food as eaten first and finds everyday words", () => {
+  assert.equal(names("chicken breast")[0], "Chicken breast");
+  assert.ok(names("chicken breast").includes("Chicken breast, raw"));
+  assert.equal(names("raw chicken breast")[0], "Chicken breast, raw");
+  assert.equal(names("salmon")[0], "Salmon");
+  assert.equal(names("udang")[0], "Prawns");
+  assert.ok(names("milo").includes("Chocolate malt powder"));
+  assert.equal(names("brinjal")[0], "Eggplant");
+  const powder = names("protein powder");
+  for (const food of powders) assert.ok(powder.includes(food.name), food.name);
+  assert.equal(names("whey isolate")[0], "Whey protein isolate");
+  assert.equal(names("pea protein")[0], "Plant protein powder");
+  assert.deepEqual(search("  "), []);
+});
+
+test("every nutrient follows the weight of a known food", () => {
+  for (const food of [...foods, ...powders])
+    for (const amount of [1, 37.5, 250]) {
+      const { scaled } = scale({ ...food, amount });
+      for (const [key, value] of Object.entries(food.values))
+        assert.ok(
+          Math.abs(scaled[key as "energy"]! - (value * amount) / 100) < 1e-9,
+          food.name + " " + key,
+        );
+    }
+});
+
+test("raw and cooked versions point at each other and differ", () => {
+  const breast = search("chicken breast")[0]!;
+  const raw = rawOrCooked(breast)!;
+  assert.equal(raw.state, "cooked");
+  assert.equal(shortName(raw.other), "Chicken breast, raw");
+  assert.equal(rawOrCooked(raw.other)!.state, "raw");
+  assert.equal(weighing(breast), "These values are for the cooked weight.");
+  // Meat loses water and rice takes it up.
+  assert.ok(breast.values.protein! > raw.other.values.protein!);
+  const rice = search("white rice")[0]!;
+  const dry = rawOrCooked(rice)!.other;
+  assert.equal(rawOrCooked(dry)!.state, "dry");
+  assert.ok(dry.values.energy! > rice.values.energy! * 2);
+  let pairs = 0;
+  for (const food of foods) {
+    const pair = rawOrCooked(food);
+    if (!pair) continue;
+    pairs++;
+    assert.equal(
+      rawOrCooked(pair.other)!.other.source!.id,
+      food.source.id,
+      food.name,
+    );
+    if (pair.state === "cooked") {
+      assert.doesNotMatch(shortName(food), /\b(?:raw|dry|uncooked)\b/);
+      assert.doesNotMatch(food.name, /\braw\b|\bdry$/);
+    } else {
+      assert.match(shortName(food), new RegExp("raw|dry|uncooked"));
+      assert.doesNotMatch(food.name, /\bcooked\b/);
+    }
+  }
+  assert.equal(pairs, 74);
+  assert.equal(rawOrCooked(search("banana")[0]!), undefined);
+});
+
+test("protein powders scoop, warn that brands differ and give way to a label", () => {
+  assert.equal(powders.length, 5);
+  for (const food of powders) {
+    const { protein, carbs, fat, energy } = food.values;
+    assert.ok(protein! >= 55 && protein! <= 90, food.name);
+    assert.ok(
+      Math.abs(4 * (protein! + carbs!) + 9 * fat! - energy!) < energy! * 0.1,
+      food.name,
+    );
+    assert.match(weighing(food)!, /brands.*barcode or label/);
+    assert.equal(portionGuide(food)!.choices[1]!.grams, food.amount);
+    assert.ok(isReference(food));
+    const edited = { ...food, values: { ...food.values, protein: 81 } };
+    assert.equal(scoops(edited), undefined);
+    assert.equal(isReference(edited), false);
+  }
+});
+
+test("kopitiam drinks and roti canai can be found and adjusted", () => {
+  const kopi = manualDishes("kopi")[0]!;
+  assert.deepEqual(kopi.ingredients!.map(shortName), [
+    "Black coffee",
+    "Condensed milk",
+  ]);
+  assert.ok(kopi.values.energy! > 95 && kopi.values.energy! < 135);
+  assert.ok(manualDishes("kopi o")[0]!.values.energy! < 60);
+  assert.ok(manualDishes("teh tarik")[0]!.values.sugar! > 15);
+  assert.equal(manualDishes("roti canai")[0]!.amount, 84);
+  assert.match(manualDishes("roti canai")[0]!.note!, /curry/);
 });
