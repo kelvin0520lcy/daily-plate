@@ -63,15 +63,17 @@ export function trustedLabels({
     : labels?.map((label) => ({ ...label, point: null }));
 }
 
-/** Mean daily sodium. Needs two days on which every food has a value. */
+/**
+ * Mean sodium of the days that have any. A food without a value makes the
+ * result a minimum rather than dropping the whole day. Needs two days.
+ */
 export function averageSodium(days: Meal[][]) {
-  const known = days.flatMap((meals) => {
-    const { value, known, count } = totals(
-      meals.flatMap((m) => m.items),
-    ).sodium;
-    return value !== null && known === count ? [value] : [];
-  });
-  return known.length > 1
-    ? known.reduce((sum, mg) => sum + mg, 0) / known.length
-    : undefined;
+  const known = days
+    .map((meals) => totals(meals.flatMap((m) => m.items)).sodium)
+    .filter((day) => day.value !== null);
+  if (known.length < 2) return undefined;
+  return {
+    value: known.reduce((sum, day) => sum + day.value!, 0) / known.length,
+    complete: known.every((day) => day.known === day.count),
+  };
 }

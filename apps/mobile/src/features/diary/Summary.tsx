@@ -29,8 +29,8 @@ export function Summary({
   goals?: Goals;
   setGoal?: () => void;
   estimate?: () => void;
-  /** Daily sodium averaged over the last seven days, where it is known. */
-  sodiumWeek?: number;
+  /** Daily sodium averaged over the last seven days. */
+  sodiumWeek?: { value: number; complete: boolean };
 }) {
   const [expanded, toggle] = useState(false);
   const values = totals(items);
@@ -87,6 +87,7 @@ export function Summary({
                     label={nutrients[k].label}
                     value={value}
                     target={goals.targets[k] ?? (k === "sodium" ? 2000 : 0)}
+                    gentle={k === "sodium"}
                     limit={["sodium", "fat", "saturatedFat", "sugar"].includes(
                       k,
                     )}
@@ -99,7 +100,8 @@ export function Summary({
                 )}
                 {k === "sodium" && sodiumWeek !== undefined && (
                   <Text style={s.label}>
-                    7-day average {amount("sodium", sodiumWeek)} mg
+                    7-day average{sodiumWeek.complete ? " " : " at least "}
+                    {amount("sodium", sodiumWeek.value)} mg
                   </Text>
                 )}
                 {known < count && (

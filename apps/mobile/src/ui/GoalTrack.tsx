@@ -8,11 +8,14 @@ export function GoalTrack({
   value,
   target,
   limit = false,
+  gentle = false,
 }: {
   label: string;
   value: number;
   target: number;
   limit?: boolean;
+  /** Amber instead of red, where going over on one day is common. */
+  gentle?: boolean;
 }) {
   const progress = useReveal(
     target > 0 && Number.isFinite(value)
@@ -45,7 +48,12 @@ export function GoalTrack({
             inputRange: [0, 1],
             outputRange: ["0%", "100%"],
           }),
-          backgroundColor: limit && value >= target ? color.red : color.green,
+          backgroundColor:
+            limit && value >= target
+              ? gentle
+                ? "#E0A030"
+                : color.red
+              : color.green,
         }}
       />
     </View>

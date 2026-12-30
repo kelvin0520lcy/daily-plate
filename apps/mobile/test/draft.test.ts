@@ -266,7 +266,7 @@ test("positions from older builds are dropped, also from a copy", () => {
   assert.deepEqual(labels("2027-01-02T10:00:00.000Z"), meal.labels);
 });
 
-test("the sodium average skips days with missing values", () => {
+test("the sodium average keeps days with missing values as a minimum", () => {
   const meals = (sodium?: number) => {
     const draft = make();
     const { items } = review(draft, day);
@@ -277,5 +277,12 @@ test("the sodium average skips days with missing values", () => {
     ];
   };
   assert.equal(averageSodium([meals(2600)]), undefined);
-  assert.equal(averageSodium([meals(2600), [], meals(), meals(1400)]), 2000);
+  assert.deepEqual(averageSodium([meals(2600), [], meals(), meals(1400)]), {
+    value: 2000,
+    complete: true,
+  });
+  assert.deepEqual(averageSodium([meals(2600), [...meals(1400), ...meals()]]), {
+    value: 2000,
+    complete: false,
+  });
 });
