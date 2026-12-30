@@ -7,7 +7,8 @@ import { ScanUsage, type Login } from "../capture";
 import type { Cloud } from "../cloud/model";
 import { FoodSources } from "./FoodSources";
 
-export type SettingsPage = "goals" | "backup" | "cloud" | "recover" | "account";
+export type SettingsPage =
+  "profile" | "goals" | "backup" | "cloud" | "recover" | "account";
 
 export function SettingsScreen({
   version,
@@ -41,6 +42,12 @@ export function SettingsScreen({
           borderColor: color.line,
         }}
       >
+        <MenuRow
+          label="Profile"
+          note="Your details and estimated daily needs"
+          icon="Profile"
+          onPress={() => open("profile")}
+        />
         <MenuRow
           label="Daily goals"
           note="Nutrition and spending limits"

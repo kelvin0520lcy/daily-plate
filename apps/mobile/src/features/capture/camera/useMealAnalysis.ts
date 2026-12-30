@@ -13,6 +13,7 @@ import { localPortion } from "../estimation/localPortion";
 import { photoPortion } from "../estimation/photoPortion";
 import { type Login, regionalHint, type Scanner, timedScan } from "../model";
 
+export type Position = { x: number; y: number } | null;
 type Guess = { name: string; score: number };
 export type Vision = {
   thumbnail?: (photo: string) => Promise<string>;
@@ -63,6 +64,8 @@ export function useMealAnalysis({
   const [original, setOriginal] = useState<Food[]>();
   const [portion, setPortion] = useState("");
   const [uncertain, setUncertain] = useState<boolean[]>([]);
+  // Where each food sits on the square photo, in percent. Same order as foods.
+  const [points, setPoints] = useState<Position[]>([]);
   const [details, setDetails] = useState<string[]>([]);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
@@ -118,6 +121,7 @@ export function useMealAnalysis({
     setAlternative(undefined);
     setPortion("");
     setDetails([]);
+    setPoints([]);
     setUncertain([]);
     setTitle(dish);
     setCloud(false);
@@ -204,6 +208,7 @@ export function useMealAnalysis({
           setAlternative(candidate);
         setPortion([result.portion, adjusted.note].filter(Boolean).join("\n"));
         setUncertain(result.items.map((i) => i.confidence === "low"));
+        setPoints(result.items.map((i) => i.point ?? null));
         setDetails(
           rows.map((r, i) => {
             const item = result.items[i]!;
@@ -321,6 +326,7 @@ export function useMealAnalysis({
     message,
     original,
     photo,
+    points,
     portion,
     query,
     retake,

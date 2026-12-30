@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { identify, score, values } from "./photos/grade.mjs";
+import { locate } from "./photos/positions.mjs";
 
 const load = (set) =>
   JSON.parse(readFileSync(new URL("photos/" + set + ".json", import.meta.url)));
@@ -18,11 +19,14 @@ const plate = (dish, ...items) => ({
 test("photo cases are unique, measured and split for tuning and final scoring", () => {
   const atlas = load("atlas"),
     plates = load("nutrition5k");
-  const all = [...atlas, ...plates, ...load("malaysian")];
+  const outlined = load("foodseg");
+  const all = [...atlas, ...plates, ...load("malaysian"), ...outlined];
   assert.equal(new Set(all.map((c) => c.id)).size, all.length);
   for (const c of all) {
     // The Malaysian photos were never weighed. They only test the dish name.
-    assert.ok(c.row === undefined ? c.grams > 0 : c.match, c.id);
+    // The FoodSeg103 photos only test ingredient positions.
+    if (!outlined.includes(c))
+      assert.ok(c.row === undefined ? c.grams > 0 : c.match, c.id);
     assert.ok(["dev", "held"].includes(c.split), c.id);
   }
   for (const c of atlas) {
@@ -72,4 +76,16 @@ test("a generic answer earns partial credit and a wrong dish does not", () => {
   assert.equal(identify(plate("Fried tempeh"), ref), "match");
   assert.equal(identify(plate("Snack", ["Fried tofu", 50]), ref), "partial");
   assert.equal(identify(plate("Bread"), ref), "miss");
+});
+
+test("a position counts only when it sits on the food it names", () => {
+  // Rice on the left half, egg on the right half of a 10 by 10 outline.
+  const cells = Array.from({ length: 100 }, (_, i) => (i % 10 < 5 ? 66 : 24));
+  const at = (name, x) => locate({ name, point: { x, y: 50 } }, cells);
+  assert.equal(at("Steamed white rice", 10), "hit");
+  assert.equal(at("Boiled egg", 10), "miss");
+  assert.equal(at("Boiled egg", 90), "hit");
+  assert.equal(at("Rice and egg", 90), "hit");
+  assert.equal(at("Sambal", 10), null);
+  assert.equal(locate({ name: "Boiled egg", point: null }, cells), "none");
 });

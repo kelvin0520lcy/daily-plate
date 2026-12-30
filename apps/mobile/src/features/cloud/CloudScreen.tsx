@@ -260,9 +260,9 @@ export function CloudScreen({
             <>
               <Text style={s.text}>
                 Merge this account’s existing meals, photos, saved orders,
-                spending and goals with an encrypted copy on Supabase in
-                Singapore. Changes and deletions sync automatically on Home. The
-                shared diary stays local.
+                spending, goals and profile with an encrypted copy on Supabase
+                in Singapore. Changes and deletions sync automatically on Home.
+                The shared diary stays local.
               </Text>
               <Text style={s.note}>
                 Use the same separate passphrase on each phone, at least 12

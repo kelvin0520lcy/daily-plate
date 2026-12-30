@@ -8,7 +8,7 @@ import { getRandomBytesAsync } from "expo-crypto";
 import { getKey, unlock } from "./storage/encryption";
 import { migrate, repository } from "./storage/database";
 
-import { library, targets } from "./storage/records";
+import { library, profileStore, targets } from "./storage/records";
 import { archive } from "./backup/files";
 import { profiles, locationFor, type Profile } from "./account/profiles";
 
@@ -74,6 +74,7 @@ export async function openDiary(profile?: Profile, entering = false) {
       diary: repository(db),
       library: library(db),
       goals: targets(db),
+      profile: profileStore(db),
       archive: archive(db, async () => {
         try {
           if (profile) accounts.clear();

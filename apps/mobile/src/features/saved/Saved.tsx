@@ -4,7 +4,7 @@ import {
   price,
   totals,
   scale,
-  amount,
+  mealNumbers,
   dayInSentence,
   display,
   listed,
@@ -181,8 +181,7 @@ export function Saved({
                   </Text>
                 )}
                 <Text style={[s.number, { color: color.green }]}>
-                  {amount("energy", n.energy.value)} kcal,{" "}
-                  {display(n.protein.value)} g protein
+                  {mealNumbers(n.energy.value, n.protein.value)}
                 </Text>
                 <Text style={s.note}>
                   {price(o.purchase)}

@@ -1,6 +1,7 @@
 import {
   readDecimal,
   cents,
+  fitAround,
   keys,
   currencies,
   nutrients,
@@ -8,14 +9,17 @@ import {
   type Goals,
   type Nutrient,
   type Currency,
+  type Values,
   listed,
   amount,
 } from "@diary/core";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { Action, Field, styles as s, color } from "../../ui/controls";
+import { Disclosure } from "../../ui/Disclosure";
 import { DayPicker } from "../../ui/DayPicker";
 import { type Targets } from "../../book";
+import { NeedsTable } from "../profile";
 
 export function GoalEditor({
   initial,
@@ -23,20 +27,38 @@ export function GoalEditor({
   targets,
   done,
   touched,
+  estimate,
+  start,
+  openProfile,
 }: {
+  /** From the saved profile. Undefined when there is none to offer. */
+  estimate?: Values;
+  /** Arriving from the profile. "fill" is only for someone with no goals yet. */
+  start?: "review" | "fill";
+  openProfile?: () => void;
   initial: string;
   today: string;
   targets: Targets;
   done: (day: string) => void;
   touched?: () => void;
 }) {
+  const filled = start === "fill";
   const [day, setDay] = useState(initial);
   const [existing] = useState(() => targets.effective(initial));
   const [history] = useState(() => targets.history());
   const [pins, setPins] = useState(existing.pins);
   const [values, setValues] = useState<Partial<Record<Nutrient, string>>>(() =>
-    Object.fromEntries(keys.map((k) => [k, String(existing.targets[k] ?? "")])),
+    Object.fromEntries(
+      keys.map((k) => [
+        k,
+        String(
+          (filled ? estimate?.[k] : undefined) ?? existing.targets[k] ?? "",
+        ),
+      ]),
+    ),
   );
+  const [changed, setChanged] = useState(filled);
+  const [applied, setApplied] = useState(filled);
   const [money, setMoney] = useState<Partial<Record<Currency, string>>>(() =>
     Object.fromEntries(
       currencies.map((c) => [
@@ -54,7 +76,33 @@ export function GoalEditor({
   function edited(key: Nutrient | Currency) {
     setErrors({ ...errors, [key]: undefined });
     setFailure("");
+    setChanged(true);
     touched?.();
+  }
+  const empty = keys.filter(
+    (k) => estimate?.[k] !== undefined && !values[k]?.trim(),
+  );
+  const present = keys.some(
+    (k) => estimate?.[k] !== undefined && values[k]?.trim(),
+  );
+  function fill(chosen: Nutrient[], from = estimate) {
+    const next = { ...values };
+    for (const k of chosen)
+      if (from?.[k] !== undefined) next[k] = String(from[k]);
+    setValues(next);
+    setErrors({});
+    setFailure("");
+    setChanged(true);
+    setApplied(true);
+    touched?.();
+  }
+  function fillAround() {
+    const own: Values = {};
+    for (const k of keys) {
+      const n = readDecimal(values[k]?.trim() ?? "");
+      if (n > 0) own[k] = n;
+    }
+    fill(empty, estimate && fitAround(estimate, own));
   }
   function submit() {
     const result: Goals = { day, targets: {}, limits: {}, pins };
@@ -94,6 +142,35 @@ export function GoalEditor({
         These settings apply from the date below until the next change. Leave a
         target blank to clear it.
       </Text>
+      {estimate && !applied && (
+        <Disclosure
+          title="Estimate from your profile"
+          initiallyOpen={start === "review" || !present}
+        >
+          <NeedsTable estimate={estimate} current={existing.targets} />
+          {present && empty.length > 0 && (
+            <Action title="Fill empty goals only" onPress={fillAround} />
+          )}
+          <Action
+            title={present ? "Replace with estimates" : "Fill in estimates"}
+            kind={present ? "light" : "primary"}
+            onPress={() => fill(keys)}
+          />
+          <Text style={s.note}>Nothing changes until you save.</Text>
+        </Disclosure>
+      )}
+      {estimate && applied && (
+        <Text accessibilityLiveRegion="polite" style={s.note}>
+          Filled in from your profile. Change anything you like, then save.
+        </Text>
+      )}
+      {!estimate && openProfile && !changed && (
+        <Action
+          title="Estimate from my details"
+          kind="light"
+          onPress={openProfile}
+        />
+      )}
       <DayPicker
         title="Effective date"
         value={day}

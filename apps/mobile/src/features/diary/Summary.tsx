@@ -21,9 +21,16 @@ import { PlateMeter } from "./PlateMeter";
 export function Summary({
   items,
   goals,
+  setGoal,
+  estimate,
+  sodiumWeek,
 }: {
   items: Snapshot[];
   goals?: Goals;
+  setGoal?: () => void;
+  estimate?: () => void;
+  /** Daily sodium averaged over the last seven days. */
+  sodiumWeek?: { value: number; complete: boolean };
 }) {
   const [expanded, toggle] = useState(false);
   const values = totals(items);
@@ -40,7 +47,12 @@ export function Summary({
   );
   return (
     <View style={{ gap: 9 }}>
-      <PlateMeter values={values} goals={goals} />
+      <PlateMeter
+        values={values}
+        goals={goals}
+        setGoal={setGoal}
+        estimate={estimate}
+      />
       {!goals && (
         <Action
           title={expanded ? "Hide nutrients" : "More nutrients"}
@@ -75,25 +87,21 @@ export function Summary({
                     label={nutrients[k].label}
                     value={value}
                     target={goals.targets[k] ?? (k === "sodium" ? 2000 : 0)}
+                    gentle={k === "sodium"}
                     limit={["sodium", "fat", "saturatedFat", "sugar"].includes(
                       k,
                     )}
                   />
                 )}
                 {goals && value !== null && (
-                  <Text
-                    style={[
-                      s.note,
-                      {
-                        color:
-                          k === "sodium" &&
-                          value >= (goals.targets.sodium ?? 2000)
-                            ? color.red
-                            : color.ink,
-                      },
-                    ]}
-                  >
+                  <Text style={[s.note, { color: color.ink }]}>
                     {guide(k, value, known === count, goals.targets)}
+                  </Text>
+                )}
+                {k === "sodium" && sodiumWeek !== undefined && (
+                  <Text style={s.label}>
+                    7-day average{sodiumWeek.complete ? " " : " at least "}
+                    {amount("sodium", sodiumWeek.value)} mg
                   </Text>
                 )}
                 {known < count && (

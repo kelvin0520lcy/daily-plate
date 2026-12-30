@@ -9,36 +9,30 @@ import {
   shortName,
   malaysianServing,
 } from "./model";
-export function SearchFoods({
+/** Foods and dishes that fit what was typed, ready to tap. */
+export function FoodMatches({
+  query,
+  personal,
   choose,
   expand,
-  personal,
+  none,
 }: {
+  query: string;
   personal: Food[];
   choose: (food: Food) => void;
-  expand: (foods: Food[]) => void;
+  /** Without it a dish is used whole. */
+  expand?: (foods: Food[]) => void;
+  none: string;
 }) {
-  const [query, setQuery] = useState<string>();
-  if (query === undefined)
-    return (
-      <Action kind="light" title="Find a food" onPress={() => setQuery("")} />
-    );
   const term = correctQuery(query);
   const matches = search(term);
   const dishes = manualDishes(term);
+  const wanted = query.trim().toLowerCase();
   const saved = personal
-    .filter((f) => f.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((f) => f.name.toLowerCase().includes(wanted))
     .slice(0, 4);
   return (
     <>
-      <View style={s.row}>
-        <Field
-          title="Search foods and dishes"
-          value={query}
-          placeholder="e.g. chicken breast or mee rebus"
-          change={setQuery}
-        />
-      </View>
       {term !== query && (
         <Text style={s.note}>Showing results for “{term}”.</Text>
       )}
@@ -50,7 +44,6 @@ export function SearchFoods({
           accessibilityLabel={"Use saved " + readable(f.name)}
           onPress={() => {
             choose(f);
-            setQuery(undefined);
           }}
         >
           <Text style={s.label}>{readable(f.name)}</Text>
@@ -71,16 +64,16 @@ export function SearchFoods({
             accessibilityLabel={"Use " + food.name}
             style={s.rule}
             onPress={() => {
-              if (food.ingredients) expand(food.ingredients);
+              if (food.ingredients && expand) expand(food.ingredients);
               else choose(food);
-              setQuery(undefined);
             }}
           >
             <Text style={s.label}>{food.name}</Text>
             {food.ingredients ? (
               <>
                 <Text style={s.note}>
-                  {food.weightSource}. You can edit each ingredient.
+                  {food.weightSource}.
+                  {expand ? " You can edit each ingredient." : ""}
                 </Text>
                 <Text style={s.text}>
                   {food.ingredients
@@ -115,7 +108,6 @@ export function SearchFoods({
           accessibilityRole="button"
           onPress={() => {
             choose(food);
-            setQuery(undefined);
           }}
           style={s.rule}
         >
@@ -126,8 +118,48 @@ export function SearchFoods({
         </Pressable>
       ))}
       {!matches.length && !dishes.length && !saved.length && (
-        <Text style={s.note}>No match. Enter your own label below.</Text>
+        <Text style={s.note}>{none}</Text>
       )}
+    </>
+  );
+}
+export function SearchFoods({
+  choose,
+  expand,
+  personal,
+}: {
+  personal: Food[];
+  choose: (food: Food) => void;
+  expand: (foods: Food[]) => void;
+}) {
+  const [query, setQuery] = useState<string>();
+  if (query === undefined)
+    return (
+      <Action kind="light" title="Find a food" onPress={() => setQuery("")} />
+    );
+  return (
+    <>
+      <View style={s.row}>
+        <Field
+          title="Search foods and dishes"
+          value={query}
+          placeholder="e.g. chicken breast or mee rebus"
+          change={setQuery}
+        />
+      </View>
+      <FoodMatches
+        query={query}
+        personal={personal}
+        none="No match. Enter your own label below."
+        choose={(food) => {
+          choose(food);
+          setQuery(undefined);
+        }}
+        expand={(foods) => {
+          expand(foods);
+          setQuery(undefined);
+        }}
+      />
       <Action
         title="Close search"
         kind="light"

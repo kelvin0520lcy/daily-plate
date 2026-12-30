@@ -1,4 +1,11 @@
-import { Animated, Text, View, useWindowDimensions } from "react-native";
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
   amount,
@@ -74,9 +81,14 @@ function energyText({ value, known, count }: Total, target?: number) {
 export function PlateMeter({
   values,
   goals,
+  setGoal,
+  estimate,
 }: {
   values: ReturnType<typeof totals>;
   goals?: Goals;
+  /** Offered under an empty ring until there is a calorie goal. */
+  setGoal?: () => void;
+  estimate?: () => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const size = width < 370 || fontScale > 1.18 ? 92 : 126;
@@ -88,6 +100,10 @@ export function PlateMeter({
       : undefined;
   };
   const ratio = ratioOf("energy");
+  const target = goals?.targets.energy;
+  const inviting = !target && !!setGoal;
+  // An empty day still shows how much of the goal is waiting.
+  const empty = inviting || (!!target && !values.energy.count);
   const { title, note } = energyText(values.energy, goals?.targets.energy);
   return (
     <View
@@ -130,22 +146,49 @@ export function PlateMeter({
             style={{ position: "absolute" }}
             accessible={false}
           >
-            {ratio !== undefined && (
+            {(ratio !== undefined || empty) && (
               <Circle
                 cx={72}
                 cy={72}
                 r={radius}
                 stroke="#4A6DB6"
                 strokeWidth={11}
+                strokeDasharray={inviting ? [4, 13.02] : undefined}
                 fill="none"
               />
             )}
             {!!ratio && <Ring ratio={ratio} />}
           </Svg>
-          <Plate size={size * (ratio === undefined ? 1.03 : 0.76)} />
+          <Plate size={size * (ratio === undefined && !empty ? 1.03 : 0.76)} />
         </View>
       </View>
       {values.energy.count > 0 && <Macros values={values} goals={goals} />}
+      {inviting && (
+        <View style={{ gap: 10 }}>
+          <Text style={[s.note, { color: "#F1F5FF" }]}>
+            Set a daily calorie goal and this ring fills as you eat, with what’s
+            left beside it.
+          </Text>
+          <View style={[s.row, { gap: 8 }]}>
+            {estimate && (
+              <Pressable
+                accessibilityRole="button"
+                onPress={estimate}
+                style={[styles.button, { backgroundColor: "#FFCB57" }]}
+              >
+                <Text style={s.label}>Estimate it for me</Text>
+              </Pressable>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={setGoal}
+              style={[styles.button, { backgroundColor: "#3A5CA8" }]}
+            >
+              <Text style={[s.label, { color: color.paper }]}>Set a goal</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
       {(["energy", "protein"] as const).map((key) => {
         const progress = ratioOf(key);
         if (progress === undefined) return null;
@@ -166,3 +209,14 @@ export function PlateMeter({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  button: {
+    minHeight: 48,
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    borderRadius: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

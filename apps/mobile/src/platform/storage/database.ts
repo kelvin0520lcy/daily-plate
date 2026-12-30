@@ -48,6 +48,7 @@ CREATE TABLE order_photos(id TEXT PRIMARY KEY, version INTEGER NOT NULL, jpeg TE
   `ALTER TABLE meal_photos ADD COLUMN caption TEXT;`,
   `CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,epoch INTEGER NOT NULL,base TEXT,pending TEXT);`,
   `ALTER TABLE meal_photos ADD COLUMN labels TEXT;`,
+  `CREATE TABLE profile (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL);`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.

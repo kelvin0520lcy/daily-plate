@@ -1,1 +1,1 @@
-export { SearchFoods } from "./SearchFoods";
+export { FoodMatches, SearchFoods } from "./SearchFoods";

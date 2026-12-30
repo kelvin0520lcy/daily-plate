@@ -11,13 +11,13 @@
   <a href="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml"><img src="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
 </p>
 
-| Today | Meal estimate | Progress | Meals |
-|:---:|:---:|:---:|:---:|
-| ![Today with a week strip, calories left and protein, carbs and fat](docs/screenshots/home.png) | ![Chicken rice estimate with calories and portion choices](docs/screenshots/estimate.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![Recent meals with photos and a favourite](docs/screenshots/meals.png) |
+| Today | Meal estimate | Progress | Meals | Profile |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Today with a week strip, calories left and protein, carbs and fat](docs/screenshots/home.png) | ![Chicken rice photo with numbered ingredients and total calories](docs/screenshots/estimate.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![Recent meals with photos and a favourite](docs/screenshots/meals.png) | ![Estimated daily energy, protein and other needs](docs/screenshots/profile.png) |
 
-<sub>Version 0.23.1 with sample meals, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.24.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the numbered dots were placed by hand. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.23.1 (Build 33). See the [release notes](docs/releases/build-33.md).
+**Status:** private Android pilot, version 0.24.0 (Build 34). See the [release notes](docs/releases/build-34.md).
 
 ## Contents
 
@@ -35,6 +35,8 @@
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
 - **Works offline.** The diary, search, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
+- **Numbered ingredients.** Dots on the photo match the rows of the ingredient table. Drag one that is in the wrong place.
+- **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
 - **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
 - **Your data.** The diary is encrypted on the phone, with optional encrypted backups and sync.
@@ -43,7 +45,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 33 and that an older meal still opens.
+3. Check that **Settings** shows Build 34 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 
@@ -57,9 +59,9 @@ The [photo benchmark](eval/README.md#photo-benchmark) compares estimates with pu
 
 | Option | What leaves the phone |
 | --- | --- |
-| Offline diary | Nothing |
+| Offline diary and profile | Nothing |
 | [Photo analysis](docs/decisions/automatic-analysis.md) | The cropped photo and optional dish name go through Supabase to OpenAI. Off until you sign in for it |
-| [Cloud sync](docs/decisions/cloud-sync.md) | An encrypted copy of the diary that only your passphrase can open |
+| [Cloud sync](docs/decisions/cloud-sync.md) | An encrypted copy of the diary and profile that only your passphrase can open |
 | [Encrypted backup](docs/decisions/encrypted-backups.md) | A `.plate` file, saved where you choose |
 
 JSON and CSV exports are not encrypted and leave out photos.

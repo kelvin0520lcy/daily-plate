@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { open } from "./fixture";
-import { library, targets } from "../../src/platform/storage/records";
+import {
+  library,
+  profileStore,
+  targets,
+} from "../../src/platform/storage/records";
 import { syncEngine, type Exchange } from "../../src/platform/sync/engine";
 import { snapshot } from "../../src/platform/backup/portable";
 import { encode } from "jpeg-js";
@@ -295,4 +299,37 @@ test("two photo diaries converge after radio loss, lost ACK, and a stale delayed
     a.diary.list(day).find((m) => m.id === "remote")?.items[0]?.amount,
     210,
   );
+});
+
+test("a profile saved on one phone reaches the account's other phone, both ways", async () => {
+  const { device } = setup(),
+    a = device(),
+    b = device();
+  await a.run();
+  await b.run();
+  const profile = {
+    birthYear: 1996,
+    heightCm: 170,
+    weightKg: 65,
+    sex: "male",
+    activity: "moderate",
+    aim: "cut",
+    care: false,
+  } as const;
+  profileStore(a.db).save(profile);
+  targets(a.db).set({ day, pins: [], limits: {}, targets: { energy: 2000 } });
+  await a.run();
+  await b.run();
+  assert.deepEqual(profileStore(b.db).read(), profile);
+  assert.equal(targets(b.db).effective(day).targets.energy, 2000);
+  profileStore(b.db).save({ ...profile, weightKg: 63, aim: "recomp" });
+  await b.run();
+  const back = await a.run();
+  assert.equal(back.kind, "ok");
+  assert.equal(profileStore(a.db).read()?.aim, "recomp");
+  assert.equal(profileStore(a.db).read()?.weightKg, 63);
+  profileStore(a.db).remove();
+  await a.run();
+  await b.run();
+  assert.equal(profileStore(b.db).read(), undefined);
 });

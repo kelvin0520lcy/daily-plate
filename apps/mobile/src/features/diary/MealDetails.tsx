@@ -3,7 +3,7 @@ import { dayName, readable } from "@diary/core";
 import { Disclosure } from "../../ui/Disclosure";
 import { Action, styles as s } from "../../ui/controls";
 import { PhotoReview } from "../capture";
-import type { Meal } from "./model";
+import { trustedLabels, type Meal } from "./model";
 import { Bill, Details, Summary } from "./Summary";
 
 export function MealDetails({
@@ -21,6 +21,7 @@ export function MealDetails({
   copy: () => void;
   remove: () => void;
 }) {
+  const labels = trustedLabels(meal);
   return (
     <>
       <Text style={s.title}>Meal details</Text>
@@ -31,7 +32,7 @@ export function MealDetails({
           rows={meal.items.map((food, id) => ({
             food,
             id,
-            uncertain: meal.labels?.[id]?.uncertain,
+            ...labels?.[id],
           }))}
         >
           <Text style={s.heading}>

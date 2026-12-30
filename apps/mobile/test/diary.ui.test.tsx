@@ -44,6 +44,7 @@ async function setup(extra: Partial<Book> = {}) {
       history: () => [],
       set: jest.fn(),
     },
+    profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
     archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
     ...extra,
   };
@@ -132,7 +133,7 @@ test.each([
         id: "saved",
         revision: 1,
         day,
-        createdAt: day + "T12:00:00Z",
+        createdAt: "2026-12-28T12:00:00Z",
         zone: "UTC",
         photo: "/9j/AAAA",
         labels,
@@ -155,7 +156,7 @@ test.each([
     await press("Previous day");
     await press("Open Boiled egg, Anchovies");
     await press("Enlarge meal photo");
-    expect(screen.queryByLabelText(/Approximate position/)).toBeNull();
+    expect(screen.queryByLabelText("1, Boiled egg")).toBeNull();
     expect(
       screen.getByLabelText("Inspect Boiled egg").props.accessibilityHint,
     ).toContain("6.5 grams protein");
@@ -165,6 +166,39 @@ test.each([
     expect(diary.save).not.toHaveBeenCalled();
   },
 );
+
+test("a saved photo keeps its numbered foods and opens each from the dot", async () => {
+  const diary = await setup();
+  jest.spyOn(diary, "list").mockImplementation((day) => [
+    {
+      id: "saved",
+      revision: 1,
+      day,
+      createdAt: "2027-01-02T12:00:00Z",
+      zone: "UTC",
+      photo: "/9j/AAAA",
+      labels: [
+        { point: { x: 20, y: 60 }, uncertain: false },
+        { point: null, uncertain: false },
+      ],
+      items: preview(day, [
+        { name: "Egg", basis: 100, amount: 50, values: { energy: 155 } },
+        { name: "Oil", basis: 100, amount: 8, values: { energy: 884 } },
+      ]),
+    },
+  ]);
+  await press("Previous day");
+  await press("Open Egg, Oil");
+  await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+    nativeEvent: { layout: { width: 300 } },
+  });
+  expect(screen.queryByLabelText("2, Oil")).toBeNull();
+  await press("1, Egg");
+  expect(
+    screen.getByRole("button", { name: "Inspect Egg", expanded: true }),
+  ).toBeTruthy();
+  expect(screen.getByText("50 g, 78 kcal")).toBeTruthy();
+});
 
 test("failed saves keep drafts and stale revisions offer a reload", async () => {
   const diary = await setup();
@@ -555,7 +589,15 @@ test("portable backup requires matching secrets and replaces photos only after e
     discard = jest.fn();
   const unlock = jest.fn(async (secret: string) => {
     if (secret !== "Synthetic-only-123") throw Error("sensitive file path");
-    return { photos: 3, count: 2, orders: 1, goals: 1, apply, discard };
+    return {
+      photos: 3,
+      profile: false,
+      count: 2,
+      orders: 1,
+      goals: 1,
+      apply,
+      discard,
+    };
   });
   const archive = {
     reset: jest.fn(),
@@ -631,6 +673,7 @@ test("backgrounding expires decrypted previews and clears backup secrets", async
                 orders: 0,
                 goals: 0,
                 photos: 0,
+                profile: false,
                 discard,
                 apply,
               }),
@@ -1003,7 +1046,7 @@ test("an invalid goal names its field and leaving asks before dropping edits", a
       history: () => [],
     },
   });
-  await press("Edit goals");
+  await press("Set a goal");
   await type("Energy (kcal)", "abc");
   await type("SGD limit", "12.345");
   await press("Save goals");
@@ -1169,4 +1212,42 @@ test("a favourite has no meal date, and leaving it returns to Meals", async () =
   expect(screen.getByLabelText("Meal date")).toBeTruthy();
   await press("Cancel");
   expect(screen.getByText("No meals yet")).toBeTruthy();
+});
+
+test("Meals logs to today while Home shows an earlier day", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Previous day");
+  await press("Meals");
+  await press("Repeat recent A");
+  expect(screen.getByText(/This goes to today/)).toBeTruthy();
+  await press("Confirm meal");
+  const [first, second] = (diary.save as jest.Mock).mock.calls;
+  expect(second[0].day).toBe(first[0].day);
+  await press("Previous day");
+  await press("Meals");
+  await press("Photograph meal");
+  expect(screen.queryByText("Save to today instead")).toBeNull();
+  await press("Cancel");
+  expect(
+    screen.getByRole("button", { name: "Create saved meal" }),
+  ).toBeTruthy();
+});
+
+test("a day opened on Home still takes its own meals", async () => {
+  await setup();
+  await press("Previous day");
+  await press("Photograph meal");
+  expect(screen.getByText("Save to today instead")).toBeTruthy();
+});
+
+test("without a calorie goal the ring invites one", async () => {
+  await setup();
+  expect(screen.getByText(/this ring fills as you eat/)).toBeTruthy();
+  await press("Estimate it for me");
+  expect(screen.getByRole("header", { name: "Profile" })).toBeTruthy();
+  await press("Cancel");
+  await press("Set a goal");
+  expect(screen.getByLabelText("Energy (kcal)")).toBeTruthy();
 });

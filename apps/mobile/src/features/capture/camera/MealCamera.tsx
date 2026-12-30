@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
-import { readable, type Order } from "@diary/core";
+import { type Food, readable, type Order } from "@diary/core";
 import { Action, color, styles as s } from "../../../ui/controls";
 import type { PreviousPlate } from "../estimation/personalAmounts";
 import type { Camera, Login } from "../model";
@@ -21,6 +21,7 @@ const pill = {
 } as const;
 
 interface Props {
+  personal?: Food[];
   sodiumLimit?: number;
   recent?: () => PreviousPlate[];
   reveal?: () => void;
@@ -34,6 +35,7 @@ interface Props {
 }
 export function MealCamera({
   sodiumLimit,
+  personal,
   recent,
   reveal,
   estimated,
@@ -61,6 +63,7 @@ export function MealCamera({
     message,
     original,
     photo,
+    points,
     portion,
     query,
     retake,
@@ -121,24 +124,76 @@ export function MealCamera({
     setCost("");
     setSigning(false);
   };
+  // The review waits for the saved copy of the photo.
+  const reviewing = !busy && foods.length > 0 && !(thumbnail && thumb === null);
+  const photoBar = (
+    <>
+      <View style={[pill, { flexShrink: 1 }]}>
+        <Text
+          style={s.label}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
+          {cloud ? "Estimated by GPT" : "Offline estimate"}
+        </Text>
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Retake"
+        onPress={startOver}
+        style={pill}
+      >
+        <Text style={[s.label, { color: color.green }]}>Retake</Text>
+      </Pressable>
+    </>
+  );
+  const header = (
+    <>
+      {!cloud && login && !scan && (
+        <>
+          {signing && (
+            <Text style={s.note}>
+              Sign in to send this photo and its dish name now. Avoid personal
+              details. OpenAI may retain inputs for up to 30 days.
+            </Text>
+          )}
+          {signing ? (
+            <SignIn
+              login={login}
+              done={(fn) => {
+                setSigning(false);
+                analyseWith(fn);
+              }}
+            />
+          ) : (
+            <Action
+              title="Sign in for GPT analysis"
+              kind="light"
+              onPress={() => setSigning(true)}
+            />
+          )}
+        </>
+      )}
+      {!!message && (
+        <Text
+          accessibilityRole="alert"
+          style={foods.length ? s.note : [s.text, { color: color.red }]}
+        >
+          {message}
+        </Text>
+      )}
+      {!!title && (
+        <Text style={[s.heading, { fontSize: 27 }]}>
+          {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
+        </Text>
+      )}
+    </>
+  );
   return (
     <>
       {foods.length && !busy ? (
-        <PlatePhoto photo={photo}>
-          <View style={[pill, { flexShrink: 1 }]}>
-            <Text style={s.label} numberOfLines={1}>
-              {cloud ? "Estimated by GPT" : "Offline estimate"}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Retake"
-            onPress={startOver}
-            style={pill}
-          >
-            <Text style={[s.label, { color: color.green }]}>Retake</Text>
-          </Pressable>
-        </PlatePhoto>
+        !reviewing && <PlatePhoto photo={photo}>{photoBar}</PlatePhoto>
       ) : (
         <View style={s.row}>
           <Image
@@ -162,51 +217,16 @@ export function MealCamera({
         </>
       ) : (
         <>
-          {!cloud && login && !scan && (
-            <>
-              {signing && (
-                <Text style={s.note}>
-                  Sign in to send this photo and its dish name now. Avoid
-                  personal details. OpenAI may retain inputs for up to 30 days.
-                </Text>
-              )}
-              {signing ? (
-                <SignIn
-                  login={login}
-                  done={(fn) => {
-                    setSigning(false);
-                    analyseWith(fn);
-                  }}
-                />
-              ) : (
-                <Action
-                  title="Sign in for GPT analysis"
-                  kind="light"
-                  onPress={() => setSigning(true)}
-                />
-              )}
-            </>
-          )}
-          {!!message && (
-            <Text
-              accessibilityRole="alert"
-              style={foods.length ? s.note : [s.text, { color: color.red }]}
-            >
-              {message}
-            </Text>
-          )}
-          {!!title && (
-            <Text style={[s.heading, { fontSize: 27 }]}>
-              {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
-            </Text>
-          )}
-          {(!foods.length || (thumbnail && thumb === null)) && reviewOptions()}
-          {foods.length > 0 && !(thumbnail && thumb === null) ? (
+          {!reviewing && header}
+          {!reviewing && reviewOptions()}
+          {reviewing ? (
             <Portions
               sodiumLimit={sodiumLimit}
               reviewOptions={reviewOptions}
               changeDish={cloud ? dishSearch : undefined}
               history={history}
+              personal={personal}
+              reveal={reveal}
               photo={photo}
               orders={orders}
               key={title + String(cloud) + String(!!original)}
@@ -214,6 +234,9 @@ export function MealCamera({
               dish={title}
               details={details}
               uncertain={uncertain}
+              points={points}
+              photoBar={photoBar}
+              header={header}
               cost={cost}
               price={setCost}
               apply={(foods, cost, edit, dish, _photo, labels) =>
