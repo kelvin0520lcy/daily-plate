@@ -280,8 +280,7 @@ function Tool({
       <Icon name={icon} tint={color.green} size={22} />
       <Text
         numberOfLines={1}
-        adjustsFontSizeToFit
-        maxFontSizeMultiplier={1.3}
+        maxFontSizeMultiplier={1.1}
         style={{ fontFamily: font.semi, fontSize: 13, color: color.green }}
       >
         {title}

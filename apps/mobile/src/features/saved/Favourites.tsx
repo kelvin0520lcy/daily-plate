@@ -8,9 +8,10 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { type Order, readable } from "@diary/core";
+import { type Order, readable, scale, servings, totals } from "@diary/core";
 import { Icon } from "../../ui/art";
 import { color, styles as s } from "../../ui/controls";
+import { Donut } from "../../ui/Macros";
 import { useGlide } from "../../ui/useGlide";
 
 const height = 208;
@@ -56,7 +57,9 @@ function Tile({
             style={{ position: "absolute", width: wide, height }}
           />
         ) : on ? (
-          <Icon name="Saved" tint={color.muted} size={54} />
+          <Donut values={totals(servings(order).map(scale))} size={148}>
+            <Icon name="Saved" tint={color.muted} size={40} />
+          </Donut>
         ) : (
           <Text
             numberOfLines={5}

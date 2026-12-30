@@ -40,7 +40,7 @@ export function cents(text: string) {
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 }
 export function money(n: number, c: Currency) {
-  return (c === "SGD" ? "S$" : "RM ") + (n / 100).toFixed(2);
+  return (c === "SGD" ? "S$" : "RM\u00a0") + (n / 100).toFixed(2);
 }
 export function price(p?: Purchase) {
   return !p
