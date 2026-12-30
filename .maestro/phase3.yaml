@@ -17,6 +17,9 @@ name: Offline capture and preview on a test device
 - extendedWaitUntil:
     visible: "Retake"
     timeout: 30000
+- extendedWaitUntil:
+    visible: "Change dish"
+    timeout: 20000
 - tapOn: "Retake"
 - tapOn: "Crop .*full square"
 - extendedWaitUntil:

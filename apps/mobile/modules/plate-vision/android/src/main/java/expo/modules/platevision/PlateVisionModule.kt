@@ -21,7 +21,10 @@ class PlateVisionModule : Module() {
       val scores = arrayOf(ByteArray(2024))
       val labels = assets.open("plate-labels.txt").bufferedReader().use { it.readLines() }
       require(labels.size == scores[0].size)
-      Interpreter(model(assets), Interpreter.Options().setNumThreads(2)).use { runtime ->
+      // Use the CPU kernels. The default delegate probes an unsupported ARM
+      // instruction on Android 15 emulators and exits before Kotlin can catch it.
+      val options = Interpreter.Options().setNumThreads(2).setUseXNNPACK(false)
+      Interpreter(model(assets), options).use { runtime ->
         require(runtime.getInputTensor(0).numBytes() == input.capacity())
         runtime.run(input, scores)
       }

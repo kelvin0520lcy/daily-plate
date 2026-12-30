@@ -14,8 +14,8 @@ test("optional session separates login from uploads and uses fresh IDs", async (
         return Response.json({ access_token: "session" });
       const headers = new Headers(init?.headers);
       assert.equal(headers.get("x-plate-details"), "2");
-      assert.equal(headers.get("x-plate-points"), "1");
-      assert.equal(headers.get("x-plate-regions"), "1");
+      assert.equal(headers.get("x-plate-points"), null);
+      assert.equal(headers.get("x-plate-regions"), null);
       if (++i === 3) return Response.json(example("label"));
       return Response.json(example("plate"));
     },
