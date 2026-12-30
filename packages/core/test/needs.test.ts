@@ -4,6 +4,7 @@ import {
   activities,
   aims,
   estimateNeeds,
+  fitAround,
   sexes,
   type Profile,
 } from "../src/index";
@@ -127,4 +128,34 @@ test("every estimate stays within safe and consistent bounds", () => {
               assert.ok((4 * t.carbs!) / t.energy! >= 0.43, at);
               assert.ok((9 * t.fat!) / t.energy! <= 0.32, at);
             }
+});
+
+test("estimates filled around someone's own goals add up to their calories", () => {
+  const needs = estimateNeeds(
+    {
+      birthYear: 1996,
+      heightCm: 170,
+      weightKg: 70.5,
+      sex: "male",
+      activity: "moderate",
+      aim: "maintain",
+      care: false,
+    },
+    2026,
+  );
+  assert.ok(needs.kind === "ready");
+  for (const own of [
+    { energy: 2000, protein: 90 },
+    { energy: 1500 },
+    { energy: 2000, fat: 80 },
+    { energy: 2000, protein: 100, carbs: 200 },
+  ]) {
+    const { energy, protein, carbs, fat } = fitAround(needs.targets, own);
+    assert.equal(energy, own.energy);
+    const sum = protein! * 4 + carbs! * 4 + fat! * 9;
+    assert.ok(Math.abs(sum - own.energy) <= 25, JSON.stringify(own) + sum);
+  }
+  assert.deepEqual(fitAround(needs.targets, {}), needs.targets);
+  const full = fitAround(needs.targets, { energy: 1000, protein: 250 });
+  assert.equal(full.carbs, undefined);
 });

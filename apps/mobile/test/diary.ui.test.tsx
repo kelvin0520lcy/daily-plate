@@ -1229,6 +1229,10 @@ test("Meals logs to today while Home shows an earlier day", async () => {
   await press("Meals");
   await press("Photograph meal");
   expect(screen.queryByText("Save to today instead")).toBeNull();
+  await press("Cancel");
+  expect(
+    screen.getByRole("button", { name: "Create saved meal" }),
+  ).toBeTruthy();
 });
 
 test("a day opened on Home still takes its own meals", async () => {

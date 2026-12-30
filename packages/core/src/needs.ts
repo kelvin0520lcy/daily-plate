@@ -48,6 +48,36 @@ export type Needs =
     };
 const round = (n: number, step: number) => Math.round(n / step) * step;
 
+/** Shares what protein leaves between fat and carbohydrate. */
+function split(energy: number, protein: number) {
+  // Fat gives way first so carbohydrate stays at 45% of energy where it can.
+  const share = Math.min(0.3, Math.max(0.2, 0.55 - (protein * 4) / energy));
+  const fat = round((energy * share) / 9, 5);
+  return {
+    fat,
+    carbs: round((energy - protein * 4 - fat * 9) / 4, 5),
+    saturatedFat: Math.floor((energy * 0.1) / 9),
+  };
+}
+
+/** The estimate for someone who keeps goals of their own, so all add up. */
+export function fitAround(estimate: Values, own: Values): Values {
+  const energy = own.energy ?? estimate.energy;
+  if (!energy) return estimate;
+  const most = Math.floor((energy * 0.35) / 4 / 5) * 5;
+  const protein = own.protein ?? Math.min(estimate.protein ?? most, most);
+  const shares: Values = split(energy, protein);
+  const left = energy - protein * 4;
+  if (own.fat !== undefined) shares.carbs = round((left - own.fat * 9) / 4, 5);
+  else if (own.carbs !== undefined)
+    shares.fat = round((left - own.carbs * 4) / 9, 5);
+  const fitted: Values = { ...estimate, protein, ...shares };
+  // Goals that already use up the calories leave nothing to suggest.
+  if (!(fitted.carbs! > 0)) delete fitted.carbs;
+  if (!(fitted.fat! > 0)) delete fitted.fat;
+  return { ...fitted, ...own };
+}
+
 /** Adult estimate from published formulas. Runs on the phone, with no AI. */
 export function estimateNeeds(profile: Profile, year: number): Needs {
   const { heightCm, weightKg, sex, aim } = profile;
@@ -126,9 +156,6 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
     notes.push(
       "Protein is kept to 35% of calories, to leave room for other food.",
     );
-  // Fat gives way first so carbohydrate stays at 45% of energy where it can.
-  const fatShare = Math.min(0.3, Math.max(0.2, 0.55 - (protein * 4) / energy));
-  const fat = round((energy * fatShare) / 9, 5);
   return {
     kind: "ready",
     resting: round(resting, 10),
@@ -138,11 +165,9 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
     targets: {
       energy,
       protein,
-      carbs: round((energy - protein * 4 - fat * 9) / 4, 5),
-      fat,
+      ...split(energy, protein),
       fibre: 25,
       sodium: 2000,
-      saturatedFat: Math.floor((energy * 0.1) / 9),
     },
   };
 }

@@ -1,6 +1,7 @@
 import {
   readDecimal,
   cents,
+  fitAround,
   keys,
   currencies,
   nutrients,
@@ -84,16 +85,24 @@ export function GoalEditor({
   const present = keys.some(
     (k) => estimate?.[k] !== undefined && values[k]?.trim(),
   );
-  function fill(chosen: Nutrient[]) {
+  function fill(chosen: Nutrient[], from = estimate) {
     const next = { ...values };
     for (const k of chosen)
-      if (estimate?.[k] !== undefined) next[k] = String(estimate[k]);
+      if (from?.[k] !== undefined) next[k] = String(from[k]);
     setValues(next);
     setErrors({});
     setFailure("");
     setChanged(true);
     setApplied(true);
     touched?.();
+  }
+  function fillAround() {
+    const own: Values = {};
+    for (const k of keys) {
+      const n = readDecimal(values[k]?.trim() ?? "");
+      if (n > 0) own[k] = n;
+    }
+    fill(empty, estimate && fitAround(estimate, own));
   }
   function submit() {
     const result: Goals = { day, targets: {}, limits: {}, pins };
@@ -140,7 +149,7 @@ export function GoalEditor({
         >
           <NeedsTable estimate={estimate} current={existing.targets} />
           {present && empty.length > 0 && (
-            <Action title="Fill empty goals only" onPress={() => fill(empty)} />
+            <Action title="Fill empty goals only" onPress={fillAround} />
           )}
           <Action
             title={present ? "Replace with estimates" : "Fill in estimates"}

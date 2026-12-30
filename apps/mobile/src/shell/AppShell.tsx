@@ -200,7 +200,10 @@ export function AppShell({
       navigate({ kind: "More" });
       return;
     }
-    if (fromMeals && ["form", "preview", "saveOrder"].includes(page.kind)) {
+    if (
+      fromMeals &&
+      ["camera", "form", "preview", "saveOrder"].includes(page.kind)
+    ) {
       refreshDraft();
       select("Saved");
       return;
@@ -356,7 +359,7 @@ export function AppShell({
   // Only Home shows which day is open, so other tabs always log to today.
   const logTo = page.kind === "list" ? day : today;
   function select(next: Tab) {
-    setFromMeals(false);
+    setFromMeals(next === "Add" && page.kind === "Saved");
     setOrigin(undefined);
     setCreating(false);
     if (next === "Diary") show(today);
