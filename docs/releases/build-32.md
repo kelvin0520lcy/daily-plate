@@ -12,6 +12,7 @@
 - **Progress** draws each day's goal on the chart.
 - **Saved meals** use readable names, and search matches words in any order.
 - **Food search** and **Change dish** tolerate small spelling mistakes, such as `chiken rice`.
+- **Camera access** that was refused now has a button to the phone's settings.
 - **Offline recognition** loads its model once per session, so later photos start sooner.
 
 ## What changed in the code
