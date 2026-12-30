@@ -12,14 +12,16 @@ Daily Plate is an offline-first food diary for Android. Take a photo, check the 
 
 ## Using the diary
 
-- **Log a meal.** Tap the camera to take or choose a photo. A dish name is optional. For manual entry, try searching for `mi rebus` or `mee rebus`. Both find the same regional serving.
+- **Log a meal.** Tap the camera to take or choose a photo. On Android, **Browse files** also opens an image through the system document picker. A dish name is optional. For manual entry, try searching for `mi rebus` or `mee rebus`. Both find the same regional serving.
 - **Check the estimate.** Tap the photo to enlarge it. Each ingredient has a row for grams, calories and protein. Tap a row for more nutrients. **Change dish** replaces a wrong guess without another upload. **Half plate** scales the meal, and **Adjust ingredients & price** lets you change individual amounts. A blank price uses an estimate. Enter zero for a free meal, or choose **Price unknown** to exclude it from spending.
 - **Save or repeat.** Select **Keep photo with meal** to reopen the image and ingredient breakdown offline. **Confirm meal** writes the entry. In **Meals**, choose a favourite or recent order to start a new copy.
-- **Track the week.** **Home** compares intake and spending with your goals. Set separate SGD and MYR budgets under **Edit goals**. **Progress** shows daily energy and protein. Tap a day to see its meals. A dash means data is missing.
+- **Track the week.** **Home** compares intake and spending with your goals. Set separate SGD and MYR budgets under **Edit goals**. **Progress** shows daily energy and protein. Tap a day to see its meals. Averages use days with any recorded amount for that nutrient. Protein goal checks require complete entries and a target for that day. A dash means data is missing.
 
 For supported dishes such as laksa, compare the ingredients with a published serving at the same weight. **Use study estimate** replaces the ingredient list. **Return to ingredients** restores your edits. The [Android review](docs/build-30.md#review-findings) shows how much the sodium estimates differ.
 
-If you cancel a manual edit or Android recreates the screen, look for **Resume draft** on Home. One draft stays in memory for up to 30 minutes in the same session. A new edit replaces it. Closing the process or switching accounts ends recovery.
+If you cancel a manual edit or Android recreates the screen, look for **Resume draft** on Home. Saving a different logged meal as a favourite keeps this edit. A successful restore discards it after a warning. One draft stays in memory for up to 30 minutes in the same session. A new edit replaces it. Closing the process or switching accounts ends recovery.
+
+Use kcal and grams from the same label column. The editor checks implausible calories and conflicting totals even when some nutrients are blank.
 
 **Check the dish before trusting the numbers.** In the [12-photo regional evaluation](docs/build-28.md#new-paired-photographs), four estimates were within 20% of the reference weight. Only one of those four also identified the dish correctly. These results have yet to be validated against independent local meals.
 

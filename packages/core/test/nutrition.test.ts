@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  massError,
   scale,
   totals,
   kcalFromKj,
@@ -55,4 +56,26 @@ test("reject impossible quantities, missing data and invalid nutrient values", (
   assert.throws(() => scale({ ...label, values: {} }));
   assert.throws(() => scale({ ...label, name: " " }));
   assert.throws(() => scale({ ...label, basis: Number.MIN_VALUE }));
+});
+
+test("calorie and subcomponent checks work with incomplete macro labels", () => {
+  for (const values of [
+    { energy: 4000 },
+    { energy: 1190, fat: 32 },
+    { energy: 0, protein: 12 },
+    { energy: 0, fat: 8 },
+    { sugar: 21, carbs: 2 },
+    { fat: 1, saturatedFat: 14 },
+  ]) {
+    assert.ok(massError(40, values));
+  }
+  for (const values of [
+    { energy: 360, fat: 40 },
+    { energy: 0, protein: 0.3 },
+    { protein: 15 },
+    { energy: 22, carbs: 5, sugar: 5.4 },
+    { fat: 1, saturatedFat: 1.2 },
+  ]) {
+    assert.equal(massError(40, values), undefined);
+  }
 });

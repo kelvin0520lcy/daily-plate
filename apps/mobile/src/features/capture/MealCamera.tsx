@@ -30,6 +30,7 @@ type Guess = { name: string; score: number };
 export type Vision = {
   thumbnail?: (photo: string) => Promise<string>;
   classify?: (image: string) => Promise<Guess[]>;
+  browse?: () => Promise<string | undefined>;
   pick?: () => Promise<string | undefined>;
 };
 interface Props {
@@ -104,6 +105,26 @@ export function MealCamera({
     lock("");
   }
   const mounted = useRef(true);
+  const picking = useRef(false);
+  async function choosePhoto(source: "pick" | "browse") {
+    const selectImage = vision?.[source];
+    if (!selectImage || picking.current) return;
+    picking.current = true;
+    notify("");
+    try {
+      const image = await selectImage();
+      if (image) await inspect(image);
+    } catch {
+      if (mounted.current)
+        notify(
+          source === "pick" && vision?.browse
+            ? "Couldn’t open the photo picker or image. Try Browse files."
+            : "Couldn’t read this image. Try a smaller JPEG or PNG.",
+        );
+    } finally {
+      picking.current = false;
+    }
+  }
   useEffect(() => {
     mounted.current = true;
     const sub = AppState.addEventListener("change", (v) => {
@@ -413,19 +434,23 @@ export function MealCamera({
             <Lens photo={inspect} />
           </View>
         )}
-        {validHint && vision?.pick && (
-          <Action
-            title="Choose meal photo"
-            kind="light"
-            onPress={async () => {
-              try {
-                const img = await vision.pick?.();
-                if (img) await inspect(img);
-              } catch {
-                notify("Couldn’t open this photo. Try another.");
-              }
-            }}
-          />
+        {validHint && (vision?.pick || vision?.browse) && (
+          <View style={[s.row, { flexWrap: "wrap" }]}>
+            {vision.pick && (
+              <Action
+                title="Choose meal photo"
+                kind="light"
+                onPress={() => choosePhoto("pick")}
+              />
+            )}
+            {vision.browse && (
+              <Action
+                title="Browse files"
+                kind="light"
+                onPress={() => choosePhoto("browse")}
+              />
+            )}
+          </View>
         )}
         {!!message && <Text style={s.note}>{message}</Text>}
         <Action title="Enter manually" kind="light" onPress={() => manual()} />

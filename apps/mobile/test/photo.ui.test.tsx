@@ -1,10 +1,12 @@
-import { capture, discardPhotos } from "../src/platform/photo";
+import { Image } from "react-native";
+import { browsePlate, capture, discardPhotos } from "../src/platform/photo";
 import { ImageManipulator } from "expo-image-manipulator";
 import { File } from "expo-file-system";
 import type { CameraView } from "expo-camera";
 jest.mock("expo-file-system", () => {
   const entries: unknown[] = [];
   class File {
+    static pickFileAsync = jest.fn();
     exists = true;
     name: string;
     constructor(path: string) {
@@ -67,4 +69,43 @@ test("an invalid re-encode deletes the temporary file and releases native handle
   expect(remove).toHaveBeenCalledTimes(1);
   expect(release).toHaveBeenCalledTimes(3);
   remove.mockRestore();
+});
+
+test("document import requests one image, respects cancellation and never deletes the original", async () => {
+  const pick = File.pickFileAsync as jest.Mock;
+  pick.mockResolvedValueOnce({ canceled: true, result: null });
+  await expect(browsePlate()).resolves.toBeUndefined();
+  expect(pick).toHaveBeenCalledWith({ mimeTypes: ["image/*"] });
+  const original = { uri: "content://documents/1", delete: jest.fn() };
+  pick.mockResolvedValue({ canceled: false, result: original });
+  const size = jest
+    .spyOn(
+      Image as {
+        getSize: (uri: string) => Promise<{ width: number; height: number }>;
+      },
+      "getSize",
+    )
+    .mockResolvedValue({ width: 0, height: 100 });
+  try {
+    await expect(browsePlate()).rejects.toThrow();
+    size.mockResolvedValue({ width: 900, height: 640 });
+    const crop = jest.fn();
+    (ImageManipulator.manipulate as jest.Mock).mockReturnValue({
+      crop,
+      release: jest.fn(),
+      renderAsync: async () => {
+        throw Error("unsupported");
+      },
+    });
+    await expect(browsePlate()).rejects.toThrow();
+    expect(crop).toHaveBeenCalledWith({
+      originX: 130,
+      originY: 0,
+      width: 640,
+      height: 640,
+    });
+    expect(original.delete).not.toHaveBeenCalled();
+  } finally {
+    size.mockRestore();
+  }
 });

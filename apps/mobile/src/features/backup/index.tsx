@@ -9,12 +9,14 @@ export function Files({
   archive,
   syncing,
   done,
+  hasDraft,
   reset,
   lock,
 }: {
   archive: Archive;
   syncing?: boolean;
   done: () => void;
+  hasDraft?: boolean;
   reset: (completed: boolean) => void;
   lock: (busy: boolean) => void;
 }) {
@@ -49,6 +51,7 @@ export function Files({
         archive={archive.secure}
         file={secure.file}
         done={done}
+        hasDraft={hasDraft}
         lock={lock}
         exit={(msg) => {
           protect(undefined);
@@ -112,6 +115,11 @@ export function Files({
             Saved orders · {pending.orders} / Goal records · {pending.goals}
           </Text>
         </View>
+        {hasDraft && (
+          <Text style={s.note}>
+            Your unfinished meal will be discarded if you replace this diary.
+          </Text>
+        )}
         <Action
           title="Replace diary"
           kind="danger"
@@ -141,11 +149,12 @@ export function Files({
       <Text style={s.heading}>Unencrypted exports</Text>
       <Text style={s.text}>
         Exports are unencrypted and contain private information. Choose a folder
-        you trust. Anyone with the JSON file can read your diary.
+        you trust. Anyone with a JSON or CSV file can read its contents.
       </Text>
       <Text style={s.note}>
         JSON and CSV exclude photos. JSON includes your diary, private foods,
         saved versions and goals. CSV contains daily totals and coverage only.
+        Only JSON can restore a diary from these two formats.
       </Text>
       {(["json", "csv"] as const).map((format) => (
         <Action

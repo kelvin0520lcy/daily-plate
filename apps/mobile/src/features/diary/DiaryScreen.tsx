@@ -52,7 +52,7 @@ type Screen =
         | "recover"
         | "cloud";
     }
-  | { kind: "saveOrder"; order: Order; replace: boolean }
+  | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | { kind: "form"; draft: Draft }
   | { kind: "preview"; draft: Draft; result: ReturnType<typeof review> };
@@ -272,7 +272,12 @@ export function DiaryScreen({
       yieldGrams: old?.yieldGrams,
       portion: recipe ? (creating ? old.portion : items[0]!.amount) : undefined,
     };
-    navigate({ kind: "saveOrder", order, replace });
+    navigate({
+      kind: "saveOrder",
+      order,
+      replace,
+      operation: page.kind === "preview" ? page.draft.operation : undefined,
+    });
   }
   function savePreview() {
     if (page.kind === "preview")
@@ -547,7 +552,11 @@ export function DiaryScreen({
             syncing={cloud?.enabled()}
             lock={lock}
             reset={onReset}
-            done={() => show(today)}
+            hasDraft={!!pendingDraft(diary)}
+            done={() => {
+              forgetDraft(diary);
+              show(today);
+            }}
           />
         )}
         {page.kind === "saveOrder" && (
@@ -556,7 +565,7 @@ export function DiaryScreen({
             replace={page.replace}
             save={(o) => {
               book.library.save(o);
-              forgetDraft(diary);
+              if (page.operation) forgetDraft(diary, page.operation);
               refreshDraft();
               select("Saved");
             }}

@@ -37,6 +37,10 @@ test("barcode miss can be linked to an offline photo transcription", async () =>
   await type("Portion (g)", "40");
   await press("Add to draft");
   expect(add).not.toHaveBeenCalled();
+  await type("Energy (kcal)", "4000");
+  await press("Add to draft");
+  expect(add).not.toHaveBeenCalled();
+  await type("Energy (kcal)", "");
   await type("Protein (g)", "8");
   await press("Add to draft");
   expect(add).toHaveBeenCalledWith([

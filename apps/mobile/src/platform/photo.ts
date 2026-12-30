@@ -1,3 +1,4 @@
+import { Image } from "react-native";
 import { mealFrame } from "./mealFrame";
 import { previewPixels } from "./thumbnailPixels";
 import { launchImageLibraryAsync } from "expo-image-picker";
@@ -26,6 +27,28 @@ export async function capture(camera: CameraView, tight: boolean) {
     image.release();
   }
 }
+type SelectedPhoto = { uri: string; width: number; height: number };
+async function importPlate(image: SelectedPhoto) {
+  const { uri, width, height } = image;
+  if (
+    !Number.isSafeInteger(width) ||
+    !Number.isSafeInteger(height) ||
+    Math.min(width, height) < 1 ||
+    width * height > 64000000
+  )
+    throw Error("Unsupported image dimensions");
+  // A failed screenshot preview must not prevent normal photo encoding.
+  const frame = await galleryFrame(image).catch(() => undefined);
+  return encode(uri, width, height, false, frame);
+}
+export async function browsePlate() {
+  const picked = await File.pickFileAsync({ mimeTypes: ["image/*"] });
+  if (picked.canceled) return;
+  // Android grants access to the chosen document. It belongs to the user.
+  const uri = picked.result.uri;
+  const { width, height } = await Image.getSize(uri);
+  return importPlate({ uri, width, height });
+}
 export async function pickPlate() {
   const picked = await launchImageLibraryAsync({
     mediaTypes: ["images"],
@@ -36,10 +59,7 @@ export async function pickPlate() {
   const image = picked.assets[0]!;
   const file = new File(image.uri);
   try {
-    // Screenshot detection is optional. A failed preview must not break a
-    // gallery import that can still be encoded normally.
-    const frame = await galleryFrame(image).catch(() => undefined);
-    return await encode(image.uri, image.width, image.height, false, frame);
+    return await importPlate(image);
   } finally {
     if (
       file.uri.startsWith(

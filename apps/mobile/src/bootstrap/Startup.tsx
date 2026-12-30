@@ -8,7 +8,12 @@ import { Fraunces_800ExtraBold } from "@expo-google-fonts/fraunces/800ExtraBold"
 import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
 import { scanClient } from "../platform/scanClient";
 import { recognise } from "../platform/vision";
-import { pickPlate, thumbnail, discardPhotos } from "../platform/photo";
+import {
+  browsePlate,
+  pickPlate,
+  thumbnail,
+  discardPhotos,
+} from "../platform/photo";
 import { NativeCamera } from "../platform/NativeCamera";
 import { openDiary, accounts } from "../platform/native";
 import { DiaryScreen } from "../features/diary";
@@ -138,6 +143,7 @@ export function Startup() {
         vision={{
           classify: recognise,
           pick: pickPlate,
+          browse: Platform.OS === "android" ? browsePlate : undefined,
           thumbnail,
         }}
         camera={NativeCamera}

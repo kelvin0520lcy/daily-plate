@@ -10,6 +10,7 @@ export function Transcribe({ accept }: { accept: (foods: Food[]) => void }) {
     [energy, setEnergy] = useState(""),
     [protein, setProtein] = useState("");
   const issue = massError(readDecimal(basis), {
+    energy: energy.trim() ? readDecimal(energy) : undefined,
     protein: readDecimal(protein),
   });
   const valid =

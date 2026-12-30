@@ -124,7 +124,13 @@ export function WeekView({
         {completeDays < data.logged && (
           <Text style={s.note}>
             {completeDays} of {data.logged} logged days have complete {metric}{" "}
-            values. Partial days contribute known amounts only.
+            values.{" "}
+            {data.available[metric]
+              ? "Average across " +
+                data.available[metric] +
+                (data.available[metric] === 1 ? " day" : " days") +
+                " with data, including known amounts on partial days."
+              : "No recorded amounts to average."}
           </Text>
         )}
         {metric === "protein" &&
@@ -138,7 +144,10 @@ export function WeekView({
               )}
               {progress.incomplete > 0 && (
                 <Text style={s.note}>
-                  Partial days with missing protein values are excluded.
+                  Goal checks use only complete days with a target. Skipped{" "}
+                  {progress.incomplete}{" "}
+                  {progress.incomplete === 1 ? "day" : "days"} with missing
+                  protein.
                 </Text>
               )}
             </View>
@@ -150,7 +159,18 @@ export function WeekView({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={
-                  day + " " + display(n) + " " + nutrients[metric].unit
+                  day +
+                  " " +
+                  nutrients[metric].label +
+                  (n === null
+                    ? " unavailable"
+                    : " " +
+                      display(n) +
+                      " " +
+                      nutrients[metric].unit +
+                      (values[metric].known < values[metric].count
+                        ? ", partial, known amounts only"
+                        : ""))
                 }
                 disabled={day > today}
                 key={day}
