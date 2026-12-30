@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  activities,
+  aims,
+  estimateNeeds,
+  sexes,
+  type Profile,
+} from "../src/index";
+
+const base: Profile = {
+  birthYear: 1996,
+  heightCm: 170,
+  weightKg: 65,
+  sex: "male",
+  activity: "moderate",
+  aim: "maintain",
+  care: false,
+};
+function ready(change: Partial<Profile> = {}) {
+  const needs = estimateNeeds({ ...base, ...change }, 2026);
+  if (needs.kind !== "ready") throw Error(needs.reason);
+  return needs;
+}
+const unavailable = (change: Partial<Profile>) =>
+  estimateNeeds({ ...base, ...change }, 2026).kind === "unavailable";
+
+test("matches Mifflin-St Jeor worked by hand", () => {
+  // 650 + 1062.5 - 150 + 5 = 1567.5, then 1.6 for activity.
+  const needs = ready();
+  assert.equal(needs.resting, 1570);
+  assert.equal(needs.maintenance, 2510);
+  assert.deepEqual(needs.targets, {
+    energy: 2500,
+    protein: 50,
+    carbs: 385,
+    fat: 85,
+    fibre: 25,
+    sodium: 2000,
+    saturatedFat: 27,
+  });
+  assert.equal(ready({ sex: "female" }).resting, 1400);
+  assert.equal(ready({ sex: "unspecified" }).resting, 1480);
+});
+
+test("aims change energy and protein by the published amounts", () => {
+  assert.equal(ready({ aim: "lose" }).targets.energy, 2000);
+  assert.equal(ready({ aim: "gain" }).targets.energy, 2850);
+  assert.deepEqual(
+    aims.map((aim) => ready({ aim }).proteinPerKg),
+    [1.2, 0.8, 1.6],
+  );
+  assert.equal(ready({ birthYear: 1976 }).proteinPerKg, 1.2);
+  assert.equal(ready({ birthYear: 1977 }).proteinPerKg, 0.8);
+});
+
+test("gives no estimate where the formulas don't fit", () => {
+  assert.ok(unavailable({ care: true }));
+  assert.ok(unavailable({ birthYear: 2008 }));
+  assert.ok(!unavailable({ birthYear: 2007 }));
+  assert.ok(unavailable({ aim: "lose", weightKg: 53 }));
+  assert.ok(!unavailable({ aim: "maintain", weightKg: 53 }));
+  const healthy = /already in the healthy range/;
+  assert.match(ready({ aim: "lose" }).notes.join(), healthy);
+  assert.doesNotMatch(
+    ready({ aim: "lose", weightKg: 80 }).notes.join(),
+    healthy,
+  );
+  // Small and older: maintenance is already below the floor.
+  assert.ok(
+    unavailable({
+      aim: "lose",
+      sex: "female",
+      birthYear: 1950,
+      heightCm: 148,
+      weightKg: 43,
+      activity: "low",
+    }),
+  );
+});
+
+test("every estimate stays within safe and consistent bounds", () => {
+  for (const sex of sexes)
+    for (const activity of activities)
+      for (const aim of aims)
+        for (const birthYear of [2007, 1986, 1966, 1940])
+          for (const heightCm of [145, 170, 195])
+            for (const bmi of [17, 19, 24, 32, 45]) {
+              const weightKg = Math.round(bmi * (heightCm / 100) ** 2);
+              const profile = {
+                ...base,
+                sex,
+                activity,
+                aim,
+                birthYear,
+                heightCm,
+                weightKg,
+              };
+              const needs = estimateNeeds(profile, 2026);
+              const at = JSON.stringify(profile);
+              if (needs.kind !== "ready") continue;
+              const t = needs.targets;
+              if (aim === "lose") {
+                assert.ok(t.energy! >= (sex === "female" ? 1200 : 1500), at);
+                assert.ok(t.energy! <= needs.maintenance + 30, at);
+              }
+              const sum = 4 * (t.protein! + t.carbs!) + 9 * t.fat!;
+              assert.ok(Math.abs(sum - t.energy!) <= 10, at);
+              const share = (4 * t.protein!) / t.energy!;
+              assert.ok(share <= 0.35, at + share);
+              assert.ok((4 * t.carbs!) / t.energy! >= 0.43, at);
+              assert.ok((9 * t.fat!) / t.energy! <= 0.32, at);
+            }
+});

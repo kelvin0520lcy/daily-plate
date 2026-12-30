@@ -1,7 +1,7 @@
-import type { Goals, Order } from "@diary/core";
-import type { Library, Targets } from "../../book";
+import type { Goals, Order, Profile } from "@diary/core";
+import type { Library, ProfileStore, Targets } from "../../book";
 import { type Connection, transaction, checkPhoto } from "./database";
-import { goalSchema, orderSchema } from "./schema";
+import { goalSchema, orderSchema, profileSchema } from "./schema";
 function unpack<T>(row: { payload: string }): T {
   return JSON.parse(row.payload);
 }
@@ -90,5 +90,24 @@ export function targets(db: Connection): Targets {
           "SELECT payload FROM goals ORDER BY day DESC",
         )
         .map(unpack<Goals>),
+  };
+}
+export function profileStore(db: Connection): ProfileStore {
+  return {
+    read() {
+      const row = db.getFirstSync<{ payload: string }>(
+        "SELECT payload FROM profile WHERE id=1",
+      );
+      return row ? unpack<Profile>(row) : undefined;
+    },
+    save(input) {
+      db.runSync(
+        "INSERT INTO profile VALUES (1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
+        JSON.stringify(profileSchema.parse(input)),
+      );
+    },
+    remove() {
+      db.runSync("DELETE FROM profile");
+    },
   };
 }

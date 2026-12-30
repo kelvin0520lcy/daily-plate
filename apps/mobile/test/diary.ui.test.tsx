@@ -44,6 +44,7 @@ async function setup(extra: Partial<Book> = {}) {
       history: () => [],
       set: jest.fn(),
     },
+    profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
     archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
     ...extra,
   };
@@ -555,7 +556,15 @@ test("portable backup requires matching secrets and replaces photos only after e
     discard = jest.fn();
   const unlock = jest.fn(async (secret: string) => {
     if (secret !== "Synthetic-only-123") throw Error("sensitive file path");
-    return { photos: 3, count: 2, orders: 1, goals: 1, apply, discard };
+    return {
+      photos: 3,
+      profile: false,
+      count: 2,
+      orders: 1,
+      goals: 1,
+      apply,
+      discard,
+    };
   });
   const archive = {
     reset: jest.fn(),
@@ -631,6 +640,7 @@ test("backgrounding expires decrypted previews and clears backup secrets", async
                 orders: 0,
                 goals: 0,
                 photos: 0,
+                profile: false,
                 discard,
                 apply,
               }),

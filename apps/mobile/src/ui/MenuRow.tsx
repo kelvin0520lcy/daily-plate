@@ -11,7 +11,7 @@ export function MenuRow({
   label: string;
   note: string;
   onPress: () => void;
-  icon: "Goals" | "Saved" | "Diary";
+  icon: "Goals" | "Saved" | "Diary" | "Profile";
 }) {
   return (
     <Pressable

@@ -64,9 +64,9 @@ export function Files({
       <>
         <Text style={s.title}>Erase diary?</Text>
         <Text style={s.text}>
-          Only this diary’s meals, goals, saved recipes, photos and key will be
-          deleted. Export a backup first. Other diaries, accounts and exported
-          files will remain.
+          Only this diary’s meals, goals, profile, saved recipes, photos and key
+          will be deleted. Export a backup first. Other diaries, accounts and
+          exported files will remain.
         </Text>
         <View style={s.row}>
           <Field title="Type ERASE to confirm" value={word} change={setWord} />
@@ -104,8 +104,8 @@ export function Files({
         <Text style={s.title}>Restore diary?</Text>
         <Text style={s.text}>
           This replaces all meals, saved orders and goals. Local meal photos
-          will be deleted. Export your current diary first if you want to keep
-          it.
+          will be deleted. Your profile stays unless the file contains one.
+          Export your current diary first if you want to keep it.
         </Text>
         <View style={s.card}>
           <Text style={s.heading}>
@@ -154,9 +154,9 @@ export function Files({
         you trust. Anyone with a JSON or CSV file can read its contents.
       </Text>
       <Text style={s.note}>
-        JSON and CSV exclude photos. JSON includes your diary, private foods,
-        saved versions and goals. CSV contains daily totals and coverage only.
-        Only JSON can restore a diary from these two formats.
+        JSON and CSV exclude photos and your profile. JSON includes your diary,
+        private foods, saved versions and goals. CSV contains daily totals and
+        coverage only. Only JSON can restore a diary from these two formats.
       </Text>
       {(["json", "csv"] as const).map((format) => (
         <Action
@@ -200,8 +200,9 @@ export function Files({
       {archive.secure ? (
         <>
           <Text style={s.text}>
-            Save meals, favourites, goals and photos to an encrypted .plate file
-            before changing phones. Up to 16 MB including 5 MB of records.
+            Save meals, favourites, goals, photos and your profile to an
+            encrypted .plate file before changing phones. Up to 16 MB including
+            5 MB of records.
           </Text>
           <Action
             title="Create encrypted backup"

@@ -7,6 +7,10 @@ import {
   currencies,
   scale,
   servings,
+  sexes,
+  activities,
+  aims,
+  profileLimits,
 } from "@diary/core";
 
 const coordinate = z.number().min(0).max(100);
@@ -107,10 +111,23 @@ export const mealSchema = z
     items: z.array(snapshot).min(1).max(100),
   })
   .refine((m) => m.items.length === 1 || !m.items.some((i) => i.batch));
+const between = ([min, max]: readonly [number, number]) =>
+  z.number().min(min).max(max);
+export const profileSchema = z.strictObject({
+  birthYear: between(profileLimits.birthYear).int(),
+  heightCm: between(profileLimits.heightCm),
+  weightKg: between(profileLimits.weightKg),
+  sex: z.enum(sexes),
+  activity: z.enum(activities),
+  aim: z.enum(aims),
+  care: z.boolean(),
+});
 export const backupSchema = z.strictObject({
   version: z.literal(1),
   meals: z.array(mealSchema),
   orders: z.array(orderSchema),
   goals: z.array(goalSchema),
   receipts: z.array(id),
+  // Absent in files from Build 33 and earlier, and in plain JSON exports.
+  profile: profileSchema.optional(),
 });

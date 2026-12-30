@@ -5,7 +5,7 @@ import { digestStringAsync, CryptoDigestAlgorithm } from "expo-crypto";
 import { openDatabaseSync } from "expo-sqlite";
 import { type Archive } from "../../book";
 import { type Connection, migrate } from "../storage/database";
-import { csv, dump, maxBytes, prepare, restore } from "./backup";
+import { csv, dumpPlain, maxBytes, prepare, restore } from "./backup";
 import { backupSchema } from "../storage/schema";
 
 const digest = (data: string) =>
@@ -15,7 +15,7 @@ export function archive(db: Connection, reset: () => Promise<void>): Archive {
     reset,
     secure: secureFiles(db),
     async exportFile(format) {
-      const snapshot = dump(db);
+      const snapshot = dumpPlain(db);
       let data: string;
       if (format === "json") {
         backupSchema.parse(snapshot);

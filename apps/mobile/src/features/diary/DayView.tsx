@@ -33,6 +33,7 @@ export function DayView({
   repeat,
   manual,
   editGoals,
+  estimateGoals,
   mealsOn,
   goalOn,
 }: {
@@ -46,6 +47,7 @@ export function DayView({
   repeat: (order: Order) => void;
   manual: () => void;
   editGoals: () => void;
+  estimateGoals: () => void;
   mealsOn: (day: string) => Meal[];
   goalOn: (day: string) => number | undefined;
 }) {
@@ -121,9 +123,20 @@ export function DayView({
             </Pressable>
           </View>
           {!goals.targets.energy && !goals.targets.protein && (
-            <Text style={[s.note, { paddingBottom: 10 }]}>
-              Add calorie and protein goals to see what’s left each day.
-            </Text>
+            <View style={{ paddingBottom: 6 }}>
+              <Text style={s.note}>
+                Add calorie and protein goals to see what’s left each day.
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                style={{ minHeight: 48, justifyContent: "center" }}
+                onPress={estimateGoals}
+              >
+                <Text style={[s.label, { color: color.green }]}>
+                  Estimate them for me
+                </Text>
+              </Pressable>
+            </View>
           )}
           {currencies.map((c) => {
             const left = remaining(cash, c, goals.limits[c]);

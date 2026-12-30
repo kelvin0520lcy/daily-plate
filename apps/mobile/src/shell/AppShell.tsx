@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, ScrollView, Text, View } from "react-native";
 import {
   dayInSentence,
+  estimateNeeds,
   type Order,
   scale,
   servings,
@@ -46,6 +47,7 @@ import {
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
+import { ProfileScreen } from "../features/profile";
 import { orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
 import { ActionBarHost } from "../ui/ActionBar";
@@ -63,12 +65,14 @@ type Screen =
         | "Saved"
         | "Week"
         | "More"
-        | "goals"
+        | "profile"
         | "backup"
         | "account"
         | "recover"
         | "cloud";
     }
+  // Opened from an estimate, goals start today and may begin filled in.
+  | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | { kind: "form"; draft: Draft }
@@ -180,7 +184,9 @@ export function AppShell({
   function close() {
     if (
       parent === "More" &&
-      ["goals", "backup", "account", "recover", "cloud"].includes(page.kind)
+      ["profile", "goals", "backup", "account", "recover", "cloud"].includes(
+        page.kind,
+      )
     ) {
       refreshDraft();
       navigate({ kind: "More" });
@@ -278,6 +284,23 @@ export function AppShell({
     }
     setNotice(undefined);
     show(date);
+  }
+  function needs() {
+    try {
+      const profile = book.profile.read();
+      if (!profile) return;
+      const result = estimateNeeds(profile, Number(today.slice(0, 4)));
+      return result.kind === "ready" ? result.targets : undefined;
+    } catch {
+      return;
+    }
+  }
+  function goalsFromEstimate() {
+    const { targets } = book.goals.effective(today);
+    const estimated = Object.keys(targets).length ? "review" : "fill";
+    navigate({ kind: "goals", estimated });
+    // Filled fields are unsaved work, even before anything is typed.
+    setUnsaved(estimated === "fill");
   }
   function submit() {
     try {
@@ -414,7 +437,9 @@ export function AppShell({
                 <Text style={s.number}>
                   {page.kind === "camera"
                     ? "Leave without saving this meal?"
-                    : "Leave without saving your goals?"}
+                    : page.kind === "profile"
+                      ? "Leave without saving your profile?"
+                      : "Leave without saving your goals?"}
                 </Text>
                 <View style={s.row}>
                   <Action
@@ -570,7 +595,10 @@ export function AppShell({
             )}
             {page.kind === "goals" && (
               <GoalEditor
-                initial={parent === "More" ? today : day}
+                initial={parent === "More" || page.estimated ? today : day}
+                estimate={needs()}
+                start={page.estimated}
+                openProfile={() => navigate({ kind: "profile" })}
                 today={today}
                 targets={book.goals}
                 touched={() => setUnsaved(true)}
@@ -582,6 +610,25 @@ export function AppShell({
                       : "Goals saved",
                   );
                 }}
+              />
+            )}
+            {page.kind === "profile" && (
+              <ProfileScreen
+                store={book.profile}
+                today={today}
+                goals={book.goals.effective(today).targets}
+                shared={!account?.label}
+                syncing={!!cloud?.enabled()}
+                touched={() => setUnsaved(true)}
+                saved={() => {
+                  close();
+                  notify("Profile saved");
+                }}
+                removed={() => {
+                  close();
+                  notify("Profile deleted");
+                }}
+                useEstimate={goalsFromEstimate}
               />
             )}
             {page.kind === "backup" && (
@@ -664,6 +711,10 @@ export function AppShell({
                   editGoals={() => {
                     setParent("list");
                     navigate({ kind: "goals" });
+                  }}
+                  estimateGoals={() => {
+                    setParent("list");
+                    navigate({ kind: "profile" });
                   }}
                   select={show}
                   open={(meal) =>
