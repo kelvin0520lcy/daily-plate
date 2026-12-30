@@ -18,3 +18,27 @@ test("all 100 reviewed USDA records carry identifiers, usable amounts and source
     false,
   );
 });
+
+test("misspelt dish names still find the dish, partial words are left alone", async () => {
+  const { correctQuery, manualDishes, search } =
+    await import("../src/features/catalogue/model");
+  for (const [typed, meant] of [
+    ["chiken rice", "chicken rice"],
+    ["Nasi lemka", "nasi lemak"],
+    ["hokkein mee", "hokkien mee"],
+  ] as const) {
+    assert.equal(correctQuery(typed), meant);
+    assert.ok(manualDishes(correctQuery(typed)).length, typed);
+  }
+  for (const typed of [
+    "chick",
+    "nasi le",
+    "mee",
+    "tofu",
+    "coke",
+    "zzzzqqq",
+    "",
+  ])
+    assert.equal(correctQuery(typed), typed);
+  assert.equal(search("zzzzqqq").length, 0);
+});

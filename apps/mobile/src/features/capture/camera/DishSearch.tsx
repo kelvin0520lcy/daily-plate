@@ -2,6 +2,7 @@ import type { Order } from "@diary/core";
 import { View, Text } from "react-native";
 import { Action, Field, styles as s } from "../../../ui/controls";
 import {
+  correctQuery,
   dishKey,
   menu,
   search,
@@ -23,7 +24,11 @@ export function DishSearch({
   replaceScan: boolean;
 }) {
   const term = query.trim().toLowerCase();
-  const candidates = term ? dishChoices(term, orders, replaceScan) : [];
+  const exact = term ? dishChoices(term, orders, replaceScan) : [];
+  const candidates =
+    term && !exact.length
+      ? dishChoices(correctQuery(term), orders, replaceScan)
+      : exact;
   return (
     <>
       <View style={s.row}>

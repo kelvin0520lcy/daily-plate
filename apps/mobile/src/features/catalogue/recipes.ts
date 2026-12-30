@@ -15,7 +15,9 @@ import {
   dishKey,
   weightSource,
   malaysianFood,
+  search,
 } from "./ingredients";
+import { respell } from "./spelling";
 type Portion = [number | "kaya", number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
@@ -126,6 +128,16 @@ export const menu = [
     ...regionalNames,
   ]),
 ];
+const vocabulary = [
+  ...new Set(menu.flatMap((name) => name.split(/[\s-]+/))),
+].filter((word) => word.length > 3);
+/** Corrects spelling only when the query finds nothing as typed. */
+export function correctQuery(query: string) {
+  const term = query.trim().toLowerCase();
+  if (menu.some((name) => name.includes(term)) || search(term).length)
+    return query;
+  return respell(term, vocabulary);
+}
 export function estimate(name: string, orders: Order[]): Food[] {
   const key = name.trim().toLowerCase();
   if (!key) return [];
