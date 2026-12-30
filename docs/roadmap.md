@@ -1,10 +1,10 @@
 # Delivery sequence
 
-[Overview](../README.md) · [Architecture](architecture.md) · [Quality gates](delivery.md) · [Pilot measures](pilot.md)
+[Overview](../README.md) | [Architecture](architecture.md) | [Quality gates](delivery.md) | [Pilot measures](pilot.md)
 
 Each ID is a reviewable outcome. Split a larger item into smaller diffs with the same acceptance target. Work follows the dependencies below. F01–F04 and E01 are implemented for [Phase 1 review](phases/phase-1.md). D01–D05 are implemented for [Phase 2 review](phases/phase-2.md). Later implementation status is recorded in the checkpoints below. Elapsed time alone never clears a gate.
 
-## Weeks 1–2 · Prove the offline diary
+## Weeks 1–2: Prove the offline diary
 
 | ID | Depends on | Deliverable and evidence |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Each ID is a reviewable outcome. Split a larger item into smaller diffs with the
 4. Copy to yesterday, then delete today's original. Yesterday retains the copy. Today is blank again. Inject a storage failure halfway through another save and confirm there are no partial rows.
 5. Attach the results, changed-file list, synthetic screenshots and rollback notes. Re-estimate the next milestones from native build friction, review time and evidence availability.
 
-## Weeks 3–4 · Make repeats useful and data recoverable
+## Weeks 3–4: Make repeats useful and data recoverable
 
 | ID | Depends on | Deliverable and evidence |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Each ID is a reviewable outcome. Split a larger item into smaller diffs with the
 
 **Checkpoint** — Demonstrate a complete offline week and a restore on a clean installation before the pilot stores irreplaceable data.
 
-## Weeks 5–6 · Add capture with the network disabled by default
+## Weeks 5–6: Add capture with the network disabled by default
 
 | ID | Depends on | Deliverable and evidence |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Each ID is a reviewable outcome. Split a larger item into smaller diffs with the
 
 **Checkpoint** — A failed or disabled gateway must leave the entire offline walkthrough intact. Enabling paid evaluation has a [separate gate](delivery.md#paid-scan-controls).
 
-## Weeks 7–8 · Qualify scans and local search
+## Weeks 7–8: Qualify scans and local search
 
 | ID | Depends on | Deliverable and evidence |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Each ID is a reviewable outcome. Split a larger item into smaller diffs with the
 
 **Checkpoint** — If live evaluation is blocked, keep Q02 explicitly unverified and proceed with the offline candidate. Q01 can start as soon as its inputs exist.
 
-## Weeks 9–10 · Private trial and release decision
+## Weeks 9–10: Private trial and release decision
 
 | ID | Depends on | Deliverable and evidence |
 | --- | --- | --- |
@@ -68,12 +68,12 @@ Use up to two contingency weeks for native setup, failed gates, sampling delays 
 
 | Proposal pages | Delivery coverage |
 | --- | --- |
-| 1–2 · product and daily use | F04, D01–D05, Q01, P01 |
-| 3–4 · architecture and inference | F01–F03, S01–S04 |
-| 5–6 · data and privacy | F02–F04, D01–D05, S03, Q03 |
-| 7–8 · cost and validation | E01, S03–S04, Q02, P01–P02 |
-| 9–10 · engineering and delivery | F01, all review gates, P02 |
-| 11–12 · references | Recheck source terms at import, platform and provider requirements at build and release |
+| 1–2, product and daily use | F04, D01–D05, Q01, P01 |
+| 3–4, architecture and inference | F01–F03, S01–S04 |
+| 5–6, data and privacy | F02–F04, D01–D05, S03, Q03 |
+| 7–8, cost and validation | E01, S03–S04, Q02, P01–P02 |
+| 9–10, engineering and delivery | F01, all review gates, P02 |
+| 11–12, references | Recheck source terms at import, platform and provider requirements at build and release |
 
 Keep regional databases and campus menus as references until reuse is cleared. Online barcode lookup is optional and deferred pending attribution, identification, licensing and data separation review. A barcode miss always allows a typed or photographed label.
 
@@ -93,19 +93,19 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 
 ## Current sequence after 0.9.0
 
-- [Phase 10](phases/phase-10.md) · Q01, S04 and Q02. Home repeats favourites without ranking. Broader food matching, package review and mixed plate checks are in the Android pilot.
-- Phase 11 · Q02. Validate portions against independently measured servings and labels. Keep development examples out of held-out scoring.
-- [Phase 12](phases/phase-12.md) · D05 and Q03. Build 13 supports encrypted manual recovery including retained photos. Legacy JSON and CSV remain plaintext.
-- Phase 13 · S03 and Q03. [Separate account diaries](decisions/account-isolation.md), explicit GPT consent and a live-session check for the scan gateway. Server rollout pending.
-- [Phase 14](phases/phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. [Build 16](phases/phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
-- [Phase 15](phases/phase-15.md) · Optional saved portions, clearer intake and serving controls, sign-up checks and cross-device verification.
-- [Phase 16](phases/phase-16.md) · Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
-- [Phase 17](phases/phase-17.md) · S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
-- Phase 18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
-- Build 24 · S04, Q02 and Q03. On-device colour segmentation, measured serving comparison and [labelled photo history](decisions/labelled-photos.md). Independent evaluation still needs matched weighed local meal photographs.
-- [Build 25](releases/build-25.md) · S04, Q02 and Q03. Visible ingredient layers, simpler review, offline dish replacement and six published regional photo checks. Corrected model qualification remains open.
-- [Build 26](releases/build-26.md) · S03, S04, Q02 and Q03. Testing has individual daily quotas, a private usage check and broth adjustments. Six revision 9 regional photo checks complete the development comparison. P01 and P02 now have [local reporting](../eval/README.md#fourteen-day-review). The independent qualification set, consented trial and release decision remain open.
-- [Phase 19 · Build 27](releases/build-27.md) · D02–D04, Q01–Q03 and P01 preparation. Recent repeats, dated protein goals, measured nutrient coverage, exact offline choices and bounded soup volume checks. The independent benchmark and human pilot remain open.
-- [Phase 20 · Build 28](releases/build-28.md) · S04, Q01–Q03. Regional dish references, identity correction, count-based portions, paired scans and Android release checks. The independent qualification set and consented pilot remain open.
-- [Phase 20 review · Build 29](releases/build-29.md) · D02, D05, S04, Q01 and Q03. Replace coordinate overlays with accessible ingredient rows, align regional search and verify the offline Android upgrade. The independent evaluation and pilot remain open.
-- [Build 30 review](releases/build-30.md) · D02, D05, S04, Q01 and Q03. Android capture reliability, manual recovery, ingredient and study comparisons, price controls and backup clarity. The physical-device and independent food evaluations remain open.
+- [Phase 10](phases/phase-10.md): Q01, S04 and Q02. Home repeats favourites without ranking. Broader food matching, package review and mixed plate checks are in the Android pilot.
+- Phase 11: Q02. Validate portions against independently measured servings and labels. Keep development examples out of held-out scoring.
+- [Phase 12](phases/phase-12.md): D05 and Q03. Build 13 supports encrypted manual recovery including retained photos. Legacy JSON and CSV remain plaintext.
+- Phase 13: S03 and Q03. [Separate account diaries](decisions/account-isolation.md), explicit GPT consent and a live-session check for the scan gateway. Server rollout pending.
+- [Phase 14](phases/phase-14.md): Local reconciliation, sign-up and missing-meal recovery. [Build 16](phases/phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
+- [Phase 15](phases/phase-15.md): Optional saved portions, clearer intake and serving controls, sign-up checks and cross-device verification.
+- [Phase 16](phases/phase-16.md): Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
+- [Phase 17](phases/phase-17.md): S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
+- Phase 18: Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
+- Build 24: S04, Q02 and Q03. On-device colour segmentation, measured serving comparison and [labelled photo history](decisions/labelled-photos.md). Independent evaluation still needs matched weighed local meal photographs.
+- [Build 25](releases/build-25.md): S04, Q02 and Q03. Visible ingredient layers, simpler review, offline dish replacement and six published regional photo checks. Corrected model qualification remains open.
+- [Build 26](releases/build-26.md): S03, S04, Q02 and Q03. Testing has individual daily quotas, a private usage check and broth adjustments. Six revision 9 regional photo checks complete the development comparison. P01 and P02 now have [local reporting](../eval/README.md#fourteen-day-review). The independent qualification set, consented trial and release decision remain open.
+- [Phase 19 (Build 27)](releases/build-27.md): D02–D04, Q01–Q03 and P01 preparation. Recent repeats, dated protein goals, measured nutrient coverage, exact offline choices and bounded soup volume checks. The independent benchmark and human pilot remain open.
+- [Phase 20 (Build 28)](releases/build-28.md): S04, Q01–Q03. Regional dish references, identity correction, count-based portions, paired scans and Android release checks. The independent qualification set and consented pilot remain open.
+- [Phase 20 review (Build 29)](releases/build-29.md): D02, D05, S04, Q01 and Q03. Replace coordinate overlays with accessible ingredient rows, align regional search and verify the offline Android upgrade. The independent evaluation and pilot remain open.
+- [Build 30 review](releases/build-30.md): D02, D05, S04, Q01 and Q03. Android capture reliability, manual recovery, ingredient and study comparisons, price controls and backup clarity. The physical-device and independent food evaluations remain open.

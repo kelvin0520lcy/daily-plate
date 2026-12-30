@@ -89,7 +89,7 @@ export const NativeCamera: Camera = ({ read, photo }) => {
           <Action
             kind="light"
             disabled={busy}
-            title={tight ? "Crop · centre 72%" : "Crop · full square"}
+            title={tight ? "Cropped to the centre" : "Full square"}
             onPress={() => crop(!tight)}
           />
           <Action

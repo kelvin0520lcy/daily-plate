@@ -1,4 +1,4 @@
-# Daily Plate 0.9.0 · Build 10
+# Daily Plate 0.9.0 (Build 10)
 
 Review branch `feature/brand-and-quality`. Based on the 0.8.0 photo diary. This pilot retains local schema 5 and the existing backup format, camera permissions, model and cost controls. It adds one [build dependency](../decisions/brand-assets.md). No backend deployment is required.
 

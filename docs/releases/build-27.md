@@ -1,4 +1,4 @@
-# Phase 19 · Daily Plate 0.21.0 · Android Build 27
+# Phase 19: Daily Plate 0.21.0 (Build 27)
 
 **Decision** — Ready for continued private Android testing. The six regional photos are development examples. Portion and ingredient recognition still need independent qualification before a public release. This branch builds on [Build 26](build-26.md) and includes that branch’s changes. Review the [incremental diff](https://github.com/kelvin0520lcy/daily-plate/compare/feature/pilot-quotas-and-release-review...feature/phase-19-faster-logging-and-portions) if reviewing them separately.
 
@@ -12,7 +12,7 @@ These findings informed design decisions. They are not a usability study of Dail
 
 ## What to try
 
-1. Make an encrypted backup and keep the passphrase separately. Install the ARM64 testing APK over Build 26. Leave the old installation in place if Android rejects the signature. Verify **Settings** shows 0.21.0 · Build 27.
+1. Make an encrypted backup and keep the passphrase separately. Install the ARM64 testing APK over Build 26. Leave the old installation in place if Android rejects the signature. Verify **Settings** shows 0.21.0 (Build 27).
 2. Log a paid meal without taking a photo or creating a favourite. Find it under **Meals** by ingredient, stall or caption. Tap to review a new copy. Cancel once, then repeat with a different portion. The first meal stays intact. A new payment uses the new diary date. Editing an existing receipt preserves its original payment date if the price is unchanged.
 3. Enter a protein goal and open **Progress → Protein**. Days without a target and days with missing protein values are excluded from the goal comparison. A known zero counts. Weekly nutrient averages divide the known total by the number of days with any recorded value for that nutrient. Partial days can still understate intake. The coverage row shows how many ingredient values contributed.
 4. With automatic analysis off, photograph a meal using the hint “egg”. Select **Boiled egg**, open the portion guide and choose **1 egg**. Check for 50 g. Cancel without saving. Label transcription requires energy, protein or both. An entered zero is valid.

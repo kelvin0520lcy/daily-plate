@@ -1,13 +1,13 @@
-# Daily Plate 0.22.1 · Android Build 29
+# Daily Plate 0.22.1 (Build 29)
 
-**Private pilot** · Phase 20 follow-up · D02, D05, S04, Q01 and Q03
+**Private pilot**, Phase 20 follow-up, D02, D05, S04, Q01 and Q03
 
 Photo review now uses a single ingredient table in new scans and saved meals. Bad coordinates can no longer pin an egg to the anchovies. The [photo display decision](../decisions/labelled-photos.md) describes how the app reads old diaries without migrating them. The previous [12-photo evaluation](build-28.md#new-paired-photographs) still applies. This update does not change the model, quota, server, permissions or database format.
 
 ## Install on Android
 
 1. In **Settings → Backup & restore**, save an encrypted backup and keep its password separately.
-2. Open `DailyPlate-0.22.1-arm64.apk` on an ARM64 Android phone and choose **Update**. Check **Settings** for 0.22.1 · Build 29. The pilot uses `com.kelvinlee10.dailyplate.dev` and the same test signer as Build 28.
+2. Open `DailyPlate-0.22.1-arm64.apk` on an ARM64 Android phone and choose **Update**. Check **Settings** for 0.22.1 (Build 29). The pilot uses `com.kelvinlee10.dailyplate.dev` and the same test signer as Build 28.
 3. Open an older meal with a photo. Enlarge the photo, reduce it again and tap an ingredient to see its other nutrients. This works offline.
 4. To check the new review, photograph a plate or select a gallery image. Check the name, change one portion and verify its row and the totals. Cancel to discard the draft. To test persistence, confirm a test entry with **Keep photo with meal** selected and reopen it after a restart.
 

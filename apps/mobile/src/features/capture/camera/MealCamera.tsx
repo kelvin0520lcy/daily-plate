@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Text, View } from "react-native";
-import type { Order } from "@diary/core";
+import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
+import { readable, type Order } from "@diary/core";
 import { Action, color, styles as s } from "../../../ui/controls";
 import type { PreviousPlate } from "../estimation/personalAmounts";
 import type { Camera, Login } from "../model";
+import { PlatePhoto } from "../review/PhotoReview";
 import { type ApplyMeal, Portions } from "../review/Portions";
 import { DishSearch } from "./DishSearch";
 import { EstimateOptions } from "./EstimateOptions";
 import { PhotoPicker } from "./PhotoPicker";
 import { SignIn } from "./SignIn";
 import { useMealAnalysis, type Vision } from "./useMealAnalysis";
+
+const pill = {
+  minHeight: 48,
+  justifyContent: "center",
+  paddingHorizontal: 16,
+  borderRadius: 24,
+  backgroundColor: color.paper,
+} as const;
 
 interface Props {
   sodiumLimit?: number;
@@ -106,38 +115,45 @@ export function MealCamera({
         manual={() => manual()}
       />
     );
+  const startOver = () => {
+    retake();
+    setKeep(true);
+    setCost("");
+    setSigning(false);
+  };
   return (
     <>
-      <View style={s.row}>
-        {!foods.length && (
+      {foods.length && !busy ? (
+        <PlatePhoto photo={photo}>
+          <View style={[pill, { flexShrink: 1 }]}>
+            <Text style={s.label} numberOfLines={1}>
+              {cloud ? "Estimated by GPT" : "Offline estimate"}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Retake"
+            onPress={startOver}
+            style={pill}
+          >
+            <Text style={[s.label, { color: color.green }]}>Retake</Text>
+          </Pressable>
+        </PlatePhoto>
+      ) : (
+        <View style={s.row}>
           <Image
             accessibilityLabel="Meal crop"
-            style={{ width: 98, height: 98, borderRadius: 6 }}
+            style={{ width: 98, height: 98, borderRadius: 20 }}
             source={{ uri: "data:image/jpeg;base64," + photo }}
           />
-        )}
-        <View style={[s.row, { flex: 1, justifyContent: "space-between" }]}>
-          <Text style={s.kicker}>
-            {cloud
-              ? "GPT · estimate"
-              : busy
-                ? "Analysing…"
-                : foods.length
-                  ? "Offline estimate"
-                  : "On this phone"}
-          </Text>
-          <Action
-            title="Retake"
-            kind="light"
-            onPress={() => {
-              retake();
-              setKeep(true);
-              setCost("");
-              setSigning(false);
-            }}
-          />
+          <View style={[s.row, { flex: 1, justifyContent: "space-between" }]}>
+            <Text style={s.kicker}>
+              {busy ? "Analysing…" : "On this phone"}
+            </Text>
+            <Action title="Retake" kind="light" onPress={startOver} />
+          </View>
         </View>
-      </View>
+      )}
       {busy ? (
         <>
           <ActivityIndicator />
@@ -180,8 +196,8 @@ export function MealCamera({
             </Text>
           )}
           {!!title && (
-            <Text style={s.heading}>
-              {title.slice(0, 1).toUpperCase() + title.slice(1)}
+            <Text style={[s.heading, { fontSize: 27 }]}>
+              {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
             </Text>
           )}
           {(!foods.length || (thumbnail && thumb === null)) && reviewOptions()}

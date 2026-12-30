@@ -31,9 +31,9 @@ export function PhotoPicker({
       <Text style={s.title}>What’s on your plate?</Text>
       {scanning && (
         <Text style={s.note}>
-          GPT auto · Photos and dish names go to OpenAI via Supabase. Keep faces
-          out of frame. Turn off GPT analysis in Settings. Encrypted sync is
-          separate.
+          GPT analysis is on. Photos and dish names go to OpenAI via Supabase.
+          Keep faces out of frame. Turn off GPT analysis in Settings. Encrypted
+          sync is separate.
         </Text>
       )}
       <TextInput

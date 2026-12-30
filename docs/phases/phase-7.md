@@ -1,4 +1,4 @@
-# Daily Plate 0.7.0 · Build 8
+# Daily Plate 0.7.0 (Build 8)
 
 Android pilot on `feature/weighed-meals`. D03 covers estimated spending, S04 covers nutrient estimates, Q02 covers reference comparisons and Q03 covers upgrade checks. Qualification for production is still open.
 

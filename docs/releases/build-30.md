@@ -1,6 +1,6 @@
-# Daily Plate 0.22.2 · Android Build 30
+# Daily Plate 0.22.2 (Build 30)
 
-**Private pilot** · D02, D05, S04, Q01 and Q03
+**Private pilot**, D02, D05, S04, Q01 and Q03
 
 ## Install on Android
 

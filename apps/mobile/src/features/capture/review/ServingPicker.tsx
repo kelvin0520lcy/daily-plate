@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { color, styles as s } from "../../../ui/controls";
 import { fraction } from "../estimation/measurement";
@@ -40,6 +40,9 @@ export function ServingPicker({
   current: number[];
   choose: (weights: number[]) => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  // Two rows of two, so that no choice is left alone on a second row.
+  const paired = pair || width < 350 * fontScale;
   const single = base.length === 1 && !pair;
   return (
     <View style={{ gap: 7 }}>
@@ -68,7 +71,7 @@ export function ServingPicker({
                 backgroundColor: selected ? color.green : "#F1E7D2",
                 borderRadius: 12,
                 flexGrow: 1,
-                flexBasis: pair ? "46%" : 68,
+                flexBasis: paired ? "46%" : 68,
                 minHeight: 48,
                 paddingVertical: 10,
                 gap: 5,

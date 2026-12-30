@@ -49,15 +49,15 @@ for (const [dish, sample, weights, adopt] of groups) {
   assert.equal(Math.round(draft[0].amount + draft[1].amount), expected);
   console.log(
     dish,
-    "· n =",
+    "n =",
     weights.length,
-    "· baseline MAE",
+    "baseline MAE",
     baseline,
-    "g · median MAE",
+    "g, median MAE",
     candidate,
-    "g · mean MAE",
+    "g, mean MAE",
     meanError,
-    "g · reference",
+    "g, reference",
     expected,
     "g",
   );
@@ -85,7 +85,7 @@ for (const [dish, sample, weights] of groups) {
     dish,
     "offers",
     offered,
-    "of 6 · change in total absolute error vs 2021 sample (g)",
+    "of 6, change in total absolute error vs 2021 sample (g)",
     delta,
   );
 }

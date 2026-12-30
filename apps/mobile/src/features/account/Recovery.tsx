@@ -87,11 +87,11 @@ export function Recovery({
         <>
           <View style={s.card}>
             <Text style={s.heading}>
-              {plan.count} {plan.count === 1 ? "meal" : "meals"} · {plan.photos}{" "}
-              {plan.photos === 1 ? "photo" : "photos"}
+              {plan.count} {plan.count === 1 ? "meal" : "meals"} and{" "}
+              {plan.photos} {plan.photos === 1 ? "photo" : "photos"}
             </Text>
             <Text style={s.text}>
-              {plan.from} — {plan.to}
+              {plan.from} to {plan.to}
             </Text>
             <Text style={s.note}>Copy to {label}</Text>
           </View>

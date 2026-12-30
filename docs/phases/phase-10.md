@@ -1,4 +1,4 @@
-# Daily Plate 0.10.0 · Build 11
+# Daily Plate 0.10.0 (Build 11)
 
 Phase 10 uses the existing testing gateway. Q01 defers dinner ranking, S04 handles review and source matching, Q02 adds regression cases, and Q03 covers the Android upgrade. No new dependency, permission, billing setting, database migration, API change or additional model call. The shared US$5 ceiling is unchanged.
 

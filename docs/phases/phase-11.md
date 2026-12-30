@@ -1,4 +1,4 @@
-# Phase 11 · Android 0.11.0, build 12
+# Phase 11: Android 0.11.0, build 12
 
 S04 covers editable portions, Q02 covers measured validation and Q03 covers the Android upgrade. No new dependency, permission, database migration, backend change or extra inference request per scan.
 

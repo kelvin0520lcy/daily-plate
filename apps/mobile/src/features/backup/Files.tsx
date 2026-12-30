@@ -112,7 +112,9 @@ export function Files({
             {pending.count} {pending.count === 1 ? "meal" : "meals"}
           </Text>
           <Text style={s.text}>
-            Saved orders · {pending.orders} / Goal records · {pending.goals}
+            {pending.orders} saved {pending.orders === 1 ? "order" : "orders"}{" "}
+            and {pending.goals} goal{" "}
+            {pending.goals === 1 ? "record" : "records"}
           </Text>
         </View>
         {hasDraft && (

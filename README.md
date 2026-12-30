@@ -11,13 +11,13 @@
   <a href="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml"><img src="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
 </p>
 
-| Today | Meal estimate | Progress | Saved meals |
+| Today | Meal estimate | Progress | Meals |
 |:---:|:---:|:---:|:---:|
-| ![Today with energy, protein, sodium and spending](docs/screenshots/home.png) | ![Chicken rice estimate listing five ingredients](docs/screenshots/estimate.png) | ![Weekly energy chart with a goal line](docs/screenshots/progress.png) | ![Recent meals and a favourite](docs/screenshots/meals.png) |
+| ![Today with a week strip, calories left and protein, carbs and fat](docs/screenshots/home.png) | ![Chicken rice estimate with calories and portion choices](docs/screenshots/estimate.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![Recent meals with photos and a favourite](docs/screenshots/meals.png) |
 
-<sub>Version 0.23.0 with sample meals, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.23.1 with sample meals, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.23.0 (Build 32). See the [release notes](docs/releases/build-32.md).
+**Status:** private Android pilot, version 0.23.1 (Build 33). See the [release notes](docs/releases/build-33.md).
 
 ## Contents
 
@@ -43,7 +43,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 32 and that an older meal still opens.
+3. Check that **Settings** shows Build 33 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 
@@ -113,10 +113,10 @@ Features cannot import each other's internals or the platform layer. `npm run li
 
 | Topic | Read |
 | --- | --- |
-| How it fits together | [Architecture](docs/architecture.md) · [Decision records](docs/decisions) |
-| What changed | [Release notes](docs/releases/README.md) · [Roadmap](docs/roadmap.md) |
-| How to contribute | [Contributing](CONTRIBUTING.md) · [Review and release process](docs/delivery.md) |
-| How it is measured | [Evaluation guide](eval/README.md) · [Pilot criteria](docs/pilot.md) |
+| How it fits together | [Architecture](docs/architecture.md), [Decision records](docs/decisions) |
+| What changed | [Release notes](docs/releases/README.md), [Roadmap](docs/roadmap.md) |
+| How to contribute | [Contributing](CONTRIBUTING.md), [Review and release process](docs/delivery.md) |
+| How it is measured | [Evaluation guide](eval/README.md), [Pilot criteria](docs/pilot.md) |
 
 ## Food data
 

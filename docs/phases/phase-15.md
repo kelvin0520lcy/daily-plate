@@ -1,4 +1,4 @@
-# Phase 15 · Personal portions and Android review
+# Phase 15: Personal portions and Android review
 
 Build 17 covers S04, Q02 and Q03. Install over build 16 after exporting an encrypted backup. No migration, dependency, new permission, extra model invocation or paid upgrade. Schema 6 remains required. Preserve the installation and use a forward fix if rollback is needed.
 

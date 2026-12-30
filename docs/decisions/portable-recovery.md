@@ -1,4 +1,4 @@
-# Phase 12 · Portable recovery before sync
+# Phase 12: Portable recovery before sync
 
 Proposed design for D05 and Q03. No implementation, dependency, permissions, billing, network path or migration in this decision. The current JSON and CSV files remain plaintext and exclude photos. The existing JSON checksum detects accidental corruption. It provides no authentication. The device database remains authoritative.
 

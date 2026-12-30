@@ -80,12 +80,13 @@ export function Startup() {
           (Constants.nativeAppVersion ??
             Constants.expoConfig?.version ??
             "dev") +
-          " · Build " +
+          " (Build " +
           (Constants.nativeBuildVersion ??
             (Platform.OS === "android"
               ? Constants.expoConfig?.android?.versionCode
               : Constants.expoConfig?.ios?.buildNumber) ??
-            "local")
+            "local") +
+          ")"
         }
         key={retry}
         login={diary.login}

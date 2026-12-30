@@ -111,13 +111,13 @@ export function photoPortion(
       ...base,
       foods: raw.map((f, j) => (i === j ? { ...f, amount: grams } : f)),
       note:
-        "Estimated cups of " +
+        "Changed the " +
         measure.description +
-        " · " +
+        " from " +
         current +
-        " g → " +
+        " g to " +
         grams +
-        " g using the USDA cup weight.",
+        " g, using the USDA weight for a cup.",
     };
   }
   return {

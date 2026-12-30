@@ -1,4 +1,4 @@
-# Phase 2 review · Daily Plate 0.2.0
+# Phase 2 review: Daily Plate 0.2.0
 
 The feature branch completes D01–D05 on top of the existing main commit, which included some Phase 2 files while work was underway. Review the complete branch together. The branch contains no exported diaries or real meal data.
 

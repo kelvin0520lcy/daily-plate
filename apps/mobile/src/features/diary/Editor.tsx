@@ -82,7 +82,7 @@ function ItemEditor({
           )}
           {input.source && (
             <Text style={s.note}>
-              USDA · {input.source.id} · {input.source.revision}
+              USDA food {input.source.id}, {input.source.revision}
             </Text>
           )}
           <View style={s.row}>
@@ -156,36 +156,41 @@ export function Editor({
   personal,
   change,
   today,
+  dated = true,
 }: {
   draft: Draft;
   personal: Food[];
   change: (draft: Draft) => void;
   today: string;
+  /** A favourite belongs to no day. */
+  dated?: boolean;
 }) {
   const inputs = draft.inputs;
   const date = (day: string) => change({ ...draft, day });
   return (
     <>
-      <View style={s.card}>
-        <DayPicker
-          title="Meal date"
-          value={draft.day}
-          today={today}
-          change={date}
-        />
-        <View style={s.row}>
-          <Action
-            kind={draft.day === today ? "primary" : "light"}
-            title="Today"
-            onPress={() => date(today)}
+      {dated && (
+        <View style={s.card}>
+          <DayPicker
+            title="Meal date"
+            value={draft.day}
+            today={today}
+            change={date}
           />
-          <Action
-            kind={draft.day === shift(today, -1) ? "primary" : "light"}
-            title="Yesterday"
-            onPress={() => date(shift(today, -1))}
-          />
+          <View style={s.row}>
+            <Action
+              kind={draft.day === today ? "primary" : "light"}
+              title="Today"
+              onPress={() => date(today)}
+            />
+            <Action
+              kind={draft.day === shift(today, -1) ? "primary" : "light"}
+              title="Yesterday"
+              onPress={() => date(shift(today, -1))}
+            />
+          </View>
         </View>
-      </View>
+      )}
       {inputs.map((input, i) => (
         <ItemEditor
           personal={personal}

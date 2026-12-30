@@ -1,4 +1,4 @@
-# Photo-first Android pilot · 0.4.0
+# Photo-first Android pilot (0.4.0)
 
 For current quota policy see [account scan limits](account-scan-limits.md). For current photo storage see [labelled photos](labelled-photos.md).
 

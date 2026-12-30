@@ -1,3 +1,4 @@
+import { WeekStrip } from "../src/features/diary/WeekStrip";
 import config from "../app.json";
 import { AppState } from "react-native";
 import { act, render, screen, fireEvent } from "@testing-library/react-native";
@@ -211,8 +212,8 @@ test("saved breakfast takes two taps and changing the next portion does not alte
   await press("Review meal");
   await press("Confirm meal");
   expect(screen.getByText("225 kcal")).toBeTruthy();
-  expect(screen.getByText("≈ S$10.50")).toBeTruthy();
-  expect(screen.getByText("S$5.50 paid · S$5.00 estimated")).toBeTruthy();
+  expect(screen.getByText("About S$10.50")).toBeTruthy();
+  expect(screen.getByText("S$5.50 paid and S$5.00 estimated")).toBeTruthy();
   expect(library.save).not.toHaveBeenCalled();
   expect(breakfast.foods[0]!.amount).toBe(50);
   await press("Repeat Breakfast");
@@ -250,13 +251,13 @@ test("goals, budget, weekly screen and manual prepaid entry", async () => {
   await press("Prepaid");
   await press("Review meal");
   await press("Confirm meal");
-  expect(screen.getByText("1 prepaid")).toBeTruthy();
+  expect(screen.getByText("1 meal prepaid")).toBeTruthy();
   await press("Progress");
   expect(screen.getByText("1 of 7 days logged")).toBeTruthy();
-  expect(screen.getByText("Nutrient")).toBeTruthy();
+  expect(screen.getByText("Daily averages")).toBeTruthy();
   await press("Previous week");
   expect(screen.getByText("0 of 7 days logged")).toBeTruthy();
-  expect(screen.queryByText("Nutrient")).toBeNull();
+  expect(screen.queryByText("Daily averages")).toBeNull();
   expect(screen.getByText(/Tap a day to start logging/)).toBeTruthy();
 });
 test("backup preview must be confirmed and reset needs an exact phrase", async () => {
@@ -376,7 +377,7 @@ test("daily sodium is explained and unpinned nutrients are discoverable", async 
       goals={{ day: "2026-01-01", targets: {}, limits: {}, pins: ["sodium"] }}
     />,
   );
-  expect(screen.getByText(/418 mg below/)).toBeTruthy();
+  expect(screen.getByText(/418 mg left/)).toBeTruthy();
   await press("More nutrients");
   expect(screen.getByText(/19 g to go/)).toBeTruthy();
 });
@@ -704,9 +705,9 @@ test("dashboard describes progress without implying incomplete totals are exact"
       }}
     />,
   );
-  expect(screen.getByLabelText("Energy · 25% of goal")).toBeTruthy();
-  expect(screen.queryByLabelText(/Sodium · .*%/)).toBeNull();
-  expect(screen.getByText(/Partial/)).toBeTruthy();
+  expect(screen.getByLabelText("Energy, 25% of goal")).toBeTruthy();
+  expect(screen.queryByLabelText(/Sodium, .*%/)).toBeNull();
+  expect(screen.getByText(/Some values are missing/)).toBeTruthy();
 });
 
 test("goal rings keep real percentages and week switches identify the active series", async () => {
@@ -728,8 +729,8 @@ test("goal rings keep real percentages and week switches identify the active ser
       }}
     />,
   );
-  expect(screen.getByLabelText("Energy · 60% of goal")).toBeTruthy();
-  expect(screen.getByLabelText("Protein · 125% of goal")).toBeTruthy();
+  expect(screen.getByLabelText("Energy, 60% of goal")).toBeTruthy();
+  expect(screen.getByLabelText("Protein, 125% of goal")).toBeTruthy();
   await dashboard.unmount();
   await setup();
   await press("Progress");
@@ -818,7 +819,7 @@ test("manual dish search preserves precision and uses the reference for the amou
   await press("Add meal");
   await press("Find a food");
   await type("Search foods and dishes", "mi rebus");
-  await press("Use Mee rebus · SG study");
+  await press("Use Mee rebus (SG study)");
   expect(screen.getByLabelText("Food 1 Energy").props.value).toBe("656.56");
   expect(screen.getByLabelText("Food 1 Protein").props.value).toBe("21.53");
   expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("582");
@@ -983,9 +984,9 @@ test("a preset expands in place, retains other rows and supports ingredient edit
   await press("Add meal");
   await press("Find a food");
   await type("Search foods and dishes", "kaya toast");
-  expect(screen.getAllByText(/Kaya · MyFCD/).length).toBeGreaterThan(0);
-  await press("Use Kaya toast · recipe estimate");
-  expect(screen.getByLabelText("Food 3 name").props.value).toBe("Kaya · MyFCD");
+  expect(screen.getAllByText(/Kaya \(MyFCD\)/).length).toBeGreaterThan(0);
+  await press("Use Kaya toast (recipe estimate)");
+  expect(screen.getByLabelText("Food 3 name").props.value).toBe("Kaya (MyFCD)");
   await type("Food 3 eaten grams", "8");
   await press("Review meal");
   await press("Confirm meal");
@@ -1042,7 +1043,7 @@ test("a saved or deleted meal can be undone", async () => {
     undo();
     undo();
   });
-  expect(screen.getByText("1 logged")).toBeTruthy();
+  expect(screen.getByText("1 meal")).toBeTruthy();
   expect(screen.getByText("240 kcal")).toBeTruthy();
   const restored = jest.mocked(diary.save).mock.calls.at(-1)![0];
   expect(restored).toMatchObject({
@@ -1091,4 +1092,81 @@ test("the camera names an earlier day and can switch back to today", async () =>
   expect(screen.getByText("Saving to yesterday")).toBeTruthy();
   await press("Save to today instead");
   expect(screen.queryByText("Saving to yesterday")).toBeNull();
+});
+
+test("the week strip opens a past day and never a future one", async () => {
+  const select = jest.fn();
+  await render(
+    <WeekStrip
+      day="2026-07-15"
+      today="2026-07-16"
+      meals={[]}
+      mealsOn={() => []}
+      goalOn={() => 2000}
+      select={select}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "Wed 15 Jul", selected: true }),
+  ).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Fri 17 Jul" })).toBeDisabled();
+  await press("Mon 13 Jul");
+  expect(select).toHaveBeenCalledWith("2026-07-13");
+});
+
+test("a favourite from an older version never shows or announces its dotted name", async () => {
+  const favourite = {
+    id: "old",
+    version: 1,
+    title: "Mee rebus · SG study",
+    foods: [
+      {
+        name: "Mee rebus · SG study",
+        basis: 100,
+        amount: 50,
+        values: { energy: 150 },
+      },
+    ],
+  };
+  await setup({
+    library: { list: () => [favourite], save: jest.fn(), remove: jest.fn() },
+  });
+  const plain = () => expect(JSON.stringify(screen.toJSON())).not.toMatch(/·/);
+  plain();
+  await press("Repeat Mee rebus (SG study)");
+  plain();
+  await press("Cancel");
+  await press("Meals");
+  plain();
+  expect(screen.getByLabelText("Log Mee rebus (SG study)")).toBeTruthy();
+  await press("Edit saved meal");
+  plain();
+  await press("Review meal");
+  await press("Name saved meal");
+  plain();
+  expect(screen.getByLabelText("Order name").props.value).toBe(
+    "Mee rebus (SG study)",
+  );
+});
+
+test("a favourite has no meal date, and leaving it returns to Meals", async () => {
+  await setup();
+  await press("Meals");
+  await press("Create saved meal");
+  expect(screen.getByText("New favourite")).toBeTruthy();
+  expect(screen.queryByLabelText("Meal date")).toBeNull();
+  await type("Food 1 name", "Rice");
+  await type("Food 1 eaten grams", "100");
+  await type("Food 1 Energy", "130");
+  await press("Review meal");
+  expect(screen.getByText(/Your diary stays the same/)).toBeTruthy();
+  await press("Cancel");
+  expect(
+    screen.getByRole("button", { name: "Create saved meal" }),
+  ).toBeTruthy();
+  await press("Home");
+  await press("Add meal");
+  expect(screen.getByLabelText("Meal date")).toBeTruthy();
+  await press("Cancel");
+  expect(screen.getByText("No meals yet")).toBeTruthy();
 });

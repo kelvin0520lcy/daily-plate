@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View, Text, Modal, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardSpace } from "../../ui/KeyboardSpace";
-import { barcodePattern, type Food } from "@diary/core";
+import { readable, barcodePattern, type Food } from "@diary/core";
 import { Action, styles as s, Field, color } from "../../ui/controls";
 
 import { PhotoScan } from "./camera/PhotoScan";
@@ -98,7 +98,7 @@ export function PackagedFood({
                         />
                       ) : (
                         <Action
-                          title="Scan barcode · saved labels"
+                          title="Scan a barcode"
                           kind="light"
                           disabled={!Lens}
                           onPress={() => shoot(true)}
@@ -126,13 +126,18 @@ export function PackagedFood({
                     )}
                     {matches.map((food, i) => (
                       <View style={s.card} key={i}>
-                        <Text style={s.heading}>{food.name}</Text>
+                        <Text style={s.heading}>{readable(food.name)}</Text>
                         <Text style={s.text}>
-                          {food.amount} g portion · {food.values.energy ?? "—"}{" "}
-                          kcal per {food.basis} g
+                          {food.amount} g portion
+                          {food.values.energy != null &&
+                            ", " +
+                              food.values.energy +
+                              " kcal per " +
+                              food.basis +
+                              " g"}
                         </Text>
                         <Action
-                          title={"Use " + food.name}
+                          title={"Use " + readable(food.name)}
                           onPress={() => chooseFood(food)}
                         />
                       </View>

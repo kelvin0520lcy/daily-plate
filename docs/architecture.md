@@ -1,6 +1,6 @@
 # Architecture and data ownership
 
-[Overview](../README.md) · [Delivery sequence](roadmap.md) · [Review and recovery](delivery.md)
+[Overview](../README.md) | [Delivery sequence](roadmap.md) | [Review and recovery](delivery.md)
 
 **Decision** — Use a modular mobile app with explicit feature boundaries. Put the network boundary around the one operation that needs remote credentials and shared cost control. This keeps the common logging path independent of deployment, connectivity and login. The trade-off is that losing the phone without a backup loses the diary.
 

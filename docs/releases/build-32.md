@@ -1,6 +1,6 @@
-# Daily Plate 0.23.0 · Android Build 32
+# Daily Plate 0.23.0 (Build 32)
 
-30 December 2026 · Private pilot. The diary format is unchanged, so Build 30 and 31 diaries open directly. Follow the [installation steps](../../README.md#install-on-android).
+30 December 2026, private pilot. The diary format is unchanged, so Build 30 and 31 diaries open directly. Follow the [installation steps](../../README.md#install-on-android).
 
 ## What changed for users
 
@@ -23,5 +23,9 @@
 
 ## Scan service
 
-The testing service moved to GPT-6.1 Terra with a new prompt on 30 December 2026. In the [benchmark](../decisions/recognition-model.md) it named 67 of 79 held-back dishes, up from 44, and takes 4 to 7 seconds per scan instead of 2 to 3. A signed-in scan from the app has not been confirmed yet. The change is on the server, so Build 30 and 31 use it too.
+The testing service moved to GPT-6.1 Terra with a new prompt on 30 December 2026. In the [benchmark](../decisions/recognition-model.md) it named 67 of 79 held-back dishes, up from 44, and takes 4 to 7 seconds per scan instead of 2 to 3. Two signed-in scans from the app ran on it the same day. The change is on the server, so Build 30 and 31 use it too.
 
+
+## Verification
+
+The APK has the SHA-256 `e6cc2bc429ee234651c69e73374a710b2ea61686a55f0b465b0e6132fe330cb4`. On an Android emulator this file installed over the original Build 30, kept the diary, saved an offline estimate and reopened after a restart with a clean log.

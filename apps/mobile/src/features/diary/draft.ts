@@ -1,4 +1,5 @@
 import {
+  readable,
   readDecimal,
   massError,
   labelWarning,
@@ -34,7 +35,7 @@ export function foodInput(food: Food): Input {
     barcode: food.barcode,
     source: food.source,
     batch: food.batch,
-    name: food.name,
+    name: readable(food.name),
     basis: String(food.basis),
     amount: food.amount ? String(food.amount) : "",
     values: Object.fromEntries(
@@ -69,7 +70,7 @@ export function startDraft(
     operation: uuid(),
     revision: edit?.revision ?? 0,
     day,
-    originalNames: source?.items.map((item) => item.name),
+    originalNames: source?.items.map((item) => readable(item.name)),
     zone: edit?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
     createdAt: edit?.createdAt ?? new Date().toISOString(),
     photo: source?.photo,
@@ -189,7 +190,7 @@ export function review(draft: Draft, today: string) {
     try {
       return parse(input);
     } catch (error) {
-      throw Error("Food " + (i + 1) + " · " + (error as Error).message);
+      throw Error("Food " + (i + 1) + ": " + (error as Error).message);
     }
   });
   const items = preview(metadata.day, foods);

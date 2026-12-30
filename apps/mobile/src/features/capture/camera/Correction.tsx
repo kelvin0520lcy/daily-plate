@@ -1,4 +1,11 @@
-import { scale, display, readDecimal, nutrients, type Food } from "@diary/core";
+import {
+  scale,
+  display,
+  readDecimal,
+  nutrients,
+  type Food,
+  listed,
+} from "@diary/core";
 import { inconsistent, pieceWeight } from "../estimation/measurement";
 import { useState } from "react";
 import { View, Text } from "react-native";
@@ -78,7 +85,7 @@ export function Correction({
                         " " +
                         nutrients[k].label.toLowerCase(),
                     )
-                    .join(" · ")}
+                    .join(", ")}
                 </Text>
                 {inconsistent(food.values) && (
                   <Text accessibilityRole="alert" style={s.number}>
@@ -93,13 +100,15 @@ export function Correction({
             )}
             <Text style={s.note}>
               {Object.keys(food.values).length
-                ? (food.values.energy ?? "—") +
-                  " kcal · " +
-                  (food.values.protein ?? "—") +
-                  " g protein per " +
+                ? listed(
+                    food.values.energy != null && food.values.energy + " kcal",
+                    food.values.protein != null &&
+                      food.values.protein + " g protein",
+                  ) +
+                  " per " +
                   food.basis +
                   " g"
-                : "No match · add nutrients in the editor"}
+                : "No match. Add nutrients in the editor."}
             </Text>
             {result.mode === "label" &&
               (pieces ? (
@@ -149,8 +158,8 @@ export function Correction({
               ))}
             {scaled && !pieces && (
               <Text style={s.number}>
-                {readDecimal(grams)} g eaten · {display(scaled.energy ?? null)}{" "}
-                kcal · {display(scaled.protein ?? null)} g protein
+                {readDecimal(grams)} g eaten: {display(scaled.energy ?? null)}{" "}
+                kcal, {display(scaled.protein ?? null)} g protein
               </Text>
             )}
             {!pieces && (

@@ -71,7 +71,7 @@ export function PhotoScan({
   return (
     <>
       <Text style={s.title}>{mode === "plate" ? "Plate" : "Label"}</Text>
-      {sample && <Text style={s.kicker}>Sample only · no photo analysed</Text>}
+      {sample && <Text style={s.kicker}>Sample only, no photo analysed</Text>}
       {result ? (
         <>
           {mode === "label" && !!image && (
@@ -120,7 +120,7 @@ export function PhotoScan({
                 <Action title="Send crop for analysis" onPress={send} />
               ) : (
                 <Text style={s.note}>
-                  Offline preview · Your photo stays on this device.
+                  Offline preview. Your photo stays on this device.
                 </Text>
               )}
               <Action

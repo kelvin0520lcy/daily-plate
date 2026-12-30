@@ -25,9 +25,9 @@ export function SatayOffer({
           offer.count +
           " chicken " +
           (offer.count === 1 ? "stick" : "sticks") +
-          " · " +
+          " (" +
           offer.food.amount +
-          " g"
+          " g)"
         }
         onPress={accept}
       />
@@ -49,7 +49,7 @@ export function PackOffer({
       </Text>
       <Action
         kind="light"
-        title={"Use pack weight · " + grams + " g"}
+        title={"Use pack weight (" + grams + " g)"}
         onPress={accept}
       />
     </>
@@ -74,9 +74,9 @@ export function SavedPortionOffer({
       </Text>
       <Action
         title={
-          (exactOrder ? "Use saved portions · " : "Use usual portions · ") +
+          (exactOrder ? "Use saved portions (" : "Use usual portions (") +
           Math.round(amounts.reduce((a, b) => a + b, 0)) +
-          " g"
+          " g)"
         }
         kind="light"
         onPress={accept}
@@ -100,7 +100,7 @@ export function FriedChickenCuts({
         {friedCuts.map(([cut, grams]) => (
           <Action
             key={cut}
-            title={cut + " · " + grams + " g"}
+            title={cut + " (" + grams + " g)"}
             kind="light"
             onPress={() => choose(grams)}
           />

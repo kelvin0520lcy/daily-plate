@@ -103,10 +103,11 @@ export function confirmed(user?: {
   return {
     id: user.id,
     label:
-      (typeof name === "string" && validName(name) ? name.trim() + " · " : "") +
+      (typeof name === "string" && validName(name) ? name.trim() + " (" : "") +
       user.email.slice(0, 1) +
       "•••" +
-      user.email.slice(user.email.lastIndexOf("@")),
+      user.email.slice(user.email.lastIndexOf("@")) +
+      (typeof name === "string" && validName(name) ? ")" : ""),
   };
 }
 export async function authenticateProfile(

@@ -136,7 +136,7 @@ export function useMealAnalysis({
           (amount === basis
             ? "Singapore sample"
             : "Singapore stall reference") +
-            " · " +
+            ", " +
             amount +
             " g. Adjust to your serving.",
         );
@@ -145,7 +145,7 @@ export function useMealAnalysis({
         raw[0]?.source &&
         !menu.includes(dish.trim().toLowerCase())
       )
-        setPortion("100 g reference · choose the amount you ate.");
+        setPortion("Shown for 100 g. Choose the amount you ate.");
     }
     setMessage("");
     setQuery("");
@@ -185,7 +185,7 @@ export function useMealAnalysis({
             result.items
               .map((i) => i.name)
               .slice(0, 3)
-              .join(" · "),
+              .join(", "),
         );
         const hint = regionalHint(
           result.dish ?? "",
@@ -214,7 +214,7 @@ export function useMealAnalysis({
               item.alternative ? "Possibly " + item.alternative : "",
             ]
               .filter(Boolean)
-              .join(" · ");
+              .join(", ");
           }),
         );
         return;

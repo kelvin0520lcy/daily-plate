@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, ScrollView, Text, View } from "react-native";
 import {
   dayInSentence,
-  dayName,
   type Order,
   scale,
   servings,
+  readable,
 } from "@diary/core";
 import type { Book } from "../book";
 import { Account, type Accounts, Recovery } from "../features/account";
@@ -74,9 +74,9 @@ type Screen =
   | { kind: "form"; draft: Draft }
   | { kind: "preview"; draft: Draft; result: ReturnType<typeof review> };
 
-function read(diary: Diary, day: string) {
+function read(diary: Diary, day: string, photos?: boolean) {
   try {
-    return diary.list(day);
+    return diary.list(day, photos);
   } catch {
     return null;
   }
@@ -119,6 +119,10 @@ export function AppShell({
     () => setMeals(read(diary, day)),
     [diary, day],
   );
+  const mealsOn = useCallback(
+    (date: string) => read(diary, date, false) ?? [],
+    [diary],
+  );
   const sync = useAutomatic(cloud, page.kind === "list", refreshCloud);
   const personal = useMemo(
     () =>
@@ -151,6 +155,7 @@ export function AppShell({
   const [error, setError] = useState<Error>();
   // Pages opened from Settings return there. Unsaved work asks before closing.
   const [parent, setParent] = useState<"list" | "More">("list");
+  const [fromMeals, setFromMeals] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [notice, setNotice] = useState<Notice>();
@@ -169,6 +174,7 @@ export function AppShell({
     refreshDraft();
     setOrigin(undefined);
     setCreating(false);
+    setFromMeals(false);
     setDay(date);
     setMeals(read(diary, date));
     navigate({ kind: "list" });
@@ -180,6 +186,11 @@ export function AppShell({
     ) {
       refreshDraft();
       navigate({ kind: "More" });
+      return;
+    }
+    if (fromMeals && ["form", "preview", "saveOrder"].includes(page.kind)) {
+      refreshDraft();
+      select("Saved");
       return;
     }
     const edited =
@@ -313,6 +324,7 @@ export function AppShell({
         ? page.kind
         : undefined;
   function select(next: Tab) {
+    setFromMeals(false);
     setOrigin(undefined);
     setCreating(false);
     if (next === "Diary") show(today);
@@ -328,7 +340,7 @@ export function AppShell({
       uuid,
       {
         ...o,
-        caption: o.photo ? o.title : undefined,
+        caption: o.photo ? readable(o.title) : undefined,
         id: o.id,
         revision: 0,
         day,
@@ -464,7 +476,7 @@ export function AppShell({
                       unknownPrice: cost === null,
                       photo,
                       labels,
-                      originalNames: foods.map((f) => f.name.trim()),
+                      originalNames: foods.map((f) => readable(f.name.trim())),
                       dish,
                       inputs: foods.map(foodInput),
                     };
@@ -491,6 +503,7 @@ export function AppShell({
                   ...(diary.recentEntries?.() ?? []),
                 ]}
                 reuse={(meal) => {
+                  setFromMeals(true);
                   setOrigin(undefined);
                   setCreating(false);
                   const draft = startDraft(day, uuid, meal, true);
@@ -498,6 +511,7 @@ export function AppShell({
                 }}
                 library={book.library}
                 edit={(order) => {
+                  setFromMeals(true);
                   setOrigin(order);
                   setCreating(true);
                   form(
@@ -516,8 +530,12 @@ export function AppShell({
                     ),
                   );
                 }}
-                repeat={repeat}
+                repeat={(order) => {
+                  setFromMeals(true);
+                  repeat(order);
+                }}
                 create={() => {
+                  setFromMeals(true);
                   setCreating(true);
                   form(startDraft(day, uuid));
                 }}
@@ -618,7 +636,7 @@ export function AppShell({
             )}
             {page.kind === "list" && account?.label && (
               <>
-                <Text style={s.kicker}>Private diary · {account.label}</Text>
+                <Text style={s.kicker}>Private diary of {account.label}</Text>
                 {cloud &&
                   sync.message &&
                   !sync.message.startsWith("Synced at") &&
@@ -652,7 +670,9 @@ export function AppShell({
                   today={today}
                   meals={meals}
                   goals={book.goals.effective(day)}
-                  orders={book.library.list(true, 3)}
+                  orders={book.library.list(true, 6)}
+                  mealsOn={mealsOn}
+                  goalOn={(date) => book.goals.effective(date).targets.energy}
                   repeat={repeat}
                   manual={() => form(startDraft(day, uuid))}
                   editGoals={() => {
@@ -674,7 +694,8 @@ export function AppShell({
               ))}
             {page.kind === "list" && !account?.label && meals?.length === 0 && (
               <Text style={s.note}>
-                Shared diary · Anyone using this unlocked app can open it.
+                This diary is shared. Anyone using this unlocked app can open
+                it.
               </Text>
             )}
             {page.kind === "form" && (
@@ -714,14 +735,21 @@ export function AppShell({
                   draft={page.draft}
                   change={form}
                   today={today}
+                  dated={!creating}
                 />
               </>
             )}
             {page.kind === "preview" && (
               <>
-                <Text style={s.title}>Review meal</Text>
+                <Text style={s.title}>
+                  {creating ? "Review favourite" : "Review meal"}
+                </Text>
                 <Text style={s.note}>
-                  {dayName(page.draft.day, today)} · Not saved yet
+                  {creating
+                    ? "Not saved yet. Your diary stays the same."
+                    : "Not saved yet. This goes to " +
+                      dayInSentence(page.draft.day, today) +
+                      "."}
                 </Text>
                 <Summary items={page.result.items} />
                 <Bill {...page.result.command} />
@@ -763,7 +791,8 @@ export function AppShell({
               <>
                 <Text style={s.title}>Delete meal?</Text>
                 <Text style={s.heading}>
-                  {page.meal.caption || mealTitle(page.meal.items)}
+                  {readable(page.meal.caption || "") ||
+                    mealTitle(page.meal.items)}
                 </Text>
                 <Text style={s.text}>
                   This removes the entry for{" "}

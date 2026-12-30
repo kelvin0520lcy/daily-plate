@@ -1,4 +1,4 @@
-# Phase 16 · Serving references and meal review
+# Phase 16: Serving references and meal review
 
 Q02 and S04. No new permissions, dependency, model call, backend change or database migration. Corrections remain drafts until confirmation.
 
@@ -21,7 +21,7 @@ Adopt the pooled median only for the first two dishes. This selection used the r
 
 The 32 weights are published serving masses, without matched photos or measurements of retained oil. The conversion tests are not measurements of absorption. Keep photos paired with edible weights and separately weighed condiments for future independent evaluation.
 
-## Android 0.16.0 · Build 18
+## Android 0.16.0 (Build 18)
 
 Home links the two rings to the daily goals. Text still reports the actual amounts and progress when a ring is full. Partial entries skip their rings. The ingredient list opens one editor at a time. Check the sauce line for sodium and select the amount actually eaten. Tap Undo portions before confirming to discard changes. Currency handling, private account storage, schema 6, backup format and sync remain unchanged. Use a forward update to recover from a failed install. Do not clear storage or uninstall.
 

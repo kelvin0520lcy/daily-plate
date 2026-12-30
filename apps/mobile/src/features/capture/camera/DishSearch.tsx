@@ -1,4 +1,4 @@
-import type { Order } from "@diary/core";
+import { readable, type Order } from "@diary/core";
 import { View, Text } from "react-native";
 import { Action, Field, styles as s } from "../../../ui/controls";
 import {
@@ -49,7 +49,12 @@ export function DishSearch({
       {!!candidates.length && (
         <View style={[s.row, { gap: 8 }]}>
           {candidates.map((n) => (
-            <Action key={n} title={n} kind="light" onPress={() => select(n)} />
+            <Action
+              key={n}
+              title={readable(n)}
+              kind="light"
+              onPress={() => select(n)}
+            />
           ))}
         </View>
       )}

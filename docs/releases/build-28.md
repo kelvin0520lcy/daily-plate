@@ -1,10 +1,10 @@
-# Phase 20 · Daily Plate 0.22.0 · Android Build 28
+# Phase 20: Daily Plate 0.22.0 (Build 28)
 
 **Decision — private testing only.** The diary, reference lookup and correction paths are useful now. Automatic dish identification still fails too often on the new Southeast Asian photos to present it as reliable. Keep confirmation mandatory. [Pilot and qualification criteria](../pilot.md) remain open. This branch includes [Build 27](build-27.md). No production promotion, backend deployment, new runtime permissions, model change, schema change or quota increase.
 
 ## Test the upgrade
 
-1. Make an encrypted backup in **Settings → Backup & restore** and keep its passphrase separately. Install the ARM64 test APK over the existing test app. Check **Settings** for 0.22.0 · Build 28 and check a previous meal. If the signature fails, leave the installation intact. Uninstalling can remove the diary key. For rollback use a same-signed forward fix or verify the encrypted backup on a separate compatible installation.
+1. Make an encrypted backup in **Settings → Backup & restore** and keep its passphrase separately. Install the ARM64 test APK over the existing test app. Check **Settings** for 0.22.0 (Build 28) and check a previous meal. If the signature fails, leave the installation intact. Uninstalling can remove the diary key. For rollback use a same-signed forward fix or verify the encrypted backup on a separate compatible installation.
 2. With automatic analysis off, type **mee rebus** before taking a photo. The reference is 582 g. Tap **½ serving** twice. The result stays 291 g and 585 mg sodium. Cancel to discard it.
 3. Try **pisang goreng** from the gallery. The Malaysian example is one 65 g piece. If you took a photo of two pieces, choose **2 servings**. A sample cannot determine the size in the image.
 4. If a supported name conflicts with GPT, use the offered replacement only if it fits. This discards the guessed recipe, edits and markers. It keeps the price and image. A counted satay scan may offer a separate chicken-only adjustment. Check the meat and count first. Sides may be missing. **Undo portions** restores the satay draft. Confirm once, then reopen the meal without rescanning.
@@ -61,4 +61,4 @@ The first local check found an unused variable in a private image preparation sc
 
 Keep the pilot private until an independent weighed qualification set and consented 14-day trial cover [the remaining criteria](../pilot.md). Real camera behaviour in local lighting, physical phone recovery, hosted account deletion and live two-device sync under a poor connection were not requalified in this build. This phase used simulated sync failures and disposable database instances. Test those flows with a dedicated account before a wider release.
 
-[Review just Phase 20](https://github.com/kelvin0520lcy/daily-plate/compare/feature/phase-19-faster-logging-and-portions...feature/phase-20-local-meals-release) · [Previous build](build-27.md)
+[Review just Phase 20](https://github.com/kelvin0520lcy/daily-plate/compare/feature/phase-19-faster-logging-and-portions...feature/phase-20-local-meals-release) | [Previous build](build-27.md)

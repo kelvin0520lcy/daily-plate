@@ -1,4 +1,4 @@
-# S03 · Isolated testing backend
+# S03: Isolated testing backend
 
 Daily Plate needs a verified database connection before scan development. The testing project is [daily-plate-testing](https://supabase.com/dashboard/project/quvnezsmmuzcgswteott) in Singapore, separate from production. Supabase quoted US$0 monthly at creation. Recheck pricing before enabling paid capabilities.
 

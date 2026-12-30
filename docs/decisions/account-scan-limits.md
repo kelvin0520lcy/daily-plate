@@ -1,4 +1,4 @@
-# S03 · Account scan limits
+# S03: Account scan limits
 
 Status: applied to Daily Plate testing. No production changes.
 

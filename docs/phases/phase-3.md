@@ -1,4 +1,4 @@
-# Phase 3 review · Daily Plate 0.3.0
+# Phase 3 review: Daily Plate 0.3.0
 
 Branch `feature/phase-3-capture` builds on `feature/testing-backend`, which includes Phase 2. Review the Phase 3 delta against that branch. Merging directly to an older main also brings its predecessors.
 

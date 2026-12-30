@@ -81,7 +81,9 @@ export function spoonAdjustments(
     if (grams < current * 0.65 || grams > current * 1.5) return;
     changes.set(i, grams);
     if (grams !== current)
-      notes.push(measures[k].label + " " + current + " → " + grams + " g");
+      notes.push(
+        measures[k].label + " from " + current + " g to " + grams + " g",
+      );
   }
   if (notes.length)
     return {
@@ -89,7 +91,8 @@ export function spoonAdjustments(
         changes.has(i) ? { ...f, amount: changes.get(i)! } : f,
       ),
       note:
-        notes.join(" · ") +
-        " using estimated spoons (USDA canola or tamari). Check the amount eaten.",
+        "Adjusted " +
+        notes.join(" and ") +
+        ", using typical spoon weights. Check the amount you ate.",
     };
 }
