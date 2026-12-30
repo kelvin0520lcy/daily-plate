@@ -2,6 +2,7 @@
 // Spends real money. Answers are cached, so a repeat run only pays for gaps.
 //
 //   node eval/photos/run.mjs --model gpt-6.1-terra --effort low --limit 1.00
+//   node eval/photos/run.mjs --set foodseg ... for ingredient positions
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -74,6 +75,9 @@ async function scan({ id }) {
       image.toString("base64"),
       send,
       AbortSignal.timeout(60000),
+      true,
+      undefined,
+      true,
     );
     const { input, output, cost } = receipt;
     count.spent += cost / 1e6;

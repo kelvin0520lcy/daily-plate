@@ -18,13 +18,14 @@ To audit identification independently, an evaluator may add `"identification": "
 
 ## Photo benchmark
 
-`eval/photos` measures the scan function itself: the real prompt, schema and parser against 183 published photos.
+`eval/photos` measures the scan function itself: the real prompt, schema and parser against 263 published photos.
 
 | Set | Photos | What is known | Source |
 | --- | ---: | --- | --- |
 | `atlas` | 79 | Dish and weight | Indonesia Ministry of Health, [Buku Foto Makanan](https://eprints.poltekkesadisutjipto.ac.id/id/eprint/1911/) |
 | `nutrition5k` | 59 | Weight, calories, protein, fat and carbs | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) overhead photos from its test split |
 | `malaysian` | 45 | Dish only | [malaysian_food_images](https://huggingface.co/datasets/lowyisan/malaysian_food_images), picked by hand because some labels are wrong |
+| `foodseg` | 80 | Outline of every food | [FoodSeg103](https://huggingface.co/datasets/EduardoPacheco/FoodSeg103) validation photos with at least three foods |
 
 Only the case lists are in Git. Download the atlas PDF, then build the photos and run a model:
 
@@ -36,6 +37,8 @@ node eval/photos/report.mjs
 ```
 
 The runner stops before it passes `--limit` dollars and keeps every answer in `eval/data/runs`, so a second run only pays for missing photos. Add `--provider ../other-checkout/supabase/functions/scan/provider.ts` to compare two prompts.
+
+`node eval/photos/positions.mjs --list` checks where the ingredient dots land on the `foodseg` photos and names every miss. A dot counts when it is within two percent of the photo width of the right food. Look at the misses before trusting them, because the outlines sometimes name a food differently from the model.
 
 Tune on `dev`. Use `--split held` once, for the final comparison. Pages used while tuning Builds 27 to 30 are all in `dev`, and no atlas page is in both.
 
