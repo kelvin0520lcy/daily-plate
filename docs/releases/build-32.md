@@ -23,5 +23,5 @@
 
 ## Scan service
 
-The testing service moved to GPT-6.1 Terra with a new prompt on 30 December 2026. In the [benchmark](../decisions/recognition-model.md) it named 67 of 79 held-back dishes, up from 44, and takes 4 to 7 seconds per scan instead of 2 to 3. A signed-in scan from the app has not been confirmed yet. The change is on the server, so Build 30 and 31 use it too.
+The testing service moved to GPT-6.1 Terra with a new prompt on 30 December 2026. In the [benchmark](../decisions/recognition-model.md) it named 67 of 79 held-back dishes, up from 44, and takes 4 to 7 seconds per scan instead of 2 to 3. Two signed-in scans from the app ran on it the same day. The change is on the server, so Build 30 and 31 use it too.
 
