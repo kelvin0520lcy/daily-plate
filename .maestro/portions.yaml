@@ -64,3 +64,4 @@ name: Portion guide on an offline synthetic plate
     element: "Cancel"
     direction: UP
 - tapOn: "Cancel"
+- tapOn: "Discard meal"

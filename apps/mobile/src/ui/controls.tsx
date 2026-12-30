@@ -107,7 +107,8 @@ export function Action({
         styles.button,
         kind === "light" && { backgroundColor: "#F1E7D2" },
         kind === "danger" && { backgroundColor: color.red },
-        { opacity: pressed || disabled ? 0.5 : 1 },
+        disabled && { opacity: 0.5 },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
       ]}
     >
       <Text
@@ -129,30 +130,45 @@ export function Field({
   value,
   change,
   numeric = false,
+  digits = false,
   placeholder,
+  error,
 }: {
+  error?: string;
   title: string;
   label?: string;
   value: string;
   change: (text: string) => void;
   numeric?: boolean;
+  /** Whole codes such as barcodes: digits only, at any length. */
+  digits?: boolean;
   placeholder?: string;
 }) {
   return (
     <View style={{ gap: 6, flexGrow: 1, flexBasis: 125 }}>
       <Text style={styles.label}>{title}</Text>
       <TextInput
-        style={styles.field}
+        style={[styles.field, !!error && { borderColor: color.red }]}
         value={value}
         onChangeText={change}
         accessibilityLabel={label}
         placeholder={placeholder}
         placeholderTextColor="#6A7973"
-        keyboardType={numeric ? "decimal-pad" : "default"}
+        keyboardType={
+          digits ? "number-pad" : numeric ? "decimal-pad" : "default"
+        }
         maxLength={numeric ? 10 : 100}
         selectTextOnFocus={numeric}
         autoCorrect={false}
       />
+      {!!error && (
+        <Text
+          accessibilityRole="alert"
+          style={[styles.note, { color: color.red }]}
+        >
+          {error}
+        </Text>
+      )}
     </View>
   );
 }

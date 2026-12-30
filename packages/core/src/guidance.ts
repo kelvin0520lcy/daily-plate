@@ -1,4 +1,10 @@
-import { display, nutrients, type Nutrient, type Values } from "./nutrition";
+import {
+  amount,
+  display,
+  nutrients,
+  type Nutrient,
+  type Values,
+} from "./nutrition";
 // Truncate progress without rounding an unmet target up to 100%.
 export function percentOf(value: number, target: number) {
   if (!(target > 0) || !Number.isFinite(value)) return 0;
@@ -44,14 +50,14 @@ export function guide(
   const heading =
     (custom != null ? "Your " : "Adult ") +
     (limit ? "limit " : "goal ") +
-    display(target) +
+    amount(k, target) +
     unit +
     (custom == null && (k === "saturatedFat" || k === "fat")
       ? " at " + basis
       : "");
   if (n === null || target <= 0) return heading;
   const diff = target - n;
-  const delta = display(Math.abs(diff)) + unit;
+  const delta = amount(k, Math.abs(diff)) + unit;
   if (!complete)
     return (
       heading +

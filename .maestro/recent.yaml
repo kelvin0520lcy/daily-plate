@@ -9,7 +9,7 @@ name: Repeat a recent entry and check the goal for the logged date
 - tapOn: "Find a saved meal"
 - inputText: "missing"
 - hideKeyboard
-- assertVisible: "No matches."
+- assertVisible: "No matches.*"
 - tapOn: "Find a saved meal"
 - eraseText
 - inputText: "toast"

@@ -64,6 +64,8 @@ export function Navigation({
             ) : (
               <>
                 <View
+                  // Android can lose the rounding when only the colour changes.
+                  key={active === tab ? "on" : "off"}
                   style={{
                     borderRadius: 18,
                     paddingVertical: 3,
@@ -74,6 +76,8 @@ export function Navigation({
                   <Icon name={tab} tint={tint} />
                 </View>
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   style={{
                     color: tint,
                     fontSize: 13,

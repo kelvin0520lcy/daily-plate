@@ -1,4 +1,5 @@
-import { Text } from "react-native";
+import { Text, View } from "react-native";
+import { dayName } from "@diary/core";
 import { Disclosure } from "../../ui/Disclosure";
 import { Action, styles as s } from "../../ui/controls";
 import { PhotoReview } from "../capture";
@@ -7,12 +8,14 @@ import { Bill, Details, Summary } from "./Summary";
 
 export function MealDetails({
   meal,
+  today,
   saveAsFavourite,
   edit,
   copy,
   remove,
 }: {
   meal: Meal;
+  today: string;
   saveAsFavourite: () => void;
   edit: () => void;
   copy: () => void;
@@ -21,7 +24,7 @@ export function MealDetails({
   return (
     <>
       <Text style={s.title}>Meal details</Text>
-      <Text style={s.note}>{meal.day}</Text>
+      <Text style={s.note}>{dayName(meal.day, today)}</Text>
       {meal.photo ? (
         <PhotoReview
           saved
@@ -49,13 +52,19 @@ export function MealDetails({
       ) : (
         <Details items={meal.items} />
       )}
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <Action title="Edit" onPress={edit} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Action title="Copy" kind="light" onPress={copy} />
+        </View>
+      </View>
       <Action
         title="Save as favourite"
         kind="light"
         onPress={saveAsFavourite}
       />
-      <Action title="Edit" onPress={edit} />
-      <Action title="Copy" kind="light" onPress={copy} />
       <Action title="Delete" kind="danger" onPress={remove} />
     </>
   );

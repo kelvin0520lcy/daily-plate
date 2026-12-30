@@ -15,6 +15,7 @@ interface Props {
   sodiumLimit?: number;
   recent?: () => PreviousPlate[];
   reveal?: () => void;
+  estimated?: (ready: boolean) => void;
   camera?: Camera;
   vision?: Vision;
   login?: Login;
@@ -26,6 +27,7 @@ export function MealCamera({
   sodiumLimit,
   recent,
   reveal,
+  estimated,
   camera,
   vision,
   login,
@@ -66,6 +68,10 @@ export function MealCamera({
     if (!title || busy) return;
     reveal?.();
   }, [title, busy, reveal, cloud]);
+  const ready = !!photo && foods.length > 0;
+  useEffect(() => {
+    estimated?.(ready);
+  }, [estimated, ready]);
   const dishSearch = (
     <DishSearch
       key={title}

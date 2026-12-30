@@ -28,7 +28,9 @@ export function SettingsScreen({
   return (
     <>
       <View style={[s.row, { justifyContent: "space-between" }]}>
-        <Text style={s.title}>Settings</Text>
+        <Text accessibilityRole="header" style={s.title}>
+          Settings
+        </Text>
         <Text style={s.note}>Version {version}</Text>
       </View>
       <View

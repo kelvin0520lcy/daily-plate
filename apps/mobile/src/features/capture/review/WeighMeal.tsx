@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { Text } from "react-native";
+import { PinnedAction } from "../../../ui/ActionBar";
 import { Action, Field, styles as s } from "../../../ui/controls";
 
 export function WeighMeal({
@@ -27,10 +28,18 @@ export function WeighMeal({
           places.
         </Text>
       )}
-      <View style={s.row}>
-        <Action title="Apply weight" disabled={!valid} onPress={apply} />
-        <Action title="Cancel" kind="light" onPress={cancel} />
-      </View>
+      <Action
+        title="Cancel"
+        label="Cancel weighing"
+        kind="light"
+        onPress={cancel}
+      />
+      <PinnedAction
+        title="Apply weight"
+        summary="Apply the weight to go on"
+        disabled={!valid}
+        onPress={apply}
+      />
     </>
   );
 }

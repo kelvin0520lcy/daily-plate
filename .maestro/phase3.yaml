@@ -34,6 +34,9 @@ name: Offline capture and preview on a test device
     visible: "Retake"
     timeout: 30000
 - tapOn: "Cancel"
+- tapOn:
+    text: "Discard meal"
+    optional: true
 - tapOn: "Add meal"
 - scrollUntilVisible:
     element: "Packaged food"

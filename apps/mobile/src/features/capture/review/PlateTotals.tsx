@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { display, nutrients, type totals } from "@diary/core";
+import { amount, display, nutrients, type totals } from "@diary/core";
 import { color, styles as s } from "../../../ui/controls";
 
 export function PlateTotals({
@@ -43,7 +43,7 @@ export function PlateTotals({
               t[k].known
                 ? nutrients[k].label +
                   " " +
-                  display(t[k].value) +
+                  amount(k, t[k].value) +
                   " " +
                   nutrients[k].unit +
                   (t[k].known !== count ? " (partial)" : "")

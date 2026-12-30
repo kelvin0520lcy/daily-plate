@@ -4,7 +4,7 @@ import {
   keys,
   currencies,
   nutrients,
-  validDay,
+  shortDay,
   type Goals,
   type Nutrient,
   type Currency,
@@ -12,19 +12,25 @@ import {
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { Action, Field, styles as s, color } from "../../ui/controls";
+import { DayPicker } from "../../ui/DayPicker";
 import { type Targets } from "../../book";
 
 export function GoalEditor({
   initial,
+  today,
   targets,
   done,
+  touched,
 }: {
   initial: string;
+  today: string;
   targets: Targets;
-  done: () => void;
+  done: (day: string) => void;
+  touched?: () => void;
 }) {
   const [day, setDay] = useState(initial);
   const [existing] = useState(() => targets.effective(initial));
+  const [history] = useState(() => targets.history());
   const [pins, setPins] = useState(existing.pins);
   const [values, setValues] = useState<Partial<Record<Nutrient, string>>>(() =>
     Object.fromEntries(keys.map((k) => [k, String(existing.targets[k] ?? "")])),
@@ -39,26 +45,45 @@ export function GoalEditor({
       ]),
     ),
   );
-  const [error, setError] = useState(false);
+  const [errors, setErrors] = useState<
+    Partial<Record<Nutrient | Currency, string>>
+  >({});
+  const [failure, setFailure] = useState("");
+  function edited(key: Nutrient | Currency) {
+    setErrors({ ...errors, [key]: undefined });
+    setFailure("");
+    touched?.();
+  }
   function submit() {
-    try {
-      if (!validDay(day)) throw Error();
-      const result: Goals = { day, targets: {}, limits: {}, pins };
-      for (const c of currencies) {
-        if (money[c]?.trim()) result.limits[c] = cents(money[c]);
+    const result: Goals = { day, targets: {}, limits: {}, pins };
+    const invalid: typeof errors = {};
+    for (const c of currencies) {
+      if (!money[c]?.trim()) continue;
+      try {
+        result.limits[c] = cents(money[c]);
+      } catch {
+        invalid[c] = "Use an amount like 25.00.";
       }
-      for (const key of keys) {
-        const text = values[key]?.trim();
-        if (!text) continue;
-        const n = readDecimal(text);
-        if (!(n > 0 && n <= 1e10)) throw Error();
-        result.targets[key] = n;
-      }
-      targets.set(result);
-      done();
-    } catch {
-      setError(true);
     }
+    for (const key of keys) {
+      const text = values[key]?.trim();
+      if (!text) continue;
+      const n = readDecimal(text);
+      if (n > 0 && n <= 1e10) result.targets[key] = n;
+      else invalid[key] = "Use a number above 0.";
+    }
+    setErrors(invalid);
+    if (Object.keys(invalid).length) {
+      setFailure("Check the highlighted goals.");
+      return;
+    }
+    try {
+      targets.set(result);
+    } catch {
+      setFailure("Couldn’t save goals. Check available storage and retry.");
+      return;
+    }
+    done(day);
   }
   return (
     <>
@@ -67,11 +92,23 @@ export function GoalEditor({
         These settings apply from the date below until the next change. Leave a
         target blank to clear it.
       </Text>
-      <View style={s.row}>
-        <Field title="Effective date" value={day} change={setDay} />
-      </View>
+      <DayPicker
+        title="Effective date"
+        value={day}
+        today={today}
+        allowFuture
+        change={(next) => {
+          setDay(next);
+          touched?.();
+        }}
+      />
+      {day > today && (
+        <Text style={s.note}>
+          Home keeps your current goals until {shortDay(day, today)}.
+        </Text>
+      )}
       <Text style={s.kicker}>Daily cash limits</Text>
-      <View style={s.row}>
+      <View style={[s.row, { alignItems: "flex-start" }]}>
         {currencies.map((c) => (
           <Field
             numeric
@@ -79,19 +116,28 @@ export function GoalEditor({
             title={c + " limit"}
             value={money[c] ?? ""}
             placeholder="No limit"
-            change={(v) => setMoney({ ...money, [c]: v })}
+            error={errors[c]}
+            change={(v) => {
+              setMoney({ ...money, [c]: v });
+              edited(c);
+            }}
           />
         ))}
       </View>
       <Text style={s.kicker}>Nutrient targets</Text>
-      <View style={s.row}>
+      <View style={[s.row, { alignItems: "flex-start" }]}>
         {keys.map((k) => (
           <Field
             numeric
             key={k}
             title={nutrients[k].label + " (" + nutrients[k].unit + ")"}
             value={values[k] ?? ""}
-            change={(v) => setValues({ ...values, [k]: v })}
+            placeholder="No target"
+            error={errors[k]}
+            change={(v) => {
+              setValues({ ...values, [k]: v });
+              edited(k);
+            }}
           />
         ))}
       </View>
@@ -107,11 +153,12 @@ export function GoalEditor({
               s.button,
               { backgroundColor: pins.includes(k) ? color.green : "#F1E7D2" },
             ]}
-            onPress={() =>
+            onPress={() => {
               setPins(
                 pins.includes(k) ? pins.filter((p) => p !== k) : [...pins, k],
-              )
-            }
+              );
+              touched?.();
+            }}
           >
             <Text
               style={[
@@ -124,16 +171,17 @@ export function GoalEditor({
           </Pressable>
         ))}
       </View>
-      {error && (
+      {!!failure && (
         <Text accessibilityRole="alert" style={{ color: color.red }}>
-          Check the date, positive targets and currency amounts.
+          {failure}
         </Text>
       )}
       <Action title="Save goals" onPress={submit} />
-      {targets.history().map((g) => (
+      {history.length > 0 && <Text style={s.heading}>Goal history</Text>}
+      {history.map((g) => (
         <Text key={g.day} style={s.note}>
-          {g.day} · {g.targets.energy ?? "—"} kcal / {g.targets.protein ?? "—"}{" "}
-          g protein
+          From {shortDay(g.day, today)} · {g.targets.energy ?? "—"} kcal /{" "}
+          {g.targets.protein ?? "—"} g protein
         </Text>
       ))}
     </>

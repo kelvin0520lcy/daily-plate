@@ -29,8 +29,10 @@ name: Compare half of a local plate without weighing
     element: "Half plate"
 - tapOn: "Half plate"
 - scrollUntilVisible:
+    element: "Compare with a Singapore serving"
+- tapOn: "Compare with a Singapore serving"
+- scrollUntilVisible:
     element: "Use study estimate"
-    direction: UP
 - assertVisible: "206 g .*319 mg sodium"
 - takeScreenshot: study
 - tapOn: "Use study estimate"
@@ -38,9 +40,9 @@ name: Compare half of a local plate without weighing
     element: "About 206 g in total"
     direction: UP
 - scrollUntilVisible:
-    element: "(?s)388[.]5 kcal\\s+19[.]2 g protein"
+    element: "(?s)388 kcal\\s+19[.]2 g protein"
     direction: UP
-- assertVisible: "(?s)388[.]5 kcal\\s+19[.]2 g protein"
+- assertVisible: "(?s)388 kcal\\s+19[.]2 g protein"
 - scrollUntilVisible:
     element: "Adjust ingredients & price"
 - tapOn: "Adjust ingredients & price"
@@ -54,3 +56,4 @@ name: Compare half of a local plate without weighing
     element: "Cancel"
     direction: UP
 - tapOn: "Cancel"
+- tapOn: "Discard meal"

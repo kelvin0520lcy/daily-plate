@@ -48,7 +48,7 @@ name: Check oil and soy separately
 - assertVisible: "3"
 - takeScreenshot: soy-review
 - scrollUntilVisible:
-    element: ".*Sodium 268.1 mg.*"
+    element: ".*Sodium 268 mg.*"
     direction: UP
 - scrollUntilVisible:
     element: "Undo portions"
@@ -60,3 +60,4 @@ name: Check oil and soy separately
     element: "Cancel"
     direction: UP
 - tapOn: "Cancel"
+- tapOn: "Discard meal"

@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { totals, display, price } from "@diary/core";
+import { amount, dayName, display, localDay, price, totals } from "@diary/core";
 import type { Meal } from "../diary/model";
-import { shortName } from "../catalogue/model";
+import { mealTitle } from "../catalogue/model";
 import { color, styles as s } from "../../ui/controls";
 import { MealPhoto } from "../../ui/MealPhoto";
 
@@ -31,6 +31,7 @@ export function RecentMeals({
   meals: Meal[];
   reuse: (meal: Meal) => void;
 }) {
+  const today = localDay(new Date());
   return (
     <View style={{ gap: 8 }}>
       <Text style={s.kicker}>Recent meals · tap to repeat</Text>
@@ -40,10 +41,12 @@ export function RecentMeals({
         keyboardShouldPersistTaps="handled"
       >
         {meals.map((m) => {
-          const title = m.caption || m.items.map(shortName).join(", ");
+          const title = m.caption || mealTitle(m.items);
           const n = totals(m.items);
           const summary = [
-            n.energy.value !== null ? display(n.energy.value) + " kcal" : null,
+            n.energy.value !== null
+              ? amount("energy", n.energy.value) + " kcal"
+              : null,
             n.protein.value !== null
               ? display(n.protein.value) + " g protein"
               : null,
@@ -61,7 +64,7 @@ export function RecentMeals({
                 (m.photo ? "Repeat photo " : "Repeat recent ") + title
               }
               accessibilityHint={
-                m.day +
+                dayName(m.day, today) +
                 " · " +
                 summary +
                 (partial ? " · partial" : "") +
@@ -86,7 +89,9 @@ export function RecentMeals({
                     {title}
                   </Text>
                   <Text style={s.note} numberOfLines={1}>
-                    {[m.stall, m.day].filter(Boolean).join(" · ")}
+                    {[m.stall, dayName(m.day, today)]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </Text>
                 </View>
               </View>

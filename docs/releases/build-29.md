@@ -40,7 +40,7 @@ The seven-ingredient regression uses synthetic data based on the reported meal. 
 
 ## Build a standalone test APK
 
-Start with the [local prerequisites](../../README.md#run-locally) and a clean checkout with dependencies installed. The generated Android project uses a development signing key. A different machine may produce a different signer.
+Start with the [local prerequisites](../../README.md#development) and a clean checkout with dependencies installed. The generated Android project uses a development signing key. A different machine may produce a different signer.
 
 ```sh
 export NODE_ENV=production

@@ -1,7 +1,7 @@
-import { Text, View, useWindowDimensions } from "react-native";
+import { Animated, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import {
-  display,
+  amount,
   guide,
   percentOf,
   nutrients,
@@ -9,7 +9,40 @@ import {
   type totals,
 } from "@diary/core";
 import { Plate } from "../../ui/art";
+import { useReveal } from "../../ui/useReveal";
 import { color, styles as s } from "../../ui/controls";
+
+const Arc = Animated.createAnimatedComponent(Circle);
+function Ring({
+  radius,
+  ratio,
+  ink,
+}: {
+  radius: number;
+  ratio: number;
+  ink: string;
+}) {
+  const length = 2 * Math.PI * radius;
+  const progress = useReveal(Math.min(1, ratio));
+  return (
+    <Arc
+      cx={72}
+      cy={72}
+      r={radius}
+      stroke={ink}
+      strokeWidth={7}
+      strokeLinecap="round"
+      rotation={-90}
+      origin="72,72"
+      strokeDasharray={[length, length]}
+      strokeDashoffset={progress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [length, 0],
+      })}
+      fill="none"
+    />
+  );
+}
 
 const tracks = [
   { key: "energy", radius: 67, ink: "#FFCB57" },
@@ -42,20 +75,20 @@ export function PlateMeter({
         ? known + " of " + count + " known"
         : value === null
           ? target
-            ? "Goal " + display(target) + " " + unit
+            ? "Goal " + amount(key, target) + " " + unit
             : ""
           : !target
             ? goals
               ? guide(key, value, true, goals.targets)
               : ""
             : "Goal " +
-              display(target) +
+              amount(key, target) +
               " " +
               unit +
               " · " +
               (key === "protein" && value >= target
                 ? "goal met"
-                : display(Math.abs(target - value)) +
+                : amount(key, Math.abs(target - value)) +
                   " " +
                   unit +
                   (target >= value ? " left" : " over"));
@@ -98,7 +131,7 @@ export function PlateMeter({
                 fontVariant: ["tabular-nums"],
               }}
             >
-              {display(value) + " " + unit}
+              {amount(key, value) + " " + unit}
             </Text>
             {!!caption && (
               <Text style={[s.note, { color: "#F1F5FF", lineHeight: 18 }]}>
@@ -150,25 +183,11 @@ export function PlateMeter({
                 />
               ),
           )}
-          {metrics.map(({ key, radius, ratio, ink }) => {
-            if (!ratio) return null;
-            const length = 2 * Math.PI * radius;
-            return (
-              <Circle
-                key={key}
-                cx={72}
-                cy={72}
-                r={radius}
-                stroke={ink}
-                strokeWidth={7}
-                strokeLinecap="round"
-                rotation={-90}
-                origin="72,72"
-                strokeDasharray={[length * Math.min(1, ratio), length]}
-                fill="none"
-              />
-            );
-          })}
+          {metrics.map(({ key, radius, ratio, ink }) =>
+            ratio ? (
+              <Ring key={key} radius={radius} ratio={ratio} ink={ink} />
+            ) : null,
+          )}
         </Svg>
         <Plate
           size={
