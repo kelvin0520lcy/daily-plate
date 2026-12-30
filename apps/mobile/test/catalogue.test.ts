@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import foods from "../src/features/catalogue/usda.json";
-import { approved, search } from "../src/features/catalogue/model";
+import {
+  approved,
+  estimate,
+  mealTitle,
+  search,
+} from "../src/features/catalogue/model";
 import { scale } from "@diary/core";
 test("all 100 reviewed USDA records carry identifiers, usable amounts and source data", () => {
   assert.equal(new Set(foods.map((f) => f.source.id)).size, 100);
@@ -16,5 +21,16 @@ test("all 100 reviewed USDA records carry identifiers, usable amounts and source
   assert.equal(
     approved({ ...rice, source: { ...rice.source!, license: "private" } }),
     false,
+  );
+});
+
+test("meal titles drop source tags and shorten long ingredient lists", () => {
+  assert.equal(
+    mealTitle(estimate("kaya toast", [])),
+    "White bread, Butter, Kaya",
+  );
+  assert.equal(
+    mealTitle(estimate("chicken rice", [])),
+    "White rice, Chicken breast + 3 more",
   );
 });
