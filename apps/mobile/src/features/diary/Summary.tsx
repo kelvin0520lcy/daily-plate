@@ -110,9 +110,67 @@ export function NutrientRows({
   );
 }
 
-/** The totals of one meal: calories inside a ring of where they come from. */
-export function Summary({ items }: { items: Snapshot[] }) {
+/** Calories inside a ring of where they come from, and the macros beside it. */
+export function Total({
+  values,
+  extra,
+}: {
+  values: ReturnType<typeof totals>;
+  extra?: "sodium"[];
+}) {
   const { width, fontScale } = useWindowDimensions();
+  const { value, known, count } = values.energy;
+  const partial = value !== null && known < count;
+  // A card inside the page leaves less room than the page itself.
+  const size = width < 340 * fontScale ? 104 : 136;
+  const stacked = width < 290 * fontScale;
+  return (
+    <View
+      style={{
+        flexDirection: stacked ? "column" : "row",
+        alignItems: "center",
+        gap: stacked ? 14 : 20,
+      }}
+    >
+      <Donut values={values} size={size}>
+        <View
+          accessible
+          accessibilityLabel={
+            (partial ? "At least " : "") + amount("energy", value) + " kcal"
+          }
+          style={{ width: size * 0.58, alignItems: "center" }}
+        >
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.1}
+            style={{
+              fontFamily: font.heavy,
+              fontSize: 26,
+              lineHeight: 31,
+              color: color.ink,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            {amount("energy", value)}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={1.1}
+            style={[s.note, { lineHeight: 17 }]}
+          >
+            kcal
+          </Text>
+        </View>
+      </Donut>
+      <View style={stacked ? { width: "100%" } : { flex: 1 }}>
+        <MacroList values={values} extra={extra} />
+      </View>
+    </View>
+  );
+}
+
+/** The totals of one meal. */
+export function Summary({ items }: { items: Snapshot[] }) {
   const [expanded, toggle] = useState(false);
   const values = totals(items);
   const { value, known, count } = values.energy;
@@ -124,44 +182,9 @@ export function Summary({ items }: { items: Snapshot[] }) {
         (!i && values[k].known > 0 && values[k].known < values[k].count) ||
         (expanded && values[k].known > 0),
     );
-  const size = width < 340 * fontScale ? 116 : 136;
   return (
     <View style={{ gap: 8 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
-        <Donut values={values} size={size}>
-          <View
-            accessible
-            accessibilityLabel={
-              (partial ? "At least " : "") + amount("energy", value) + " kcal"
-            }
-            style={{ width: size * 0.58, alignItems: "center" }}
-          >
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.1}
-              style={{
-                fontFamily: font.heavy,
-                fontSize: 26,
-                lineHeight: 31,
-                color: color.ink,
-                fontVariant: ["tabular-nums"],
-              }}
-            >
-              {amount("energy", value)}
-            </Text>
-            <Text
-              maxFontSizeMultiplier={1.1}
-              style={[s.note, { lineHeight: 17 }]}
-            >
-              kcal
-            </Text>
-          </View>
-        </Donut>
-        <View style={{ flex: 1 }}>
-          <MacroList values={values} />
-        </View>
-      </View>
+      <Total values={values} />
       {partial && (
         <Text style={s.note}>
           Calories known for {known} of {count} foods

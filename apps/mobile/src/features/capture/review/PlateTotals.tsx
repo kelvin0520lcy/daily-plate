@@ -23,11 +23,18 @@ export function PlateTotals({
     !valid || t.energy.known !== count || t.protein.known !== count;
   const { width, fontScale } = useWindowDimensions();
   const size = width < 340 * fontScale ? 104 : 126;
+  const stacked = width < 290 * fontScale;
   return (
     <View style={{ gap: 10 }}>
       {children}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 18 }}>
-        <View style={{ flex: 1, gap: 8 }}>
+      <View
+        style={{
+          flexDirection: stacked ? "column" : "row",
+          alignItems: "center",
+          gap: 18,
+        }}
+      >
+        <View style={[{ gap: 8 }, stacked ? { width: "100%" } : { flex: 1 }]}>
           <View>
             <Text
               numberOfLines={1}
@@ -47,9 +54,15 @@ export function PlateTotals({
           {valid && <MacroList values={t} />}
         </View>
         {valid && energySplit(t) && (
-          <View style={{ alignItems: "center", gap: 4, maxWidth: size + 10 }}>
+          <View style={{ alignItems: "center", gap: 4 }}>
             <Donut values={t} size={size} />
-            <Text style={[s.note, { fontSize: 13, textAlign: "center" }]}>
+            <Text
+              style={[
+                s.note,
+                { fontSize: 13, textAlign: "center" },
+                !stacked && { maxWidth: size + 10 },
+              ]}
+            >
               Where the calories come from
             </Text>
           </View>

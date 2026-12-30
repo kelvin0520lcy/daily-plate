@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Animated, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import {
   amount,
   currencies,
@@ -18,7 +18,7 @@ import { Header, onHeader } from "../../ui/Header";
 import { MealPhoto } from "../../ui/MealPhoto";
 import { Arrows } from "../../ui/Navigation";
 import { brand, font } from "../../ui/theme";
-import { useGlide } from "../../ui/useGlide";
+import { Segments } from "../../ui/Segments";
 import { mealTitle } from "../catalogue/model";
 import type { Diary, Meal } from "../diary/model";
 import { proteinProgress } from "./proteinProgress";
@@ -31,70 +31,6 @@ type Metric = (typeof metrics)[number];
 const typical = { energy: 2000, protein: 60, sodium: 2000 };
 const limits: string[] = ["sodium", "fat", "saturatedFat", "sugar"];
 const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function Segments({
-  value,
-  change,
-}: {
-  value: Metric;
-  change: (metric: Metric) => void;
-}) {
-  const [width, setWidth] = useState(0);
-  const step = Math.max(0, width - 8) / metrics.length;
-  const thumb = useGlide(metrics.indexOf(value) * step, 240);
-  return (
-    <View
-      onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
-      style={{
-        flexDirection: "row",
-        padding: 4,
-        borderRadius: 28,
-        backgroundColor: color.soft,
-      }}
-    >
-      <Animated.View
-        style={{
-          position: "absolute",
-          top: 4,
-          bottom: 4,
-          left: 4,
-          width: step,
-          borderRadius: 24,
-          backgroundColor: color.green,
-          transform: [{ translateX: thumb }],
-        }}
-      />
-      {metrics.map((k) => (
-        <Pressable
-          key={k}
-          accessibilityRole="button"
-          accessibilityLabel={nutrients[k].label}
-          accessibilityState={{ selected: value === k }}
-          onPress={() => change(k)}
-          style={{
-            flex: 1,
-            minHeight: 48,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 4,
-          }}
-        >
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={{
-              fontFamily: font.bold,
-              fontSize: 15,
-              color: value === k ? color.paper : color.ink,
-            }}
-          >
-            {nutrients[k].label}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
 
 /** An average with a mark where its goal or limit sits. */
 function Average({
@@ -426,7 +362,11 @@ export function WeekView({
         />
       </Header>
       <View style={s.body}>
-        <Segments value={metric} change={setMetric} />
+        <Segments
+          choices={metrics.map((k) => [k, nutrients[k].label] as const)}
+          value={metric}
+          change={setMetric}
+        />
         {data.logged > 0 && (
           <View
             style={{

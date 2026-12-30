@@ -944,21 +944,22 @@ test("manual dish search preserves precision and uses the reference for the amou
 });
 test("a known food only asks for the weight and every nutrient follows it", async () => {
   const diary = await setup();
-  await press("Add meal");
+  await add();
   await press("Find a food");
   await type("Search foods and dishes", "chicken breast");
   await fireEvent.press(screen.getByText("Chicken breast"));
   expect(screen.getByText("In 100 g")).toBeTruthy();
-  expect(screen.getByText("165 kcal")).toBeTruthy();
+  total("165");
   expect(screen.queryByLabelText("Food 1 Protein")).toBeNull();
   await type("Food 1 eaten grams", "180");
-  expect(screen.getByText("297 kcal")).toBeTruthy();
-  expect(screen.getByText(/^55.8 g protein.*133 mg sodium$/)).toBeTruthy();
+  total("297");
+  expect(screen.getByText("55.8 g")).toBeTruthy();
+  expect(screen.getByText("133 mg")).toBeTruthy();
   // The same scale reading before cooking is a different amount of chicken.
-  await press("I weighed it before cooking");
+  await press("Weighed raw");
   expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("180");
-  expect(screen.getByText("216 kcal")).toBeTruthy();
-  await press("I weighed it after cooking");
+  total("216");
+  await press("Weighed cooked");
   await type("Food 1 eaten grams", "");
   expect(screen.queryByText(/^In /)).toBeNull();
   await type("Food 1 eaten grams", "180");
@@ -969,7 +970,7 @@ test("a known food only asks for the weight and every nutrient follows it", asyn
 });
 test("protein powder goes in by the scoop and its values can be replaced", async () => {
   await setup();
-  await press("Add meal");
+  await add();
   await press("Find a food");
   await type("Search foods and dishes", "whey protein powder");
   await fireEvent.press(screen.getByText("Whey protein powder"));
@@ -977,10 +978,10 @@ test("protein powder goes in by the scoop and its values can be replaced", async
   expect(screen.getByText(/brands.*barcode or label/)).toBeTruthy();
   await press("2 scoops");
   expect(screen.getByText("In 64 g")).toBeTruthy();
-  expect(screen.getByText("248 kcal")).toBeTruthy();
+  total("248");
   await press("Edit values for Food 1");
   await type("Food 1 Protein", "80");
-  expect(screen.getByText(/^51.2 g protein/)).toBeTruthy();
+  expect(screen.getByText("51.2 g")).toBeTruthy();
 });
 test("replacing a packaged item does not attach its barcode to another food", async () => {
   const diary = await setup();

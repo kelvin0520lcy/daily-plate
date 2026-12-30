@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { readDecimal, type Food } from "@diary/core";
 import { BringIntoView } from "../../../ui/BringIntoView";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
-import { FoodMatches } from "../../catalogue";
+import { FoodMatches, WeighedAs } from "../../catalogue";
 import { shortName } from "../../catalogue/model";
 import { spoonGuide } from "../estimation/seasoning";
 import { PortionGuide } from "./PortionGuide";
@@ -101,6 +101,10 @@ export function FoodDetail({
           {detail.slice(0, 1).toUpperCase() + detail.slice(1)}
         </Text>
       )}
+      <WeighedAs
+        food={food}
+        swap={(other) => replace({ ...plain(other), amount: food.amount })}
+      />
       {spoons ? (
         <>
           <Text style={s.note}>Estimate {spoons.description}.</Text>

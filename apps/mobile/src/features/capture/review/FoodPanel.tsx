@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import {
   Animated,
   Image,
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -21,6 +20,7 @@ import { type IconName, Icon } from "../../../ui/art";
 import { color, styles as s } from "../../../ui/controls";
 import { brand, font } from "../../../ui/theme";
 import { useGlide } from "../../../ui/useGlide";
+import { WeightInput } from "../../../ui/WeightInput";
 import { shortName } from "../../catalogue/model";
 import { FoodDetail } from "./FoodEditor";
 import { GramRuler } from "./GramRuler";
@@ -223,34 +223,6 @@ function FoodStrip({
   );
 }
 
-function Step({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        width: 52,
-        height: 52,
-        borderRadius: 26,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: pressed ? color.pressed : color.soft,
-      })}
-    >
-      <Icon name={icon} tint={color.green} weight={2.2} />
-    </Pressable>
-  );
-}
-
 function Tool({
   icon,
   title,
@@ -327,15 +299,6 @@ export function FoodPanel({
   const eaten = readDecimal(grams);
   const valid = eaten > 0 && eaten <= 10000;
   const name = row ? shortName(row.food) : "";
-  const { fontScale } = useWindowDimensions();
-  // Typing shows every digit. Otherwise one decimal says enough.
-  const [typing, setTyping] = useState(false);
-  const shown = valid && !typing ? display(eaten) : grams;
-  const { tick } = rulerSteps(whole);
-  const step = (by: number) =>
-    change(
-      String(Math.max(1, Math.round(((valid ? eaten : whole) + by) * 10) / 10)),
-    );
   return (
     <View
       style={{
@@ -368,56 +331,18 @@ export function FoodPanel({
       />
       {row && (
         <>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              paddingHorizontal: 20,
-            }}
-          >
-            <Step
-              icon="Less"
-              label={"Less " + name}
-              onPress={() => step(-tick)}
-            />
-            <View style={{ flex: 1, alignItems: "center" }}>
-              <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-                <TextInput
-                  accessibilityLabel={name + " grams"}
-                  value={shown}
-                  onFocus={() => setTyping(true)}
-                  onBlur={() => setTyping(false)}
-                  onChangeText={change}
-                  keyboardType="decimal-pad"
-                  selectTextOnFocus
-                  maxLength={7}
-                  maxFontSizeMultiplier={1.15}
-                  style={{
-                    width: (shown.length * 23 + 10) * Math.min(1.15, fontScale),
-                    minHeight: 52,
-                    padding: 0,
-                    textAlign: "right",
-                    fontFamily: font.heavy,
-                    fontSize: 40,
-                    letterSpacing: -1,
-                    color: valid ? color.ink : color.red,
-                  }}
-                />
-                <Text style={[s.heading, { marginLeft: 4 }]}>g</Text>
-              </View>
-              <Text style={s.note}>
-                {!valid
-                  ? "Enter a weight in grams"
-                  : Math.abs(eaten - whole) < 0.05
-                    ? "All " + display(whole) + " g served"
-                    : "of " + display(whole) + " g served"}
-              </Text>
-            </View>
-            <Step
-              icon="Add"
-              label={"More " + name}
-              onPress={() => step(tick)}
+          <View style={{ paddingHorizontal: 20 }}>
+            <WeightInput
+              name={name}
+              value={grams}
+              change={change}
+              tick={rulerSteps(whole).tick}
+              fallback={whole}
+              note={
+                Math.abs(eaten - whole) < 0.05
+                  ? "All " + display(whole) + " g served"
+                  : "of " + display(whole) + " g served"
+              }
             />
           </View>
           <GramRuler
