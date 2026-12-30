@@ -1,5 +1,5 @@
 import { Text, View } from "react-native";
-import { dayName } from "@diary/core";
+import { dayName, readable } from "@diary/core";
 import { Disclosure } from "../../ui/Disclosure";
 import { Action, styles as s } from "../../ui/controls";
 import { PhotoReview } from "../capture";
@@ -27,7 +27,6 @@ export function MealDetails({
       <Text style={s.note}>{dayName(meal.day, today)}</Text>
       {meal.photo ? (
         <PhotoReview
-          saved
           photo={meal.photo}
           rows={meal.items.map((food, id) => ({
             food,
@@ -35,7 +34,9 @@ export function MealDetails({
             uncertain: meal.labels?.[id]?.uncertain,
           }))}
         >
-          <Text style={s.heading}>{meal.caption || "Saved meal"}</Text>
+          <Text style={s.heading}>
+            {readable(meal.caption || "Saved meal")}
+          </Text>
           <Text style={s.note}>
             {meal.items.length === 1
               ? "1 ingredient"

@@ -177,7 +177,7 @@ export function studyFood(dish: string): Food | undefined {
   const name = names.split("|")[0]!;
   const factor = basis / 100;
   return {
-    name: name + " · SG study",
+    name: name + " (SG study)",
     basis,
     amount: basis,
     values: {

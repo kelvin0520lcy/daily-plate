@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, BackHandler, ScrollView, Text, View } from "react-native";
 import {
   dayInSentence,
-  dayName,
   type Order,
   scale,
   servings,
+  readable,
 } from "@diary/core";
 import type { Book } from "../book";
 import { Account, type Accounts, Recovery } from "../features/account";
@@ -74,9 +74,9 @@ type Screen =
   | { kind: "form"; draft: Draft }
   | { kind: "preview"; draft: Draft; result: ReturnType<typeof review> };
 
-function read(diary: Diary, day: string) {
+function read(diary: Diary, day: string, photos?: boolean) {
   try {
-    return diary.list(day);
+    return diary.list(day, photos);
   } catch {
     return null;
   }
@@ -118,6 +118,10 @@ export function AppShell({
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
     [diary, day],
+  );
+  const mealsOn = useCallback(
+    (date: string) => read(diary, date, false) ?? [],
+    [diary],
   );
   const sync = useAutomatic(cloud, page.kind === "list", refreshCloud);
   const personal = useMemo(
@@ -464,7 +468,7 @@ export function AppShell({
                       unknownPrice: cost === null,
                       photo,
                       labels,
-                      originalNames: foods.map((f) => f.name.trim()),
+                      originalNames: foods.map((f) => readable(f.name.trim())),
                       dish,
                       inputs: foods.map(foodInput),
                     };
@@ -618,7 +622,7 @@ export function AppShell({
             )}
             {page.kind === "list" && account?.label && (
               <>
-                <Text style={s.kicker}>Private diary · {account.label}</Text>
+                <Text style={s.kicker}>Private diary of {account.label}</Text>
                 {cloud &&
                   sync.message &&
                   !sync.message.startsWith("Synced at") &&
@@ -652,7 +656,9 @@ export function AppShell({
                   today={today}
                   meals={meals}
                   goals={book.goals.effective(day)}
-                  orders={book.library.list(true, 3)}
+                  orders={book.library.list(true, 6)}
+                  mealsOn={mealsOn}
+                  goalOn={(date) => book.goals.effective(date).targets.energy}
                   repeat={repeat}
                   manual={() => form(startDraft(day, uuid))}
                   editGoals={() => {
@@ -674,7 +680,8 @@ export function AppShell({
               ))}
             {page.kind === "list" && !account?.label && meals?.length === 0 && (
               <Text style={s.note}>
-                Shared diary · Anyone using this unlocked app can open it.
+                This diary is shared. Anyone using this unlocked app can open
+                it.
               </Text>
             )}
             {page.kind === "form" && (
@@ -721,7 +728,8 @@ export function AppShell({
               <>
                 <Text style={s.title}>Review meal</Text>
                 <Text style={s.note}>
-                  {dayName(page.draft.day, today)} · Not saved yet
+                  Not saved yet. This goes to{" "}
+                  {dayInSentence(page.draft.day, today)}.
                 </Text>
                 <Summary items={page.result.items} />
                 <Bill {...page.result.command} />
@@ -763,7 +771,8 @@ export function AppShell({
               <>
                 <Text style={s.title}>Delete meal?</Text>
                 <Text style={s.heading}>
-                  {page.meal.caption || mealTitle(page.meal.items)}
+                  {readable(page.meal.caption || "") ||
+                    mealTitle(page.meal.items)}
                 </Text>
                 <Text style={s.text}>
                   This removes the entry for{" "}

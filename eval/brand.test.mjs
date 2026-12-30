@@ -25,7 +25,7 @@ test("the version in the mobile package, both platforms and the Android test agr
   assert.equal(String(expo.android.versionCode), expo.ios.buildNumber);
   assert.ok(
     readFileSync(".maestro/version.yaml", "utf8").includes(
-      "Version " + expo.version + " · Build " + expo.android.versionCode,
+      "Version " + expo.version + " (Build " + expo.android.versionCode + ")",
     ),
   );
 });

@@ -24,10 +24,13 @@ test("a month grid starts on Monday and holds every date once", () => {
   assert.equal(monthGrid("2026-03-01")[0]!.indexOf("2026-03-01"), 6);
 });
 test("energy and sodium round for display without hiding small amounts", () => {
-  assert.equal(amount("energy", 1166.94), "1167");
+  assert.equal(amount("energy", 1166.94), "1,167");
   assert.equal(amount("sodium", 0.4), "<1");
   assert.equal(amount("energy", 0), "0");
   assert.equal(amount("protein", 48.24), "48.2");
   assert.equal(amount("energy", null), "—");
-  assert.match(guide("sodium", 998.4, true, {}), /49% · 1002 mg below limit/);
+  assert.match(
+    guide("sodium", 998.4, true, {}),
+    /^49% of the adult 2,000 mg limit, 1,002 mg left$/,
+  );
 });

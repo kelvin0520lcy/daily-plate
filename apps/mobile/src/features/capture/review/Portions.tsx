@@ -7,8 +7,9 @@ import {
   estimatePrice,
   type Food,
   massError,
+  money,
   type Order,
-  price as displayPrice,
+  readable,
   readDecimal,
   scale,
   totals,
@@ -33,8 +34,8 @@ import {
 } from "../estimation/warnings";
 import { BrothPicker } from "./BrothPicker";
 import { IngredientRow } from "./IngredientRow";
-import { PhotoReview } from "./PhotoReview";
-import { PlateTotals } from "./PlateTotals";
+import { IngredientTable } from "./IngredientTable";
+import { MinorNutrients, PlateTotals } from "./PlateTotals";
 import {
   FriedChickenCuts,
   PackOffer,
@@ -173,8 +174,8 @@ export function Portions({
     (row) =>
       !row.food.batch &&
       !row.food.barcode &&
-      /^(?:crispy |breaded )?fried chicken(?: · MyFCD)?$|^ayam goreng$/i.test(
-        row.food.name.trim(),
+      /^(?:crispy |breaded )?fried chicken(?: \(MyFCD\))?$|^ayam goreng$/i.test(
+        readable(row.food.name.trim()),
       ),
   );
   const eligible =
@@ -212,6 +213,7 @@ export function Portions({
     } catch {
       validPrice = false;
     }
+  const guess = estimatePrice([dish, ...list.map((f) => f.name)]);
   const submit = (edit: boolean) =>
     apply(
       list,
@@ -241,7 +243,7 @@ export function Portions({
                 amount: weight || base > 10000 || base <= 0 ? grams : base,
               },
               detail:
-                "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
+                "Scaled from Yeo et al. (2021), listed in Settings. Undo portions brings the ingredients back.",
               grams: String(grams),
             },
           ]);
@@ -250,56 +252,25 @@ export function Portions({
         }}
       />
     ) : null;
-  const summaryColor = photo ? color.ink : color.paper;
-  const weightLabel = (
-    <Text accessibilityLiveRegion="polite" style={s.number}>
-      {invalid
-        ? "Check portions"
-        : "About " + Math.round(current) + " g in total"}
-    </Text>
-  );
-  const headline = (
-    <>
-      {pair && (
-        <Text style={s.kicker}>
-          {current === base
-            ? "Serving · 2 sandwiches"
-            : current === Math.round(base * 50) / 100
-              ? "Serving · 1 of 2 sandwiches"
-              : "Adjusted from 2 sandwiches"}
-        </Text>
-      )}
-      <Text style={[s.heading, { color: summaryColor }]}>
-        {amount("energy", t.energy.value)} kcal{photo ? "\n" : " / "}
-        {display(t.protein.value)} g protein
-      </Text>
-    </>
-  );
   return (
     <>
-      {photo && (
-        <PhotoReview
-          photo={photo}
-          rows={rows.map(({ id, uncertain }, i) => ({
-            id,
-            uncertain,
-            food: list[i]!,
-          }))}
-        >
-          {headline}
-          {weightLabel}
-        </PhotoReview>
-      )}
       <PlateTotals
         totals={t}
         count={list.length}
         valid={!invalid}
+        grams={current}
         cloud={cloud}
-        overPhoto={!!photo}
       >
-        {!photo && headline}
+        {pair && (
+          <Text style={[s.kicker, { color: "#FFCB57" }]}>
+            {current === base
+              ? "Two sandwiches"
+              : current === Math.round(base * 50) / 100
+                ? "One of two sandwiches"
+                : "Adjusted from 2 sandwiches"}
+          </Text>
+        )}
       </PlateTotals>
-      {!photo && weightLabel}
       {weight === null && (
         <>
           <ServingPicker
@@ -326,7 +297,7 @@ export function Portions({
       )}
       {usingStudy && previous && (
         <>
-          <Text style={s.note}>Singapore study · whole dish</Text>
+          <Text style={s.note}>Whole dish from a Singapore study</Text>
           <Action
             title="Return to ingredients"
             kind="light"
@@ -340,16 +311,34 @@ export function Portions({
           />
         </>
       )}
-      {reviewOptions?.(!!previous && usingStudy)}
-      {warnings.map((text) => (
-        <Text
-          key={text}
-          accessibilityRole="alert"
-          style={[s.note, { color: color.red }]}
+      {warnings.length > 0 && (
+        <View
+          style={{
+            gap: 8,
+            padding: 16,
+            borderRadius: 20,
+            backgroundColor: "#FFEBC2",
+          }}
         >
-          {text}
-        </Text>
-      ))}
+          <Text style={[s.kicker, { color: color.red }]}>Worth checking</Text>
+          {warnings.map((text) => (
+            <Text key={text} accessibilityRole="alert" style={s.text}>
+              {text}
+            </Text>
+          ))}
+        </View>
+      )}
+      {photo && (
+        <IngredientTable
+          rows={rows.map(({ id, uncertain }, i) => ({
+            id,
+            uncertain,
+            food: list[i]!,
+          }))}
+        />
+      )}
+      {!invalid && <MinorNutrients totals={t} count={list.length} />}
+      {reviewOptions?.(!!previous && usingStudy)}
       {localRecipe && weight === null && comparison && (
         <Disclosure title="Compare with a Singapore serving">
           {comparison}
@@ -367,7 +356,7 @@ export function Portions({
                       food: satay.food,
                       grams: String(satay.food.amount),
                       detail:
-                        "Chicken satay · Malaysian reference without sauce",
+                        "Chicken satay without sauce, from a Malaysian reference",
                       uncertain: false,
                     }
                   : r,
@@ -510,7 +499,7 @@ export function Portions({
         </View>
         <View style={s.row}>
           <Field
-            title="Price (S$) · 0 for free"
+            title="Price in S$ (0 if free)"
             label="Meal price"
             numeric
             value={unknownPrice ? "" : cost}
@@ -543,18 +532,19 @@ export function Portions({
           onPress={() => submit(true)}
         />
       </Disclosure>
-      {unknownPrice ? (
-        <Text style={s.note}>Price unknown · excluded from spending</Text>
-      ) : cost.trim() && validPrice ? (
-        <Text style={s.note}>
-          Meal price · S${(cents(cost) / 100).toFixed(2)}
-        </Text>
-      ) : null}
-      {!unknownPrice && !cost.trim() && (
-        <Text style={s.note}>
-          {displayPrice(estimatePrice([dish, ...list.map((f) => f.name)]))} ·
-          estimated price
-        </Text>
+      {validPrice && (
+        <View style={[s.row, { justifyContent: "space-between" }]}>
+          <Text style={s.label}>
+            {unknownPrice || cost.trim() ? "Price" : "Estimated price"}
+          </Text>
+          <Text style={s.number}>
+            {unknownPrice
+              ? "Unknown, not counted"
+              : cost.trim()
+                ? money(cents(cost), "SGD")
+                : money(guess.cents, guess.currency)}
+          </Text>
+        </View>
       )}
       {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
       {weight === null && (
@@ -564,11 +554,9 @@ export function Portions({
             invalid
               ? "Check portions"
               : amount("energy", t.energy.value) +
-                " kcal · " +
+                " kcal and " +
                 display(t.protein.value) +
-                " g protein · " +
-                Math.round(current) +
-                " g"
+                " g protein"
           }
           disabled={impossible || !complete || !validPrice}
           onPress={() => submit(false)}

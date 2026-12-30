@@ -98,7 +98,7 @@ export function PackagedFood({
                         />
                       ) : (
                         <Action
-                          title="Scan barcode · saved labels"
+                          title="Scan a barcode"
                           kind="light"
                           disabled={!Lens}
                           onPress={() => shoot(true)}
@@ -128,8 +128,13 @@ export function PackagedFood({
                       <View style={s.card} key={i}>
                         <Text style={s.heading}>{food.name}</Text>
                         <Text style={s.text}>
-                          {food.amount} g portion · {food.values.energy ?? "—"}{" "}
-                          kcal per {food.basis} g
+                          {food.amount} g portion
+                          {food.values.energy != null &&
+                            ", " +
+                              food.values.energy +
+                              " kcal per " +
+                              food.basis +
+                              " g"}
                         </Text>
                         <Action
                           title={"Use " + food.name}

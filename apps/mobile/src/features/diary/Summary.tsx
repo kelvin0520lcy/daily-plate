@@ -13,6 +13,7 @@ import {
   type Goals,
   type Snapshot,
   type Purchase,
+  listed,
 } from "@diary/core";
 import { color, styles as s, Action } from "../../ui/controls";
 import { PlateMeter } from "./PlateMeter";
@@ -58,8 +59,8 @@ export function Summary({
                   flexGrow: 1,
                   flexBasis: 155,
                   backgroundColor: "#F7EFD9",
-                  borderRadius: 15,
-                  padding: 12,
+                  borderRadius: 18,
+                  padding: 14,
                   gap: 3,
                 }}
               >
@@ -149,13 +150,11 @@ export function Bill({
 }) {
   return (
     <Text style={s.text}>
-      {[
+      {listed(
         stall,
         price(purchase),
-        purchase?.kind === "paid" ? shortDay(purchase.date) : undefined,
-      ]
-        .filter(Boolean)
-        .join("  ·  ")}
+        purchase?.kind === "paid" && shortDay(purchase.date),
+      )}
     </Text>
   );
 }
@@ -166,12 +165,12 @@ export function Details({ items }: { items: Snapshot[] }) {
         <View key={i} style={{ gap: 4 }}>
           <Text style={s.heading}>{shortName(item)}</Text>
           <Text style={s.note}>
-            {item.amount} g eaten · {item.batch ? "Batch" : "Values"} per{" "}
-            {item.basis} g
+            {item.amount} g eaten. {item.batch ? "Batch" : "Label values"} per{" "}
+            {item.basis} g.
           </Text>
           {item.source && (
             <Text style={s.note}>
-              USDA · {item.source.id} · {item.source.revision}
+              USDA food {item.source.id}, {item.source.revision}
             </Text>
           )}
           <Text style={s.text}>
@@ -185,7 +184,7 @@ export function Details({ items }: { items: Snapshot[] }) {
                   " " +
                   nutrients[k].unit,
               )
-              .join(" · ")}
+              .join(", ")}
           </Text>
         </View>
       ))}

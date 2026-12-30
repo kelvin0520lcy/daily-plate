@@ -102,7 +102,7 @@ test("all 37 Singapore dishes offer equal-weight ingredient and study values whe
     await import("../src/features/capture/estimation/localPortion");
   const { scale, totals } = await import("@diary/core");
   const names = new Set(
-    studyNames.map((name) => studyFood(name)!.name.split(" · ")[0]!),
+    studyNames.map((name) => studyFood(name)!.name.split(" (")[0]!),
   );
   assert.equal(names.size, 37);
   let mixed = 0;
@@ -118,7 +118,7 @@ test("all 37 Singapore dishes offer equal-weight ingredient and study values whe
     const manual =
       foods.length === 1
         ? ref
-        : result.find((f) => f.name.endsWith("recipe estimate"))!;
+        : result.find((f) => f.name.endsWith("(recipe estimate)"))!;
     if (foods.length > 1) mixed++;
     const scaled = scale(manual).scaled;
     for (const key of ["energy", "protein", "sodium"] as const)
@@ -147,7 +147,7 @@ test("every catalogue term keeps the camera weights, ingredients and missing dat
   const names = (s: string) => estimate(s, []).map(shortName);
   assert.ok(!names("kaya toast").includes("Boiled egg"));
   assert.ok(names("kaya toast set").includes("Boiled egg"));
-  assert.ok(names("kaya toast").includes("Kaya · MyFCD"));
+  assert.ok(names("kaya toast").includes("Kaya (MyFCD)"));
   assert.notDeepEqual(names("curry mee"), names("laksa"));
   assert.notDeepEqual(names("french toast"), names("kaya toast"));
   assert.equal(manualDishes("nasi ayam")[0]?.amount, 330);

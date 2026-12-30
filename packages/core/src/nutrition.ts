@@ -71,7 +71,9 @@ export function display(value: number | null) {
 export function amount(key: Nutrient, value: number | null) {
   if (value === null || (key !== "energy" && key !== "sodium"))
     return display(value);
-  return value > 0 && value < 1 ? "<1" : String(Math.round(value));
+  return value > 0 && value < 1
+    ? "<1"
+    : String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, ",");
 }
 export function kcalFromKj(kj: number) {
   return kj / 4.184;

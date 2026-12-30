@@ -1,10 +1,12 @@
 import {
-  display,
+  inSentence,
   type Food,
   massError,
   percentOf,
   scale,
   totals,
+  readable,
+  amount,
 } from "@diary/core";
 import { recipeNote, shortName } from "../../catalogue/model";
 import { reviewPlate } from "./checks";
@@ -21,8 +23,8 @@ export function plateProblems(
   const impossible = foods.find((f) => massError(f.basis, f.values));
   if (impossible)
     problems.push(
-      impossible.name +
-        " · " +
+      readable(impossible.name) +
+        ": " +
         massError(impossible.basis, impossible.values) +
         " Edit the label before saving.",
     );
@@ -33,9 +35,9 @@ export function plateProblems(
 export function uncertainRows(foods: Food[]) {
   if (!foods.length) return [];
   return [
-    "Check " +
-      foods.map(shortName).join(", ") +
-      " before saving. Identification is uncertain.",
+    "The app isn’t sure about the " +
+      foods.map((food) => inSentence(shortName(food))).join(", ") +
+      ". Check before saving.",
   ];
 }
 
@@ -54,18 +56,22 @@ export function sodiumWarning(
     .map((f) => ({ name: shortName(f), mg: scale(f).scaled.sodium ?? 0 }))
     .sort((a, b) => b.mg - a.mg)[0]!;
   return [
-    "Estimated sodium · " +
-      (sodium.known < foods.length ? "partial · " : "") +
+    "This meal has " +
+      (sodium.known < foods.length ? "at least " : "about ") +
+      amount("sodium", sodium.value) +
+      " mg of sodium, which is " +
       percentOf(sodium.value!, limit) +
-      (personalLimit
-        ? "% of your daily limit (" + display(limit) + " mg). "
-        : "% of the adult daily limit (2,000 mg). ") +
+      "% of " +
+      (personalLimit ? "your" : "the adult") +
+      " daily limit of " +
+      amount("sodium", limit) +
+      " mg. " +
       (usingStudy
         ? "Scaled from one published serving."
-        : "Largest source · " +
-          top.name +
+        : "Most of it comes from the " +
+          inSentence(top.name) +
           " (" +
-          Math.round(top.mg) +
-          " mg). Check the portion and preparation."),
+          amount("sodium", top.mg) +
+          " mg), so check that portion first."),
   ];
 }

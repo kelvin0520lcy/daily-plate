@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { View, Text, Pressable } from "react-native";
+import { Animated, View, Text, Pressable } from "react-native";
 import {
   week,
   shift,
@@ -13,9 +13,51 @@ import {
 import type { Targets } from "../../book";
 import { proteinProgress } from "./proteinProgress";
 import type { Diary } from "../diary/model";
+import { GoalTrack } from "../../ui/GoalTrack";
 import { Arrows } from "../../ui/Navigation";
+import { useReveal } from "../../ui/useReveal";
 import { styles as s, color } from "../../ui/controls";
-const chart = 132;
+const chart = 150;
+const limits: string[] = ["sodium", "fat", "saturatedFat", "sugar"];
+
+function Bar({ ratio, ink }: { ratio: number; ink: string }) {
+  const progress = useReveal(Math.min(1, ratio));
+  return (
+    <Animated.View
+      style={{
+        height: progress.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, chart],
+        }),
+        minHeight: 4,
+        backgroundColor: ink,
+        width: "100%",
+        borderRadius: 12,
+      }}
+    />
+  );
+}
+
+function Tile({ value, note }: { value: string; note: string }) {
+  return (
+    <View
+      style={{
+        flexGrow: 1,
+        flexBasis: 140,
+        gap: 2,
+        padding: 14,
+        borderRadius: 18,
+        backgroundColor: "#F7EACD",
+      }}
+    >
+      <Text style={[s.number, { fontFamily: "Condensed", fontSize: 24 }]}>
+        {value}
+      </Text>
+      <Text style={s.note}>{note}</Text>
+    </View>
+  );
+}
+
 export function WeekView({
   goals,
   diary,
@@ -39,6 +81,11 @@ export function WeekView({
       new Map(data.days.map(({ day }) => [day, goals.effective(day).targets])),
     [data.days, goals],
   );
+  const effective = useMemo(
+    () =>
+      goals.effective(data.days[6]!.day < today ? data.days[6]!.day : today),
+    [data.days, goals, today],
+  );
   const progress = useMemo(
     () => proteinProgress(data.days, (day) => goalsByDay.get(day)?.protein),
     [data.days, goalsByDay],
@@ -50,6 +97,16 @@ export function WeekView({
   const targets = data.days.map(
     ({ day }) => goalsByDay.get(day)?.[metric] ?? 0,
   );
+  // Compare with the goal only when every logged day is complete and has one.
+  const logged = data.days
+    .map((d, i) => ({ ...d.values[metric], target: targets[i]! }))
+    .filter((d) => d.count > 0);
+  const comparable =
+    logged.length > 0 &&
+    logged.every((d) => d.known === d.count && d.target > 0);
+  const gap = comparable
+    ? logged.reduce((sum, d) => sum + d.value! - d.target, 0) / logged.length
+    : 0;
   const maximum = Math.max(
     1,
     // Leave headroom so a goal reads as a line instead of the bar's edge.
@@ -82,9 +139,9 @@ export function WeekView({
       >
         <View style={{ gap: 3 }}>
           <Text style={s.kicker}>
-            {shortDay(first, today)} – {shortDay(last, today)}
+            {shortDay(first, today)} to {shortDay(last, today)}
           </Text>
-          <Text style={s.heading}>{data.logged} of 7 days logged</Text>
+          <Text style={s.note}>{data.logged} of 7 days logged</Text>
         </View>
         <View
           style={{
@@ -121,20 +178,40 @@ export function WeekView({
             </Pressable>
           ))}
         </View>
-        <View style={[s.row, { justifyContent: "space-between" }]}>
-          <Text style={s.label}>
-            {completeDays < data.logged
-              ? "Known " + metric + " per day with data"
-              : data.available[metric] === data.logged
-                ? "Per logged day"
-                : "Per day with data"}
-          </Text>
-          <Text style={s.number}>
-            {amount(metric, data.average[metric]) +
-              " " +
-              nutrients[metric].unit}
-          </Text>
-        </View>
+        {data.logged > 0 && (
+          <View style={{ gap: 2 }}>
+            <Text style={s.label}>
+              {completeDays < data.logged
+                ? "Known " + metric + " per day with data"
+                : data.available[metric] === data.logged
+                  ? "Average per logged day"
+                  : "Average per day with data"}
+            </Text>
+            <Text
+              style={{
+                fontFamily: "Condensed",
+                fontSize: 38,
+                color: color.ink,
+                fontVariant: ["tabular-nums"],
+              }}
+            >
+              {amount(metric, data.average[metric]) +
+                " " +
+                nutrients[metric].unit}
+            </Text>
+            {comparable && (
+              <Text style={s.note}>
+                {Math.abs(gap) < 1
+                  ? "Right on your goal"
+                  : amount(metric, Math.abs(gap)) +
+                    " " +
+                    nutrients[metric].unit +
+                    (gap < 0 ? " under" : " over") +
+                    " your goal on average"}
+              </Text>
+            )}
+          </View>
+        )}
         {completeDays < data.logged && (
           <Text style={s.note}>
             {completeDays} of {data.logged} logged days have complete {metric}{" "}
@@ -191,12 +268,16 @@ export function WeekView({
                 onPress={() => open(day)}
                 style={{ flex: 1, alignItems: "center", gap: 6 }}
               >
-                <Text style={[s.label, { fontSize: 12 }]}>
-                  {amount(metric, n)}
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[s.label, { fontSize: 12 }]}
+                >
+                  {n === null ? " " : amount(metric, n)}
                 </Text>
                 <View
                   style={{
-                    width: "64%",
+                    width: "72%",
                     height: chart,
                     opacity: day > today ? 0.45 : 1,
                     borderRadius: 16,
@@ -204,20 +285,18 @@ export function WeekView({
                     justifyContent: "flex-end",
                   }}
                 >
-                  <View
-                    style={{
-                      height:
-                        n === null ? 0 : Math.max(4, (chart * n) / maximum),
-                      backgroundColor:
-                        n === null
-                          ? color.line
-                          : metric === "energy"
+                  {n !== null && (
+                    <Bar
+                      ratio={n / maximum}
+                      ink={
+                        metric === "protein"
+                          ? color.green
+                          : targets[i]! > 0 && n > targets[i]!
                             ? color.red
-                            : color.green,
-                      width: "100%",
-                      borderRadius: 16,
-                    }}
-                  />
+                            : color.orange
+                      }
+                    />
+                  )}
                   {targets[i]! > 0 && (
                     <View
                       style={{
@@ -236,12 +315,15 @@ export function WeekView({
                   )}
                 </View>
                 <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
                   style={[
                     s.label,
+                    { fontSize: 13 },
                     { color: day === today ? color.green : color.ink },
                   ]}
                 >
-                  {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"][i]}
+                  {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}
                 </Text>
                 <Text
                   style={[
@@ -257,52 +339,78 @@ export function WeekView({
                     },
                   ]}
                 >
-                  {day.slice(-2)}
+                  {Number(day.slice(-2))}
                 </Text>
               </Pressable>
             );
           })}
         </View>
       </View>
-      {targets.some((n) => n > 0) && (
-        <Text style={s.note}>The dark line marks your goal for each day.</Text>
-      )}
       {data.logged ? (
         <>
           <Text style={s.note}>
-            Tap a day for meals. Each average uses days with values for that
-            nutrient. A dash means no data.
+            Tap a day to see its meals.
+            {targets.some((n) => n > 0)
+              ? " The dark line is your goal for that day."
+              : ""}
           </Text>
-          <View style={[s.card, { borderRadius: 18, gap: 6 }]}>
-            <View style={s.row}>
-              <Text style={[s.kicker, { flex: 1 }]}>Nutrient</Text>
-              <Text style={s.kicker}>Total</Text>
-              <Text style={[s.kicker, { width: 62, textAlign: "right" }]}>
-                Avg
-              </Text>
-            </View>
-            {keys.map((k) => {
-              const n = data.total[k];
+          <Text style={s.heading}>Daily averages</Text>
+          <View style={[s.card, { borderRadius: 20, gap: 4, padding: 16 }]}>
+            {keys.map((k, i) => {
+              const { known, count, value } = data.total[k];
+              const days = data.available[k];
+              const target = effective.targets[k];
+              const mean = data.average[k];
+              const unit = nutrients[k].unit;
               return (
-                <View key={k} style={[s.row, s.rule]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.label}>
-                      {nutrients[k].label} ({nutrients[k].unit})
-                    </Text>
-                    <Text style={s.note}>
-                      {n.known}/{n.count} items
-                      {data.available[k] !== data.logged &&
-                      data.available[k] > 0
-                        ? " · " +
-                          data.available[k] +
-                          (data.available[k] === 1 ? " day" : " days")
-                        : ""}
+                <View
+                  key={k}
+                  style={{
+                    paddingVertical: 10,
+                    gap: 2,
+                    borderTopWidth: i ? 1 : 0,
+                    borderColor: color.line,
+                  }}
+                >
+                  <View style={[s.row, { justifyContent: "space-between" }]}>
+                    <Text style={s.label}>{nutrients[k].label}</Text>
+                    <Text style={s.number}>
+                      {mean === null ? "No data" : amount(k, mean) + " " + unit}
                     </Text>
                   </View>
-                  <Text style={s.number}>{amount(k, n.value)}</Text>
-                  <Text style={[s.number, { width: 62, textAlign: "right" }]}>
-                    {amount(k, data.average[k])}
-                  </Text>
+                  {!!target && mean !== null && known === count && (
+                    <GoalTrack
+                      label={nutrients[k].label + " average"}
+                      value={mean}
+                      target={target}
+                      limit={limits.includes(k)}
+                    />
+                  )}
+                  {value !== null && (
+                    <Text style={s.note}>
+                      {amount(k, value)} {unit} this week
+                      {target
+                        ? ", with a daily " +
+                          (limits.includes(k) ? "limit" : "goal") +
+                          " of " +
+                          amount(k, target) +
+                          " " +
+                          unit
+                        : ""}
+                      .
+                      {known < count
+                        ? " Known for " +
+                          known +
+                          " of " +
+                          count +
+                          " foods" +
+                          (days !== data.logged
+                            ? " on " + days + (days === 1 ? " day" : " days")
+                            : "") +
+                          "."
+                        : ""}
+                    </Text>
+                  )}
                 </View>
               );
             })}
@@ -311,28 +419,35 @@ export function WeekView({
           {currencies
             .filter((c) => c === "SGD" || data.cash[c] > 0)
             .map((c) => (
-              <View
-                key={c}
-                style={[s.row, { justifyContent: "space-between" }]}
-              >
-                <View>
-                  <Text style={s.number}>{money(data.cash[c], c)}</Text>
-                  {data.cash.estimated[c] > 0 && (
-                    <Text style={s.note}>
-                      Includes {money(data.cash.estimated[c], c)} estimated
-                    </Text>
-                  )}
+              <View key={c} style={{ gap: 6 }}>
+                <View style={[s.row, { alignItems: "stretch" }]}>
+                  <Tile value={money(data.cash[c], c)} note="this week" />
+                  <Tile
+                    value={money(data.cash[c] / data.logged, c)}
+                    note="per logged day"
+                  />
                 </View>
-                <Text style={s.note}>
-                  {money(data.cash[c] / data.logged, c)} per logged day
-                </Text>
+                {data.cash.estimated[c] > 0 && (
+                  <Text style={s.note}>
+                    Includes {money(data.cash.estimated[c], c)} estimated.
+                  </Text>
+                )}
               </View>
             ))}
-          <Text style={s.note}>
-            {data.cash.missing} unpriced · {data.cash.prepaid} prepaid. Unpriced
-            meals are excluded from these figures. Partial nutrient totals
-            include known amounts only.
-          </Text>
+          {data.cash.missing > 0 && (
+            <Text style={s.note}>
+              {data.cash.missing === 1
+                ? "1 meal has no price and isn’t counted."
+                : data.cash.missing +
+                  " meals have no price and aren’t counted."}
+            </Text>
+          )}
+          {data.cash.prepaid > 0 && (
+            <Text style={s.note}>
+              {data.cash.prepaid}{" "}
+              {data.cash.prepaid === 1 ? "meal was" : "meals were"} prepaid.
+            </Text>
+          )}
         </>
       ) : (
         <Text style={s.note}>

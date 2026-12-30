@@ -56,11 +56,11 @@ export function soupPortion(result: Plate, raw: Food[]) {
   return {
     foods: raw.map((food, i) => ({ ...food, amount: amounts[i]! })),
     note:
-      "Whole bowl · " +
+      "Adjusted the whole bowl from " +
       Math.round(sum) +
-      " g adjusted to " +
+      " g to " +
       upper +
-      " g using up to " +
+      " g, based on up to " +
       high +
       " cups of soup at about 248 g per cup. Check the bowl size.",
   };

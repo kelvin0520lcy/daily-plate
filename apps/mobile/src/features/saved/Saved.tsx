@@ -5,8 +5,10 @@ import {
   totals,
   scale,
   amount,
-  dayName,
+  dayInSentence,
   display,
+  listed,
+  readable,
   localDay,
   type Order,
   type Food,
@@ -57,8 +59,22 @@ export function Saved({
   return (
     <>
       <View style={[s.row, { justifyContent: "space-between" }]}>
-        <Text style={s.title}>Saved meals</Text>
-        <Text style={s.kicker}>{orders.length} saved</Text>
+        <Text style={s.title}>Meals</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Create saved meal"
+          onPress={create}
+          style={({ pressed }) => ({
+            minHeight: 48,
+            justifyContent: "center",
+            paddingHorizontal: 18,
+            borderRadius: 24,
+            backgroundColor: color.green,
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <Text style={[s.label, { color: color.paper }]}>New meal</Text>
+        </Pressable>
       </View>
       {(!!orders.length || !!recent.length || !!query) && (
         <View style={s.row}>
@@ -73,7 +89,6 @@ export function Saved({
       {reuse && !!entries.length && (
         <RecentMeals meals={entries} reuse={reuse} />
       )}
-      <Action title="Create saved meal" onPress={create} />
       {!list.length && !entries.length && (
         <Text style={s.note}>
           {query
@@ -86,6 +101,11 @@ export function Saved({
           Couldn’t remove the saved meal. Reopen Meals and try again.
         </Text>
       )}
+      {!!list.length && (
+        <Text style={s.kicker}>
+          {list.length === 1 ? "1 favourite" : list.length + " favourites"}
+        </Text>
+      )}
       {list.map((o) => {
         const n = totals(servings(o).map(scale));
         return (
@@ -94,11 +114,8 @@ export function Saved({
             style={[
               s.card,
               {
-                borderRadius: 18,
-                borderTopLeftRadius: 5,
-                borderLeftWidth: 5,
-                borderLeftColor: o.yieldGrams ? color.red : color.green,
-                gap: 10,
+                borderRadius: 20,
+                gap: 12,
                 padding: 14,
               },
             ]}
@@ -109,19 +126,19 @@ export function Saved({
               onPress={() => repeat(o)}
               style={[s.row, { alignItems: "flex-start" }]}
             >
-              <MealPhoto photo={o.photo} size={86} />
+              <MealPhoto photo={o.photo} size={86} placeholder />
               <View style={{ flex: 1, gap: 5 }}>
-                <Text style={s.kicker}>
+                <Text style={s.heading}>{readable(o.title)}</Text>
+                <Text style={s.note}>
                   {o.yieldGrams
-                    ? "Recipe · " + o.portion + " g"
-                    : "Favourite · " +
-                      (o.stall ||
+                    ? "Recipe, " + o.portion + " g portion"
+                    : listed(
+                        o.stall,
                         display(
                           o.foods.reduce((sum, food) => sum + food.amount, 0),
-                        ) + " g")}{" "}
+                        ) + " g",
+                      )}
                 </Text>
-
-                <Text style={s.heading}>{o.title}</Text>
                 {(o.foods.length !== 1 ||
                   shortName(o.foods[0]!).toLowerCase() !==
                     o.title.toLowerCase()) && (
@@ -129,14 +146,15 @@ export function Saved({
                     {o.foods.map(shortName).join(", ")}
                   </Text>
                 )}
-                <Text style={s.number}>
-                  {amount("energy", n.energy.value)} kcal ·{" "}
+                <Text style={[s.number, { color: color.green }]}>
+                  {amount("energy", n.energy.value)} kcal,{" "}
                   {display(n.protein.value)} g protein
                 </Text>
                 <Text style={s.note}>
                   {price(o.purchase)}
                   {o.purchase?.kind === "paid"
-                    ? " · " + dayName(o.purchase.date, localDay(new Date()))
+                    ? ", paid " +
+                      dayInSentence(o.purchase.date, localDay(new Date()))
                     : ""}
                 </Text>
               </View>
@@ -153,8 +171,14 @@ export function Saved({
               ]}
             >
               <Action
+                title="Log this meal"
+                label={"Log " + o.title}
+                onPress={() => repeat(o)}
+              />
+              <Action
                 kind="light"
-                title="Edit saved meal"
+                title="Edit"
+                label="Edit saved meal"
                 onPress={() => edit(o)}
               />
               {remove === o.id ? (
@@ -302,7 +326,7 @@ export function SaveOrder({
       )}
       {base.foods.map((food: Food, i) => (
         <Text style={s.text} key={i}>
-          {food.name} · {food.amount} g
+          {readable(food.name)}, {food.amount} g
         </Text>
       ))}
       <Text style={s.number}>{price(base.purchase)}</Text>

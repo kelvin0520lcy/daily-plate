@@ -1,5 +1,7 @@
 import { Text, View } from "react-native";
 import { Action, styles as s } from "../../../ui/controls";
+import { Toggle } from "../../../ui/Toggle";
+import { photoNote } from "../estimation/photoNote";
 import type { useMealAnalysis } from "./useMealAnalysis";
 
 /** Notes and alternatives for the current estimate, plus the photo choice. */
@@ -30,10 +32,10 @@ export function EstimateOptions({
   return (
     <>
       {!studySelected && !!portion && (
-        <Text style={s.note}>
-          {cloud ? "Photo notes · " : ""}
-          {portion}
-        </Text>
+        <View style={{ gap: 4 }}>
+          {cloud && <Text style={s.label}>From your photo</Text>}
+          <Text style={s.note}>{photoNote(portion)}</Text>
+        </View>
       )}
       {!studySelected && cloud && alternative && (
         <>
@@ -76,10 +78,10 @@ export function EstimateOptions({
           {thumb === null ? (
             <Text style={s.note}>Preparing photo…</Text>
           ) : thumb ? (
-            <Action
-              title={keep ? "Keep photo with meal ✓" : "Keep photo with meal"}
-              kind="light"
-              onPress={toggleKeep}
+            <Toggle
+              title="Keep photo with meal"
+              on={keep}
+              change={toggleKeep}
             />
           ) : (
             <Text style={s.note}>

@@ -1,3 +1,4 @@
+import { readable } from "@diary/core";
 import type { Contents } from "../backup/portable";
 
 export type Copy = { data: Contents; removed: string[] };
@@ -38,16 +39,20 @@ function describe(row?: Entry) {
     case "meal":
       return (
         row.meal.day +
-        " · " +
+        ", " +
         row.meal.items
-          .map((i) => i.name + " " + i.amount + " g")
+          .map((i) => readable(i.name) + " " + i.amount + " g")
           .join(", ")
           .slice(0, 110)
       );
     case "order":
-      return row.versions.at(-1)!.title + " · v" + row.versions.length;
+      return (
+        readable(row.versions.at(-1)!.title) +
+        ", version " +
+        row.versions.length
+      );
     case "goal":
-      return row.goal.day + " · " + JSON.stringify(row.goal.targets);
+      return row.goal.day + ", " + JSON.stringify(row.goal.targets);
   }
 }
 export function reconcile(
@@ -94,9 +99,9 @@ export function reconcile(
     else {
       conflicts.push(
         key.split(":")[0] +
-          " · phone: " +
+          ". On this phone: " +
           describe(p) +
-          " · cloud: " +
+          ". In the cloud: " +
           describe(c),
       );
       winner = choice === "cloud" ? c : p;
