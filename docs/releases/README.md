@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.24.0 (Build 34)
+
+[Release notes](build-34.md) cover numbered ingredients on the photo and the profile page with suggested goals.
+
 ## Android 0.23.1 (Build 33)
 
 [Release notes](build-33.md) cover the redesigned main screens, plainer wording and complete photo notes.
