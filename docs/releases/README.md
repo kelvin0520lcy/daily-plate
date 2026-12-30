@@ -19,7 +19,7 @@ Before sharing an APK, raise `versionCode`, then compare its signer with the pre
 
 ## Android 0.23.0 · Build 32
 
-[Release notes](build-32.md) cover the new interface, the source layout, spelling-tolerant search and the scan model waiting for deployment.
+[Release notes](build-32.md) cover the new interface, the source layout, spelling-tolerant search and the new scan model.
 
 ## Android 0.22.2 · Build 30
 

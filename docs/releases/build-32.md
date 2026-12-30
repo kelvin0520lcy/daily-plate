@@ -20,7 +20,7 @@
 - `platform/` and `features/capture/` are grouped by responsibility. See the [source map](../architecture.md#source-map).
 - `npm run build:apk` builds and checks the standalone APK.
 
-## Not live yet
+## Scan service
 
-The improved scan model and prompt are in this release's source, not on the server. Photo scans use the previous model until the [rollout steps](../decisions/recognition-model.md#rollout) are run. The app needs no update when that happens.
+The testing service moved to GPT-6.1 Terra with a new prompt on 30 December 2026. In the [benchmark](../decisions/recognition-model.md) it named 67 of 79 held-back dishes, up from 44, and takes 4 to 7 seconds per scan instead of 2 to 3. A signed-in scan from the app has not been confirmed yet. The change is on the server, so Build 30 and 31 use it too.
 

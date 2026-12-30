@@ -9,7 +9,7 @@
 | Project and checks | [Workspace](../../package.json), [CI](../../.github/workflows/check.yml), [dependency rules](../../tools/boundaries.mjs) | Clean npm install and strict TypeScript. A temporary forbidden React import in core failed the boundary check |
 | Nutrition | [Core](../../packages/core/src/index.ts) | [Portions and coverage tests](../../packages/core/test/nutrition.test.ts) |
 | Persistence | [SQL and migration](../../apps/mobile/src/platform/storage/database.ts), [native setup](../../apps/mobile/src/platform/session.ts), [key handling](../../apps/mobile/src/platform/storage/encryption.ts) | [Real SQLite transactions](../../apps/mobile/test/db/repository.test.ts), [startup tests](../../apps/mobile/test/storage.test.ts), [host SQLCipher test](../../tools/test-cipher.c) |
-| User flow | [Diary screen](../../apps/mobile/src/features/diary/DiaryScreen.tsx), [entry form](../../apps/mobile/src/features/diary/Editor.tsx), [draft](../../apps/mobile/src/features/diary/draft.ts) | [Component scenarios](../../apps/mobile/test/diary.ui.test.tsx), [input tests](../../apps/mobile/test/draft.test.ts), [Maestro walkthrough](../../.maestro/diary.yaml) |
+| User flow | [Diary screen](../../apps/mobile/src/shell/AppShell.tsx), [entry form](../../apps/mobile/src/features/diary/Editor.tsx), [draft](../../apps/mobile/src/features/diary/draft.ts) | [Component scenarios](../../apps/mobile/test/diary.ui.test.tsx), [input tests](../../apps/mobile/test/draft.test.ts), [Maestro walkthrough](../../.maestro/diary.yaml) |
 | Evaluation | [Protocol](../../eval/README.md) and [validator](../../eval/manifest.mjs) | [Split and failure checks](../../eval/manifest.test.mjs) |
 
 ## Local evidence

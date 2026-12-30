@@ -51,7 +51,7 @@ If Android reports a signature conflict, keep the installed app. Uninstalling it
 
 Treat every estimate as a starting point and check the dish and portion before you confirm. Sauces, oil and hidden ingredients are the hardest to judge from a photo.
 
-The [photo benchmark](eval/README.md#photo-benchmark) compares estimates with published photos of known weight. The [recognition model decision](docs/decisions/recognition-model.md) lists the results and the improved scan model, which takes effect once the scan service is deployed.
+The [photo benchmark](eval/README.md#photo-benchmark) compares estimates with published photos of known weight. The [recognition model decision](docs/decisions/recognition-model.md) lists the results for the current scan model. In that test 43 of 89 weighed photos landed within 20% of the true weight.
 
 ## Privacy
 

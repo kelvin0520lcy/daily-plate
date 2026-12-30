@@ -1,6 +1,6 @@
 # Recognition model and prompt · 30 December 2026
 
-**Decision.** Move photo scans from GPT-5.4 mini to GPT-6.1 Terra with low reasoning, and rewrite the plate prompt. Not deployed yet. Follow [Rollout](#rollout).
+**Decision.** Move photo scans from GPT-5.4 mini to GPT-6.1 Terra with low reasoning, and rewrite the plate prompt. Deployed to the testing service on 30 December 2026. A signed-in scan from the app is still to be confirmed.
 
 ## Why
 
