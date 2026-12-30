@@ -1,41 +1,47 @@
-import { BrothPicker } from "./BrothPicker";
-import { brothAmount, isBroth, type Share } from "../estimation/broth";
-import { Disclosure } from "../../../ui/Disclosure";
-import { PhotoReview } from "./PhotoReview";
-import { StudyComparison } from "./StudyComparison";
-import { ServingPicker } from "./ServingPicker";
+import { useState } from "react";
+import { Text, View } from "react-native";
 import {
-  personalAmounts,
-  usualAmounts,
-  type PreviousPlate,
-} from "../estimation/personalAmounts";
-import { IngredientRow } from "./IngredientRow";
-import { packGrams, reviewPlate, sandwichPair } from "../estimation/checks";
-import {
-  readDecimal,
-  massError,
-  percentOf,
+  cents,
   display,
-  nutrients,
   estimatePrice,
+  type Food,
+  massError,
+  type Order,
   price as displayPrice,
+  readDecimal,
   scale,
   totals,
-  cents,
-  type Food,
-  type Order,
 } from "@diary/core";
-import { satayOffer } from "../estimation/satay";
+import { Disclosure } from "../../../ui/Disclosure";
+import { Action, color, Field, styles as s } from "../../../ui/controls";
+import { studyFood } from "../../catalogue/model";
+import { brothAmount, isBroth, type Share } from "../estimation/broth";
+import { packGrams, sandwichPair } from "../estimation/checks";
 import { distribute } from "../estimation/measurement";
-import { useState } from "react";
-import { View, Text } from "react-native";
 import {
-  shortName,
-  studyFood,
-  recipeNote,
-  friedCuts,
-} from "../../catalogue/model";
-import { styles as s, Action, color, Field } from "../../../ui/controls";
+  personalAmounts,
+  type PreviousPlate,
+  usualAmounts,
+} from "../estimation/personalAmounts";
+import { satayOffer } from "../estimation/satay";
+import {
+  plateProblems,
+  sodiumWarning,
+  uncertainRows,
+} from "../estimation/warnings";
+import { BrothPicker } from "./BrothPicker";
+import { IngredientRow } from "./IngredientRow";
+import { PhotoReview } from "./PhotoReview";
+import { PlateTotals } from "./PlateTotals";
+import {
+  FriedChickenCuts,
+  PackOffer,
+  SatayOffer,
+  SavedPortionOffer,
+} from "./PortionOffers";
+import { ServingPicker } from "./ServingPicker";
+import { StudyComparison } from "./StudyComparison";
+import { WeighMeal } from "./WeighMeal";
 
 export type ApplyMeal = (
   foods: Food[],
@@ -108,6 +114,16 @@ export function Portions({
     setServed(next);
     chooseShare(1);
   }
+  /** Rebase every visible row, so later fractions start from these weights. */
+  function setAmounts(amounts: number[]) {
+    replacePortions(
+      rows.map((row, i) => ({
+        ...row,
+        food: { ...row.food, amount: amounts[i]! },
+        grams: String(amounts[i]!),
+      })),
+    );
+  }
   const [editing, edit] = useState<number | null>(
     foods.length === 1 ? 0 : null,
   );
@@ -139,16 +155,7 @@ export function Portions({
     rows.length === foods.length &&
     rows.every((r, i) => r.id === i && r.food.amount === foods[i]!.amount);
   const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
-  const warnings = !invalid ? reviewPlate(list, dish) : [];
-  const impossible = list.find((item) => massError(item.basis, item.values));
-  if (impossible)
-    warnings.push(
-      impossible.name +
-        " · " +
-        massError(impossible.basis, impossible.values) +
-        " Edit the label before saving.",
-    );
-  const limit = sodiumLimit && sodiumLimit > 0 ? sodiumLimit : 2000;
+  const impossible = list.some((item) => massError(item.basis, item.values));
   const usingStudy =
     !!study && rows.length === 1 && rows[0]?.food.name === study.name;
   const localRecipe =
@@ -156,7 +163,8 @@ export function Portions({
     !usingStudy &&
     foods.length > 1 &&
     !orders.some((o) => o.title.toLowerCase() === dish.trim().toLowerCase());
-  if (localRecipe) warnings.push(recipeNote(dish));
+  // Uncertain rows and high sodium are shown, but never block a portion offer.
+  const problems = plateProblems(list, dish, { valid: !invalid, localRecipe });
   // Only offer a replacement for one unambiguous chicken entry. Keep
   // sauces, other edits and the chosen broth fraction intact.
   const chicken = served.filter(
@@ -169,7 +177,7 @@ export function Portions({
   );
   const eligible =
     !pack &&
-    !warnings.length &&
+    !problems.length &&
     !rows.some((r) => r.uncertain) &&
     rows.length === foods.length &&
     list.every((f, i) => f.amount === foods[i]!.amount);
@@ -190,33 +198,11 @@ export function Portions({
     eligible && cloud ? personalAmounts(dish, foods, orders) : undefined;
   const saved =
     order ?? (eligible ? usualAmounts(dish, foods, history) : undefined);
-  const checks = rows.filter((r) => r.uncertain).map((r) => shortName(r.food));
-  if (checks.length)
-    warnings.push(
-      "Check " +
-        checks.join(", ") +
-        " before saving. Identification is uncertain.",
-    );
-  if ((t.sodium.value ?? 0) >= limit / 2) {
-    const top = known
-      .map((f) => ({ name: shortName(f), mg: scale(f).scaled.sodium ?? 0 }))
-      .sort((a, b) => b.mg - a.mg)[0]!;
-    warnings.push(
-      "Estimated sodium · " +
-        (t.sodium.known < list.length ? "partial · " : "") +
-        percentOf(t.sodium.value!, limit) +
-        (sodiumLimit
-          ? "% of your daily limit (" + display(limit) + " mg). "
-          : "% of the adult daily limit (2,000 mg). ") +
-        (usingStudy
-          ? "Scaled from one published serving."
-          : "Largest source · " +
-            top.name +
-            " (" +
-            Math.round(top.mg) +
-            " mg). Check the portion and preparation."),
-    );
-  }
+  const warnings = [
+    ...problems,
+    ...uncertainRows(rows.filter((r) => r.uncertain).map((r) => r.food)),
+    ...sodiumWarning(invalid ? [] : list, sodiumLimit, usingStudy),
+  ];
   let validPrice = true;
   if (!unknownPrice && cost.trim())
     try {
@@ -302,50 +288,15 @@ export function Portions({
           {weightLabel}
         </PhotoReview>
       )}
-      <View
-        style={{
-          gap: 5,
-          backgroundColor: photo ? "transparent" : color.green,
-          padding: photo ? 0 : 15,
-          borderRadius: 19,
-          borderBottomLeftRadius: 4,
-        }}
+      <PlateTotals
+        totals={t}
+        count={list.length}
+        valid={!invalid}
+        cloud={cloud}
+        overPhoto={!!photo}
       >
         {!photo && headline}
-        {!invalid && (
-          <Text style={[s.text, { color: summaryColor }]}>
-            {t.carbs.known === list.length ? display(t.carbs.value) : "—"} g
-            carbs · {t.fat.known === list.length ? display(t.fat.value) : "—"} g
-            fat
-          </Text>
-        )}
-        {!invalid && (
-          <Text style={[s.note, { color: summaryColor }]}>
-            {(["sodium", "fibre", "sugar", "saturatedFat"] as const)
-              .map((k) =>
-                t[k].known
-                  ? nutrients[k].label +
-                    " " +
-                    display(t[k].value) +
-                    " " +
-                    nutrients[k].unit +
-                    (t[k].known !== list.length ? " (partial)" : "")
-                  : "",
-              )
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        )}
-        <Text style={[s.note, { color: summaryColor }]}>
-          {!complete ||
-          t.energy.known !== list.length ||
-          t.protein.known !== list.length
-            ? "Partial totals · check missing values"
-            : cloud
-              ? "Estimated serving"
-              : "Typical portions · not measured from the photo"}
-        </Text>
-      </View>
+      </PlateTotals>
       {!photo && weightLabel}
       {usingStudy && previous && (
         <>
@@ -375,117 +326,54 @@ export function Portions({
       ))}
       {localRecipe && weight === null && comparison}
       {satay && (
-        <>
-          <Text style={s.note}>
-            Chicken satay? Check the count. MyFCD estimates 15 g per stick.
-            Check sauce and rice separately.
-          </Text>
-          <Action
-            kind="light"
-            title={
-              satay.count +
-              " chicken " +
-              (satay.count === 1 ? "stick" : "sticks") +
-              " · " +
-              satay.food.amount +
-              " g"
-            }
-            onPress={() => {
-              replacePortions(
-                rows.map((r, i) =>
-                  i === satay.index
-                    ? {
-                        ...r,
-                        food: satay.food,
-                        grams: String(satay.food.amount),
-                        detail:
-                          "Chicken satay · Malaysian reference without sauce",
-                        uncertain: false,
-                      }
-                    : r,
-                ),
-              );
-            }}
-          />
-        </>
+        <SatayOffer
+          offer={satay}
+          accept={() =>
+            replacePortions(
+              rows.map((r, i) =>
+                i === satay.index
+                  ? {
+                      ...r,
+                      food: satay.food,
+                      grams: String(satay.food.amount),
+                      detail:
+                        "Chicken satay · Malaysian reference without sauce",
+                      uncertain: false,
+                    }
+                  : r,
+              ),
+            )
+          }
+        />
       )}
       {pack !== undefined && weight === null && list[0]?.amount !== pack && (
-        <>
-          <Text style={s.note}>
-            Check the wrapper first. Use this only if you ate the entire pack.
-          </Text>
-          <Action
-            kind="light"
-            title={"Use pack weight · " + pack + " g"}
-            onPress={() =>
-              replacePortions(
-                rows.map((row) => ({
-                  ...row,
-                  food: { ...row.food, amount: pack },
-                  grams: String(pack),
-                })),
-              )
-            }
-          />
-        </>
+        <PackOffer grams={pack} accept={() => setAmounts([pack])} />
       )}
       {weight === null && (
         <>
           {saved && (
-            <>
-              <Text style={s.note}>
-                {order
-                  ? "Same order as your saved meal? Reuse its ingredient weights and keep today's nutrition estimates."
-                  : "Similar portions in recent photo meals. Use their typical weights only if this serving looks the same."}
-              </Text>
-              <Action
-                title={
-                  (order ? "Use saved portions · " : "Use usual portions · ") +
-                  Math.round(saved.reduce((a, b) => a + b, 0)) +
-                  " g"
-                }
-                kind="light"
-                onPress={() =>
-                  replacePortions(
-                    rows.map((r, i) => ({
-                      ...r,
-                      food: { ...r.food, amount: saved[i]! },
-                      grams: String(saved[i]!),
-                    })),
-                  )
-                }
-              />
-            </>
+            <SavedPortionOffer
+              amounts={saved}
+              exactOrder={!!order}
+              accept={() => setAmounts(saved)}
+            />
           )}
           {chicken.length === 1 && !invalid && pack === undefined && (
-            <Disclosure title="One piece of fried chicken?">
-              <Text style={s.note}>
-                Edible weight without bone, from the Indonesian photo atlas.
-                Nutrition per gram stays the same.
-              </Text>
-              <View style={[s.row, { flexWrap: "wrap" }]}>
-                {friedCuts.map(([cut, grams]) => (
-                  <Action
-                    key={cut}
-                    title={cut + " · " + grams + " g"}
-                    kind="light"
-                    onPress={() =>
-                      setServed(
-                        served.map((row) =>
-                          row === chicken[0]
-                            ? {
-                                ...row,
-                                food: { ...row.food, amount: grams },
-                                grams: String(grams),
-                              }
-                            : row,
-                        ),
-                      )
-                    }
-                  />
-                ))}
-              </View>
-            </Disclosure>
+            <FriedChickenCuts
+              choose={(grams) =>
+                setServed(
+                  served.map((row) =>
+                    row === chicken[0]
+                      ? {
+                          ...row,
+                          food: { ...row.food, amount: grams },
+                          grams: String(grams),
+                        }
+                      : row,
+                  ),
+                )
+              }
+            />
           )}
           <ServingPicker
             pair={pair}
@@ -518,42 +406,17 @@ export function Portions({
         {weight === null ? (
           <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
         ) : (
-          <>
-            <Text style={s.note}>
-              Exclude the container and leftovers. This scales all ingredients
-              in their current proportions. Their ratios remain estimates.
-            </Text>
-            <Field
-              title="Net weight (g)"
-              numeric
-              value={weight}
-              change={weigh}
-            />
-            {!!weight && !weights && (
-              <Text style={s.note}>
-                Check each portion and use up to 10,000 g with at most two
-                decimal places.
-              </Text>
-            )}
-            <View style={s.row}>
-              <Action
-                title="Apply weight"
-                disabled={!weights}
-                onPress={() => {
-                  if (!weights) return;
-                  replacePortions(
-                    rows.map((row, i) => ({
-                      ...row,
-                      food: { ...row.food, amount: weights[i]! },
-                      grams: String(weights[i]!),
-                    })),
-                  );
-                  weigh(null);
-                }}
-              />
-              <Action title="Cancel" kind="light" onPress={() => weigh(null)} />
-            </View>
-          </>
+          <WeighMeal
+            weight={weight}
+            valid={!!weights}
+            change={weigh}
+            cancel={() => weigh(null)}
+            apply={() => {
+              if (!weights) return;
+              setAmounts(weights);
+              weigh(null);
+            }}
+          />
         )}
         {study && !usingStudy && (!localRecipe || weight !== null) && (
           <>
@@ -686,7 +549,7 @@ export function Portions({
       {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
       <Action
         title="Confirm meal"
-        disabled={!!impossible || !complete || !validPrice || weight !== null}
+        disabled={impossible || !complete || !validPrice || weight !== null}
         onPress={() => submit(false)}
       />
     </>
