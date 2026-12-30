@@ -1,7 +1,57 @@
 import type { Food } from "@diary/core";
 // Malaysian Food Composition Database 1997, IDs 213023, 221013 and
-// 222016. Edible grams, nutrients per 100 g. See docs/build-28.md.
+// 222016. Edible grams, nutrients per 100 g. See docs/releases/build-28.md.
+// MyFCD 222012 provides the generic fried chicken composition. The
+// Indonesian photo atlas (F.1–F.5) supplies only the edible piece weights.
+export const friedCuts = [
+  ["Upper breast", 100, "dada atas"],
+  ["Large breast", 170, "dada montok"],
+  ["Thigh", 100, "paha atas"],
+  ["Drumstick", 70, "paha bawah"],
+  ["Wing", 60, "sayap"],
+] as const;
+const friedValues = {
+  energy: 283,
+  protein: 22.4,
+  fat: 19.9,
+  carbs: 3.6,
+  fibre: 0,
+  sodium: 161,
+};
 const entries = [
+  {
+    aliases: ["fried chicken", "炸鸡", "ayam goreng", "crispy fried chicken"],
+    amount: 90,
+    name: "Fried chicken",
+    values: friedValues,
+    serving: "1 piece without bone",
+  },
+  ...friedCuts.map(([cut, amount, local]) => ({
+    aliases: [
+      "fried chicken " + cut.toLowerCase(),
+      "ayam goreng tepung " + local,
+    ],
+    name: "Fried chicken " + cut.toLowerCase(),
+    amount,
+    values: friedValues,
+    serving: "1 piece without bone",
+    atlas: true,
+  })),
+  // MyFCD 107003 gives composition only. 20 g is an editable spread estimate.
+  {
+    aliases: ["kaya", "seri kaya"],
+    amount: 20,
+    name: "Kaya",
+    values: {
+      energy: 261,
+      protein: 2.2,
+      fat: 2.8,
+      carbs: 56.7,
+      fibre: 0,
+      sodium: 24,
+    },
+    serving: "estimated spread",
+  },
   {
     aliases: ["pisang goreng", "goreng pisang", "banana fritter"],
     amount: 65,
@@ -69,7 +119,9 @@ export function malaysianServing(dish: string) {
   const row = lookup(dish);
   if (row)
     return (
-      "Malaysian reference · " +
+      ("atlas" in row
+        ? "Indonesian photo atlas weight · generic MyFCD nutrition · "
+        : "Malaysian reference · ") +
       row.serving +
       " (" +
       row.amount +

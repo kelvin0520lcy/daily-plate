@@ -13,6 +13,7 @@ const config = {
   publicKey: "public",
   token: "fixture",
   model: "mock-2026-01-01",
+  effort: "low",
   inRate: 1,
   outRate: 2,
   maxInput: 5000,
@@ -55,10 +56,12 @@ function fixture({
                           dish: "Chicken rice",
                           portion: "One bowl",
                           observation: empty ? "table" : "rice and chicken",
+                          scale: "26 cm dinner plate",
                           items: empty
                             ? []
                             : example("plate").items.map((item, index) => ({
                                 ...item,
+                                volumeMl: 200,
                                 ...(payload.text.format.schema.properties.items
                                   ?.items.properties.exposed
                                   ? {
@@ -174,14 +177,17 @@ test("a plate requests visible evidence and estimated amounts without a nullable
   const schema = payload.text.format.schema;
   assert.deepEqual(schema.required, [
     "observation",
+    "scale",
     "dish",
     "portion",
     "items",
   ]);
   assert.equal(schema.properties.items.minItems, 0);
-  assert.ok(schema.properties.items.items.required.includes("grams"));
+  const fields = schema.properties.items.items.required;
+  assert.ok(fields.indexOf("volumeMl") < fields.indexOf("grams"));
+  assert.deepEqual(payload.reasoning, { effort: config.effort });
   assert.doesNotMatch(payload.instructions, /null result/i);
-  assert.match(payload.instructions, /low confidence/i);
+  assert.match(payload.instructions, /confidence to low/i);
   assert.equal(
     payload.input[0].content.find((c) => c.type === "input_image").image_url,
     "data:image/jpeg;base64," + image,
@@ -208,7 +214,9 @@ test("only clients requesting details receive dish, portion and additional nutri
   assert.equal(result.dish, "Chicken rice");
   assert.equal(result.portion, "One bowl");
   assert.equal(result.items[0].carbsPer100, 28);
-  assert.equal(result.observation, undefined);
+  for (const key of ["observation", "scale"])
+    assert.equal(result[key], undefined);
+  assert.equal(result.items[0].volumeMl, undefined);
 });
 test("extended nutrients are gated so previous APKs still accept the same plate", async () => {
   for (const level of ["1", "2"]) {

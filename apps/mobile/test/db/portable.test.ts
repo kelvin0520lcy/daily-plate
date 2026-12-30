@@ -1,4 +1,4 @@
-import { locationFor } from "../../src/platform/profiles";
+import { locationFor } from "../../src/platform/account/profiles";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,9 +6,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { encode } from "jpeg-js";
 import { open } from "./fixture";
-import { library, targets } from "../../src/platform/records";
-import { dump } from "../../src/platform/backup";
-import { snapshot, previewRestore } from "../../src/platform/portable";
+import { library, targets } from "../../src/platform/storage/records";
+import { dump } from "../../src/platform/backup/backup";
+import { snapshot, previewRestore } from "../../src/platform/backup/portable";
 
 const photo = encode({
   width: 224,

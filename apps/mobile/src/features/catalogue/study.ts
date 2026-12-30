@@ -1,5 +1,5 @@
 import { kcalFromKj, type Food } from "@diary/core";
-// Yeo et al., Foods 2021, 10, 1659. See docs/phase-7.md for units and attribution.
+// Yeo et al., Foods 2021, 10, 1659. See docs/phases/phase-7.md for units and attribution.
 // Tables 1–3 use kJ and g per 100 g. Tables 7–9 report sodium per portion.
 // Join by dish, not table position (the Malay tables use different orders).
 type Sample = [

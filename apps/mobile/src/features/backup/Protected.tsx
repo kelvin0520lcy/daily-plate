@@ -35,12 +35,14 @@ export function Protected({
   file,
   exit,
   done,
+  hasDraft,
   lock,
 }: {
   archive: SecureArchive;
   file?: LockedFile;
   exit: (message: string) => void;
   done: () => void;
+  hasDraft?: boolean;
   lock: (value: boolean) => void;
 }) {
   const [password, setPassword] = useState("");
@@ -138,6 +140,11 @@ export function Protected({
           Replace all current meals, photos, orders and goals with this backup?
           Changes since the backup will be lost.
         </Text>
+        {hasDraft && (
+          <Text style={s.note}>
+            Your unfinished meal will be discarded if you replace this diary.
+          </Text>
+        )}
         <Action
           kind="danger"
           title="Replace diary"

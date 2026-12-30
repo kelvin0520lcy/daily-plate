@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mealFrame } from "../src/platform/mealFrame";
+import { mealFrame } from "../src/platform/camera/mealFrame";
 
 function preview(top: number, side: number, left: number) {
   const data = new Uint8Array(160 * 350 * 4);

@@ -1,14 +1,14 @@
-// node --import tsx eval/portions.mjs. Sources and exclusions in docs/phase-7.md.
+// node --import tsx eval/portions.mjs. Sources and exclusions in docs/phases/phase-7.md.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);
 const { scale, totals, kcalFromKj } = require("@diary/core");
 const { studyFood } = require("../apps/mobile/src/features/catalogue/study.ts");
-const { estimate } = require("../apps/mobile/src/features/capture/estimate.ts");
+const { estimate } = require("../apps/mobile/src/features/catalogue/model.ts");
 const {
   distribute,
   inconsistent,
-} = require("../apps/mobile/src/features/capture/measurement.ts");
+} = require("../apps/mobile/src/features/capture/estimation/measurement.ts");
 
 // Edible grams, kJ and macros per 100 g, sodium per portion (Foods 2021, 10, 1659).
 const dishes = [

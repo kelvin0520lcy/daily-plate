@@ -7,10 +7,10 @@ const { scale, totals } = require("@diary/core");
 const { parseResult } = require("@diary/contracts");
 const {
   photoPortion,
-} = require("../apps/mobile/src/features/capture/photoPortion.ts");
+} = require("../apps/mobile/src/features/capture/estimation/photoPortion.ts");
 const {
   distribute,
-} = require("../apps/mobile/src/features/capture/measurement.ts");
+} = require("../apps/mobile/src/features/capture/estimation/measurement.ts");
 const { suggestions } = require("../apps/mobile/src/features/capture/model.ts");
 
 function value(foods) {

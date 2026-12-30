@@ -2,7 +2,7 @@ import config from "../app.json";
 import { AppState } from "react-native";
 import { act, render, screen, fireEvent } from "@testing-library/react-native";
 import { type Book } from "../src/book";
-import { DiaryScreen } from "../src/features/diary";
+import { AppShell } from "../src/shell/AppShell";
 import {
   preview,
   type Diary,
@@ -47,7 +47,7 @@ async function setup(extra: Partial<Book> = {}) {
     ...extra,
   };
   await render(
-    <DiaryScreen
+    <AppShell
       version={config.expo.version}
       book={book}
       onReset={jest.fn()}
@@ -561,6 +561,12 @@ test("portable backup requires matching secrets and replaces photos only after e
     secure: { save, pick: async () => ({ unlock }) },
   };
   await setup({ archive });
+  await fill();
+  await press("Confirm meal");
+  await press("Open A");
+  await press("Edit");
+  await type("Food 1 name", "Before restore");
+  await press("Cancel");
   await press("Settings");
   await press("Backup & restore");
   expect(screen.queryByText("Export JSON backup")).toBeNull();
@@ -589,6 +595,7 @@ test("portable backup requires matching secrets and replaces photos only after e
   expect(apply).not.toHaveBeenCalled();
   await type("Backup passphrase", "Synthetic-only-123");
   await press("Unlock backup");
+  expect(screen.getByText(/unfinished meal will be discarded/)).toBeTruthy();
   expect(screen.getByText(/3 photos/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
   await press("Keep current diary");
@@ -598,6 +605,7 @@ test("portable backup requires matching secrets and replaces photos only after e
   await press("Unlock backup");
   await press("Replace diary");
   expect(apply).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Resume draft")).toBeNull();
 });
 
 test("backgrounding expires decrypted previews and clears backup secrets", async () => {
@@ -745,7 +753,7 @@ test("scan usage is opt-in, reports the personal allowance and handles an offlin
     },
   } as unknown as Book;
   await render(
-    <DiaryScreen
+    <AppShell
       book={book}
       login={login}
       diary={book.diary}
@@ -868,7 +876,15 @@ test("cancelling an edited draft offers resume and discard without confirming", 
 });
 
 test("weekly known subtotals distinguish missing nutrients from an explicit zero", async () => {
-  const diary = await setup();
+  const effective = jest.fn((day: string) => ({
+    day,
+    limits: {},
+    pins: [],
+    targets: { protein: 30 },
+  }));
+  const diary = await setup({
+    goals: { effective, history: () => [], set: jest.fn() },
+  });
   const list = jest.spyOn(diary, "list").mockImplementation((day) => {
     const weekday = new Date(day + "T12:00Z").getUTCDay();
     if (![1, 2, 3].includes(weekday)) return [];
@@ -890,12 +906,86 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     return [{ id: day, day, zone: "UTC", createdAt: "", revision: 1, items }];
   });
   await press("Progress");
+  const goalReads = effective.mock.calls.length;
   const calls = list.mock.calls.length;
   await press("Protein");
   expect(list).toHaveBeenCalledTimes(calls);
+  expect(screen.getByText(/Goal checks use only complete days/)).toBeTruthy();
+  expect(effective.mock.calls.length).toBe(goalReads);
+  expect(screen.getByText(/Average across 3 days with data/)).toBeTruthy();
+  expect(screen.getByLabelText(/partial, known amounts only/)).toBeTruthy();
   expect(screen.getByText("Known protein per day with data")).toBeTruthy();
   expect(
     screen.getByText(/2 of 3 logged days have complete protein/),
   ).toBeTruthy();
   expect(screen.getAllByText("40 g").length).toBeGreaterThan(0);
+});
+
+test("saving a logged favourite leaves the separate unfinished meal recoverable", async () => {
+  await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Add meal");
+  await type("Food 1 name", "Unfinished rice");
+  await press("Cancel");
+  await press("Open A");
+  await press("Save as favourite");
+  await press("Save to library");
+  await press("Home");
+  await press("Resume draft");
+  expect(screen.getByLabelText("Food 1 name").props.value).toBe(
+    "Unfinished rice",
+  );
+});
+test("only successful replacement clears a pending edit", async () => {
+  const apply = jest.fn().mockImplementationOnce(() => {
+    throw Error("full");
+  });
+  const archive = {
+    pick: jest.fn(async () => ({ count: 2, goals: 0, orders: 0, apply })),
+    reset: jest.fn(),
+    exportFile: jest.fn(),
+  };
+  await setup({ archive });
+  await fill();
+  await press("Cancel");
+  await press("Settings");
+  await press("Backup & restore");
+  await press("Restore from JSON");
+  await press("Keep current diary");
+  await press("Restore from JSON");
+  await press("Replace diary");
+  expect(screen.getByText(/unfinished meal will be discarded/)).toBeTruthy();
+  await press("Replace diary");
+  expect(apply).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText("Resume draft")).toBeNull();
+});
+test("energy alone can block a meal until the label units are corrected", async () => {
+  await setup();
+  await press("Add meal");
+  await type("Food 1 name", "Snack");
+  await type("Food 1 eaten grams", "40");
+  await type("Food 1 label grams", "40");
+  await type("Food 1 Energy", "4000");
+  await press("Review meal");
+  expect(screen.queryByText("Confirm meal")).toBeNull();
+  expect(screen.getByRole("alert")).toHaveTextContent(/kJ/);
+  await type("Food 1 Energy", "160");
+  await press("Review meal");
+  expect(screen.getByText("Confirm meal")).toBeTruthy();
+});
+
+test("a preset expands in place, retains other rows and supports ingredient edits", async () => {
+  const diary = await setup();
+  await press("Add meal");
+  await press("Find a food");
+  await type("Search foods and dishes", "kaya toast");
+  expect(screen.getAllByText(/Kaya · MyFCD/).length).toBeGreaterThan(0);
+  await press("Use Kaya toast · recipe estimate");
+  expect(screen.getByLabelText("Food 3 name").props.value).toBe("Kaya · MyFCD");
+  await type("Food 3 eaten grams", "8");
+  await press("Review meal");
+  await press("Confirm meal");
+  expect((diary.save as jest.Mock).mock.calls[0][0].foods).toHaveLength(3);
+  expect((diary.save as jest.Mock).mock.calls[0][0].foods[2].amount).toBe(8);
 });

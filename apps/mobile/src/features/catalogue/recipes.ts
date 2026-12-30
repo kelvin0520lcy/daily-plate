@@ -13,8 +13,12 @@ import {
   servingGrams,
   regionalFood,
   dishKey,
+  weightSource,
+  malaysianFood,
+  search,
 } from "./ingredients";
-type Portion = [number, number];
+import { respell } from "./spelling";
+type Portion = [number | "kaya", number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
   oil: Portion = [172336, 9],
@@ -25,9 +29,10 @@ const rice: Portion = [168878, 180],
   prawn: Portion = [175180, 60];
 const dishes: [string, Portion[]][] = [
   [
-    "hainanese chicken rice|chicken rice|nasi ayam|鸡饭|海南鸡饭|海南鸡肉饭",
+    "hainanese chicken rice|chicken rice|鸡饭|海南鸡饭|海南鸡肉饭",
     [rice, chicken, [168409, 35], oil, soy],
   ],
+  ["nasi ayam", [[168878, 175], [172388, 100], [168409, 35], oil, soy]],
   [
     "nasi lemak|椰浆饭",
     [rice, [170172, 45], [173424, 50], [173807, 20], [168409, 35], oil],
@@ -40,14 +45,27 @@ const dishes: [string, Portion[]][] = [
     "fried rice|thai fried rice|yangzhou fried rice|nasi goreng|炒饭|hokkien fried rice",
     [rice, egg, prawn, oil, soy],
   ],
+  ["char kway teow|炒粿条", [noodles, egg, prawn, [169138, 45], oil, soy]],
   [
-    "char kway teow|炒粿条|fried noodles|chow mein|mee goreng",
-    [noodles, egg, prawn, [169138, 45], oil, soy],
+    "fried noodles|chow mein|mee goreng",
+    [[169732, 200], egg, greens, [169138, 45], oil, soy],
   ],
   [
-    "laksa|叻沙|咖喱面|curry mee",
-    [noodles, [170172, 70], prawn, [173424, 50], [174290, 45]],
+    "curry mee|mee kari|mi kari|咖喱面",
+    [[169732, 180], [170172, 60], [174290, 45], [169138, 35], prawn],
   ],
+  [
+    "mi kari ayam|mee kari ayam|chicken curry noodles",
+    [
+      [169732, 170],
+      [172388, 80],
+      [170172, 60],
+      [174290, 40],
+      [169138, 35],
+      [173424, 25],
+    ],
+  ],
+  ["laksa|叻沙", [noodles, [170172, 70], prawn, [173424, 50], [174290, 45]]],
   [
     "duck rice|roast duck rice|nasi itik panggang|烧鸭饭",
     [rice, [172411, 100], greens, soy],
@@ -61,8 +79,24 @@ const dishes: [string, Portion[]][] = [
     [[172388, 130], [170172, 60], oil],
   ],
   ["omelette|omelet|scrambled eggs", [[172187, 110]]],
-  ["fried chicken|炸鸡|ayam goreng|crispy fried chicken", [[172388, 145], oil]],
-  ["kaya toast|french toast", [[167532, 60], [173410, 10], [169655, 12], egg]],
+  [
+    "kaya toast",
+    [
+      [167532, 60],
+      [173410, 10],
+      ["kaya", 20],
+    ],
+  ],
+  [
+    "kaya toast set",
+    [
+      [167532, 60],
+      [173410, 10],
+      ["kaya", 20],
+      [173424, 100],
+    ],
+  ],
+  ["french toast", [[167532, 60], [171265, 30], [173410, 10], egg]],
   ["chicken sandwich", [[167532, 65], chicken, [168431, 25]]],
   [
     "greek salad|salad",
@@ -94,6 +128,16 @@ export const menu = [
     ...regionalNames,
   ]),
 ];
+const vocabulary = [
+  ...new Set(menu.flatMap((name) => name.split(/[\s-]+/))),
+].filter((word) => word.length > 3);
+/** Corrects spelling only when the query finds nothing as typed. */
+export function correctQuery(query: string) {
+  const term = query.trim().toLowerCase();
+  if (menu.some((name) => name.includes(term)) || search(term).length)
+    return query;
+  return respell(term, vocabulary);
+}
 export function estimate(name: string, orders: Order[]): Food[] {
   const key = name.trim().toLowerCase();
   if (!key) return [];
@@ -102,16 +146,36 @@ export function estimate(name: string, orders: Order[]): Food[] {
     return servings(saved).map((f) => ({ ...f, values: { ...f.values } }));
   const recipe = recipes.get(dishKey(key));
   if (recipe)
-    return recipe.map(([id, amount]) => ({ ...ingredient(id), amount }));
+    return recipe.map(([id, amount]) => ({
+      ...(id === "kaya" ? malaysianFood(id)! : ingredient(id)),
+      amount,
+    }));
   const regional = regionalFood(key);
   if (regional) return [regional];
   const exact = exactIngredient(key);
   return exact ? [exact] : [];
 }
 
+export function recipeNote(dish: string) {
+  const key = dishKey(dish).toLowerCase();
+  if (/nasi lemak/.test(key))
+    return "Check the toppings. Sambal and anchovies may be missing.";
+  if (/laksa|kari|curry mee|curry noodles|咖喱面/.test(key))
+    return "Seasoning or broth may be missing. Check the paste and how much soup you drank.";
+  if (key === "kaya toast set")
+    return "Includes two eggs. Add drinks separately.";
+  if (key === "kaya toast")
+    return "Toast, butter and kaya only. Choose the set for eggs.";
+  return "Seasoning or sauces may be missing. Check the ingredients.";
+}
+type DishMatch = Food & {
+  ingredients?: Food[];
+  note?: string;
+  weightSource?: string;
+};
 // A manual choice represents one whole dish. Match the camera's portion
 // distribution exactly and keep incomplete nutrients absent.
-export function manualDishes(query: string) {
+export function manualDishes(query: string): DishMatch[] {
   const term = query.trim().toLowerCase();
   if (!term) return [];
   const references = regionalSearch(term);
@@ -119,7 +183,7 @@ export function manualDishes(query: string) {
     .filter((n) => n.includes(term))
     .sort((a, b) => Number(b === term) - Number(a === term));
   const seen = new Set<string>();
-  const templates: Food[] = [];
+  const templates: DishMatch[] = [];
   for (const name of matches) {
     const key = dishKey(name);
     if (!recipes.has(key) || seen.has(key)) continue;
@@ -134,13 +198,20 @@ export function manualDishes(query: string) {
     if (!grams) continue;
     const title =
       name.slice(0, 1).toUpperCase() + name.slice(1) + " · recipe estimate";
-    const { values } = recipe(
-      title,
-      foods.map((food, i) => ({ ...food, amount: grams[i]! })),
+    const ingredients = foods.map((food, i) => ({
+      ...food,
+      amount: grams[i]!,
+    }));
+    const { values } = recipe(title, ingredients, basis, basis);
+    templates.push({
+      name: title,
       basis,
-      basis,
-    );
-    templates.push({ name: title, basis, amount: basis, values });
+      amount: basis,
+      values,
+      ingredients,
+      note: recipeNote(name),
+      weightSource: weightSource(name),
+    });
     if (templates.length >= 3) break;
   }
   return recipes.has(dishKey(term))

@@ -108,6 +108,21 @@ export function massError(basis: number, values: Values) {
         " g serving."
       );
   }
+  // Food fat provides about 9 kcal/g. Leave room for rounded serving sizes
+  // and labels. Carbohydrate may include polyols or non-digestible fibre.
+  if (values.energy != null) {
+    if (values.energy > 10 * basis + 5)
+      return "Calories are too high for this serving. Check grams and use kcal, not kJ.";
+    if (
+      values.energy === 0 &&
+      (values.protein ?? 0) * 4 + (values.fat ?? 0) * 9 > 8
+    )
+      return "Check zero calories against protein and fat in the same serving.";
+  }
+  if (values.fat != null && (values.saturatedFat ?? 0) > values.fat + 1)
+    return "Saturated fat cannot exceed total fat. Check the label column.";
+  if (values.carbs != null && (values.sugar ?? 0) > values.carbs + 1)
+    return "Total sugars cannot exceed carbohydrate. Check the label column.";
   const grams = (values.protein ?? 0) + (values.carbs ?? 0) + (values.fat ?? 0);
   if (grams > basis + Math.max(0.5, basis * 0.03))
     return "Protein, carbohydrate and fat together cannot exceed the serving weight.";

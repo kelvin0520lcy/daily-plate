@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { open } from "./fixture";
-import { reviewDevice } from "../../src/platform/recovery";
+import { reviewDevice } from "../../src/platform/backup/recovery";
 import { encode } from "jpeg-js";
 const day = "2026-12-01";
 const photo = encode({

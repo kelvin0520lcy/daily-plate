@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { exchangeFor, wireCodec } from "../src/platform/exchange";
+import { exchangeFor, wireCodec } from "../src/platform/sync/exchange";
 test("only encrypted bytes and expected revision go to the authenticated RPC", async () => {
   const bytes = crypto.getRandomValues(new Uint8Array(52429));
   const codec = wireCodec({

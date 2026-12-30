@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { estimate } from "../src/features/capture/estimate";
-import { approved, search } from "../src/features/catalogue/model";
+import { approved, estimate, search } from "../src/features/catalogue/model";
 test("bundled classifier and labels are aligned to the reviewed release", () => {
   const root = "apps/mobile/modules/plate-vision/android/src/main/assets/";
   const bytes = readFileSync(root + "plate.tflite");
@@ -87,7 +86,7 @@ test("every bundled ingredient resolves to the original source after choosing it
 });
 
 test("manual search resolves every offline dish, including local aliases", async () => {
-  const { menu } = await import("../src/features/capture/estimate");
+  const { menu } = await import("../src/features/catalogue/model");
   const { manualDishes } = await import("../src/features/catalogue/recipes");
   for (const name of menu) assert.ok(manualDishes(name).length, name);
   for (const name of ["kaya toast", "nasi ayam", "curry mee"])
@@ -99,7 +98,8 @@ test("all 37 Singapore dishes offer equal-weight ingredient and study values whe
   const { manualDishes, studyFood } =
     await import("../src/features/catalogue/model");
   const { studyNames } = await import("../src/features/catalogue/study");
-  const { localPortion } = await import("../src/features/capture/localPortion");
+  const { localPortion } =
+    await import("../src/features/capture/estimation/localPortion");
   const { scale, totals } = await import("@diary/core");
   const names = new Set(
     studyNames.map((name) => studyFood(name)!.name.split(" · ")[0]!),
@@ -125,4 +125,33 @@ test("all 37 Singapore dishes offer equal-weight ingredient and study values whe
       assert.equal(scaled[key], camera[key].value, name + " " + key);
   }
   assert.equal(mixed, 5);
+});
+
+test("every catalogue term keeps the camera weights, ingredients and missing data in manual search", async () => {
+  const { menu, manualDishes, shortName } =
+    await import("../src/features/catalogue/model");
+  const { localPortion } =
+    await import("../src/features/capture/estimation/localPortion");
+  assert.ok(menu.length >= 146);
+  for (const name of menu) {
+    const manual = manualDishes(name)[0]!;
+    const actual = localPortion(name, estimate(name, [])).foods;
+    assert.deepEqual(manual.ingredients ?? [manual], actual, name);
+    if (manual.ingredients) {
+      assert.ok(manual.note && manual.weightSource, name);
+      for (const key of ["protein", "sodium", "fibre", "sugar"] as const)
+        if (actual.some((f) => f.values[key] == null))
+          assert.equal(manual.values[key], undefined, name);
+    }
+  }
+  const names = (s: string) => estimate(s, []).map(shortName);
+  assert.ok(!names("kaya toast").includes("Boiled egg"));
+  assert.ok(names("kaya toast set").includes("Boiled egg"));
+  assert.ok(names("kaya toast").includes("Kaya · MyFCD"));
+  assert.notDeepEqual(names("curry mee"), names("laksa"));
+  assert.notDeepEqual(names("french toast"), names("kaya toast"));
+  assert.equal(manualDishes("nasi ayam")[0]?.amount, 330);
+  assert.equal(manualDishes("mi kari ayam")[0]?.amount, 410);
+  assert.match(manualDishes("nasi lemak")[0]!.note!, /anchovies/);
+  assert.match(manualDishes("curry mee")[0]!.note!, /broth/);
 });

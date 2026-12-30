@@ -14,12 +14,12 @@ const files = sources.map(
 for (const entry of [
   "/node_modules/expo-router/entry.js",
   "/apps/mobile/app/index.tsx",
-  "/apps/mobile/src/features/capture/MealCamera.tsx",
+  "/apps/mobile/src/features/capture/camera/MealCamera.tsx",
 ]) {
   if (!files.some((file) => file.endsWith(entry)))
     throw Error("Missing release module " + entry);
 }
-// See docs/build-28.md. A new import needs dependency review before shipping.
+// See docs/releases/build-28.md. A new import needs dependency review before shipping.
 const blocked =
   /\/node_modules\/(css-select|css-what|domutils|node-forge|minimatch|glob)\//;
 for (const file of files) {

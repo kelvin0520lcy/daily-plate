@@ -13,18 +13,26 @@ import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 
 class PlateVisionModule : Module() {
+  // Only immutable assets live across requests. Each interpreter owns its
+  // input and tensor buffers, and releases them when this scan completes.
+  private val resources by lazy {
+    val assets = requireNotNull(appContext.reactContext).assets
+    val labels = assets.open("plate-labels.txt").bufferedReader().use { it.readLines() }
+    require(labels.size == 2024)
+    model(assets) to labels
+  }
+
   override fun definition() = ModuleDefinition {
     Name("PlateVision")
     AsyncFunction("classify") { encoded: String ->
-      val assets = requireNotNull(appContext.reactContext).assets
       val input = pixels(encoded)
-      val scores = arrayOf(ByteArray(2024))
-      val labels = assets.open("plate-labels.txt").bufferedReader().use { it.readLines() }
-      require(labels.size == scores[0].size)
+      val (mapped, labels) = resources
+      val scores = arrayOf(ByteArray(labels.size))
+      val weights = mapped.duplicate().order(ByteOrder.nativeOrder())
       // Use the CPU kernels. The default delegate probes an unsupported ARM
       // instruction on Android 15 emulators and exits before Kotlin can catch it.
       val options = Interpreter.Options().setNumThreads(2).setUseXNNPACK(false)
-      Interpreter(model(assets), options).use { runtime ->
+      Interpreter(weights, options).use { runtime ->
         require(runtime.getInputTensor(0).numBytes() == input.capacity())
         runtime.run(input, scores)
       }

@@ -1,5 +1,5 @@
 {
-  "name": "nutrition-tracker",
+  "name": "daily-plate",
   "private": true,
   "version": "0.3.0",
   "workspaces": [
@@ -17,7 +17,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . && node tools/boundaries.mjs",
     "typecheck": "tsc -p apps/mobile --noEmit && tsc -p packages/core --noEmit",
-    "test": "npm run test:unit && npm run test:db && npm run test:ui && node --test eval/*.test.mjs && npm run test:gateway",
+    "test": "npm run test:unit && npm run test:db && npm run test:ui && node --import tsx --test eval/*.test.mjs && npm run test:gateway",
     "test:unit": "node --import tsx --test packages/core/test/*.test.ts apps/mobile/test/*.test.ts",
     "test:db": "node --import tsx --test apps/mobile/test/db/*.test.ts",
     "test:ui": "jest --config apps/mobile/jest.config.cjs --runInBand",
@@ -45,6 +45,7 @@
     "pg": "8.23.1",
     "prettier": "3",
     "react": "19.3.0",
+    "react-native-svg": "15.16.2",
     "test-renderer": "^1.0.0",
     "tsx": "4",
     "typescript": "~6.0.3",
@@ -54,6 +55,10 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native-worklets": "0.13.3",
-    "react-native-reanimated": "4.7.1"
+    "react-native-reanimated": "4.7.1",
+    "css-select": "7.0.0",
+    "glob@>=9 <14.0.6": "14.0.6",
+    "minimatch@>=7 <11.0.25": "11.0.31",
+    "parse5": "8.1.1"
   }
 }

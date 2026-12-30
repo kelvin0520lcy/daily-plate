@@ -19,12 +19,14 @@ function ItemEditor({
   personal,
   index,
   update,
+  expand,
   remove,
 }: {
   input: Input;
   personal: Food[];
   index: number;
   update: (input: Input) => void;
+  expand: (foods: Food[]) => void;
   remove?: () => void;
 }) {
   const [more, setMore] = useState(false);
@@ -62,6 +64,7 @@ function ItemEditor({
       ) : (
         <>
           <SearchFoods
+            expand={expand}
             personal={personal}
             choose={(food) => update(foodInput(food))}
           />
@@ -186,6 +189,16 @@ export function Editor({
           key={i}
           input={input}
           index={i}
+          expand={(foods) =>
+            change({
+              ...draft,
+              inputs: [
+                ...inputs.slice(0, i),
+                ...foods.map(foodInput),
+                ...inputs.slice(i + 1),
+              ],
+            })
+          }
           update={(item) =>
             change({
               ...draft,

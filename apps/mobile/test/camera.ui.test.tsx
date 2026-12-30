@@ -1,11 +1,14 @@
-import { Portions } from "../src/features/capture/Portions";
+import { Portions } from "../src/features/capture/review/Portions";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { example } from "@diary/contracts";
-import { Capture, type Camera, MealCamera } from "../src/features/capture";
+import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
-import { Correction } from "../src/features/capture/Correction";
-import { distribute, inconsistent } from "../src/features/capture/measurement";
+import { Correction } from "../src/features/capture/camera/Correction";
+import {
+  distribute,
+  inconsistent,
+} from "../src/features/capture/estimation/measurement";
 import { studyFood } from "../src/features/catalogue/study";
 
 const originalState = AppState.currentState;
@@ -27,7 +30,7 @@ const type = (name: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(name), value);
 test("barcode miss can be linked to an offline photo transcription", async () => {
   const add = jest.fn();
-  await render(<Capture camera={camera} personal={[]} add={add} />);
+  await render(<PackagedFood camera={camera} personal={[]} add={add} />);
   await press("Packaged food");
   await press("Scan barcode · saved labels");
   await press("Test shot");
@@ -37,6 +40,10 @@ test("barcode miss can be linked to an offline photo transcription", async () =>
   await type("Portion (g)", "40");
   await press("Add to draft");
   expect(add).not.toHaveBeenCalled();
+  await type("Energy (kcal)", "4000");
+  await press("Add to draft");
+  expect(add).not.toHaveBeenCalled();
+  await type("Energy (kcal)", "");
   await type("Protein (g)", "8");
   await press("Add to draft");
   expect(add).toHaveBeenCalledWith([
@@ -57,7 +64,7 @@ test("sign-in and retake never upload, send needs a separate tap", async () => {
       scan = jest.fn(async () => example("label")),
       login = jest.fn(async () => scan);
     await render(
-      <Capture camera={camera} login={login} personal={[]} add={add} />,
+      <PackagedFood camera={camera} login={login} personal={[]} add={add} />,
     );
     await press("Packaged food");
     await press("Photo of label");
@@ -1353,4 +1360,36 @@ test("photo review can exclude a meal from spending while preserving its food", 
   await press("Confirm meal");
   expect(apply.mock.calls[0][1]).toBeNull();
   expect(apply.mock.calls[0][0][0].amount).toBe(582);
+});
+
+test("an edible fried chicken reference changes only the selected portion", async () => {
+  const apply = jest.fn();
+  const foods = [
+    {
+      name: "Fried chicken",
+      basis: 100,
+      amount: 150,
+      values: { energy: 268, protein: 22 },
+    },
+    { name: "Rice", basis: 100, amount: 180, values: { energy: 130 } },
+  ];
+  await render(
+    <Portions
+      dish="Rice and fried chicken"
+      foods={foods}
+      photo="AAAA"
+      cloud
+      cost=""
+      price={jest.fn()}
+      details={[]}
+      apply={apply}
+    />,
+  );
+  await press("One piece of fried chicken?");
+  await press("Drumstick · 70 g");
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0]).toEqual([
+    { ...foods[0], amount: 70 },
+    foods[1],
+  ]);
 });

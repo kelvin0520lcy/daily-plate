@@ -46,7 +46,8 @@ export async function handle(
   if (!cfg) return reject(503);
   const auth = req.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return reject(401);
-  const signal = AbortSignal.any([req.signal, AbortSignal.timeout(13500)]);
+  // The phone gives up on a meal after 18 seconds. Leave time to settle.
+  const signal = AbortSignal.any([req.signal, AbortSignal.timeout(16500)]);
   let stage = "identity";
   try {
     const identity = await send(cfg.url + "/rest/v1/rpc/plate_identity", {

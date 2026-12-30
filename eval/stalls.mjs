@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const {
   localPortion,
-} = require("../apps/mobile/src/features/capture/localPortion.ts");
+} = require("../apps/mobile/src/features/capture/estimation/localPortion.ts");
 const groups = [
   ["Char kway teow", 362, [540, 516, 401, 434, 472, 479, 339, 458], true],
   ["Fried carrot cake", 271, [284, 446, 331, 358, 310, 326, 260, 299], true],
@@ -67,7 +67,7 @@ for (const [dish, sample, weights, adopt] of groups) {
 // This stress test mixes vendors. It cannot establish within-person accuracy.
 const {
   usualAmounts,
-} = require("../apps/mobile/src/features/capture/personalAmounts.ts");
+} = require("../apps/mobile/src/features/capture/estimation/personalAmounts.ts");
 for (const [dish, sample, weights] of groups) {
   const previous = [];
   let offered = 0,

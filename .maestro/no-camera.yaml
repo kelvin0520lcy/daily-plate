@@ -7,6 +7,7 @@ name: Manual entry and photo import remain available without camera access
 - tapOn: "Photograph meal"
 - assertNotVisible: "Take photo"
 - assertVisible: "Choose meal photo"
+- assertVisible: "Browse files"
 - tapOn: "Enter manually"
 - assertVisible: "New meal"
 - assertVisible: "Food 1 name"

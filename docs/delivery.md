@@ -4,10 +4,10 @@
 
 ## One change at a time
 
-1. Codex takes the next ready [backlog item](roadmap.md), describes the observable change and identifies affected modules, dependencies, permissions, migrations and cost.
+1. Take the next ready [backlog item](roadmap.md), describe the observable change and identify affected modules, dependencies, permissions, migrations and cost.
 2. Add a failing example for the behaviour or defect first where practical. Implement the smallest complete path, including errors, accessibility and tests. Keep unrelated cleanup separate.
 3. Run affected checks and then the full applicable suite. Inspect the complete diff, untracked files, dependency locks and generated output. Update the setup guide, decision history and backlog status with the code.
-4. Prepare a local review packet. Kelvin reviews and controls the push. If checks fail, Codex investigates, fixes and reruns them. Do not mark a skipped check as a pass.
+4. Prepare a local review packet. Kelvin reviews and controls the push. If checks fail, investigate, fix and rerun them. Do not mark a skipped check as a pass.
 
 ### Review packet for each change
 
@@ -70,10 +70,10 @@ Use one clean-checkout CI workflow with separate fast and integration jobs. Run 
 
 | Stage | Trigger and isolation | Evidence to advance |
 | --- | --- | --- |
-| Local | Codex prepares a change with disposable data, no cloud requirement | Reviewed diff, passing applicable checks, known gaps and recovery steps |
+| Local | Prepare a change with disposable data, no cloud requirement | Reviewed diff, passing applicable checks, known gaps and recovery steps |
 | Testing | Kelvin pushes the reviewed revision to the testing channel. Use a separate app ID, database, key namespace, credentials and backend environment | CI repeats checks. Record commit, build ID, config fingerprint, schema versions, native smoke results and rollback compatibility |
 | Private production | Kelvin explicitly promotes the tested revision. Build from the same commit with reviewed production configuration and signing. Keep paid scans disabled until separately qualified | Compare manifests, verify the signed production candidate, recheck offline startup, backup and feature flags. Record release outcome |
 
-Codex prepares the workflows and release notes. Keep deployment credentials out of normal CI. Select concrete branch names, identifiers, signing and distribution channels when the repository and target devices are known. A failed gate stops promotion of the affected feature.
+Prepare the workflows and release notes. Keep deployment credentials out of normal CI. Select concrete branch names, identifiers, signing and distribution channels when the repository and target devices are known. A failed gate stops promotion of the affected feature.
 
 **If a release fails** — Disable scans immediately for provider, cost or privacy failures. Preserve offline entry. For app regressions, stop distribution and return to the last compatible build only after checking schema compatibility. Otherwise ship a forward fix. For a migration incident preserve the original, test recovery on a disposable copy and require explicit approval before replacing user data. Never assume a binary downgrade undoes a database migration.

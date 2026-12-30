@@ -6,7 +6,7 @@
 
 ## Prepare the evidence before tuning
 
-Codex prepares the manifest validator, synthetic data, runner, timing tools and analysis. Keep consented evidence in private storage outside the repository. An actual participant or independently measured dataset must supply portion weights, labels and usability observations. Never use generated weights as ground truth.
+The maintainer prepares the manifest validator, synthetic data, runner, timing tools and analysis. Keep consented evidence in private storage outside the repository. An actual participant or independently measured dataset must supply portion weights, labels and usability observations. Never use generated weights as ground truth.
 
 | Meal group | Development | Held out | Reference |
 | --- | ---: | ---: | --- |
@@ -44,7 +44,7 @@ Use the [local trial report](../eval/README.md#fourteen-day-review) for a comple
 - **Before day 1** — Record the candidate manifest, qualified features, starting targets and backup test. Keep opt-in observations minimal and separate from normal diary data.
 - **Days 1–7** — Measure new and repeat logging, saved order reuse, corrections, missed days, spending and failures. Review blockers after seven days.
 - **Days 8–14** — Repeat the same measurements. Annotate any build change, compare weeks and reconcile usage against the provider bill.
-- **Report** — Codex provides counts, exceptions, open defects, cost, confidence limits of the evidence and a decision for each feature. Kelvin reviews and controls private production promotion.
+- **Report** — The report provides counts, exceptions, open defects, cost, confidence limits of the evidence and a decision for each feature. Kelvin reviews and controls private production promotion.
 
 ## Expansion is a separate decision
 

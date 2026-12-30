@@ -1,0 +1,227 @@
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Image, Text, View } from "react-native";
+import type { Order } from "@diary/core";
+import { Action, color, styles as s } from "../../../ui/controls";
+import type { PreviousPlate } from "../estimation/personalAmounts";
+import type { Camera, Login } from "../model";
+import { type ApplyMeal, Portions } from "../review/Portions";
+import { DishSearch } from "./DishSearch";
+import { EstimateOptions } from "./EstimateOptions";
+import { PhotoPicker } from "./PhotoPicker";
+import { SignIn } from "./SignIn";
+import { useMealAnalysis, type Vision } from "./useMealAnalysis";
+
+interface Props {
+  sodiumLimit?: number;
+  recent?: () => PreviousPlate[];
+  reveal?: () => void;
+  camera?: Camera;
+  vision?: Vision;
+  login?: Login;
+  orders: Order[];
+  manual: (photo?: string) => void;
+  apply: ApplyMeal;
+}
+export function MealCamera({
+  sodiumLimit,
+  recent,
+  reveal,
+  camera,
+  vision,
+  login,
+  orders,
+  manual,
+  apply,
+}: Props) {
+  const [history] = useState(
+    () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
+  );
+  const [keep, setKeep] = useState(true);
+  const [cost, setCost] = useState("");
+  const [signing, setSigning] = useState(false);
+  const analysis = useMealAnalysis({ vision, login, orders });
+  const {
+    analyseWith,
+    busy,
+    cancel,
+    cloud,
+    details,
+    foods,
+    message,
+    original,
+    photo,
+    portion,
+    query,
+    retake,
+    scan,
+    select,
+    setQuery,
+    thumb,
+    title,
+    uncertain,
+  } = analysis;
+  const thumbnail = vision?.thumbnail;
+  // Wait until the result replaces the focused search field on Android.
+  useEffect(() => {
+    if (!title || busy) return;
+    reveal?.();
+  }, [title, busy, reveal, cloud]);
+  const dishSearch = (
+    <DishSearch
+      key={title}
+      query={query}
+      change={setQuery}
+      select={select}
+      orders={orders}
+      replaceScan={cloud}
+    />
+  );
+  const reviewOptions = (studySelected = false) => (
+    <EstimateOptions
+      analysis={analysis}
+      studySelected={studySelected}
+      canKeepPhoto={!!thumbnail}
+      keep={keep}
+      toggleKeep={() => setKeep(!keep)}
+    />
+  );
+  if (!photo)
+    return (
+      <PhotoPicker
+        camera={camera}
+        vision={vision}
+        scanning={!!scan}
+        dishHint={analysis.dishHint}
+        validHint={analysis.validHint}
+        message={message}
+        changeDishHint={analysis.setDishHint}
+        capture={analysis.inspect}
+        choosePhoto={analysis.choosePhoto}
+        manual={() => manual()}
+      />
+    );
+  return (
+    <>
+      <View style={s.row}>
+        {!foods.length && (
+          <Image
+            accessibilityLabel="Meal crop"
+            style={{ width: 98, height: 98, borderRadius: 6 }}
+            source={{ uri: "data:image/jpeg;base64," + photo }}
+          />
+        )}
+        <View style={[s.row, { flex: 1, justifyContent: "space-between" }]}>
+          <Text style={s.kicker}>
+            {cloud
+              ? "GPT · estimate"
+              : busy
+                ? "Analysing…"
+                : foods.length
+                  ? "Offline estimate"
+                  : "On this phone"}
+          </Text>
+          <Action
+            title="Retake"
+            kind="light"
+            onPress={() => {
+              retake();
+              setKeep(true);
+              setCost("");
+              setSigning(false);
+            }}
+          />
+        </View>
+      </View>
+      {busy ? (
+        <>
+          <ActivityIndicator />
+          <Text style={s.heading}>{busy}</Text>
+          <Action kind="light" title="Cancel analysis" onPress={cancel} />
+        </>
+      ) : (
+        <>
+          {!cloud && login && !scan && (
+            <>
+              {signing && (
+                <Text style={s.note}>
+                  Sign in to send this photo and its dish name now. Avoid
+                  personal details. OpenAI may retain inputs for up to 30 days.
+                </Text>
+              )}
+              {signing ? (
+                <SignIn
+                  login={login}
+                  done={(fn) => {
+                    setSigning(false);
+                    analyseWith(fn);
+                  }}
+                />
+              ) : (
+                <Action
+                  title="Sign in for GPT analysis"
+                  kind="light"
+                  onPress={() => setSigning(true)}
+                />
+              )}
+            </>
+          )}
+          {!!message && (
+            <Text
+              accessibilityRole="alert"
+              style={foods.length ? s.note : [s.text, { color: color.red }]}
+            >
+              {message}
+            </Text>
+          )}
+          {!!title && (
+            <Text style={s.heading}>
+              {title.slice(0, 1).toUpperCase() + title.slice(1)}
+            </Text>
+          )}
+          {(!foods.length || (thumbnail && thumb === null)) && reviewOptions()}
+          {foods.length > 0 && !(thumbnail && thumb === null) ? (
+            <Portions
+              sodiumLimit={sodiumLimit}
+              reviewOptions={reviewOptions}
+              changeDish={cloud ? dishSearch : undefined}
+              history={history}
+              photo={photo}
+              orders={orders}
+              key={title + String(cloud) + String(!!original)}
+              foods={foods}
+              dish={title}
+              details={details}
+              uncertain={uncertain}
+              cost={cost}
+              price={setCost}
+              apply={(foods, cost, edit, dish, _photo, labels) =>
+                apply(
+                  foods,
+                  cost,
+                  edit,
+                  dish,
+                  keep && thumb ? thumb : undefined,
+                  keep && thumb ? labels : undefined,
+                )
+              }
+              cloud={cloud}
+              portion={portion}
+            />
+          ) : !foods.length && title ? (
+            <Text accessibilityLiveRegion="polite" style={s.text}>
+              No offline nutrition match for this suggestion. Choose another
+              dish or enter the ingredients manually.
+            </Text>
+          ) : null}
+          {!cloud && dishSearch}
+          <Action
+            title="Enter manually"
+            kind="light"
+            disabled={!!thumbnail && thumb === null}
+            onPress={() => manual(keep && thumb ? thumb : undefined)}
+          />
+        </>
+      )}
+    </>
+  );
+}

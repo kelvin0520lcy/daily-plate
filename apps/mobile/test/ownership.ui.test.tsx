@@ -1,13 +1,13 @@
 import "./pilotEnv";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Startup } from "../src/bootstrap/Startup";
-import { accounts } from "../src/platform/native";
-import { locationFor } from "../src/platform/profiles";
+import { accounts } from "../src/platform/session";
+import { locationFor } from "../src/platform/account/profiles";
 
 const mockStore = new Map<string, string>();
 const mockFiles = new Map<string, import("node:sqlite").DatabaseSync>();
 // Simulated native bridge only. Java and Swift interoperability run separately.
-jest.mock("../src/platform/secureFiles", () => ({
+jest.mock("../src/platform/backup/secureFiles", () => ({
   cipher: {
     seal: async (text: string) => new TextEncoder().encode(text),
     open: async (bytes: Uint8Array) => new TextDecoder().decode(bytes),
@@ -19,10 +19,10 @@ jest.mock("expo-constants", () => ({
   nativeBuildVersion: "14",
 }));
 jest.mock("expo-font", () => ({ useFonts: () => [true] }));
-jest.mock("../src/platform/NativeCamera", () => ({}));
-jest.mock("../src/platform/vision", () => ({}));
-jest.mock("../src/platform/photo", () => ({ discardPhotos: jest.fn() }));
-jest.mock("../src/platform/files", () => ({
+jest.mock("../src/platform/camera/NativeCamera", () => ({}));
+jest.mock("../src/platform/camera/vision", () => ({}));
+jest.mock("../src/platform/camera/photo", () => ({ discardPhotos: jest.fn() }));
+jest.mock("../src/platform/backup/files", () => ({
   archive: (_: unknown, reset: unknown) => ({ reset }),
 }));
 jest.mock("expo-secure-store", () => ({
