@@ -135,11 +135,15 @@ export function Protected({
             {preview.orders} saved {preview.orders === 1 ? "order" : "orders"}{" "}
             and {preview.goals} goal{" "}
             {preview.goals === 1 ? "record" : "records"}
+            {preview.profile ? ", and your profile" : ""}
           </Text>
         </View>
         <Text style={s.text}>
           Replace all current meals, photos, orders and goals with this backup?
           Changes since the backup will be lost.
+          {preview.profile
+            ? " Your profile will be replaced too."
+            : " Your current profile stays."}
         </Text>
         {hasDraft && (
           <Text style={s.note}>

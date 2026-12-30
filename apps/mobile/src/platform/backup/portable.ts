@@ -2,7 +2,7 @@ import { z } from "zod";
 import { cleanJpeg } from "@diary/contracts";
 import { backupSchema, photoLabels } from "../storage/schema";
 import { checkPhoto, transaction, type Connection } from "../storage/database";
-import { dump, replaceRecords, maxBytes } from "./backup";
+import { dump, keepProfile, replaceRecords, maxBytes } from "./backup";
 
 export const maxPlaintext = 16_000_000;
 const id = z.string().min(1).max(128);
@@ -103,7 +103,7 @@ export function parseContents(text: string) {
 }
 function replace(db: Connection, data: Contents) {
   transaction(db, () => {
-    writeContents(db, data);
+    writeContents(db, { ...data, records: keepProfile(db, data.records) });
     db.execSync("DELETE FROM sync_state");
   });
 }
@@ -188,6 +188,7 @@ export function previewRestore(
     orders: new Set(data.records.orders.map((o) => o.id)).size,
     goals: data.records.goals.length,
     photos: data.meals.length + data.orders.length,
+    profile: !!data.records.profile,
     discard() {
       pending = undefined;
     },

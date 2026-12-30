@@ -1,4 +1,11 @@
-import { keys, totals, spending, type Goals, type Order } from "@diary/core";
+import {
+  keys,
+  totals,
+  spending,
+  type Goals,
+  type Order,
+  type Profile,
+} from "@diary/core";
 import type { Meal } from "../../features/diary/model";
 import {
   list,
@@ -6,7 +13,7 @@ import {
   transaction,
   writeDetails,
 } from "../storage/database";
-import { orders, targets } from "../storage/records";
+import { orders, profileStore, targets } from "../storage/records";
 import { backupSchema } from "../storage/schema";
 
 export type Backup = {
@@ -15,12 +22,14 @@ export type Backup = {
   orders: Order[];
   goals: Goals[];
   receipts: string[];
+  profile?: Profile;
 };
 export const maxBytes = 5000000;
 export function dump(db: Connection): Backup {
   const days = db.getAllSync<{ day: string }>(
     "SELECT DISTINCT day FROM meals ORDER BY day",
   );
+  const profile = profileStore(db).read();
   return {
     version: 1,
     meals: days.flatMap((row) => list(db, row.day, false)),
@@ -31,7 +40,21 @@ export function dump(db: Connection): Backup {
         "SELECT operation FROM operation_receipts ORDER BY operation",
       )
       .map((r) => r.operation),
+    ...(profile && { profile }),
   };
+}
+/** Plain files can be read by anyone, so body details stay out of them. */
+export function dumpPlain(db: Connection): Backup {
+  const { profile: _, ...records } = dump(db);
+  return records;
+}
+/** A file without a profile leaves the one on this phone alone. */
+export function keepProfile<T extends Pick<Backup, "profile">>(
+  db: Connection,
+  backup: T,
+): T {
+  const profile = backup.profile ?? profileStore(db).read();
+  return profile ? { ...backup, profile } : backup;
 }
 function verify(db: Connection) {
   if (
@@ -55,14 +78,14 @@ function canonical(value: unknown) {
 }
 export function restore(db: Connection, backup: Backup) {
   transaction(db, () => {
-    replaceRecords(db, backup);
+    replaceRecords(db, keepProfile(db, backup));
     db.execSync("DELETE FROM sync_state");
   });
 }
 // Caller owns the transaction so portable restores can include media atomically.
 export function replaceRecords(db: Connection, backup: Backup) {
   db.execSync(
-    "DELETE FROM meals;DELETE FROM saved_orders;DELETE FROM goals;DELETE FROM operation_receipts;",
+    "DELETE FROM meals;DELETE FROM saved_orders;DELETE FROM goals;DELETE FROM operation_receipts;DELETE FROM profile;",
   );
   for (const m of backup.meals) {
     db.runSync(
@@ -91,6 +114,7 @@ export function replaceRecords(db: Connection, backup: Backup) {
     db.runSync("INSERT INTO goals VALUES (?,?)", g.day, JSON.stringify(g));
   for (const operation of backup.receipts)
     db.runSync("INSERT INTO operation_receipts VALUES (?)", operation);
+  if (backup.profile) profileStore(db).save(backup.profile);
   verify(db);
   const result = dump(db);
   if (

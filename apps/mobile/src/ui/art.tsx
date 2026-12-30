@@ -97,7 +97,15 @@ export function Plate({ size = 122 }: { size?: number }) {
   );
 }
 export type IconName =
-  "Diary" | "Saved" | "Week" | "More" | "Add" | "Back" | "Next" | "Goals";
+  | "Diary"
+  | "Saved"
+  | "Week"
+  | "More"
+  | "Add"
+  | "Back"
+  | "Next"
+  | "Goals"
+  | "Profile";
 const paths: Record<IconName, string> = {
   Diary: "M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16 M9 15h5",
   Saved: "M6 3h12v18l-6-4-6 4z",
@@ -106,6 +114,7 @@ const paths: Record<IconName, string> = {
   Add: "M3 7h4l2-3h6l2 3h4v13H3Z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
   Back: "M15 5l-7 7 7 7",
   Next: "M9 5l7 7-7 7",
+  Profile: "M4 21c0-5 3.5-7 8-7s8 2 8 7 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
   Goals: "M12 2v5 M12 17v5 M2 12h5 M17 12h5",
 };
 export function Icon({

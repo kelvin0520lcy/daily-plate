@@ -1,4 +1,4 @@
-import type { Order, Goals } from "@diary/core";
+import type { Order, Goals, Profile } from "@diary/core";
 import type { Diary } from "./features/diary/model";
 
 export interface Library {
@@ -10,6 +10,11 @@ export interface Targets {
   effective(day: string): Goals;
   set(goals: Goals): void;
   history(): Goals[];
+}
+export interface ProfileStore {
+  read(): Profile | undefined;
+  save(profile: Profile): void;
+  remove(): void;
 }
 export type PendingRestore = {
   count: number;
@@ -27,12 +32,14 @@ export interface Book {
   diary: Diary;
   library: Library;
   goals: Targets;
+  profile: ProfileStore;
   archive: Archive;
 }
 
 export type PortablePreview = PendingRestore & {
   current?: { count: number; first: string | null; last: string | null };
   photos: number;
+  profile: boolean;
   from?: string;
   to?: string;
   discard(): void;

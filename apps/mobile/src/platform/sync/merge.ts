@@ -1,4 +1,4 @@
-import { readable } from "@diary/core";
+import { readable, type Profile } from "@diary/core";
 import type { Contents } from "../backup/portable";
 
 export type Copy = { data: Contents; removed: string[] };
@@ -9,7 +9,8 @@ type Goal = Contents["records"]["goals"][number];
 type Entry =
   | { kind: "meal"; meal: Meal; image?: Contents["meals"][number] }
   | { kind: "order"; versions: Order[]; image?: Contents["orders"][number] }
-  | { kind: "goal"; goal: Goal };
+  | { kind: "goal"; goal: Goal }
+  | { kind: "profile"; profile: Profile };
 function index(copy?: Copy) {
   const rows = new Map<string, Entry>();
   if (!copy) return rows;
@@ -30,6 +31,8 @@ function index(copy?: Copy) {
   }
   for (const goal of copy.data.records.goals)
     rows.set("goal:" + goal.day, { kind: "goal", goal });
+  const { profile } = copy.data.records;
+  if (profile) rows.set("profile:me", { kind: "profile", profile });
   return rows;
 }
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -53,6 +56,8 @@ function describe(row?: Entry) {
       );
     case "goal":
       return row.goal.day + ", " + JSON.stringify(row.goal.targets);
+    case "profile":
+      return row.profile.heightCm + " cm, " + row.profile.weightKg + " kg";
   }
 }
 export function reconcile(
@@ -122,6 +127,9 @@ export function reconcile(
         break;
       case "goal":
         data.records.goals.push(winner.goal);
+        break;
+      case "profile":
+        data.records.profile = winner.profile;
         break;
     }
   }
