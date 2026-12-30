@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { amount, estimateNeeds, type Needs, type Values } from "@diary/core";
 import type { ProfileStore } from "../../book";
+import { BringIntoView } from "../../ui/BringIntoView";
 import { Disclosure } from "../../ui/Disclosure";
 import { Toggle } from "../../ui/Toggle";
 import { Action, color, Field, styles as s } from "../../ui/controls";
@@ -360,31 +361,33 @@ export function ProfileScreen({
       />
       {stored &&
         (removing ? (
-          <View style={card}>
-            <Text style={s.text}>
-              Delete these details? Your goals and meals stay.
-            </Text>
-            <View style={s.row}>
-              <Action
-                title="Delete profile"
-                kind="danger"
-                onPress={() => {
-                  try {
-                    store.remove();
-                  } catch {
-                    setFailure("Couldn’t delete your profile. Try again.");
-                    return;
-                  }
-                  removed();
-                }}
-              />
-              <Action
-                title="Keep profile"
-                kind="light"
-                onPress={() => setRemoving(false)}
-              />
+          <BringIntoView when>
+            <View style={card}>
+              <Text style={s.text}>
+                Delete these details? Your goals and meals stay.
+              </Text>
+              <View style={s.row}>
+                <Action
+                  title="Delete profile"
+                  kind="danger"
+                  onPress={() => {
+                    try {
+                      store.remove();
+                    } catch {
+                      setFailure("Couldn’t delete your profile. Try again.");
+                      return;
+                    }
+                    removed();
+                  }}
+                />
+                <Action
+                  title="Keep profile"
+                  kind="light"
+                  onPress={() => setRemoving(false)}
+                />
+              </View>
             </View>
-          </View>
+          </BringIntoView>
         ) : (
           <Action
             title="Delete my details"

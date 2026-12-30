@@ -204,6 +204,8 @@ export function MarkedPhoto({
                 dot: centre,
                 moved: false,
               };
+              // Only this answer keeps the page from scrolling on Android.
+              return true;
             }}
             onResponderMove={(event) => {
               const { dx, dy, to } = dragged(event);

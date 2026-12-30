@@ -123,6 +123,8 @@ export function Portions({
   const [open, setOpen] = useState<{
     at: "table" | "box";
     id: number | "new";
+    /** Just added or changed, so scroll to it. */
+    fresh?: boolean;
   } | null>(foods.length === 1 ? { at: "table", id: 0 } : null);
   const focus = open && open.id !== "new" ? open.id : null;
   const inspect = (id: number | null) =>
@@ -331,7 +333,7 @@ export function Portions({
         grams: String(food.amount),
       },
     ]);
-    inspect(id);
+    setOpen({ at: "table", id, fresh: true });
   }
   const editor = (id: number) => {
     const row = rows.find((r) => r.id === id);
@@ -342,6 +344,7 @@ export function Portions({
         food={row.food}
         grams={row.grams}
         detail={row.detail}
+        fresh={!!open?.fresh}
         personal={personal}
         change={(grams) => changeGrams(id, grams)}
         replace={(food) => {
@@ -358,7 +361,7 @@ export function Portions({
                 : r,
             ),
           );
-          inspect(id);
+          setOpen({ at: "table", id, fresh: true });
         }}
         remove={rows.length > 1 ? () => remove(id) : undefined}
         mark={
