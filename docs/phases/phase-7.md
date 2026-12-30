@@ -41,7 +41,7 @@ Adapted from Penny Liu Qing Yeo, Xinyan Bi, Michelle Ting Yun Yeo and Christiani
 | Laksa | 425 → 577 | 748 / 41.2 / 243 | 881 / 46.2 / 1380 |
 | Nasi lemak | 339 → 395 | 717 / 21.0 / 84 | 741 / 36.3 / 459 |
 
-These are different recipes at equal weights. The gap shows why getting grams right is insufficient. Reusing those samples to score the study option would be circular. Run `node --import tsx eval/portions.mjs` to compare the bundled ingredient presets and replay the captured package numbers offline. The [earlier plate photos](phase-6.md) have no matched measurements. Q02 still needs distinct photographed, weighed portions with nutrition references under the [pilot protocol](pilot.md).
+These are different recipes at equal weights. The gap shows why getting grams right is insufficient. Reusing those samples to score the study option would be circular. Run `node --import tsx eval/portions.mjs` to compare the bundled ingredient presets and replay the captured package numbers offline. The [earlier plate photos](phase-6.md) have no matched measurements. Q02 still needs distinct photographed, weighed portions with nutrition references under the [pilot protocol](../pilot.md).
 
 ## Compatibility decision
 

@@ -34,7 +34,7 @@ Test with six synthetic ingredients including one without a point. Check all fiv
 
 ## Build 21 · S04, Q02
 
-The photo review uses the same square crop as the scanner. Labels can move to avoid other labels, markers and crossing lines. Hidden, overlapping and uncertain predictions remain available as unplaced foods. Marker corrections belong to the active review. Stable row IDs keep them attached during changes to other ingredients. No additional model request, schema change or permission. See [thumbnail processing](decisions/photo-marker-checks.md).
+The photo review uses the same square crop as the scanner. Labels can move to avoid other labels, markers and crossing lines. Hidden, overlapping and uncertain predictions remain available as unplaced foods. Marker corrections belong to the active review. Stable row IDs keep them attached during changes to other ingredients. No additional model request, schema change or permission. See [thumbnail processing](../decisions/photo-marker-checks.md).
 
 Three live public-photo scans used the existing testing quota. Android replay of the exact square inputs and responses exposed a misplaced white rice marker on a red plate and a tomato marker on potatoes. A first pass missed the rice because a catalogue name replaced the original name. The final replay used the prediction name, placed the rice point inside the rice, and withheld the unsupported tomato point. Tapping the tomato placed the marker without changing nutrition. The other two replays covered chicken rice and nasi lemak. Two uncertain items on the latter were left unplaced. The model also missed foods, including the egg in the nasi lemak photo. These development examples are too few to establish accuracy.
 

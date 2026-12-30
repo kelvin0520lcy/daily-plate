@@ -1,4 +1,4 @@
-// node --import tsx eval/portions.mjs. Sources and exclusions in docs/phase-7.md.
+// node --import tsx eval/portions.mjs. Sources and exclusions in docs/phases/phase-7.md.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 const require = createRequire(import.meta.url);

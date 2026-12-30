@@ -1,6 +1,6 @@
 import type { Food } from "@diary/core";
 // Malaysian Food Composition Database 1997, IDs 213023, 221013 and
-// 222016. Edible grams, nutrients per 100 g. See docs/build-28.md.
+// 222016. Edible grams, nutrients per 100 g. See docs/releases/build-28.md.
 // MyFCD 222012 provides the generic fried chicken composition. The
 // Indonesian photo atlas (F.1–F.5) supplies only the edible piece weights.
 export const friedCuts = [

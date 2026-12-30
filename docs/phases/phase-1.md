@@ -6,11 +6,11 @@
 
 | Area | Implementation | Evidence |
 | --- | --- | --- |
-| Project and checks | [Workspace](../package.json), [CI](../.github/workflows/check.yml), [dependency rules](../tools/boundaries.mjs) | Clean npm install and strict TypeScript. A temporary forbidden React import in core failed the boundary check |
-| Nutrition | [Core](../packages/core/src/index.ts) | [Portions and coverage tests](../packages/core/test/nutrition.test.ts) |
-| Persistence | [SQL and migration](../apps/mobile/src/platform/storage/database.ts), [native setup](../apps/mobile/src/platform/session.ts), [key handling](../apps/mobile/src/platform/storage/encryption.ts) | [Real SQLite transactions](../apps/mobile/test/db/repository.test.ts), [startup tests](../apps/mobile/test/storage.test.ts), [host SQLCipher test](../tools/test-cipher.c) |
-| User flow | [Diary screen](../apps/mobile/src/features/diary/DiaryScreen.tsx), [entry form](../apps/mobile/src/features/diary/Editor.tsx), [draft](../apps/mobile/src/features/diary/draft.ts) | [Component scenarios](../apps/mobile/test/diary.ui.test.tsx), [input tests](../apps/mobile/test/draft.test.ts), [Maestro walkthrough](../.maestro/diary.yaml) |
-| Evaluation | [Protocol](../eval/README.md) and [validator](../eval/manifest.mjs) | [Split and failure checks](../eval/manifest.test.mjs) |
+| Project and checks | [Workspace](../../package.json), [CI](../../.github/workflows/check.yml), [dependency rules](../../tools/boundaries.mjs) | Clean npm install and strict TypeScript. A temporary forbidden React import in core failed the boundary check |
+| Nutrition | [Core](../../packages/core/src/index.ts) | [Portions and coverage tests](../../packages/core/test/nutrition.test.ts) |
+| Persistence | [SQL and migration](../../apps/mobile/src/platform/storage/database.ts), [native setup](../../apps/mobile/src/platform/session.ts), [key handling](../../apps/mobile/src/platform/storage/encryption.ts) | [Real SQLite transactions](../../apps/mobile/test/db/repository.test.ts), [startup tests](../../apps/mobile/test/storage.test.ts), [host SQLCipher test](../../tools/test-cipher.c) |
+| User flow | [Diary screen](../../apps/mobile/src/features/diary/DiaryScreen.tsx), [entry form](../../apps/mobile/src/features/diary/Editor.tsx), [draft](../../apps/mobile/src/features/diary/draft.ts) | [Component scenarios](../../apps/mobile/test/diary.ui.test.tsx), [input tests](../../apps/mobile/test/draft.test.ts), [Maestro walkthrough](../../.maestro/diary.yaml) |
+| Evaluation | [Protocol](../../eval/README.md) and [validator](../../eval/manifest.mjs) | [Split and failure checks](../../eval/manifest.test.mjs) |
 
 ## Local evidence
 
@@ -26,7 +26,7 @@
 
 ## Test data and assumptions
 
-Use the [first acceptance walkthrough](roadmap.md#weeks-12--prove-the-offline-diary). The name Daily Plate and development identifiers are provisional. User-entered grams are the only serving basis in this phase. Energy, protein and sodium are prominent, with five more fields under More nutrients. Values round to one decimal for display. The day is local to the recorded entry. The timestamp tracks creation. Only confirmed meals persist across process death.
+Use the [first acceptance walkthrough](../roadmap.md#weeks-12--prove-the-offline-diary). The name Daily Plate and development identifiers are provisional. User-entered grams are the only serving basis in this phase. Energy, protein and sodium are prominent, with five more fields under More nutrients. Values round to one decimal for display. The day is local to the recorded entry. The timestamp tracks creation. Only confirmed meals persist across process death.
 
 The app uses one keyed SQLite connection for the small synchronous transactions in this pilot. Reassess transaction latency before bulk import or reporting. Keep real profiles off development installations until backup, restore and reset pass.
 

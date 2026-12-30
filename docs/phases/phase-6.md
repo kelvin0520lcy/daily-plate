@@ -9,7 +9,7 @@ Serving buttons apply a fraction of the original estimate. Adjust individual gra
 ## Decisions
 
 - S03 raises interactive attempts from 6 to 30 per allowlisted account per Singapore day. The ordered migration replaces only the reservation function. Existing usage still counts. Each attempt reserves at most US$0.011544 and the US$5 monthly ledger cap can stop scans earlier. A denied request can stay cached until the next day or a full app restart.
-- S04 uses an opt-in request header, `x-plate-details: 1`, for dish, portion, carb and fat fields. The gateway removes the extra fields for older clients. No new permissions, third-party dependencies or device schema changes. No photos are stored in the usage ledger. Sign-in and retention follow the [automatic analysis decision](decisions/automatic-analysis.md).
+- S04 uses an opt-in request header, `x-plate-details: 1`, for dish, portion, carb and fat fields. The gateway removes the extra fields for older clients. No new permissions, third-party dependencies or device schema changes. No photos are stored in the usage ledger. Sign-in and retention follow the [automatic analysis decision](../decisions/automatic-analysis.md).
 - Personal matches take precedence. Automatic USDA matches are restricted to a short list of identified ingredients with preparation checks. Ambiguous items use the returned per-100 g values. This keeps coconut rice or fried chicken from silently taking plain rice or roasted chicken values. The source appears beside the item. Offline templates remain approximate. Classifier scores below 0.4 require an explicit choice.
 - Q01 offers local dish hints based on multiple component names. These suggestions never silently change amounts or nutrition. The protein and calorie figures can change materially with oil, sauce, leftovers and meat cuts.
 
@@ -25,7 +25,7 @@ Five public photos were centre cropped to 1,024 pixels and stripped of metadata.
 | [Char kuay teow](https://commons.wikimedia.org/wiki/File:Char_kuay_teow.jpg) | Char kway teow | 380 | 481.3 | 17.8 | Char kway teow |
 | [Thai fried rice](https://commons.wikimedia.org/wiki/File:Thaifriedrice.jpg) | Fried rice | 560 | 858.4 | 34.1 | Fried rice |
 
-The nasi lemak and laksa cases motivated the regional hints. The weak offline laksa guess motivated the confirmation threshold. Exclude these examples from held-out evaluation. The [pilot protocol](pilot.md) still requires weighed portions, measured recipe yields and printed labels. A standard serving from a nutrition guide cannot validate an individual photo.
+The nasi lemak and laksa cases motivated the regional hints. The weak offline laksa guess motivated the confirmation threshold. Exclude these examples from held-out evaluation. The [pilot protocol](../pilot.md) still requires weighed portions, measured recipe yields and printed labels. A standard serving from a nutrition guide cannot validate an individual photo.
 
 ## Q03 user-flow review
 

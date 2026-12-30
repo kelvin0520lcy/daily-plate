@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Architecture](architecture.md) · [Quality gates](delivery.md) · [Pilot measures](pilot.md)
 
-Each ID is a reviewable outcome. Codex can split a larger item into smaller diffs with the same acceptance target. Work follows the dependencies below. F01–F04 and E01 are implemented for [Phase 1 review](phase-1.md). D01–D05 are implemented for [Phase 2 review](phase-2.md). Later implementation status is recorded in the checkpoints below. Elapsed time alone never clears a gate.
+Each ID is a reviewable outcome. Split a larger item into smaller diffs with the same acceptance target. Work follows the dependencies below. F01–F04 and E01 are implemented for [Phase 1 review](phases/phase-1.md). D01–D05 are implemented for [Phase 2 review](phases/phase-2.md). Later implementation status is recorded in the checkpoints below. Elapsed time alone never clears a gate.
 
 ## Weeks 1–2 · Prove the offline diary
 
@@ -83,29 +83,29 @@ The [testing backend](decisions/testing-backend.md) now includes the [photo pilo
 
 [Automatic analysis 0.5.0](decisions/automatic-analysis.md) extends S04 with remembered sign-in and automatic meal estimates. Q01 adds regional aliases. Q03 Android upgrade, camera revocation and offline restart checks passed. Q02 has a live connectivity check only. Full qualification and P01 remain pending.
 
-[0.6.0 meal estimates](phase-6.md) covers S03 quota, S04 portions and ingredients, Q01 regional hints and Q03 acceptance. Q02 remains open for weighed references. The five public photographs are development examples only.
+[0.6.0 meal estimates](phases/phase-6.md) covers S03 quota, S04 portions and ingredients, Q01 regional hints and Q03 acceptance. Q02 remains open for weighed references. The five public photographs are development examples only.
 
-[0.7.0 weighed meals](phase-7.md) covers D03 estimated spending, S04 additional nutrients and Q03 Android upgrades. Q02 has paired package checks and published Singapore recipe comparisons. Matched weighed meal photos and held-out qualification remain open.
+[0.7.0 weighed meals](phases/phase-7.md) covers D03 estimated spending, S04 additional nutrients and Q03 Android upgrades. Q02 has paired package checks and published Singapore recipe comparisons. Matched weighed meal photos and held-out qualification remain open.
 
-[0.8.0 photo diary](phase-8.md) covers D02 saved photos, D03 adult intake comparisons, D05 photo exclusions, Q02 regional portion checks and Q03 Android review. Matched unpackaged food photos with edible weights are still required for qualification.
+[0.8.0 photo diary](phases/phase-8.md) covers D02 saved photos, D03 adult intake comparisons, D05 photo exclusions, Q02 regional portion checks and Q03 Android review. Matched unpackaged food photos with edible weights are still required for qualification.
 
-[0.9.0 usability review](phase-9.md) covers F01 generated branding and release consistency, D01–D05 editing, saved meals, guidance inputs, weekly reads and reset recovery, S04 portion review separation and Q03 Android acceptance. No change to Q02 qualification or the production gate.
+[0.9.0 usability review](phases/phase-9.md) covers F01 generated branding and release consistency, D01–D05 editing, saved meals, guidance inputs, weekly reads and reset recovery, S04 portion review separation and Q03 Android acceptance. No change to Q02 qualification or the production gate.
 
 ## Current sequence after 0.9.0
 
-- [Phase 10](phase-10.md) · Q01, S04 and Q02. Home repeats favourites without ranking. Broader food matching, package review and mixed plate checks are in the Android pilot.
+- [Phase 10](phases/phase-10.md) · Q01, S04 and Q02. Home repeats favourites without ranking. Broader food matching, package review and mixed plate checks are in the Android pilot.
 - Phase 11 · Q02. Validate portions against independently measured servings and labels. Keep development examples out of held-out scoring.
-- [Phase 12](phase-12.md) · D05 and Q03. Build 13 supports encrypted manual recovery including retained photos. Legacy JSON and CSV remain plaintext.
+- [Phase 12](phases/phase-12.md) · D05 and Q03. Build 13 supports encrypted manual recovery including retained photos. Legacy JSON and CSV remain plaintext.
 - Phase 13 · S03 and Q03. [Separate account diaries](decisions/account-isolation.md), explicit GPT consent and a live-session check for the scan gateway. Server rollout pending.
-- [Phase 14](phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. [Build 16](phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
-- [Phase 15](phase-15.md) · Optional saved portions, clearer intake and serving controls, sign-up checks and cross-device verification.
-- [Phase 16](phase-16.md) · Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
-- [Phase 17](phase-17.md) · S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
+- [Phase 14](phases/phase-14.md) · Local reconciliation, sign-up and missing-meal recovery. [Build 16](phases/phase-14-sync.md) adds opt-in encrypted account sync, conflict review and remote deletion in testing. Production rollout remains gated.
+- [Phase 15](phases/phase-15.md) · Optional saved portions, clearer intake and serving controls, sign-up checks and cross-device verification.
+- [Phase 16](phases/phase-16.md) · Q02, S04 and Q03. Measured local portion references, oil and sauce review and Android usability.
+- [Phase 17](phases/phase-17.md) · S04, Q02 and Q03. Photo contributions, optional dish hint, repeat portion review and network fault tests.
 - Phase 18 · Reliability, private trial and release decision. Q02, Q03, P01 and P02 remain open.
 - Build 24 · S04, Q02 and Q03. On-device colour segmentation, measured serving comparison and [labelled photo history](decisions/labelled-photos.md). Independent evaluation still needs matched weighed local meal photographs.
-- [Build 25](build-25.md) · S04, Q02 and Q03. Visible ingredient layers, simpler review, offline dish replacement and six published regional photo checks. Corrected model qualification remains open.
-- [Build 26](build-26.md) · S03, S04, Q02 and Q03. Testing has individual daily quotas, a private usage check and broth adjustments. Six revision 9 regional photo checks complete the development comparison. P01 and P02 now have [local reporting](../eval/README.md#fourteen-day-review). The independent qualification set, consented trial and release decision remain open.
-- [Phase 19 · Build 27](build-27.md) · D02–D04, Q01–Q03 and P01 preparation. Recent repeats, dated protein goals, measured nutrient coverage, exact offline choices and bounded soup volume checks. The independent benchmark and human pilot remain open.
-- [Phase 20 · Build 28](build-28.md) · S04, Q01–Q03. Regional dish references, identity correction, count-based portions, paired scans and Android release checks. The independent qualification set and consented pilot remain open.
-- [Phase 20 review · Build 29](build-29.md) · D02, D05, S04, Q01 and Q03. Replace coordinate overlays with accessible ingredient rows, align regional search and verify the offline Android upgrade. The independent evaluation and pilot remain open.
-- [Build 30 review](build-30.md) · D02, D05, S04, Q01 and Q03. Android capture reliability, manual recovery, ingredient and study comparisons, price controls and backup clarity. The physical-device and independent food evaluations remain open.
+- [Build 25](releases/build-25.md) · S04, Q02 and Q03. Visible ingredient layers, simpler review, offline dish replacement and six published regional photo checks. Corrected model qualification remains open.
+- [Build 26](releases/build-26.md) · S03, S04, Q02 and Q03. Testing has individual daily quotas, a private usage check and broth adjustments. Six revision 9 regional photo checks complete the development comparison. P01 and P02 now have [local reporting](../eval/README.md#fourteen-day-review). The independent qualification set, consented trial and release decision remain open.
+- [Phase 19 · Build 27](releases/build-27.md) · D02–D04, Q01–Q03 and P01 preparation. Recent repeats, dated protein goals, measured nutrient coverage, exact offline choices and bounded soup volume checks. The independent benchmark and human pilot remain open.
+- [Phase 20 · Build 28](releases/build-28.md) · S04, Q01–Q03. Regional dish references, identity correction, count-based portions, paired scans and Android release checks. The independent qualification set and consented pilot remain open.
+- [Phase 20 review · Build 29](releases/build-29.md) · D02, D05, S04, Q01 and Q03. Replace coordinate overlays with accessible ingredient rows, align regional search and verify the offline Android upgrade. The independent evaluation and pilot remain open.
+- [Build 30 review](releases/build-30.md) · D02, D05, S04, Q01 and Q03. Android capture reliability, manual recovery, ingredient and study comparisons, price controls and backup clarity. The physical-device and independent food evaluations remain open.

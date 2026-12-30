@@ -11,7 +11,7 @@ Export a JSON backup before upgrading. Install the signed ARM64 test APK over th
 3. Restart offline. In **Meals**, tap a recent photo. Check the date, portions and price. Cancel or confirm. For a permanent shortcut, open the diary meal and save it as a favourite.
 4. Try another meal with the photo switch off. Only photos saved with new entries appear. Older entries have no recoverable image.
 
-**Local photos are excluded from backups.** Restore, reset and uninstall remove them. See the [photo storage decision](decisions/local-meal-photos.md).
+**Local photos are excluded from backups.** Restore, reset and uninstall remove them. See the [photo storage decision](../decisions/local-meal-photos.md).
 
 ## Daily guidance
 

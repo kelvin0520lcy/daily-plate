@@ -27,4 +27,4 @@ Use a disposable emulator for the Maestro test. It grants the camera permission.
 - Android 17 ARM64 standalone upgrade retained two synthetic meals, 480 kcal, 36 g protein, S$11 spent and S$7 left. The initial run hit a launcher dialog and a camera readiness race. The corrected 33-step flow passed in airplane mode, including both crop settings. Permission denial allowed typed fallback. The virtual camera displayed a live scanner preview. Physical barcode recognition, real food accuracy, crash recovery on hardware and native iOS execution remain open. CocoaPods was unavailable.
 - Android test APK SHA-256 is `19bff5f1d6755b07d0504520c51ddd29bad08291c98cae16bbe73596739e67cb`. It uses development signing with JS bundled and shrinking disabled. Local evidence and the APK stay in ignored private/phase3.
 
-See [capture ownership, deployment gates and rollback](decisions/capture.md). No model cost or deployment is required for this walkthrough.
+See [capture ownership, deployment gates and rollback](../decisions/capture.md). No model cost or deployment is required for this walkthrough.

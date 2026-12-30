@@ -1,6 +1,6 @@
 # Phase 20 · Daily Plate 0.22.0 · Android Build 28
 
-**Decision — private testing only.** The diary, reference lookup and correction paths are useful now. Automatic dish identification still fails too often on the new Southeast Asian photos to present it as reliable. Keep confirmation mandatory. [Pilot and qualification criteria](pilot.md) remain open. This branch includes [Build 27](build-27.md). No production promotion, backend deployment, new runtime permissions, model change, schema change or quota increase.
+**Decision — private testing only.** The diary, reference lookup and correction paths are useful now. Automatic dish identification still fails too often on the new Southeast Asian photos to present it as reliable. Keep confirmation mandatory. [Pilot and qualification criteria](../pilot.md) remain open. This branch includes [Build 27](build-27.md). No production promotion, backend deployment, new runtime permissions, model change, schema change or quota increase.
 
 ## Test the upgrade
 
@@ -40,10 +40,10 @@ Raw and automatic draft weights were identical. Mean absolute error **52.5 g**, 
 
 ## Food data and safeguards
 
-- [Yeo, Bi, Yeo and Henry, Foods 2021](https://www.mdpi.com/2304-8158/10/7/1659), tables 1–3 and 7–9, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 37 selected dishes. Adaptations include spelling, regional aliases, translated names, converting kJ to kcal and scaling per-100-g macros to grams. Sodium is per sample. Dish names join the tables because row order varies. The source's Lotong is a proxy for the vegetable dish, never plain rice cake. The reference nutrient density remains separate from [pooled stall weights](phase-16.md).
+- [Yeo, Bi, Yeo and Henry, Foods 2021](https://www.mdpi.com/2304-8158/10/7/1659), tables 1–3 and 7–9, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). 37 selected dishes. Adaptations include spelling, regional aliases, translated names, converting kJ to kcal and scaling per-100-g macros to grams. Sodium is per sample. Dish names join the tables because row order varies. The source's Lotong is a proxy for the vegetable dish, never plain rice cake. The reference nutrient density remains separate from [pooled stall weights](../phases/phase-16.md).
 - Malaysia Ministry of Health, MyFCD 1997, [pisang goreng](https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/213023/0/10/-1/0/0/), [fried rice vermicelli](https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/221013/0/10/-1/0/0/) and [chicken satay](https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/222016/0/10/-1/0/0/). Nutrient values use 100 g of edible food. Household portions differ across stalls. No assumed sauce, cooking oil or hidden sides are added.
 - Keep user-specific recipes ahead of study defaults. Do not blend a generic single-plate prior into explicit portions, identifiable sides, packaged foods or duplicate whole-dish entries. Suggestions such as mee bakso and lontong sayur require several clues. A suggestion cannot change a draft without a tap.
-- The [weighed replay](../eval/README.md) now tracks identity separately. Older six regional responses still average 99.7 g absolute error after the prior bowl correction. Six Nutrition5k examples average 37.78 g, 64.35 kcal and 1.45 g protein absolute error. Three package panels still include a carbohydrate error of 60.4 g. Check label columns. The 32 stall weights are serving checks without paired images.
+- The [weighed replay](../../eval/README.md) now tracks identity separately. Older six regional responses still average 99.7 g absolute error after the prior bowl correction. Six Nutrition5k examples average 37.78 g, 64.35 kcal and 1.45 g protein absolute error. Three package panels still include a carbohydrate error of 60.4 g. Check label columns. The 32 stall weights are serving checks without paired images.
 
 ## Release checks
 
@@ -59,6 +59,6 @@ All 15 Maestro flows passed on two isolated Android emulators in airplane mode. 
 
 The first local check found an unused variable in a private image preparation script. During integration a partially applied lookup change and a test-only inferred type also failed lint and type checks. These were fixed before committing and all checks rerun. No Android assertions were skipped.
 
-Keep the pilot private until an independent weighed qualification set and consented 14-day trial cover [the remaining criteria](pilot.md). Real camera behaviour in local lighting, physical phone recovery, hosted account deletion and live two-device sync under a poor connection were not requalified in this build. This phase used simulated sync failures and disposable database instances. Test those flows with a dedicated account before a wider release.
+Keep the pilot private until an independent weighed qualification set and consented 14-day trial cover [the remaining criteria](../pilot.md). Real camera behaviour in local lighting, physical phone recovery, hosted account deletion and live two-device sync under a poor connection were not requalified in this build. This phase used simulated sync failures and disposable database instances. Test those flows with a dedicated account before a wider release.
 
 [Review just Phase 20](https://github.com/kelvin0520lcy/daily-plate/compare/feature/phase-19-faster-logging-and-portions...feature/phase-20-local-meals-release) · [Previous build](build-27.md)

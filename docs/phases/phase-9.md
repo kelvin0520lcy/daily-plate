@@ -1,6 +1,6 @@
 # Daily Plate 0.9.0 · Build 10
 
-Review branch `feature/brand-and-quality`. Based on the 0.8.0 photo diary. This pilot retains local schema 5 and the existing backup format, camera permissions, model and cost controls. It adds one [build dependency](decisions/brand-assets.md). No backend deployment is required.
+Review branch `feature/brand-and-quality`. Based on the 0.8.0 photo diary. This pilot retains local schema 5 and the existing backup format, camera permissions, model and cost controls. It adds one [build dependency](../decisions/brand-assets.md). No backend deployment is required.
 
 ## What changed
 
@@ -30,7 +30,7 @@ Use a disposable emulator with synthetic data. Do not reset a personal device to
 
 ## Maintenance and release
 
-Keep changes in pure core functions, compact feature screens and injected platform adapters. Add a synthetic regression before a fix. Follow [architecture](architecture.md) and [delivery](delivery.md). Run the import guard and all tests through `npm run check`. The release test catches version drift. Update the Expo version, Android version code, iOS build number, mobile package version, lockfile and Maestro version assertion together. The root package has a separate development version.
+Keep changes in pure core functions, compact feature screens and injected platform adapters. Add a synthetic regression before a fix. Follow [architecture](../architecture.md) and [delivery](../delivery.md). Run the import guard and all tests through `npm run check`. The release test catches version drift. Update the Expo version, Android version code, iOS build number, mobile package version, lockfile and Maestro version assertion together. The root package has a separate development version.
 
 Install the signed ARM64 pilot over the matching previous build. Export first and keep the existing installation if Android rejects the signature. Do not uninstall to bypass an upgrade error. For a regression, pause distribution, correct the feature branch and ship a higher build number with the same key. Do not downgrade a populated diary. If reset fails, retry opening the diary and verify what remains before attempting another reset.
 

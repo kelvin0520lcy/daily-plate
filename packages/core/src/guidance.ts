@@ -6,7 +6,7 @@ export function percentOf(value: number, target: number) {
   const percent = Math.floor(raw + Number.EPSILON * raw);
   return value < target ? Math.min(99, percent) : percent;
 }
-// General adult comparisons only. See docs/phase-8.md for sources.
+// General adult comparisons only. See docs/phases/phase-8.md for sources.
 export function guide(
   k: Nutrient,
   n: number | null,

@@ -2,7 +2,7 @@ import { spoonGuide } from "./seasoning";
 import type { Food } from "@diary/core";
 
 // USDA SR Legacy (April 2018), food_portion.csv. Measures apply only
-// to the specific prepared food. See docs/phase-11.md for the archive.
+// to the specific prepared food. See docs/phases/phase-11.md for the archive.
 type Measure = { cup: number; description: string };
 const measures: Record<string, Measure> = {
   168878: { cup: 158, description: "cooked white rice" },

@@ -1,6 +1,6 @@
 # Phase 12 · Encrypted recovery
 
-D05 and Q03 · Daily Plate 0.12.0, Android build 13. A user can recover a diary and retained meal thumbnails on a different installation without the original device key, scan account or network. See the [format decision](decisions/encrypted-backups.md) for limits and platform dependencies. No permission, database migration, backend deployment or additional service cost.
+D05 and Q03 · Daily Plate 0.12.0, Android build 13. A user can recover a diary and retained meal thumbnails on a different installation without the original device key, scan account or network. See the [format decision](../decisions/encrypted-backups.md) for limits and platform dependencies. No permission, database migration, backend deployment or additional service cost.
 
 ## Reproduce the Android check
 

@@ -8,7 +8,7 @@
 - In a [Singapore mixed-methods study](https://www.jmir.org/2024/1/e46036/), participants valued photo entry and requested portion examples and goal summaries. **Progress → Protein** compares complete days with the targets that applied on those dates. The meal review retains the household portion guide.
 - [Recognition rather than recall](https://www.nngroup.com/articles/ten-usability-heuristics/) informed the named ingredient choices and visible amounts. The screen keeps the existing cream, blue and orange palette. Testing found two nearly identical scrambled-egg choices. Search now merges case variants and names egg noodles explicitly.
 
-These findings informed design decisions. They are not a usability study of Daily Plate. The next observation should time repeating an unsaved meal, choosing among similar ingredients and explaining a partial weekly average. Collect whether each task was completed and where the person hesitated. Keep observations outside the app and use the [private trial protocol](pilot.md).
+These findings informed design decisions. They are not a usability study of Daily Plate. The next observation should time repeating an unsaved meal, choosing among similar ingredients and explaining a partial weekly average. Collect whether each task was completed and where the person hesitated. Keep observations outside the app and use the [private trial protocol](../pilot.md).
 
 ## What to try
 
@@ -25,8 +25,8 @@ Replayed saved responses without new uploads, model calls or provider charges. T
 | Development set | Measured result | Limitation |
 | --- | --- | --- |
 | 6 regional photos | Mean absolute error 118.7 → 99.7 g. Mean signed error +68 → +49 g | Only soto mie changed, from 610 to 496 g for a 250 g bowl. The other five estimates were unchanged. Porridge is still misidentified. |
-| 6 archived [Nutrition5k meals](phase-11.md) | Draft mean absolute error 37.8 g, 64.4 kcal and 1.45 g protein | No improvement from Build 26. No paired sodium values. |
-| 3 [printed labels](phase-7.md) | Printed gram basis and protein matched all three. Sodium mean absolute error 2.7 mg. Both eligible calorie references matched. | One carbohydrate reading missed by 60.4 g. One inconsistent energy reference was excluded. Always cross-check the serving column. |
+| 6 archived [Nutrition5k meals](../phases/phase-11.md) | Draft mean absolute error 37.8 g, 64.4 kcal and 1.45 g protein | No improvement from Build 26. No paired sodium values. |
+| 3 [printed labels](../phases/phase-7.md) | Printed gram basis and protein matched all three. Sodium mean absolute error 2.7 mg. Both eligible calorie references matched. | One carbohydrate reading missed by 60.4 g. One inconsistent energy reference was excluded. Always cross-check the serving column. |
 | 32 Singapore stall servings | Existing leave-one-stall-out checks run under `npm run eval:portions` | Variation in stall size is substantial. These do not have paired photos. |
 
 The soup check uses 248 g per cup as a rough comparator from [USDA SR28, item 06419](https://ods.od.nih.gov/pubs/usdandb/zinc-food.pdf#page=198). This prepared chicken noodle soup is a proxy, not a measured density for local recipes. No nutrient values are imported from this reference. Require a single whole bowl, an explicit volume, noodles and one identifiable broth. Reject ambiguous sides, multiple bowls, ingredient-only quantities and wide ranges. Use the high end of an accepted range only when the ingredients exceed it by over 10% and the adjustment reduces the weight by at most 25%. Preserve ingredient proportions. These are provisional guardrails. No estimate is calibrated from the atlas answer at runtime.
