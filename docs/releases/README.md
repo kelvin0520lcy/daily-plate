@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.25.0 (Build 35)
+
+[Release notes](build-35.md) cover the new design with dark mode, food names on the photo, a larger food list and longer scan time.
+
 ## Android 0.24.0 (Build 34)
 
 [Release notes](build-34.md) cover numbered ingredients on the photo and the profile page with suggested goals.
