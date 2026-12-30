@@ -16,6 +16,36 @@ The output includes per-case values, eligible counts, mean absolute error, signe
 
 To audit identification independently, an evaluator may add `"identification": "match"`, `"partial"` or `"miss"` alongside the result. Judge the dish against the known identity before looking at grams. A match includes the defining ingredients and preparation, partial credit means the family is right with key details missing, and a miss is a different or unusably generic food. The report counts failed and unreviewed attempts separately, shows drafts within ±20% by mass, and counts those that also match the dish. The 20% band is descriptive. It cannot qualify a release or verify nutrient accuracy. Without grades the previous output is unchanged.
 
+## Photo benchmark
+
+`eval/photos` measures the scan function itself: the real prompt, schema and parser against 184 published photos.
+
+| Set | Photos | What is known | Source |
+| --- | ---: | --- | --- |
+| `atlas` | 79 | Dish and weight | Indonesia Ministry of Health, [Buku Foto Makanan](https://eprints.poltekkesadisutjipto.ac.id/id/eprint/1911/) |
+| `nutrition5k` | 60 | Weight, calories, protein, fat and carbs | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) overhead photos from its test split |
+| `malaysian` | 45 | Dish only | [malaysian_food_images](https://huggingface.co/datasets/lowyisan/malaysian_food_images), picked by hand because some labels are wrong |
+
+Only the case lists are in Git. Download the atlas PDF, then build the photos and run a model:
+
+```sh
+python3 eval/photos/prepare.py --atlas "Buku Foto Makanan.pdf"
+export OPENAI_API_KEY=...
+node eval/photos/run.mjs --model gpt-6.1-terra --effort low --limit 1.00
+node eval/photos/report.mjs
+```
+
+The runner stops before it passes `--limit` dollars and keeps every answer in `eval/data/runs`, so a second run only pays for missing photos. Add `--provider ../other-checkout/supabase/functions/scan/provider.ts` to compare two prompts.
+
+Tune on `dev`. Use `--split held` once, for the final comparison. Pages used while tuning Builds 27 to 30 are all in `dev`, and no atlas page is in both.
+
+Read the numbers with these limits in mind:
+
+- Dish names are matched by pattern in the case lists. Check surprising results with `report.mjs --list <run>`.
+- Some atlas pages show a printed ruler (marked in `atlas.json`), which makes size easier to judge than in a real photo. Pages with unweighed sauce or swapped captions were left out.
+- Nutrition5k is cafeteria food from the US and has some labelling mistakes. Plates whose calories and macros disagree were left out before any model was run.
+- No set has measured calories for Malaysian or Singaporean dishes, so calorie accuracy there is still unknown.
+
 ## Fourteen-day review
 
 Run `node eval/pilot.mjs < /path/to/private/trial.json` locally with Node 24.24 or later. No network or diary access is required. Use an external private file. Never include names, account identifiers, photos, free text or credentials. Record the candidate and device conditions separately. The CLI rejects unknown fields and prints aggregate results to standard output.
