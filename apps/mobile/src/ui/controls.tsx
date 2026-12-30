@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { color, font, themed } from "./theme";
 
@@ -151,11 +152,21 @@ export function Field({
   digits?: boolean;
   placeholder?: string;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6, flexGrow: 1, flexBasis: 125 }}>
       <Text style={styles.label}>{title}</Text>
       <TextInput
-        style={[styles.field, !!error && { borderColor: color.red }]}
+        style={[
+          styles.field,
+          !!error && { borderColor: color.red },
+          // Android selects the old number at the first layout after focus.
+          // One point less width makes that happen now, not after the first
+          // digit has moved something else on the page.
+          numeric && focused && { marginRight: 1 },
+        ]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         value={value}
         onChangeText={change}
         accessibilityLabel={label}

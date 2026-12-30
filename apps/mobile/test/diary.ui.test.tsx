@@ -20,6 +20,7 @@ import { DayView } from "../src/features/diary/DayView";
 import { totals, type Food, type Goals } from "@diary/core";
 import { ScrollToContext } from "../src/ui/BringIntoView";
 import { WeightInput } from "../src/ui/WeightInput";
+import { Field } from "../src/ui/controls";
 import { SearchFoods } from "../src/features/catalogue";
 import { GoalBars } from "../src/ui/Macros";
 import { Files } from "../src/features/backup";
@@ -1418,4 +1419,21 @@ test("typing in the food search brings its matches above the keyboard", async ()
   expect(scrollTo).not.toHaveBeenCalled();
   await type("Search foods and dishes", "chicken");
   await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
+});
+
+test("focus alone resizes a number field, but not a text field", async () => {
+  await render(
+    <>
+      <Field numeric title="Calories" value="2000" change={jest.fn()} />
+      <Field title="Name" value="Rice" change={jest.fn()} />
+    </>,
+  );
+  const margin = (label: string) =>
+    StyleSheet.flatten(screen.getByLabelText(label).props.style).marginRight;
+  await fireEvent(screen.getByLabelText("Calories"), "focus");
+  await fireEvent(screen.getByLabelText("Name"), "focus");
+  expect(margin("Calories")).toBe(1);
+  expect(margin("Name")).toBeUndefined();
+  await fireEvent(screen.getByLabelText("Calories"), "blur");
+  expect(margin("Calories")).toBeUndefined();
 });
