@@ -10,6 +10,8 @@
 - **Meals** replaces Saved meals. Recent meals show their photo, and **New meal** is at the top.
 - **Wording** is plainer. Labels are written out instead of being joined with dots, including the names in older meals.
 - **Photo notes** end on a full sentence instead of stopping mid-word.
+- **Favourites** no longer ask for a meal date while you edit them, and the question before removing one stays in view.
+- **Small screens and large text** no longer cut off or overlap parts of the new layout.
 - **Prices** no longer say twice that they are estimated.
 
 ## Scan service
