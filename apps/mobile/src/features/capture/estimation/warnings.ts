@@ -41,7 +41,7 @@ export function uncertainRows(foods: Food[]) {
   ];
 }
 
-/** Warns once a meal reaches half of the daily limit and names its main source. */
+/** Warns once a meal reaches half of the daily limit and names its largest source. */
 export function sodiumWarning(
   foods: Food[],
   personalLimit: number | undefined,
@@ -62,7 +62,7 @@ export function sodiumWarning(
   const daily = amount("sodium", limit) + " mg";
   const source = usingStudy
     ? " Scaled from one published serving."
-    : " Most of it comes from the " +
+    : " The largest part comes from the " +
       inSentence(top.name) +
       " (" +
       amount("sodium", top.mg) +
