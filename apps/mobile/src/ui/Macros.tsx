@@ -63,6 +63,8 @@ export function Macros({
               {k === "carbs" ? "Carbs" : nutrients[k].label}
             </Text>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{
                 color: color.paper,
                 fontFamily: "Condensed",
