@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { AppState, Text } from "react-native";
+import { AppState, Linking, Text } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { capture } from "./photo";
 import type { Camera } from "../../features/capture";
 import { Action, styles as s, color } from "../../ui/controls";
 export const NativeCamera: Camera = ({ read, photo }) => {
-  const [permission, request] = useCameraPermissions();
+  const [permission, request, refresh] = useCameraPermissions();
   const [failed, fail] = useState(false);
   const [active, setActive] = useState(AppState.currentState === "active");
   const ref = useRef<CameraView>(null);
@@ -27,15 +27,28 @@ export const NativeCamera: Camera = ({ read, photo }) => {
     const sub = AppState.addEventListener("change", (state) => {
       if (state !== "active") setReady(false);
       setActive(state === "active");
+      // Access may have changed in the phone's settings.
+      if (state === "active") void refresh().catch(() => {});
     });
     return () => sub.remove();
-  }, []);
-  if (failed || (!permission?.granted && permission?.canAskAgain === false))
+  }, [refresh]);
+  const blocked = !permission?.granted && permission?.canAskAgain === false;
+  if (failed || blocked)
     return (
-      <Text style={[s.text, { color: color.paper }]}>
-        Camera unavailable. Check permissions in Settings or enter food
-        manually.
-      </Text>
+      <>
+        <Text style={[s.text, { color: color.paper }]}>
+          {blocked
+            ? "Camera access is off for Daily Plate. Turn it on in your phone's settings, or carry on without it."
+            : "Camera unavailable. You can carry on without it."}
+        </Text>
+        {blocked && (
+          <Action
+            kind="light"
+            title="Open phone settings"
+            onPress={() => void Linking.openSettings().catch(() => {})}
+          />
+        )}
+      </>
     );
   if (!permission?.granted)
     return (
