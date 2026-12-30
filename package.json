@@ -13,6 +13,7 @@
     "start": "npm start -w @diary/mobile",
     "android": "npm run android -w @diary/mobile",
     "ios": "npm run ios -w @diary/mobile",
+    "build:apk": "sh tools/build-apk.sh",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run check:contracts && npm test && npm run eval:dry && npm run eval:portions",
     "format:check": "prettier --check .",
     "lint": "eslint . && node tools/boundaries.mjs",
