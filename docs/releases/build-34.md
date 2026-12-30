@@ -20,3 +20,11 @@ If you sync more than one phone, update all of them before you save a profile. B
 ## Scan service
 
 Ingredient positions were deployed to the testing service on 30 December 2026. In the [position test](../decisions/ingredient-dots.md) 266 of 276 dots landed on the right food. No signed-in scan from the app has used them yet.
+
+## Verification
+
+The APK has the SHA-256 `486992a6335cb2e51e3798f9daeaa46b41496d7228c009eca8430d0cf7726bc2` and was built from commit `b8d5533`. On an Android 15 emulator this file installed over Build 33 and kept the meals, photo, goals, spending and favourite, also after a restart. A profile was saved, backed up with encryption, deleted and restored.
+
+Not tested: a signed-in GPT scan with this file, a real phone and TalkBack.
+
+Known faults on very small screens with large text: the **Yesterday** title breaks onto a second line, two tab names nearly touch and a unit can wrap on **Profile**.
