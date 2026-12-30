@@ -569,6 +569,7 @@ test("portable backup requires matching secrets and replaces photos only after e
   await press("Edit");
   await type("Food 1 name", "Before restore");
   await press("Cancel");
+  await press("Back");
   await press("Settings");
   await press("Backup & restore");
   expect(screen.queryByText("Export JSON backup")).toBeNull();
@@ -1014,6 +1015,9 @@ test("an invalid goal names its field and leaving asks before dropping edits", a
   await press("Keep editing");
   expect(screen.getByLabelText("Energy (kcal)").props.value).toBe("1800");
   await press("Cancel");
+  await press("Cancel");
+  expect(screen.getByLabelText("Energy (kcal)").props.value).toBe("1800");
+  await press("Cancel");
   await press("Discard changes");
   expect(screen.getByText("Today")).toBeTruthy();
   expect(set).not.toHaveBeenCalled();
@@ -1043,6 +1047,27 @@ test("a saved or deleted meal can be undone", async () => {
     foods: [{ name: "A", amount: 60, basis: 40 }],
   });
   expect(restored.id).not.toBe(saved.id);
+});
+
+test("leaving the page retires an earlier undo", async () => {
+  await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Edit goals");
+  await press("Cancel");
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+});
+
+test("cancelling an edit returns to the meal it came from", async () => {
+  await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Open A");
+  await press("Edit");
+  await type("Food 1 eaten grams", "30");
+  await press("Cancel");
+  expect(screen.getByText("Meal details")).toBeTruthy();
+  expect(screen.getByText("240 kcal")).toBeTruthy();
 });
 
 test("clearing everything typed leaves no unfinished meal", async () => {

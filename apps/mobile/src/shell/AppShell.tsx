@@ -167,6 +167,8 @@ export function AppShell({
     setError(undefined);
     setUnsaved(false);
     setLeaving(false);
+    // An expired Undo must not return with the next tab.
+    setNotice(undefined);
     setPage(next);
   };
   function show(date: string) {
@@ -184,12 +186,20 @@ export function AppShell({
     ) {
       refreshDraft();
       navigate({ kind: "More" });
-    } else show(day);
+      return;
+    }
+    const edited =
+      page.kind === "form" && page.draft.revision > 0
+        ? meals?.find((meal) => meal.id === page.draft.id)
+        : undefined;
+    show(day);
+    if (edited) setPage({ kind: "details", meal: edited, operation: uuid() });
   }
   function cancel() {
     if (busy) return;
-    if (!unsaved || leaving) return close();
-    setLeaving(true);
+    if (!unsaved) return close();
+    // Only the Discard button drops unsaved work.
+    setLeaving(!leaving);
     reveal();
   }
   function back() {
@@ -475,11 +485,6 @@ export function AppShell({
                     }
                   }}
                 />
-                {error && (
-                  <Text accessibilityRole="alert" style={s.text}>
-                    {error.message}
-                  </Text>
-                )}
               </>
             )}
             {page.kind === "Saved" && (
@@ -777,7 +782,20 @@ export function AppShell({
           {tab ? (
             <Navigation active={tab} select={select} />
           ) : page.kind === "camera" ? (
-            pinned
+            <>
+              {error && (
+                <Text
+                  accessibilityRole="alert"
+                  style={[
+                    s.text,
+                    { color: color.red, paddingHorizontal: 20, paddingTop: 8 },
+                  ]}
+                >
+                  {error.message}
+                </Text>
+              )}
+              {pinned}
+            </>
           ) : (
             (page.kind === "preview" ||
               page.kind === "form" ||
