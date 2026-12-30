@@ -136,7 +136,7 @@ export function AppShell({
   const sync = useAutomatic(cloud, page.kind === "list", refreshCloud);
   const personal = useMemo(
     () =>
-      page.kind === "form"
+      page.kind === "form" || page.kind === "camera"
         ? book.library
             .list(false)
             .flatMap((o) => o.foods)
@@ -501,6 +501,7 @@ export function AppShell({
                     book.goals.effective(page.draft.day).targets.sodium
                   }
                   recent={diary.recentPhotos}
+                  personal={personal}
                   reveal={reveal}
                   estimated={setUnsaved}
                   camera={camera}

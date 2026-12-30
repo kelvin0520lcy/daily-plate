@@ -22,7 +22,7 @@ export const photoLabels = z
     }),
   )
   .min(1)
-  .max(8);
+  .max(20);
 const day = z.string().refine(validDay);
 const id = z.string().trim().min(1).max(128);
 const name = z.string().trim().min(1).max(100);

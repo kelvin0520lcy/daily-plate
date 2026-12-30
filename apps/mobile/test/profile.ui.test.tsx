@@ -68,7 +68,7 @@ const energy = () => screen.getByLabelText("Energy (kcal)").props.value;
 
 test("someone without goals goes from Home to reviewed estimates", async () => {
   const { set, save } = await setup();
-  await press("Estimate them for me");
+  await press("Estimate it for me");
   await press("Save profile");
   expect(save).not.toHaveBeenCalled();
   expect(screen.getByText("Check the highlighted details.")).toBeTruthy();

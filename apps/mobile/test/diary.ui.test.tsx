@@ -1046,7 +1046,7 @@ test("an invalid goal names its field and leaving asks before dropping edits", a
       history: () => [],
     },
   });
-  await press("Edit goals");
+  await press("Set a goal");
   await type("Energy (kcal)", "abc");
   await type("SGD limit", "12.345");
   await press("Save goals");
@@ -1236,4 +1236,14 @@ test("a day opened on Home still takes its own meals", async () => {
   await press("Previous day");
   await press("Photograph meal");
   expect(screen.getByText("Save to today instead")).toBeTruthy();
+});
+
+test("without a calorie goal the ring invites one", async () => {
+  await setup();
+  expect(screen.getByText(/this ring fills as you eat/)).toBeTruthy();
+  await press("Estimate it for me");
+  expect(screen.getByRole("header", { name: "Profile" })).toBeTruthy();
+  await press("Cancel");
+  await press("Set a goal");
+  expect(screen.getByLabelText("Energy (kcal)")).toBeTruthy();
 });

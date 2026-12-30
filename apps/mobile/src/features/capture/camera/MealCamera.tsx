@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
-import { readable, type Order } from "@diary/core";
+import { type Food, readable, type Order } from "@diary/core";
 import { Action, color, styles as s } from "../../../ui/controls";
 import type { PreviousPlate } from "../estimation/personalAmounts";
 import type { Camera, Login } from "../model";
@@ -21,6 +21,7 @@ const pill = {
 } as const;
 
 interface Props {
+  personal?: Food[];
   sodiumLimit?: number;
   recent?: () => PreviousPlate[];
   reveal?: () => void;
@@ -34,6 +35,7 @@ interface Props {
 }
 export function MealCamera({
   sodiumLimit,
+  personal,
   recent,
   reveal,
   estimated,
@@ -223,6 +225,8 @@ export function MealCamera({
               reviewOptions={reviewOptions}
               changeDish={cloud ? dishSearch : undefined}
               history={history}
+              personal={personal}
+              reveal={reveal}
               photo={photo}
               orders={orders}
               key={title + String(cloud) + String(!!original)}

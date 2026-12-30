@@ -4,6 +4,7 @@ import {
   validDay,
   type Snapshot,
   scale,
+  totals,
 } from "@diary/core";
 
 interface Metadata {
@@ -60,4 +61,17 @@ export function trustedLabels({
   return createdAt >= reliableSince
     ? labels
     : labels?.map((label) => ({ ...label, point: null }));
+}
+
+/** Mean daily sodium. Needs two days on which every food has a value. */
+export function averageSodium(days: Meal[][]) {
+  const known = days.flatMap((meals) => {
+    const { value, known, count } = totals(
+      meals.flatMap((m) => m.items),
+    ).sodium;
+    return value !== null && known === count ? [value] : [];
+  });
+  return known.length > 1
+    ? known.reduce((sum, mg) => sum + mg, 0) / known.length
+    : undefined;
 }

@@ -6,6 +6,7 @@ import {
   display,
   estimatePrice,
   type Food,
+  inSentence,
   massError,
   money,
   type Order,
@@ -17,7 +18,7 @@ import {
 import { PinnedAction } from "../../../ui/ActionBar";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
-import { studyFood } from "../../catalogue/model";
+import { shortName, studyFood } from "../../catalogue/model";
 import { brothAmount, isBroth, type Share } from "../estimation/broth";
 import { packGrams, sandwichPair } from "../estimation/checks";
 import { distribute } from "../estimation/measurement";
@@ -33,7 +34,7 @@ import {
   uncertainRows,
 } from "../estimation/warnings";
 import { BrothPicker } from "./BrothPicker";
-import { IngredientRow } from "./IngredientRow";
+import { AddFood, FoodEditor } from "./FoodEditor";
 import { IngredientTable } from "./IngredientTable";
 import { MarkedPhoto } from "./MarkedPhoto";
 import type { Point } from "./markers";
@@ -62,6 +63,8 @@ export function Portions({
   reviewOptions,
   changeDish,
   photo,
+  personal = [],
+  reveal,
   history = [],
   orders = [],
   dish,
@@ -81,6 +84,10 @@ export function Portions({
   reviewOptions?: (studySelected: boolean) => React.ReactNode;
   changeDish?: React.ReactNode;
   photo?: string;
+  /** Saved foods to offer when one is renamed or added. */
+  personal?: Food[];
+  /** Scrolls back up to the photo. */
+  reveal?: () => void;
   history?: PreviousPlate[];
   orders?: Order[];
   dish: string;
@@ -112,7 +119,14 @@ export function Portions({
     served: typeof served;
     share: Share;
   }>();
-  const [focus, inspect] = useState<number | null>(null);
+  // One food is open at a time: from its table row, or from the box above it.
+  const [open, setOpen] = useState<{
+    at: "table" | "box";
+    id: number | "new";
+  } | null>(foods.length === 1 ? { at: "table", id: 0 } : null);
+  const focus = open && open.id !== "new" ? open.id : null;
+  const inspect = (id: number | null) =>
+    setOpen(id === null ? null : { at: "table", id });
   const [unknownPrice, excludePrice] = useState(false);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
@@ -139,9 +153,6 @@ export function Portions({
       })),
     );
   }
-  const [editing, edit] = useState<number | null>(
-    foods.length === 1 ? 0 : null,
-  );
   const list = rows.map((r) => ({
     ...r.food,
     amount: readDecimal(r.grams),
@@ -195,7 +206,9 @@ export function Portions({
     !problems.length &&
     !rows.some((r) => r.uncertain) &&
     rows.length === foods.length &&
-    list.every((f, i) => f.amount === foods[i]!.amount);
+    list.every(
+      (f, i) => f.amount === foods[i]!.amount && f.name === foods[i]!.name,
+    );
   const satay =
     cloud &&
     !invalid &&
@@ -233,7 +246,7 @@ export function Portions({
       edit,
       dish,
       undefined,
-      photo && rows.length <= 8
+      photo && rows.length <= 20
         ? rows.map(({ point, uncertain }) => ({
             point: point ?? null,
             uncertain: !!uncertain,
@@ -248,7 +261,7 @@ export function Portions({
         target={target}
         apply={(grams) => {
           rememberPortions({ served, share });
-          edit(0);
+          inspect(-1);
           replacePortions([
             {
               id: -1,
@@ -259,7 +272,7 @@ export function Portions({
                 amount: weight || base > 10000 || base <= 0 ? grams : base,
               },
               detail:
-                "Scaled from Yeo et al. (2021), listed in Settings. Undo portions brings the ingredients back.",
+                "Scaled from Yeo et al. (2021), listed in Settings. Undo changes brings the ingredients back.",
               grams: String(grams),
             },
           ]);
@@ -275,6 +288,111 @@ export function Portions({
     food: list[i]!,
   }));
   const marked = plate.some((row) => row.point);
+  function changeGrams(id: number, grams: string) {
+    if (id === broth?.id) chooseShare(1);
+    const eaten = readDecimal(grams);
+    setServed(
+      served.map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              grams,
+              food:
+                eaten > 0 && eaten <= 10000
+                  ? { ...r.food, amount: eaten }
+                  : r.food,
+            }
+          : r,
+      ),
+    );
+  }
+  function remove(id: number) {
+    const remaining = served.filter((r) => r.id !== id);
+    // With no solids left the broth picker disappears.
+    // Keep its consumed grams when returning to a single serving.
+    if (remaining.length === 1 && remaining[0] === broth)
+      replacePortions(rows.filter((row) => row.id === broth?.id));
+    else {
+      if (id === broth?.id) chooseShare(1);
+      setServed(remaining);
+    }
+    inspect(null);
+  }
+  function add(food: Food) {
+    const id = Math.max(foods.length - 1, ...served.map((r) => r.id)) + 1;
+    setServed([
+      ...served,
+      {
+        id,
+        food,
+        detail: "You added this. Check the weight.",
+        uncertain: false,
+        point: null,
+        grams: String(food.amount),
+      },
+    ]);
+    inspect(id);
+  }
+  const editor = (id: number) => {
+    const row = rows.find((r) => r.id === id);
+    if (!row) return null;
+    return (
+      <FoodEditor
+        key={id + row.food.name}
+        food={row.food}
+        grams={row.grams}
+        detail={row.detail}
+        personal={personal}
+        change={(grams) => changeGrams(id, grams)}
+        replace={(food) => {
+          // The food is still in the same place, so its dot stays.
+          setServed(
+            served.map((r) =>
+              r.id === id
+                ? {
+                    ...r,
+                    food: { ...food, amount: r.food.amount },
+                    detail: "You changed this food.",
+                    uncertain: false,
+                  }
+                : r,
+            ),
+          );
+          inspect(id);
+        }}
+        remove={rows.length > 1 ? () => remove(id) : undefined}
+        mark={
+          photo && !row.point
+            ? () => {
+                setServed(
+                  served.map((r) =>
+                    r.id === id ? { ...r, point: { x: 50, y: 50 } } : r,
+                  ),
+                );
+                inspect(id);
+                reveal?.();
+              }
+            : undefined
+        }
+      />
+    );
+  };
+  const adding = (at: "table" | "box") =>
+    open?.at === at && open.id === "new" ? (
+      <AddFood
+        personal={personal}
+        add={add}
+        enter={invalid || weight !== null ? undefined : () => submit(true)}
+        close={() => setOpen(null)}
+      />
+    ) : (
+      <Action
+        title="Add an ingredient"
+        label={at === "box" ? "Add a missing ingredient" : "Add an ingredient"}
+        kind="light"
+        onPress={() => setOpen({ at, id: "new" })}
+      />
+    );
   return (
     <>
       {photo && marked && (
@@ -344,7 +462,7 @@ export function Portions({
               grams={liquidGrams}
               share={share}
               choose={(value) => {
-                edit(null);
+                inspect(null);
                 chooseShare(value);
               }}
             />
@@ -361,7 +479,7 @@ export function Portions({
               setServed(previous.served);
               chooseShare(previous.share);
               rememberPortions(undefined);
-              edit(null);
+              inspect(null);
               weigh(null);
             }}
           />
@@ -382,11 +500,37 @@ export function Portions({
               {text}
             </Text>
           ))}
+          {plate
+            .filter((row) => row.uncertain)
+            .map(({ id, food }) => {
+              const here = open?.at === "box" && open.id === id;
+              const name = shortName(food);
+              return (
+                <View key={id} style={{ gap: 8 }}>
+                  <Action
+                    title={(here ? "Close " : "Change ") + inSentence(name)}
+                    kind="light"
+                    onPress={() => setOpen(here ? null : { at: "box", id })}
+                  />
+                  {here && editor(id)}
+                </View>
+              );
+            })}
+          {adding("box")}
         </View>
       )}
-      {photo && (
-        <IngredientTable rows={plate} focus={focus} inspect={inspect} />
-      )}
+      <View style={{ gap: 6 }}>
+        <IngredientTable
+          rows={plate}
+          focus={open?.at === "table" ? focus : null}
+          inspect={inspect}
+          editor={editor}
+        />
+        <Text style={s.note}>
+          Tap a food to change its name or weight, or to remove it.
+        </Text>
+        {adding("table")}
+      </View>
       {!invalid && <MinorNutrients totals={t} count={list.length} />}
       {reviewOptions?.(!!previous && usingStudy)}
       {localRecipe && weight === null && comparison && (
@@ -447,9 +591,9 @@ export function Portions({
         </>
       )}
       <Disclosure
-        title="Adjust ingredients & price"
+        title="Weight and price"
         initiallyOpen={foods.length === 1}
-        required={!validPrice || invalid || weight !== null}
+        required={!validPrice || weight !== null}
       >
         {weight === null && changeDish}
         {weight === null ? (
@@ -482,71 +626,6 @@ export function Portions({
             {(weight !== null || compare) && comparison}
           </>
         )}
-        <View style={{ gap: 8 }}>
-          <View
-            style={{
-              borderRadius: 16,
-              overflow: "hidden",
-              borderColor: color.line,
-              borderWidth: 1,
-            }}
-          >
-            {rows.map(({ food, grams, detail }, i) => {
-              const change = (v: string) => {
-                const id = rows[i]!.id;
-                if (id === broth?.id) chooseShare(1);
-                setServed(
-                  served.map((r) =>
-                    r.id === id
-                      ? {
-                          ...r,
-                          grams: v,
-                          food:
-                            readDecimal(v) > 0 && readDecimal(v) <= 10000
-                              ? { ...r.food, amount: readDecimal(v) }
-                              : r.food,
-                        }
-                      : r,
-                  ),
-                );
-              };
-              return (
-                <IngredientRow
-                  key={i + "-" + food.name}
-                  food={food}
-                  grams={grams}
-                  detail={detail}
-                  open={editing === i}
-                  toggle={() => edit(editing === i ? null : i)}
-                  change={change}
-                  remove={
-                    rows.length > 1
-                      ? () => {
-                          const remaining = served.filter(
-                            (r) => r.id !== rows[i]!.id,
-                          );
-                          // With no solids left the broth picker disappears.
-                          // Keep its consumed grams when returning to a single serving.
-                          if (
-                            remaining.length === 1 &&
-                            remaining[0] === broth
-                          ) {
-                            replacePortions(
-                              rows.filter((row) => row.id === broth?.id),
-                            );
-                          } else {
-                            if (rows[i]!.id === broth?.id) chooseShare(1);
-                            setServed(remaining);
-                          }
-                          edit(null);
-                        }
-                      : undefined
-                  }
-                />
-              );
-            })}
-          </View>
-        </View>
         <View style={s.row}>
           <Field
             title="Price in S$ (0 if free)"
@@ -560,11 +639,11 @@ export function Portions({
           />
           <Action
             kind="light"
-            title="Undo portions"
+            title="Undo changes"
             onPress={() => {
               rememberPortions(undefined);
               replacePortions(initial());
-              edit(foods.length === 1 ? 0 : null);
+              inspect(foods.length === 1 ? 0 : null);
               showComparison(false);
               weigh(null);
             }}

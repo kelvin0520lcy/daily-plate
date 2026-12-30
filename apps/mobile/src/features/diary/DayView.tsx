@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import {
   mealNumbers,
@@ -17,7 +18,7 @@ import { MealPhoto } from "../../ui/MealPhoto";
 import { Arrows } from "../../ui/Navigation";
 import { Action, color, styles as s } from "../../ui/controls";
 import { mealTitle } from "../catalogue/model";
-import { type Meal, shift } from "./model";
+import { averageSodium, type Meal, shift } from "./model";
 import { Summary } from "./Summary";
 import { WeekStrip } from "./WeekStrip";
 
@@ -50,6 +51,15 @@ export function DayView({
   mealsOn: (day: string) => Meal[];
   goalOn: (day: string) => number | undefined;
 }) {
+  const sodiumWeek = useMemo(
+    () =>
+      averageSodium([
+        meals,
+        ...[1, 2, 3, 4, 5, 6].map((back) => mealsOn(shift(day, -back))),
+      ]),
+    [day, meals, mealsOn],
+  );
+  const spends = !!meals.length || !!Object.keys(goals.limits).length;
   const cash = spending(meals.map((m) => m.purchase));
   return (
     <>
@@ -95,124 +105,115 @@ export function DayView({
           onPress={() => select(today)}
         />
       )}
-      <Summary items={meals.flatMap((m) => m.items)} goals={goals} />
-      <View
-        style={{
-          gap: 2,
-          backgroundColor: "#F7EACD",
-          paddingBottom:
-            meals.length || Object.keys(goals.limits).length ? 14 : 0,
-          borderRadius: 18,
-          overflow: "hidden",
-        }}
-      >
-        <View style={{ paddingHorizontal: 16, gap: 3 }}>
-          <View style={[s.row, { justifyContent: "space-between" }]}>
-            <Text style={[s.kicker, { color: color.ink }]}>
-              {meals.length || Object.keys(goals.limits).length
-                ? "Spending"
-                : "Daily goals"}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              style={{ minHeight: 48, justifyContent: "center" }}
-              onPress={editGoals}
-            >
-              <Text style={[s.label, { color: color.green }]}>Edit goals</Text>
-            </Pressable>
-          </View>
-          {!goals.targets.energy && !goals.targets.protein && (
-            <View style={{ paddingBottom: 6 }}>
-              <Text style={s.note}>
-                Add calorie and protein goals to see what’s left each day.
+      <Summary
+        items={meals.flatMap((m) => m.items)}
+        goals={goals}
+        setGoal={editGoals}
+        estimate={estimateGoals}
+        sodiumWeek={sodiumWeek}
+      />
+      {(spends || !!goals.targets.energy) && (
+        <View
+          style={{
+            gap: 2,
+            backgroundColor: "#F7EACD",
+            paddingBottom: spends ? 14 : 0,
+            borderRadius: 18,
+            overflow: "hidden",
+          }}
+        >
+          <View style={{ paddingHorizontal: 16, gap: 3 }}>
+            <View style={[s.row, { justifyContent: "space-between" }]}>
+              <Text style={[s.kicker, { color: color.ink }]}>
+                {spends ? "Spending" : "Daily goals"}
               </Text>
               <Pressable
                 accessibilityRole="button"
                 style={{ minHeight: 48, justifyContent: "center" }}
-                onPress={estimateGoals}
+                onPress={editGoals}
               >
                 <Text style={[s.label, { color: color.green }]}>
-                  Estimate them for me
+                  Edit goals
                 </Text>
               </Pressable>
             </View>
-          )}
-          {currencies.map((c) => {
-            const left = remaining(cash, c, goals.limits[c]);
-            if (
-              (c === "MYR" || !meals.length) &&
-              left === null &&
-              !meals.some(
-                (m) =>
-                  m.purchase &&
-                  m.purchase.kind !== "prepaid" &&
-                  m.purchase.currency === c,
+            {currencies.map((c) => {
+              const left = remaining(cash, c, goals.limits[c]);
+              if (
+                (c === "MYR" || !meals.length) &&
+                left === null &&
+                !meals.some(
+                  (m) =>
+                    m.purchase &&
+                    m.purchase.kind !== "prepaid" &&
+                    m.purchase.currency === c,
+                )
               )
-            )
-              return null;
-            const unknown = !meals.length || cash.missing === meals.length;
-            const limit = goals.limits[c];
-            return (
-              <View key={c}>
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text
-                    style={[
-                      s.number,
-                      { fontFamily: "Condensed", fontSize: 26 },
-                    ]}
-                  >
-                    {!meals.length
-                      ? money(0, c)
-                      : unknown
-                        ? "No price yet"
-                        : (cash.estimated[c] ? "About " : "") +
-                          money(cash[c], c)}
-                  </Text>
-                  {left !== null && (
+                return null;
+              const unknown = !meals.length || cash.missing === meals.length;
+              const limit = goals.limits[c];
+              return (
+                <View key={c}>
+                  <View style={[s.row, { justifyContent: "space-between" }]}>
                     <Text
                       style={[
-                        s.label,
-                        { color: left < 0 ? color.red : color.ink },
+                        s.number,
+                        { fontFamily: "Condensed", fontSize: 26 },
                       ]}
                     >
-                      {money(Math.abs(left), c)} {left < 0 ? "over" : "left"}
-                      {cash.missing ? "*" : ""}
+                      {!meals.length
+                        ? money(0, c)
+                        : unknown
+                          ? "No price yet"
+                          : (cash.estimated[c] ? "About " : "") +
+                            money(cash[c], c)}
                     </Text>
+                    {left !== null && (
+                      <Text
+                        style={[
+                          s.label,
+                          { color: left < 0 ? color.red : color.ink },
+                        ]}
+                      >
+                        {money(Math.abs(left), c)} {left < 0 ? "over" : "left"}
+                        {cash.missing ? "*" : ""}
+                      </Text>
+                    )}
+                  </View>
+                  {!!limit && !unknown && (
+                    <GoalTrack
+                      label={"Spending in " + c}
+                      value={cash[c]}
+                      target={limit}
+                      limit
+                    />
                   )}
                 </View>
-                {!!limit && !unknown && (
-                  <GoalTrack
-                    label={"Spending in " + c}
-                    value={cash[c]}
-                    target={limit}
-                    limit
-                  />
-                )}
-              </View>
-            );
-          })}
-          {currencies.map((c) =>
-            cash.estimated[c] ? (
-              <Text key={c + "estimate"} style={s.note}>
-                {money(cash[c] - cash.estimated[c], c)} paid and{" "}
-                {money(cash.estimated[c], c)} estimated
+              );
+            })}
+            {currencies.map((c) =>
+              cash.estimated[c] ? (
+                <Text key={c + "estimate"} style={s.note}>
+                  {money(cash[c] - cash.estimated[c], c)} paid and{" "}
+                  {money(cash.estimated[c], c)} estimated
+                </Text>
+              ) : null,
+            )}
+            {!!cash.missing && (
+              <Text style={s.note}>
+                * {cash.missing}{" "}
+                {cash.missing === 1 ? "meal has" : "meals have"} no price and{" "}
+                {cash.missing === 1 ? "isn’t" : "aren’t"} counted.
               </Text>
-            ) : null,
-          )}
-          {!!cash.missing && (
-            <Text style={s.note}>
-              * {cash.missing} {cash.missing === 1 ? "meal has" : "meals have"}{" "}
-              no price and {cash.missing === 1 ? "isn’t" : "aren’t"} counted.
-            </Text>
-          )}
-          {!!cash.prepaid && (
-            <Text style={s.note}>
-              {cash.prepaid} {cash.prepaid === 1 ? "meal" : "meals"} prepaid
-            </Text>
-          )}
+            )}
+            {!!cash.prepaid && (
+              <Text style={s.note}>
+                {cash.prepaid} {cash.prepaid === 1 ? "meal" : "meals"} prepaid
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
-
+      )}
       {!!orders.length && (
         <View style={{ gap: 8 }}>
           <Text style={s.kicker}>Repeat a favourite</Text>

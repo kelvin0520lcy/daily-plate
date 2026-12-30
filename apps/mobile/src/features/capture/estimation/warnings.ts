@@ -55,23 +55,36 @@ export function sodiumWarning(
   const top = known
     .map((f) => ({ name: shortName(f), mg: scale(f).scaled.sodium ?? 0 }))
     .sort((a, b) => b.mg - a.mg)[0]!;
+  const mg =
+    (sodium.known < foods.length ? "At least " : "About ") +
+    amount("sodium", sodium.value) +
+    " mg of sodium, ";
+  const daily = amount("sodium", limit) + " mg";
+  const source = usingStudy
+    ? " Scaled from one published serving."
+    : " Most of it comes from the " +
+      inSentence(top.name) +
+      " (" +
+      amount("sodium", top.mg) +
+      " mg), so check that portion first.";
+  if (sodium.value! > limit)
+    return [
+      mg +
+        "more than " +
+        (personalLimit ? "your" : "the adult") +
+        " daily limit of " +
+        daily +
+        ". One salty meal is common when eating out, so your average over the week tells you more." +
+        source,
+    ];
   return [
-    "This meal has " +
-      (sodium.known < foods.length ? "at least " : "about ") +
-      amount("sodium", sodium.value) +
-      " mg of sodium, which is " +
+    mg +
       percentOf(sodium.value!, limit) +
       "% of " +
       (personalLimit ? "your" : "the adult") +
       " daily limit of " +
-      amount("sodium", limit) +
-      " mg. " +
-      (usingStudy
-        ? "Scaled from one published serving."
-        : "Most of it comes from the " +
-          inSentence(top.name) +
-          " (" +
-          amount("sodium", top.mg) +
-          " mg), so check that portion first."),
+      daily +
+      "." +
+      source,
   ];
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { review, startDraft } from "../src/features/diary/draft";
-import { type Meal } from "../src/features/diary/model";
+import { averageSodium, type Meal } from "../src/features/diary/model";
 
 const day = "2026-12-25";
 function make() {
@@ -264,4 +264,18 @@ test("positions from older builds are dropped, also from a copy", () => {
     { point: null, uncertain: true },
   ]);
   assert.deepEqual(labels("2027-01-02T10:00:00.000Z"), meal.labels);
+});
+
+test("the sodium average skips days with missing values", () => {
+  const meals = (sodium?: number) => {
+    const draft = make();
+    const { items } = review(draft, day);
+    return [
+      {
+        items: items.map((item) => ({ ...item, scaled: { sodium } })),
+      } as unknown as Meal,
+    ];
+  };
+  assert.equal(averageSodium([meals(2600)]), undefined);
+  assert.equal(averageSodium([meals(2600), [], meals(), meals(1400)]), 2000);
 });
