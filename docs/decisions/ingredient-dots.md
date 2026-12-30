@@ -2,7 +2,7 @@
 
 30 December 2026
 
-**Decision.** Ask the scan for ingredient positions again and show them as small numbered dots matched to the ingredient table. The service change was deployed to the testing project on 30 December 2026. The first signed-in scan from the app followed the same day: one nasi lemak photo on an Android emulator, with all eight dots on the right food.
+**Decision.** Ask the scan for ingredient positions again and show them as small numbered dots matched to the ingredient table. The service change was deployed to the testing project on 30 December 2026. A signed-in scan on the Android emulator the same day placed all 8 dots of a nasi lemak plate on the right food. That is one photo, not an accuracy figure.
 
 ## Why the old markers failed
 
@@ -33,4 +33,4 @@ Positions add about 80 output tokens. Shorter field names and scene notes save a
 
 ## Rollout
 
-The testing project runs this as `scan` version 12. The spending policy stayed the same because the token limits did not change. Older builds do not ask for positions and get the same reply as before. The new build also works with the previous service at about 8% more per scan.
+The testing project got this as `scan` version 12. Version 13 only raised the time limit from 16.5 to 25 seconds, after a plate with many foods was cut off. The app has to wait longer than that. The spending policy stayed the same because the token limits did not change. Older builds do not ask for positions and get the same reply as before. The new build also works with the previous service at about 8% more per scan.
