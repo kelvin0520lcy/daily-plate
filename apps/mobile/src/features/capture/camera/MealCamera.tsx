@@ -38,6 +38,8 @@ interface Props {
   leave: () => void;
   /** Questions from the shell, such as whether to drop this meal. */
   notice?: ReactNode;
+  /** An earlier day the meal is saved to, such as "yesterday". */
+  day?: string;
 }
 export function MealCamera({
   sodiumLimit,
@@ -53,6 +55,7 @@ export function MealCamera({
   apply,
   leave,
   notice,
+  day,
 }: Props) {
   const [history] = useState(
     () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
@@ -305,6 +308,7 @@ export function MealCamera({
         points={points}
         photoBar={photoBar}
         notice={notice}
+        day={day}
         header={header}
         cost={cost}
         price={setCost}

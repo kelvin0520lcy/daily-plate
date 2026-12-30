@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AppState,
   BackHandler,
+  Keyboard,
   ScrollView,
   Text,
   useColorScheme,
@@ -61,7 +62,8 @@ import { ActionBarHost } from "../ui/ActionBar";
 import { Action, color, styles as s } from "../ui/controls";
 import { type Notice, Toast } from "../ui/Toast";
 import { ScrollToContext } from "../ui/BringIntoView";
-import { HoldPageContext } from "../ui/HoldPage";
+import { PageTaskContext, type PageTask } from "../ui/PageTask";
+import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
 import { MealPhoto } from "../ui/MealPhoto";
 import { PageHeader } from "../ui/Header";
@@ -164,7 +166,7 @@ export function AppShell({
       scroll.current?.scrollTo({ y: 0, animated: false }),
     );
   }, []);
-  const [held, holdPage] = useState(false);
+  const [task, setTask] = useState<PageTask>();
   const [page, setPage] = useState<Screen>({ kind: "list" });
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
@@ -268,12 +270,13 @@ export function AppShell({
     if (busy) return;
     if (!unsaved) return close();
     // Only the Discard button drops unsaved work.
-    setLeaving(!leaving);
-    reveal();
+    Keyboard.dismiss();
+    setLeaving(true);
   }
   function back() {
     if (busy) return;
-    if (leaving) setLeaving(false);
+    if (task) task.leave();
+    else if (leaving) setLeaving(false);
     else if (page.kind === "preview")
       navigate({ kind: "form", draft: page.draft });
     else if (page.kind === "delete") navigate({ ...page, kind: "details" });
@@ -482,29 +485,8 @@ export function AppShell({
         creating && !!origin,
       );
   }
-  const warning = (
+  const otherDay = (
     <>
-      {leaving && (
-        <View accessibilityRole="alert" style={s.card}>
-          <Text style={s.number}>
-            {page.kind === "camera"
-              ? "Leave without saving this meal?"
-              : page.kind === "profile"
-                ? "Leave without saving your profile?"
-                : "Leave without saving your goals?"}
-          </Text>
-          <View style={s.row}>
-            <Action title="Keep editing" onPress={() => setLeaving(false)} />
-            <Action
-              title={
-                page.kind === "camera" ? "Discard meal" : "Discard changes"
-              }
-              kind="light"
-              onPress={close}
-            />
-          </View>
-        </View>
-      )}
       {page.kind === "camera" && page.draft.day !== today && (
         <View style={[s.card, { gap: 10 }]}>
           <Text style={s.number}>
@@ -542,14 +524,14 @@ export function AppShell({
   const initial = account?.label?.trim().slice(0, 1).toUpperCase();
   return (
     <ScrollToContext.Provider value={scrollTo}>
-      <HoldPageContext.Provider value={holdPage}>
+      <PageTaskContext.Provider value={setTask}>
         <ActionBarHost>
           {(pinned) => (
             <KeyboardSpace>
               <ScrollView
                 ref={scroll}
                 testID="page"
-                scrollEnabled={!held}
+                scrollEnabled={!task?.still}
                 accessibilityElementsHidden={adding}
                 importantForAccessibility={
                   adding ? "no-hide-descendants" : "auto"
@@ -583,7 +565,12 @@ export function AppShell({
                 {page.kind === "camera" && (
                   <MealCamera
                     leave={cancel}
-                    notice={warning}
+                    notice={otherDay}
+                    day={
+                      page.draft.day === today
+                        ? undefined
+                        : dayInSentence(page.draft.day, today)
+                    }
                     sodiumLimit={
                       book.goals.effective(page.draft.day).targets.sodium
                     }
@@ -767,7 +754,6 @@ export function AppShell({
                   )}
                 {title && (
                   <View style={s.body}>
-                    {warning}
                     {page.kind === "recover" &&
                       account?.label &&
                       account.review && (
@@ -982,6 +968,22 @@ export function AppShell({
                   </View>
                 )}
               </ScrollView>
+              {leaving && (
+                <Question
+                  title={
+                    page.kind === "camera"
+                      ? "Leave without saving this meal?"
+                      : page.kind === "profile"
+                        ? "Leave without saving your profile?"
+                        : "Leave without saving your goals?"
+                  }
+                  dropTitle={
+                    page.kind === "camera" ? "Discard meal" : "Discard changes"
+                  }
+                  keep={() => setLeaving(false)}
+                  drop={close}
+                />
+              )}
               {notice && (tab || page.kind === "More") && (
                 <View
                   pointerEvents="box-none"
@@ -1062,7 +1064,7 @@ export function AppShell({
             </KeyboardSpace>
           )}
         </ActionBarHost>
-      </HoldPageContext.Provider>
+      </PageTaskContext.Provider>
     </ScrollToContext.Provider>
   );
 }

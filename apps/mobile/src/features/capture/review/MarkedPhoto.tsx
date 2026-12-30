@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { shortName } from "../../catalogue/model";
 import { color, styles as s } from "../../../ui/controls";
-import { useHeldPage } from "../../../ui/HoldPage";
+import { usePageTask } from "../../../ui/PageTask";
 import { brand, font } from "../../../ui/theme";
 import type { Row } from "./IngredientTable";
 import { arrange, type Box, type Tag } from "./labels";
@@ -216,8 +216,12 @@ export function MarkedPhoto({
   }, [children, marked, selected, side, size]);
   const at = drag ?? dots[selected];
   const lifted = !!moving && selected >= 0;
+  function putBack() {
+    if (lifted) move?.(marked[selected]!.row.id, moving.from);
+    endMove?.();
+  }
   // A photo taller than the screen must still scroll to reach Done.
-  useHeldPage(lifted && side < height - 160);
+  usePageTask(lifted, side < height - 160, putBack);
 
   // Tap areas of close dots overlap, so the closest number wins.
   function press(index: number, { nativeEvent }: GestureResponderEvent) {
@@ -519,10 +523,7 @@ export function MarkedPhoto({
                 move?.(marked[selected]!.row.id, null);
                 endMove?.();
               })}
-              {link("Cancel", () => {
-                move?.(marked[selected]!.row.id, moving.from);
-                endMove?.();
-              })}
+              {link("Cancel", putBack)}
               {link("Done", () => endMove?.())}
             </View>
           )}

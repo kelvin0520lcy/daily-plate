@@ -49,7 +49,22 @@ export function GramRuler({
   useEffect(() => {
     if (width && !held.current) list.current?.scrollTo({ x, animated: true });
   }, [width, x]);
-  useEffect(() => () => clearTimeout(rest.current), []);
+  const tap = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(rest.current);
+      clearTimeout(tap.current);
+    },
+    [],
+  );
+  // A touch stops the ruler on its way to a mark, so it sets off again.
+  function resume() {
+    clearTimeout(tap.current);
+    tap.current = setTimeout(() => {
+      if (!held.current)
+        list.current?.scrollTo({ x: latest.current * scale, animated: true });
+    }, 120);
+  }
   function settle(position: number) {
     held.current = false;
     const next = rulerGrams(position, whole, most);
@@ -88,6 +103,8 @@ export function GramRuler({
           held.current = true;
         }}
         onScroll={follow}
+        onTouchEnd={resume}
+        onTouchCancel={resume}
         onScrollEndDrag={({ nativeEvent }) => {
           const at = nativeEvent.contentOffset.x;
           // No glide follows a slow release, so this is where it rests.

@@ -74,6 +74,7 @@ export function Portions({
   points = [],
   photoBar,
   notice,
+  day,
   children,
   header,
   foods,
@@ -102,6 +103,8 @@ export function Portions({
   photoBar?: React.ReactNode;
   /** Questions that must be answered before anything else. */
   notice?: React.ReactNode;
+  /** An earlier day the meal is saved to, such as "yesterday". */
+  day?: string;
   /** Shown after everything about the portions. */
   children?: React.ReactNode;
   header?: React.ReactNode;
@@ -702,7 +705,8 @@ export function Portions({
                 : amount("energy", t.energy.value) +
                   " kcal and " +
                   display(t.protein.value) +
-                  " g protein"
+                  " g protein" +
+                  (day ? ", saving to " + day : "")
             }
             disabled={impossible || !complete || !validPrice}
             onPress={() => submit(false)}

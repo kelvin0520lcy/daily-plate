@@ -1167,9 +1167,6 @@ test("an invalid goal names its field and leaving asks before dropping edits", a
   await press("Keep editing");
   expect(screen.getByLabelText("Energy (kcal)").props.value).toBe("1800");
   await press("Cancel");
-  await press("Cancel");
-  expect(screen.getByLabelText("Energy (kcal)").props.value).toBe("1800");
-  await press("Cancel");
   await press("Discard changes");
   expect(screen.getByText("Today")).toBeTruthy();
   expect(set).not.toHaveBeenCalled();
