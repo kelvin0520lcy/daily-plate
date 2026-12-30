@@ -238,7 +238,7 @@ test("draft recovery expires, stays in its session and never crosses a profile",
 });
 
 test("export filenames describe the file and include a sortable UTC time", async () => {
-  const { exportName } = await import("../src/platform/exportName");
+  const { exportName } = await import("../src/platform/backup/exportName");
   const date = new Date("2026-12-30T09:05:06.003Z");
   assert.equal(
     exportName("plate", date),

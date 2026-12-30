@@ -4,8 +4,8 @@ import {
   authenticateProfile,
   profiles,
   locationFor,
-} from "../src/platform/profiles";
-import { scanClient } from "../src/platform/scanClient";
+} from "../src/platform/account/profiles";
+import { scanClient } from "../src/platform/account/scanClient";
 const a = crypto.randomUUID(),
   b = crypto.randomUUID();
 const user = {
@@ -111,7 +111,7 @@ test("a different account cannot enable scans or upload inside an account diary"
   assert.equal(p.current()?.id, a);
 });
 test("registration sends only the username and credentials, metadata never selects the database", async () => {
-  const { registerProfile } = await import("../src/platform/profiles");
+  const { registerProfile } = await import("../src/platform/account/profiles");
   const send: typeof fetch = async (url, init) => {
     assert.match(String(url), /auth\/v1\/signup$/);
     assert.equal(init?.redirect, "error");
@@ -185,7 +185,7 @@ test("cloud auth rotates without enabling GPT and scan opt-out preserves sync", 
 });
 
 test("reject unsafe signups before sending credentials, including long repeated patterns", async () => {
-  const { registerProfile } = await import("../src/platform/profiles");
+  const { registerProfile } = await import("../src/platform/account/profiles");
   let calls = 0;
   for (const secret of [
     "short example",

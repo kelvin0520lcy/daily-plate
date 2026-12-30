@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { example } from "@diary/contracts";
-import { scanClient } from "../src/platform/scanClient";
+import { scanClient } from "../src/platform/account/scanClient";
 test("optional session separates login from uploads and uses fresh IDs", async () => {
   let i = 0;
   const calls: { url: string; body: string }[] = [];

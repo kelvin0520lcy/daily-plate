@@ -24,7 +24,7 @@ import {
   ScanUsage,
   PhotoReview,
   type Vision,
-  Capture,
+  PackagedFood,
   type Login,
   type Camera,
 } from "../capture";
@@ -655,7 +655,7 @@ export function DiaryScreen({
                   : "New meal"}
             </Text>
             {!page.draft.inputs[0]?.batch && (
-              <Capture
+              <PackagedFood
                 login={login}
                 camera={camera}
                 personal={personal}

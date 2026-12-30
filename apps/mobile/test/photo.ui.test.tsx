@@ -1,5 +1,9 @@
 import { Image } from "react-native";
-import { browsePlate, capture, discardPhotos } from "../src/platform/photo";
+import {
+  browsePlate,
+  capture,
+  discardPhotos,
+} from "../src/platform/camera/photo";
 import { ImageManipulator } from "expo-image-manipulator";
 import { File } from "expo-file-system";
 import type { CameraView } from "expo-camera";

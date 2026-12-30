@@ -4,7 +4,7 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const { exchangeFor } = createRequire(import.meta.url)(
-  "../apps/mobile/src/platform/exchange.ts",
+  "../apps/mobile/src/platform/sync/exchange.ts",
 );
 const payload = "A".repeat(2 ** 21);
 let received = 0,

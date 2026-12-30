@@ -1,13 +1,12 @@
-import { satayOffer } from "../src/features/capture/satay";
-import { malaysianFood } from "../src/features/catalogue/model";
-import { localPortion } from "../src/features/capture/localPortion";
+import { satayOffer } from "../src/features/capture/estimation/satay";
+import { estimate, malaysianFood } from "../src/features/catalogue/model";
+import { localPortion } from "../src/features/capture/estimation/localPortion";
 import { regionalHint } from "../src/features/capture/model";
 import {
   studyNames,
   studyName,
   studyFood,
 } from "../src/features/catalogue/study";
-import { estimate } from "../src/features/capture/estimate";
 import { scale, type Food } from "@diary/core";
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -6,7 +6,7 @@ test("release check requires normal entry points and rejects fixtures or parser 
   const files = [
     "node_modules/expo-router/entry.js",
     "apps/mobile/app/index.tsx",
-    "apps/mobile/src/features/capture/MealCamera.tsx",
+    "apps/mobile/src/features/capture/camera/MealCamera.tsx",
   ];
   const run = (sources) =>
     spawnSync(process.execPath, ["tools/check-release.mjs", "-"], {

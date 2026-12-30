@@ -1,5 +1,8 @@
-import { photoPortion } from "../src/features/capture/photoPortion";
-import { packGrams, reviewPlate } from "../src/features/capture/review";
+import { photoPortion } from "../src/features/capture/estimation/photoPortion";
+import {
+  packGrams,
+  reviewPlate,
+} from "../src/features/capture/estimation/checks";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { example } from "@diary/contracts";
@@ -8,7 +11,7 @@ import {
   timedScan,
   regionalHint,
 } from "../src/features/capture/model";
-import { localPortion } from "../src/features/capture/localPortion";
+import { localPortion } from "../src/features/capture/estimation/localPortion";
 
 test("personal matches take priority and printed zero stays known", () => {
   const food = {
@@ -398,7 +401,8 @@ test("cup cues skip unsupported preparation, batches, and implausible adjustment
 });
 
 test("fractional portions conserve total grams and never generate invalid decimals", async () => {
-  const { fraction } = await import("../src/features/capture/measurement");
+  const { fraction } =
+    await import("../src/features/capture/estimation/measurement");
   assert.deepEqual(fraction([100.01, 100.01], 0.5), [50.01, 50]);
   assert.deepEqual(fraction([2.01], 0.5), [1.01]);
   assert.equal(fraction([0.01, 4], 0.25), undefined);
@@ -406,7 +410,7 @@ test("fractional portions conserve total grams and never generate invalid decima
 });
 test("personal portion corrections require one exact dish and ingredient set", async () => {
   const { personalAmounts } =
-    await import("../src/features/capture/personalAmounts");
+    await import("../src/features/capture/estimation/personalAmounts");
   const foods = [
     { name: "Rice", amount: 150, basis: 100, values: { energy: 130 } },
     { name: "Roast chicken", amount: 100, basis: 100, values: { energy: 200 } },
@@ -495,7 +499,7 @@ test("typical stir-fried plates use multiple measured stalls and preserve size q
 
 test("history requires repeated similar matching meals and transfers only amounts", async () => {
   const { usualAmounts } =
-    await import("../src/features/capture/personalAmounts");
+    await import("../src/features/capture/estimation/personalAmounts");
   const a = { name: "Rice", amount: 180, basis: 100, values: { energy: 130 } },
     b = { ...a, name: "Chicken", amount: 120 };
   const entry = (amount: number) => ({
@@ -751,7 +755,8 @@ test("thin, folded ham can be located without shifting to the crust", async () =
 });
 
 test("only explicit whole sandwich pairs justify a count selector", async () => {
-  const { sandwichPair } = await import("../src/features/capture/review");
+  const { sandwichPair } =
+    await import("../src/features/capture/estimation/checks");
   for (const text of [
     "2 sandwiches; each standard",
     "Two grilled ham and cheese sandwiches",

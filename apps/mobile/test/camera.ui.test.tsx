@@ -1,11 +1,14 @@
-import { Portions } from "../src/features/capture/Portions";
+import { Portions } from "../src/features/capture/review/Portions";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { example } from "@diary/contracts";
-import { Capture, type Camera, MealCamera } from "../src/features/capture";
+import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
-import { Correction } from "../src/features/capture/Correction";
-import { distribute, inconsistent } from "../src/features/capture/measurement";
+import { Correction } from "../src/features/capture/camera/Correction";
+import {
+  distribute,
+  inconsistent,
+} from "../src/features/capture/estimation/measurement";
 import { studyFood } from "../src/features/catalogue/study";
 
 const originalState = AppState.currentState;
@@ -27,7 +30,7 @@ const type = (name: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(name), value);
 test("barcode miss can be linked to an offline photo transcription", async () => {
   const add = jest.fn();
-  await render(<Capture camera={camera} personal={[]} add={add} />);
+  await render(<PackagedFood camera={camera} personal={[]} add={add} />);
   await press("Packaged food");
   await press("Scan barcode · saved labels");
   await press("Test shot");
@@ -61,7 +64,7 @@ test("sign-in and retake never upload, send needs a separate tap", async () => {
       scan = jest.fn(async () => example("label")),
       login = jest.fn(async () => scan);
     await render(
-      <Capture camera={camera} login={login} personal={[]} add={add} />,
+      <PackagedFood camera={camera} login={login} personal={[]} add={add} />,
     );
     await press("Packaged food");
     await press("Photo of label");

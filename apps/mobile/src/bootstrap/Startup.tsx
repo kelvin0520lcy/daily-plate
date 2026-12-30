@@ -6,16 +6,16 @@ import { randomUUID } from "expo-crypto";
 import { useFonts } from "expo-font";
 import { Fraunces_800ExtraBold } from "@expo-google-fonts/fraunces/800ExtraBold";
 import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
-import { scanClient } from "../platform/scanClient";
-import { recognise } from "../platform/vision";
+import { scanClient } from "../platform/account/scanClient";
+import { recognise } from "../platform/camera/vision";
 import {
   browsePlate,
   pickPlate,
   thumbnail,
   discardPhotos,
-} from "../platform/photo";
-import { NativeCamera } from "../platform/NativeCamera";
-import { openDiary, accounts } from "../platform/native";
+} from "../platform/camera/photo";
+import { NativeCamera } from "../platform/camera/NativeCamera";
+import { openDiary, accounts } from "../platform/session";
 import { DiaryScreen } from "../features/diary";
 import { Action, styles } from "../ui/controls";
 
@@ -23,7 +23,7 @@ import {
   registerProfile,
   authenticateProfile,
   type Profile,
-} from "../platform/profiles";
+} from "../platform/account/profiles";
 const key = process.env.EXPO_PUBLIC_PLATE_TEST_KEY;
 async function session(profile?: Profile, entering = false) {
   const book = await openDiary(profile, entering);

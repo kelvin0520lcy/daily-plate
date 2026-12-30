@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { open } from "./fixture";
-import { library, targets } from "../../src/platform/records";
-import { syncEngine, type Exchange } from "../../src/platform/sync";
-import { snapshot } from "../../src/platform/portable";
+import { library, targets } from "../../src/platform/storage/records";
+import { syncEngine, type Exchange } from "../../src/platform/sync/engine";
+import { snapshot } from "../../src/platform/backup/portable";
 import { encode } from "jpeg-js";
 const day = "2026-12-01",
   foods = [{ name: "rice", amount: 100, basis: 100, values: { energy: 130 } }];

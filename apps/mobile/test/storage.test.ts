@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getKey, unlock } from "../src/platform/encryption";
+import { getKey, unlock } from "../src/platform/storage/encryption";
 import {
   validDay,
   shift,

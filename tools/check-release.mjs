@@ -14,7 +14,7 @@ const files = sources.map(
 for (const entry of [
   "/node_modules/expo-router/entry.js",
   "/apps/mobile/app/index.tsx",
-  "/apps/mobile/src/features/capture/MealCamera.tsx",
+  "/apps/mobile/src/features/capture/camera/MealCamera.tsx",
 ]) {
   if (!files.some((file) => file.endsWith(entry)))
     throw Error("Missing release module " + entry);

@@ -3,7 +3,7 @@ import {
   migrate,
   repository,
   type Connection,
-} from "../../src/platform/database";
+} from "../../src/platform/storage/database";
 export function open(path = ":memory:", bootstrap = true) {
   const sqlite = new DatabaseSync(path);
   const db: Connection = {

@@ -4,7 +4,7 @@ export type Camera = ComponentType<{
   photo?: (image: string) => void;
 }>;
 import type { Mode, Result } from "@diary/contracts";
-import { sourceFor, miniature } from "./source";
+import { sourceFor, miniature } from "./estimation/source";
 import type { Food, Values } from "@diary/core";
 export type ScanQuota = { limit: number; used: number };
 export type Login = ((

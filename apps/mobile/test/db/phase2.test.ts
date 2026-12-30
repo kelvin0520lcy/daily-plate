@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { open } from "./fixture";
-import { migrate } from "../../src/platform/database";
-import { library, targets } from "../../src/platform/records";
-import { dump, prepare, restore, csv } from "../../src/platform/backup";
+import { migrate } from "../../src/platform/storage/database";
+import { library, targets } from "../../src/platform/storage/records";
+import { dump, prepare, restore, csv } from "../../src/platform/backup/backup";
 import { type Order, type Goals, scale } from "@diary/core";
 const day = "2026-12-25";
 const order: Order = {
