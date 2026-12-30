@@ -148,7 +148,11 @@ export function MealCamera({
         photo={photo}
         running
         title="Checking your meal"
-        text={busy + " Your photo stays here until it’s done."}
+        text={
+          busy +
+          (scan ? " This can take up to half a minute." : "") +
+          " Your photo stays here until it’s done."
+        }
       >
         {!!scan && (
           <Text style={[onHeader.note, { textAlign: "center" }]}>
