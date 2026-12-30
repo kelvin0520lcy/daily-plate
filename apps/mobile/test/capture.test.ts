@@ -58,12 +58,12 @@ const after = <T>(ms: number, value: T) =>
 test("a slow sign-in renewal leaves the scan its full time", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const controller = new AbortController();
-  const scan = Object.assign(() => after(20000, example("plate")), {
+  const scan = Object.assign(() => after(28000, example("plate")), {
     prepare: () => after(9000, undefined),
   });
   const pending = timedScan(scan, "plate", "", controller);
   await pass(t, 9000);
-  await pass(t, 20000);
+  await pass(t, 28000);
   assert.equal((await pending).mode, "plate");
   assert.equal(controller.signal.aborted, false);
 });
@@ -75,7 +75,7 @@ test("a scan or renewal that never ends says so and is aborted", async (t) => {
     timedScan(() => new Promise(() => {}), "plate", "", slow),
     /Scan: The scan took too long/,
   );
-  await pass(t, 25000);
+  await pass(t, 32000);
   await late;
   assert.equal(slow.signal.aborted, true);
   let sent = false;
