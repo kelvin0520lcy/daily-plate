@@ -18,12 +18,12 @@ To audit identification independently, an evaluator may add `"identification": "
 
 ## Photo benchmark
 
-`eval/photos` measures the scan function itself: the real prompt, schema and parser against 184 published photos.
+`eval/photos` measures the scan function itself: the real prompt, schema and parser against 183 published photos.
 
 | Set | Photos | What is known | Source |
 | --- | ---: | --- | --- |
 | `atlas` | 79 | Dish and weight | Indonesia Ministry of Health, [Buku Foto Makanan](https://eprints.poltekkesadisutjipto.ac.id/id/eprint/1911/) |
-| `nutrition5k` | 60 | Weight, calories, protein, fat and carbs | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) overhead photos from its test split |
+| `nutrition5k` | 59 | Weight, calories, protein, fat and carbs | [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k) overhead photos from its test split |
 | `malaysian` | 45 | Dish only | [malaysian_food_images](https://huggingface.co/datasets/lowyisan/malaysian_food_images), picked by hand because some labels are wrong |
 
 Only the case lists are in Git. Download the atlas PDF, then build the photos and run a model:
@@ -43,7 +43,7 @@ Read the numbers with these limits in mind:
 
 - Dish names are matched by pattern in the case lists. Check surprising results with `report.mjs --list <run>`.
 - Some atlas pages show a printed ruler (marked in `atlas.json`), which makes size easier to judge than in a real photo. Pages with unweighed sauce or swapped captions were left out.
-- Nutrition5k is cafeteria food from the US and has some labelling mistakes. Plates whose calories and macros disagree were left out before any model was run.
+- Nutrition5k is cafeteria food from the US and has some labelling mistakes. Plates whose calories and macros disagree were left out before any model was run, as was one tuning photo of a fish salad labelled as brownies.
 - No set has measured calories for Malaysian or Singaporean dishes, so calorie accuracy there is still unknown.
 
 ## Fourteen-day review

@@ -283,7 +283,7 @@
     "box": [170, 65, 535, 308],
     "dish": "Stir-fried mustard greens",
     "match": "(stir|saut|tumis).*(green|sawi|choy|kai lan|vegetable|spinach|kangkung)|(green|vegetable|choy).*(stir|saut)",
-    "family": "green|vegetable|spinach|kangkung",
+    "family": "green|vegetable|spinach|kangkung|kai ?lan|leafy",
     "split": "dev"
   },
   {
@@ -506,7 +506,7 @@
     "box": [65, 20, 560, 320],
     "dish": "Pisang molen (pastry-wrapped banana)",
     "match": "molen|banana",
-    "family": "pastry|roll|bread",
+    "family": "pastry|roll|bread|pisang",
     "split": "dev",
     "ruler": true
   },

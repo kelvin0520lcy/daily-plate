@@ -156,7 +156,7 @@
     "row": 603,
     "dish": "Mixed rice",
     "match": "mixed rice|nasi (campur|kandar|padang|ambeng|kerabu|lemak)|economy rice|cai fan|rice (plate )?with|rice plate",
-    "family": "rice",
+    "family": "rice|nasi",
     "split": "dev"
   },
   {
@@ -164,7 +164,7 @@
     "row": 888,
     "dish": "Mixed rice",
     "match": "mixed rice|nasi (campur|kandar|padang|ambeng|kerabu|lemak)|economy rice|cai fan|rice (plate )?with|rice plate",
-    "family": "rice",
+    "family": "rice|nasi",
     "split": "dev"
   },
   {
@@ -172,7 +172,7 @@
     "row": 315,
     "dish": "Mixed rice",
     "match": "mixed rice|nasi (campur|kandar|padang|ambeng|kerabu|lemak)|economy rice|cai fan|rice (plate )?with|rice plate",
-    "family": "rice",
+    "family": "rice|nasi",
     "split": "held"
   },
   {
@@ -180,7 +180,7 @@
     "row": 290,
     "dish": "Mixed rice",
     "match": "mixed rice|nasi (campur|kandar|padang|ambeng|kerabu|lemak)|economy rice|cai fan|rice (plate )?with|rice plate",
-    "family": "rice",
+    "family": "rice|nasi",
     "split": "held"
   },
   {
@@ -188,7 +188,7 @@
     "row": 1339,
     "dish": "Mixed rice",
     "match": "mixed rice|nasi (campur|kandar|padang|ambeng|kerabu|lemak)|economy rice|cai fan|rice (plate )?with|rice plate",
-    "family": "rice",
+    "family": "rice|nasi",
     "split": "held"
   },
   {

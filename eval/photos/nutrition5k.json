@@ -60,16 +60,6 @@
     "split": "dev"
   },
   {
-    "id": "n5k-1566501594",
-    "grams": 109.0,
-    "energy": 508.0,
-    "protein": 6.8,
-    "fat": 31.4,
-    "carbs": 54.3,
-    "contents": ["brownies"],
-    "split": "dev"
-  },
-  {
     "id": "n5k-1563897087",
     "grams": 231.0,
     "energy": 102.4,
