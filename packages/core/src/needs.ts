@@ -3,7 +3,7 @@ import type { Values } from "./nutrition";
 // Sources and the reasons for each choice: docs/decisions/profile-estimates.md
 export const sexes = ["female", "male", "unspecified"] as const;
 export const activities = ["low", "moderate", "active", "high"] as const;
-export const aims = ["lose", "maintain", "gain"] as const;
+export const aims = ["lose", "cut", "recomp", "maintain", "gain"] as const;
 export type Profile = {
   birthYear: number;
   heightCm: number;
@@ -24,6 +24,15 @@ export const activityLevel = {
   moderate: 1.6,
   active: 1.8,
   high: 2,
+} as const;
+
+/** Daily calories added or removed for each fitness goal. */
+export const energyChange = {
+  lose: -500,
+  cut: -500,
+  recomp: -250,
+  maintain: 0,
+  gain: 360,
 } as const;
 
 export type Needs =
@@ -57,40 +66,45 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
         "These formulas are for adults, from the year you turn 19. Growing bodies need different amounts, so ask a doctor or dietitian.",
     };
   const bmi = weightKg / (heightCm / 100) ** 2;
-  if (aim === "lose" && bmi < 18.5)
+  const change = energyChange[aim];
+  if (change < 0 && bmi < 18.5)
     return {
       kind: "unavailable",
       reason:
-        "Your weight is already low for your height, so there is no estimate for losing weight. Choose another aim, or talk to a doctor.",
+        "Your weight is already low for your height, so there is no estimate for eating less. Choose another goal, or talk to a doctor.",
     };
   const constant = { male: 5, female: -161, unspecified: -78 }[sex];
   const resting = 10 * weightKg + 6.25 * heightCm - 5 * age + constant;
   const maintenance = resting * activityLevel[profile.activity];
   const floor = sex === "female" ? 1200 : 1500;
-  if (aim === "lose" && maintenance <= floor)
+  if (change < 0 && maintenance <= floor)
     return {
       kind: "unavailable",
       reason:
-        "You already need few calories, so eating less could leave you short of nutrients. Choose another aim, or talk to a dietitian.",
+        "You already need few calories, so eating less could leave you short of nutrients. Choose another goal, or talk to a dietitian.",
     };
   const notes: string[] = [];
-  let kcal = maintenance;
-  if (aim === "gain") kcal += 360;
+  let kcal = maintenance + change;
   // 23 is where raised risk starts for Asian adults (WHO, 2004).
-  if (aim === "lose" && bmi < 23)
+  if (change < 0 && bmi < 23)
     notes.push("Your weight is already in the healthy range for your height.");
-  if (aim === "lose") {
-    kcal = Math.max(floor, maintenance - 500);
-    if (kcal === floor)
-      notes.push(
-        "Kept at " +
-          floor.toLocaleString("en-US") +
-          " kcal, the lowest this estimate goes.",
-      );
+  if (change < 0 && kcal <= floor) {
+    kcal = floor;
+    notes.push(
+      "Kept at " +
+        floor.toLocaleString("en-US") +
+        " kcal, the lowest this estimate goes.",
+    );
   }
   const energy = round(kcal, 50);
   const daily = age >= 50 ? 1.2 : 0.8;
-  const proteinPerKg = { lose: 1.2, maintain: daily, gain: 1.6 }[aim];
+  const proteinPerKg = {
+    lose: 1.2,
+    cut: 2,
+    recomp: 2,
+    maintain: daily,
+    gain: 1.6,
+  }[aim];
   // Extra body fat needs little extra protein.
   const counted = Math.min(weightKg, 30 * (heightCm / 100) ** 2);
   if (counted < weightKg)
@@ -105,7 +119,13 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
     );
   if (sex === "unspecified")
     notes.push("Uses the midpoint between the female and male formulas.");
-  const protein = round(counted * proteinPerKg, 5);
+  const most = Math.floor((energy * 0.35) / 4 / 5) * 5;
+  const wanted = round(counted * proteinPerKg, 5);
+  const protein = Math.min(wanted, most);
+  if (protein < wanted)
+    notes.push(
+      "Protein is kept to 35% of calories, to leave room for other food.",
+    );
   // Fat gives way first so carbohydrate stays at 45% of energy where it can.
   const fatShare = Math.min(0.3, Math.max(0.2, 0.55 - (protein * 4) / energy));
   const fat = round((energy * fatShare) / 9, 5);

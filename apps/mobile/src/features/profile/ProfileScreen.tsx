@@ -83,14 +83,18 @@ function Working({ needs }: { needs: Extract<Needs, { kind: "ready" }> }) {
         European Food Safety Authority, 2013.
       </Text>
       <Text style={s.note}>
-        Losing weight takes off up to 500 kcal a day, from the 2013 US obesity
-        guideline. Building muscle adds about 360 kcal, from Slater and
-        colleagues, 2019.
+        Cutting or losing weight takes off up to 500 kcal a day, from the 2013
+        US obesity guideline. Building muscle adds about 360 kcal, from Slater
+        and colleagues, 2019. Doing both takes off up to 250 kcal. That is our
+        own middle point, because a 2022 review found muscle gain stops at a gap
+        of about 500 kcal.
       </Text>
       <Text style={s.note}>
         Protein: {needs.proteinPerKg} g for each kg of body weight. Singapore’s
         HealthHub suggests 0.8 g, or 1.2 g from age 50. Studies support 1.2 g
-        while losing weight and 1.6 g for building muscle.
+        while losing weight and 1.6 g for building muscle. Cutting and doing
+        both use 2 g, the top of the range from the International Society of
+        Sports Nutrition, 2017.
       </Text>
       <Text style={s.note}>
         Fat, saturated fat, fibre and sodium: World Health Organization healthy
@@ -240,18 +244,32 @@ export function ProfileScreen({
           ]}
         />
         <Choices
-          title="Your aim"
+          title="Fitness goal"
           value={form.aim}
           error={errors.aim}
           change={(aim) => change({ aim })}
           options={[
-            { value: "lose", label: "Lose weight" },
-            { value: "maintain", label: "Stay at this weight" },
+            {
+              value: "cut",
+              label: "Cut",
+              note: "Lose fat and keep muscle, with strength training",
+            },
             {
               value: "gain",
               label: "Build muscle",
-              note: "Together with strength training",
+              note: "Eat more to grow, with strength training",
             },
+            {
+              value: "recomp",
+              label: "Lose fat and build muscle",
+              note: "Slower at both, with strength training",
+            },
+            {
+              value: "lose",
+              label: "Lose weight",
+              note: "Without strength training",
+            },
+            { value: "maintain", label: "Stay at this weight" },
           ]}
         />
         <View>

@@ -46,9 +46,24 @@ test("matches Mifflin-St Jeor worked by hand", () => {
 test("aims change energy and protein by the published amounts", () => {
   assert.equal(ready({ aim: "lose" }).targets.energy, 2000);
   assert.equal(ready({ aim: "gain" }).targets.energy, 2850);
+  // Cutting eats as little as losing weight, with the protein of lifters.
+  const cut = ready({ aim: "cut" }).targets;
+  assert.deepEqual([cut.energy, cut.protein], [2000, 130]);
+  const both = ready({ aim: "recomp" }).targets;
+  assert.deepEqual([both.energy, both.protein], [2250, 130]);
+  const capped = ready({
+    aim: "cut",
+    sex: "female",
+    birthYear: 1966,
+    heightCm: 150,
+    weightKg: 67,
+    activity: "low",
+  });
+  assert.ok(capped.targets.protein! * 4 <= capped.targets.energy! * 0.35);
+  assert.match(capped.notes.join(), /35% of calories/);
   assert.deepEqual(
     aims.map((aim) => ready({ aim }).proteinPerKg),
-    [1.2, 0.8, 1.6],
+    [1.2, 2, 2, 0.8, 1.6],
   );
   assert.equal(ready({ birthYear: 1976 }).proteinPerKg, 1.2);
   assert.equal(ready({ birthYear: 1977 }).proteinPerKg, 0.8);
@@ -58,7 +73,8 @@ test("gives no estimate where the formulas don't fit", () => {
   assert.ok(unavailable({ care: true }));
   assert.ok(unavailable({ birthYear: 2008 }));
   assert.ok(!unavailable({ birthYear: 2007 }));
-  assert.ok(unavailable({ aim: "lose", weightKg: 53 }));
+  for (const aim of ["lose", "cut", "recomp"] as const)
+    assert.ok(unavailable({ aim, weightKg: 53 }));
   assert.ok(!unavailable({ aim: "maintain", weightKg: 53 }));
   const healthy = /already in the healthy range/;
   assert.match(ready({ aim: "lose" }).notes.join(), healthy);
@@ -100,7 +116,7 @@ test("every estimate stays within safe and consistent bounds", () => {
               const at = JSON.stringify(profile);
               if (needs.kind !== "ready") continue;
               const t = needs.targets;
-              if (aim === "lose") {
+              if (["lose", "cut", "recomp"].includes(aim)) {
                 assert.ok(t.energy! >= (sex === "female" ? 1200 : 1500), at);
                 assert.ok(t.energy! <= needs.maintenance + 30, at);
               }
