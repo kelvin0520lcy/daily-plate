@@ -1,4 +1,4 @@
-# Phase 14 · Local diary reconciliation and registration
+# Phase 14: Local diary reconciliation and registration
 
 S03, D05 and Q03. Build 15 addresses account onboarding and recovery on one installation. No new library, OS permission, table, key format or paid service. Authentication uses the existing project. Username is an editable display name stored as Supabase Auth user metadata. Only the verified UUID selects an account. Never put diary data in Auth metadata. Email delivery and scan eligibility remain provider and pilot settings.
 

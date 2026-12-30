@@ -1,4 +1,4 @@
-# Phase 14 · D05, S03 and Q03 · Encrypted synchronization
+# Phase 14: Encrypted synchronization (D05, S03 and Q03)
 
 Opt in per account and installation. The shared device diary stays local. Explain before consent that existing account meals, retained photos, saved versions, prices, goals and operation receipts will go to the testing project in Singapore. Each device uses the same separate sync passphrase. The server sees the user ID, ciphertext size, traffic timing, revision and erase counter. Never send the passphrase, local database key, originals, drafts or scan tokens inside the payload.
 

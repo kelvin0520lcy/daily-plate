@@ -1,4 +1,4 @@
-# Meal estimates · Android 0.6.0
+# Meal estimates (Android 0.6.0)
 
 ## Review a scan
 

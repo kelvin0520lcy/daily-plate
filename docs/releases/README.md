@@ -17,31 +17,31 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
-## Android 0.23.0 · Build 32
+## Android 0.23.0 (Build 32)
 
 [Release notes](build-32.md) cover the new interface, the source layout, spelling-tolerant search and the new scan model.
 
-## Android 0.22.2 · Build 30
+## Android 0.22.2 (Build 30)
 
 [Review findings and test matrix](build-30.md) covers the Android 15 offline capture fix, draft recovery, label checks, price options and recipe comparison. No new diary format or backend deployment.
 
-## Android 0.22.1 · Build 29
+## Android 0.22.1 (Build 29)
 
 [Android review and recovery](build-29.md) covers the new ingredient table for scans and saved photos, shared regional search and corrected item replacement. Existing diaries require no migration.
 
-## Android 0.22.0 · Build 28
+## Android 0.22.0 (Build 28)
 
 [Phase 20 results and testing guide](build-28.md) covers regional recipes, dish replacement, counted chicken satay, twelve new paired photographs, identity grading and release checks. Private testing continues. No diary migration or backend change.
 
-## Android 0.21.0 · Build 27
+## Android 0.21.0 (Build 27)
 
 [Phase 19 evidence and private testing guide](build-27.md) covers recent manual meals, protein progress, payment dates, named ingredient choices and reversible soup adjustments. No new local data format or service changes.
 
-## Android 0.20.0 · Build 26
+## Android 0.20.0 (Build 26)
 
 [Installation, evidence and recovery](build-26.md) covers account-specific GPT limits, the private usage check, broth portions and ingredient placement. Automatic photo estimates remain in testing. The completed six-photo check found a 360 g soup overestimate. No local schema change.
 
-## Android 0.19.0 · Build 25
+## Android 0.19.0 (Build 25)
 
 Read the [installation steps, measured photo results and recovery guide](build-25.md). This is a testing build. The corrected service still misidentified a weighed chicken porridge photo. Check the dish before confirming.
 
@@ -49,39 +49,39 @@ Read the [installation steps, measured photo results and recovery guide](build-2
 
 The testing scan function is at revision 9 and requires JWT verification. Revision 8 omitted the text describing coordinate units. Its replacement checks the outgoing instruction text as well as the schema and rejects non-string instructions at type check. Production is unchanged. No new libraries, permissions, account changes or migrations.
 
-## Overlapping foods · S04 and Q02
+## Overlapping foods: S04 and Q02
 
 The new client requests a short visible line inside each identified ingredient. The scan function chooses separate targets along those lines. Fully hidden items can retain a label without a pointer. This uses the same single request, token ceiling, and daily and monthly limits. The extra geometry stays inside the function. Older servers return the existing point estimates. No new device permission, dependency or database change.
 
-## Android 0.18.0 · Build 24
+## Android 0.18.0 (Build 24)
 
 The Android recipe test scrolls to the weight and nutrition totals separately so both are verified on smaller displays.
 
 Create an encrypted backup and upgrade all syncing devices before saving labelled photos. With **Keep photo with meal** enabled, confirm a scan and tap the logged meal to reopen its labelled photo offline. Tap an ingredient for details. No extra GPT scan is used. The encrypted diary stores positions alongside the thumbnail and renders the labels at viewing time. See [storage and compatibility](../decisions/labelled-photos.md).
 
-## Ingredient regions · S04 and Q02
+## Ingredient regions: S04 and Q02
 
 The phone independently segments matching colour regions in the thumbnail for supported ingredients. It checks the suggested position against a connected area, rejecting isolated pixels and holes. Similar colours can still be confused. Unsupported foods rely on the model and absent positions remain unmarked. These masks do not measure depth or weight. No new service, permission, dependency or scan charge. See the [weighed portion comparison](../phases/phase-16.md).
 
-## Android 0.17.4 · Build 23
+## Android 0.17.4 (Build 23)
 
 Use an original meal photo for the clearest result. Gallery import looks for the meal square in tall Daily Plate screenshots, allowing for JPEG noise around the edges. Existing labels baked into a screenshot cannot be removed. Sandwich pins are checked against the visible layers before display, with finer sampling for thin fillings. An ingredient can have an estimate without a reliable position. See the [marker checks](../decisions/photo-marker-checks.md).
 
 Back up before updating from build 22. If GPT explicitly counts two sandwiches, select **1 sandwich** to scale the ingredient amounts and nutrition by half. Check the size of both portions first. Only **Confirm meal** saves the meal. Tap a label to inspect it. Moving a marker temporarily clears the labels so you can see the food. Settings lets you turn off GPT without leaving your account diary. When the phone recognises a dish without a matching offline recipe, choose another dish or enter the ingredients manually.
 
-## Android 0.17.3 · Build 22
+## Android 0.17.3 (Build 22)
 
 Back up before updating from build 21. **Photograph meal** shows every ingredient with grams, calories and protein. Tap a label for the full name and available sodium. Other labels stay visible. A question mark flags uncertain recognition. For a misplaced dot, tap **Move marker**, then tap the ingredient. Tap **Done** to return to the plate. Foods with no usable coordinates still have a label without a pointer. Choose **Place marker** or leave them unmarked. Marker edits are local to this review and never change amounts or trigger a scan. **Keep photo with meal** includes the thumbnail in the diary, encrypted backups and enabled encrypted sync. Turn it off before confirming to omit it. See the [Phase 17 guide](../phases/phase-17.md) for server compatibility, accuracy limits and recovery.
 
-## Android 0.16.0 · Build 18
+## Android 0.16.0 (Build 18)
 
 Make an encrypted backup before installing over build 17. Home uses the plate rim to show progress toward your own daily goals. The outer gold ring tracks energy and the inner teal ring tracks protein. Missing targets and incomplete values stay unfilled. Tap **More nutrients** for details or **Enter manually** beside Logged meals. On Meals, tap an order to repeat it. Progress switches between energy and protein with a per-logged-day average. See the [Phase 16 test guide](../phases/phase-16.md).
 
-## Android 0.15.0 · Build 17
+## Android 0.15.0 (Build 17)
 
 Install over build 16 after creating an encrypted backup. Home groups your daily totals, shows progress only for complete readings and highlights the selected tab. The portion picker illustrates fractions, including ¾. Use **Back to diary** after syncing. See [Phase 15 verification and limitations](../phases/phase-15.md). No new schema, permissions, paid services or dependencies.
 
-## Android 0.14.1 · Build 16
+## Android 0.14.1 (Build 16)
 
 Back up each diary before installing over build 15. Schema 6 prevents downgrades. Use **Settings → Sign in** with the same confirmed account on each phone. If an older session cannot refresh, sign out once and sign back in. GPT can stay off.
 
@@ -90,9 +90,9 @@ Back up each diary before installing over build 15. Schema 6 prevents downgrades
 3. Independent edits merge automatically. If an entry was changed differently on two phones, open **Review cloud sync → Sync now** and choose which version wins for the listed conflicts. Unrelated changes are preserved. Deletions propagate to other synced diaries.
 4. **Turn off on this phone** stops updates and forgets the local passphrase. Sign-out also stops sync. Turn it off before restoring a backup. **Delete cloud copy** requires typing DELETE. It leaves local diaries intact and stops stale devices on their next successful check. Re-enabling can republish local data.
 
-[Verification and known limits](../phases/phase-14-sync.md) · [Security and deployment](../decisions/cloud-sync.md)
+[Verification and known limits](../phases/phase-14-sync.md) | [Security and deployment](../decisions/cloud-sync.md)
 
-## Android 0.14.0 · Build 15 (historical)
+## Android 0.14.0 (Build 15, historical)
 
 Use **Settings → Sign in** to open an account diary. Choose **Sign up** with a username, email and password, confirm your email, then sign in. The username is a display name and may be shared by other users. The verified account ID selects the diary. Creating an account does not grant paid scan access. **Turn off GPT analysis** stops automatic scans without closing the diary.
 
@@ -100,7 +100,7 @@ Use **Settings → Sign in** to open an account diary. Choose **Sign up** with a
 
 This [local recovery step](../phases/phase-14.md) keeps existing account edits. It does not transfer goals or saved orders. If you used another phone, use an encrypted backup. Restoring a file replaces the selected diary, so export its current data first. Build 16 adds optional account sync.
 
-## Android 0.13.0 · Build 14
+## Android 0.13.0 (Build 14)
 
 Install over build 13. Back up first. The shared device diary still opens offline and remains accessible to anyone using the unlocked app. Signing into GPT in the camera only enables scans.
 
@@ -109,7 +109,7 @@ Install over build 13. Back up first. The shared device diary still opens offlin
 3. Use **Settings → Account & privacy → Sign out on this device** before sharing your phone. This returns to the shared device diary. Sign in with the same account to reopen its diary. Turning off GPT alone leaves the account open.
 4. Make a separate encrypted backup of each diary. Restoring replaces only the open diary. Reset erases only that diary and its key. Signing in on a new phone cannot recover local data.
 
-## Android 0.12.0 · Build 13
+## Android 0.12.0 (Build 13)
 
 1. Open **Settings → Backup & restore → Create encrypted backup**. Enter and repeat a unique passphrase of at least 12 characters. Store it separately in your password manager. Losing it makes the file unrecoverable.
 2. Select a trusted folder and wait for verification. Keep a separate copy outside the phone to protect against device loss. This is a manual backup. Signing in cannot recover your diary.
@@ -122,7 +122,7 @@ Rebuild the native app after adding the local PlateBackup module. Run `sh tools/
 
 The portable snapshot includes saved thumbnails, captions, meal history, order versions, goals and operation receipts. Restore verifies a separate in-memory database before confirmation and checks that the diary has not changed. The existing plaintext JSON format stays compatible and excludes photos.
 
-## Android 0.11.0 · Build 12
+## Android 0.11.0 (Build 12)
 
 When GPT describes one clear cup measure for a compatible ingredient, the app can estimate its weight using a USDA reference. Tap **Use original photo estimate** to revert without another scan.
 
@@ -134,19 +134,19 @@ Use **Portion guide** beside a supported ingredient to choose cups or large eggs
 
 To verify serving changes on a disposable emulator with the offline test build, run `maestro --device DEVICE_ID test .maestro/portions.yaml`. The flow cancels after checking half a cup, half a plate and undo. See the [upgrade checklist](../phases/phase-11.md#android-upgrade).
 
-## Android 0.10.0 · Build 11
+## Android 0.10.0 (Build 11)
 
 The [Phase 10 guide](../phases/phase-10.md) covers mixed plates, preparation matching and checking a package weight. A GPT estimate can cover foods outside the catalogue. Recognition offline is more limited. Review the ingredients before confirming. Backups remain local plaintext exports without photos.
 
-## Android 0.9.0 · Build 10
+## Android 0.9.0 (Build 10)
 
 The [review guide](../phases/phase-9.md) covers saved photo search, estimates, decimal entry, reset recovery and update testing. The launcher and header share one [editable logo](../../tools/brand.mjs). Run a full `npm ci` at the root to generate the icon assets. When install scripts are disabled or the logo changes, run `npm run postinstall` explicitly before checking or building. Regenerate native assets with Expo prebuild after an icon change.
 
-## Android 0.8.0 · Build 9
+## Android 0.8.0 (Build 9)
 
 Open **More nutrients** on Home to compare logged totals with adult guidance or your own goals. The camera uses Singapore portion references for selected dishes. **Keep photo on device** stores a small image when you confirm. Open **Meals** and tap the photo to repeat without scanning. Photos stay in the encrypted diary, outside JSON and CSV. Restore removes them. Back up before upgrading to schema 5 and avoid downgrading. See the [Android review guide](../phases/phase-8.md) for sources, limits and acceptance checks.
 
-## Android 0.7.0 · Build 8
+## Android 0.7.0 (Build 8)
 
 Check the installed version in **Settings**. Back up before upgrading. The local schema advances to 3, so keep the newer app after upgrading. **Weigh meal** lets you adjust the total edible grams and compare selected Singapore dishes with published samples. A blank price creates an estimate. Enter 0 for free meals. See the [Android testing guide and measured comparisons](../phases/phase-7.md) for the label warnings, sources and limitations.
 
@@ -154,7 +154,7 @@ Check the installed version in **Settings**. Back up before upgrading. The local
 
 The [Supabase testing environment and smoke checks](../decisions/testing-backend.md) are independent of mobile startup. Run `npm run test:gateway` for local PostgreSQL and handler tests.
 
-## Phase 13 · Account isolation
+## Phase 13: Account isolation
 
 The scan gateway checks the signed-in user against a live matching Supabase session before reserving a scan. Apply the active identity migration before deploying the updated gateway. A missing identity blocks processing. Run `npm run test:gateway` for synthetic account checks.
 
@@ -162,7 +162,7 @@ Account diaries use a verified Supabase user ID for separate SQLCipher files and
 
 See [Phase 13 verification and recovery](../phases/phase-13.md) for two-account UI, file isolation and PostgreSQL tests. The scan-races CI job checks independent revocation using two concurrent connections. Its test cluster must be disposable.
 
-## Phase 14 · Encrypted cloud exchange
+## Phase 14: Encrypted cloud exchange
 
 The ordered encrypted_sync migration adds one private table with row-level security and an authenticated RPC. It stores the latest encrypted account snapshot, its revision and an erasure counter. No direct client table access. The PostgreSQL race fixture covers simultaneous writers, revoked access, isolation and stale devices after deletion. Deploy only after reviewing the [sync decision](../decisions/cloud-sync.md). No automatic promotion from GitHub.
 
@@ -170,7 +170,7 @@ Schema 6 adds a local SQLCipher sync checkpoint, excluded from backups. Sync com
 
 The free daily-plate-testing project now has active_identity (20261227083714) and encrypted_sync (20261227083724). These filenames mirror the first hosted application timestamps. SQL contents are unchanged. The public RPC requires authentication. Table access and private schema usage remain denied to client roles. No production deployment or scan function change.
 
-## Phase 15 · Sign-up protection
+## Phase 15: Sign-up protection
 
 New accounts in this client require 15 or more characters and screen out simple patterns and account-derived passwords on the phone. Use a password manager. Existing logins and encrypted backup credentials are unchanged. This local check can be bypassed by other clients. Supabase [leaked-password screening](https://supabase.com/docs/guides/auth/password-security) requires Pro and remains off on the free testing plan. No external password lookup, schema change or new permission.
 
@@ -182,7 +182,7 @@ When a GPT plate matches one saved order by dish and ingredients, **Use saved po
 
 For a supported dish such as chicken rice, laksa, char kway teow or nasi lemak, choose **Compare Singapore recipe** after selecting your fraction. The app scales published calories, protein and sodium to the current grams without asking for a weight. **Use study estimate** replaces the ingredient breakdown in the draft. **Undo portions** restores it. See the [two-emulator results and measured errors](../phases/phase-15.md#test-record) before relying on estimates.
 
-## Phase 16 · Local portions
+## Phase 16: Local portions
 
 Photo review now checks explicit oil and soy sauce spoon counts against household weights. Tap a supported oil or soy sauce ingredient to adjust what you ate. The [32 measured servings](../phases/phase-16.md) informed new references for char kway teow and fried carrot cake. Run `npm run eval:portions` to reproduce the comparisons.
 
@@ -190,7 +190,7 @@ Photo review now checks explicit oil and soy sauce spoon counts against househol
 
 The [Android seasoning check](../../.maestro/seasoning.yaml) opens each ingredient editor, verifies a teaspoon of cooking oil and half a teaspoon of soy sauce, then checks whole-meal sodium and undo. It uses a synthetic offline plate and does not require a live scan.
 
-## Phase 17 · Photo analysis
+## Phase 17: Photo analysis
 
 The scan gateway accepts an optional 80-character dish hint and returns approximate ingredient centres to clients requesting pins separately from level 2 nutrient details. Older clients retain their response format. Photos and optional names share one model request with the existing limits. No new permission or database change. Do not include personal details in food names. Deploy the gateway before enabling named scans. See [Phase 17](../phases/phase-17.md).
 

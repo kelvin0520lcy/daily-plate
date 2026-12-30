@@ -1,6 +1,6 @@
 # How saved meals show ingredients
 
-Build 29 · S04, D05 and Q03
+Build 29, S04, D05 and Q03
 
 A photo can help someone recognise a repeat order even when the scan cannot reliably locate the individual ingredients. On a fried chicken rice plate, the egg marker pointed at the anchovies and one label fell outside the image. Moving the labels around the screen cannot correct a bad location.
 

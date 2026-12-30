@@ -1,4 +1,4 @@
-# Phase 14 · Encrypted account sync · Build 16
+# Phase 14: Encrypted account sync (Build 16)
 
 This supersedes the pending sync section of the [build 15 handoff](phase-14.md). See the [ownership decision](../decisions/cloud-sync.md). Only an explicitly enabled account syncs. Use **Find missing meals** to review older device entries separately. No new OS permission or model charge. The previously transitive base64-js 1.5.1 package is now a direct dependency for binary transport.
 

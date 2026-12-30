@@ -1,6 +1,6 @@
 # Pilot evidence and release decisions
 
-[Overview](../README.md) · [Delivery sequence](roadmap.md) · [Spend and privacy controls](delivery.md#paid-scan-controls)
+[Overview](../README.md) | [Delivery sequence](roadmap.md) | [Spend and privacy controls](delivery.md#paid-scan-controls)
 
 **Status** — No pilot results exist yet. All thresholds below are proposed release criteria. Passing a personal pilot supports a feasibility decision for this setup only.
 

@@ -11,6 +11,6 @@ validate(synthetic);
 const held = synthetic.filter((row) => row.split === "held");
 const outcome = report(held.map((_, i) => ({ usable: i % 10 !== 0 })));
 console.log(
-  "Synthetic dry run only · 100 cases · 40 dev · 60 held · no network",
+  "Synthetic dry run only, 100 cases, 40 dev, 60 held, no network",
   outcome,
 );

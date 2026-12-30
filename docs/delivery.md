@@ -1,6 +1,6 @@
 # Engineering, review and release
 
-[Overview](../README.md) · [Architecture](architecture.md) · [Backlog](roadmap.md) · [Pilot gates](pilot.md)
+[Overview](../README.md) | [Architecture](architecture.md) | [Backlog](roadmap.md) | [Pilot gates](pilot.md)
 
 ## One change at a time
 

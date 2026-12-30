@@ -1,4 +1,4 @@
-# Phase 1 review · Daily Plate 0.1.0
+# Phase 1 review: Daily Plate 0.1.0
 
 **Scope** — F01–F04 and the synthetic part of E01. One local diary per installation. No cloud infrastructure, authentication, model traffic, spend, camera access or production release. This build uses disposable data. Backup and recovery belong to D05.
 
@@ -26,7 +26,7 @@
 
 ## Test data and assumptions
 
-Use the [first acceptance walkthrough](../roadmap.md#weeks-12--prove-the-offline-diary). The name Daily Plate and development identifiers are provisional. User-entered grams are the only serving basis in this phase. Energy, protein and sodium are prominent, with five more fields under More nutrients. Values round to one decimal for display. The day is local to the recorded entry. The timestamp tracks creation. Only confirmed meals persist across process death.
+Use the [first acceptance walkthrough](../roadmap.md#weeks-12-prove-the-offline-diary). The name Daily Plate and development identifiers are provisional. User-entered grams are the only serving basis in this phase. Energy, protein and sodium are prominent, with five more fields under More nutrients. Values round to one decimal for display. The day is local to the recorded entry. The timestamp tracks creation. Only confirmed meals persist across process death.
 
 The app uses one keyed SQLite connection for the small synchronous transactions in this pilot. Reassess transaction latency before bulk import or reporting. Keep real profiles off development installations until backup, restore and reset pass.
 
