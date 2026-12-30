@@ -37,6 +37,8 @@ async function read(req: Request) {
   });
   return data;
 }
+/** Milliseconds for the whole request, apart from settling the cost. */
+export const scanLimit = 25_000;
 export async function handle(
   req: Request,
   cfg: Config | null,
@@ -46,8 +48,10 @@ export async function handle(
   if (!cfg) return reject(503);
   const auth = req.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return reject(401);
-  // The phone gives up on a meal after 18 seconds. Leave time to settle.
-  const signal = AbortSignal.any([req.signal, AbortSignal.timeout(16500)]);
+  // Plates with many ingredients can take the model over 16 seconds, and a scan
+  // cut off here is lost but still counts against the budget. The phone waits
+  // longer than this, so there is time to upload and settle.
+  const signal = AbortSignal.any([req.signal, AbortSignal.timeout(scanLimit)]);
   let stage = "identity";
   try {
     const identity = await send(cfg.url + "/rest/v1/rpc/plate_identity", {
