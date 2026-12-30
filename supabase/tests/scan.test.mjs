@@ -61,12 +61,16 @@ function fixture({
                           items: empty
                             ? []
                             : example("plate").items.map((item, index) => ({
-                                ...item,
+                                name: item.name,
+                                preparation: item.preparation,
+                                alternative: item.alternative,
+                                confidence: item.confidence,
+                                grams: item.grams,
                                 volumeMl: 200,
                                 ...(payload.text.format.schema.properties.items
-                                  ?.items.properties.exposed
+                                  ?.items.properties.strip
                                   ? {
-                                      exposed:
+                                      strip:
                                         index === 0
                                           ? [20, 50, 80, 50]
                                           : [50, 50, 50, 50],
@@ -76,12 +80,16 @@ function fixture({
                                   ?.items.properties.point
                                   ? { point: { x: 30, y: 65 } }
                                   : {}),
-                                carbsPer100: 28,
-                                fatPer100: 0.2,
-                                sodiumMgPer100: 210,
-                                fibrePer100: 1.5,
-                                sugarPer100: 0,
-                                saturatedFatPer100: 0.1,
+                                per100: {
+                                  kcal: item.kcalPer100,
+                                  protein: item.proteinPer100,
+                                  carbs: 28,
+                                  fat: 0.2,
+                                  sodiumMg: 210,
+                                  fibre: 1.5,
+                                  sugar: 0,
+                                  satFat: 0.1,
+                                },
                               })),
                         },
                 ),
@@ -293,15 +301,17 @@ test("overlap scans separate shared centres using visible food only and keep geo
   assert.equal(response.status, 200);
   assert.ok(
     f.calls[2].payload.text.format.schema.properties.items.items.properties
-      .exposed,
+      .strip,
   );
   const instructions = f.calls[2].payload.instructions;
   assert.doesNotMatch(instructions, /\[object Object\]/);
-  assert.match(instructions, /exposed.*x1,y1,x2,y2/);
+  assert.match(instructions, /strip.*x1,y1,x2,y2/);
   assert.match(instructions, /percent.*left.*top/);
   assert.match(instructions, /overlap/);
   assert.notEqual(result.items[0].point.x, result.items[1].point.x);
-  assert.ok(!JSON.stringify(result).includes("exposed"));
+  for (const key of ["strip", "per100"])
+    assert.equal(result.items[0][key], undefined);
+  assert.equal(result.items[0].saturatedFatPer100, 0.1);
   assert.equal(f.calls.filter((c) => c.url.endsWith("/responses")).length, 1);
 });
 test("hidden layers and coincident dots cannot acquire fabricated positions", async () => {
