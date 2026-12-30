@@ -108,6 +108,7 @@ export function PackagedFood({
                     <View style={s.row}>
                       <Field
                         title="Barcode"
+                        digits
                         placeholder="Or type the digits"
                         value={code}
                         change={(v) => {

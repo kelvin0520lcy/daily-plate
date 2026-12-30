@@ -345,9 +345,11 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   await press("Weigh meal");
   await type("Net weight (g)", "-2");
   expect(screen.getByRole("button", { name: "Apply weight" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "Confirm meal" })).toBeNull();
   await type("Net weight (g)", "516");
   await press("Adjust White rice");
   await press("Apply weight");
+  expect(screen.getByRole("button", { name: "Confirm meal" })).toBeEnabled();
   expect(screen.getByLabelText("White rice grams").props.value).toBe("270");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("135");

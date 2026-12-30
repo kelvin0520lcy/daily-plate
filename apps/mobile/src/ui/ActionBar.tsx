@@ -14,6 +14,8 @@ type Bar = { title: string; summary?: string; disabled: boolean };
 type Slot = {
   show: (bar: Bar | undefined, press: () => void) => void;
 };
+// A double tap must not also press the action that replaces the first one.
+const settle = 500;
 const SlotContext = createContext<Slot | undefined>(undefined);
 
 /** Holds the action that a screen inside `children` pins below its content. */
@@ -24,10 +26,15 @@ export function ActionBarHost({
 }) {
   const [bar, setBar] = useState<Bar>();
   const press = useRef<() => void>(() => {});
+  const current = useRef<string | undefined>(undefined);
+  const swapped = useRef(0);
   const slot = useMemo<Slot>(
     () => ({
       show(next, run) {
         press.current = run;
+        if (next && current.current && next.title !== current.current)
+          swapped.current = Date.now();
+        if (next) current.current = next.title;
         setBar(next);
       },
     }),
@@ -46,7 +53,9 @@ export function ActionBarHost({
             <Action
               title={bar.title}
               disabled={bar.disabled}
-              onPress={() => press.current()}
+              onPress={() => {
+                if (Date.now() - swapped.current >= settle) press.current();
+              }}
             />
           </View>
         ),

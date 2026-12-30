@@ -557,21 +557,23 @@ export function Portions({
         </Text>
       )}
       {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
-      <PinnedAction
-        title="Confirm meal"
-        summary={
-          invalid
-            ? "Check portions"
-            : amount("energy", t.energy.value) +
-              " kcal · " +
-              display(t.protein.value) +
-              " g protein · " +
-              Math.round(current) +
-              " g"
-        }
-        disabled={impossible || !complete || !validPrice || weight !== null}
-        onPress={() => submit(false)}
-      />
+      {weight === null && (
+        <PinnedAction
+          title="Confirm meal"
+          summary={
+            invalid
+              ? "Check portions"
+              : amount("energy", t.energy.value) +
+                " kcal · " +
+                display(t.protein.value) +
+                " g protein · " +
+                Math.round(current) +
+                " g"
+          }
+          disabled={impossible || !complete || !validPrice}
+          onPress={() => submit(false)}
+        />
+      )}
     </>
   );
 }

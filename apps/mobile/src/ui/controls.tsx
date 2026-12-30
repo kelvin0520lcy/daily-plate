@@ -130,6 +130,7 @@ export function Field({
   value,
   change,
   numeric = false,
+  digits = false,
   placeholder,
   error,
 }: {
@@ -139,6 +140,8 @@ export function Field({
   value: string;
   change: (text: string) => void;
   numeric?: boolean;
+  /** Whole codes such as barcodes: digits only, at any length. */
+  digits?: boolean;
   placeholder?: string;
 }) {
   return (
@@ -151,7 +154,9 @@ export function Field({
         accessibilityLabel={label}
         placeholder={placeholder}
         placeholderTextColor="#6A7973"
-        keyboardType={numeric ? "decimal-pad" : "default"}
+        keyboardType={
+          digits ? "number-pad" : numeric ? "decimal-pad" : "default"
+        }
         maxLength={numeric ? 10 : 100}
         selectTextOnFocus={numeric}
         autoCorrect={false}
