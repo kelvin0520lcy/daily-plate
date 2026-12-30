@@ -1,9 +1,11 @@
 import { Portions } from "../src/features/capture/review/Portions";
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { example } from "@diary/contracts";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
+import { GramRuler } from "../src/features/capture/review/GramRuler";
 import { Correction } from "../src/features/capture/camera/Correction";
 import {
   distribute,
@@ -1619,4 +1621,29 @@ test("a food picked on the photo, in the strip or in the table shares one weight
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
   ).toEqual([200, 50]);
   expect(apply.mock.calls[0][5][0].point).toBeNull();
+});
+
+test("the ruler follows a slow slide without being scrolled back", async () => {
+  jest.useFakeTimers();
+  let latest = 0;
+  function Weight() {
+    const [grams, change] = useState((latest = 200));
+    latest = grams;
+    return <GramRuler name="Rice" grams={grams} whole={200} change={change} />;
+  }
+  await render(<Weight />);
+  const ruler = () => screen.getByTestId("gram-ruler");
+  const at = (x: number) => ({ nativeEvent: { contentOffset: { x, y: 0 } } });
+  const start = ruler().props.contentOffset;
+  await fireEvent(ruler(), "scrollBeginDrag", at(320));
+  for (const x of [312, 290, 250, 216]) {
+    await fireEvent.scroll(ruler(), at(x));
+    expect(ruler().props.contentOffset).toBe(start);
+  }
+  expect(latest).toBe(135);
+  // The finger lifts a little further on, with no scroll event in between.
+  await fireEvent(ruler(), "scrollEndDrag", at(208));
+  await act(async () => jest.advanceTimersByTime(100));
+  expect(latest).toBe(130);
+  jest.useRealTimers();
 });

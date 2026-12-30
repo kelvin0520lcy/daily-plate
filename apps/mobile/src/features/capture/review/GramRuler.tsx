@@ -39,16 +39,23 @@ export function GramRuler({
   if (grams > most) setMost(grams);
   const { tick, fine } = rulerSteps(whole);
   const x = grams * scale;
+  // Android scrolls to every new contentOffset, which would pull the ruler
+  // back under a moving finger. It only sets where the ruler starts.
+  const [start] = useState({ x, y: 0 });
+  const latest = useRef(grams);
+  useEffect(() => {
+    latest.current = grams;
+  }, [grams]);
   useEffect(() => {
     if (width && !held.current) list.current?.scrollTo({ x, animated: true });
   }, [width, x]);
   useEffect(() => () => clearTimeout(rest.current), []);
   function settle(position: number) {
     held.current = false;
-    list.current?.scrollTo({
-      x: rulerGrams(position, whole, most) * scale,
-      animated: true,
-    });
+    const next = rulerGrams(position, whole, most);
+    // The last movements can arrive without a scroll event of their own.
+    if (next !== latest.current) change(next);
+    list.current?.scrollTo({ x: next * scale, animated: true });
   }
   function follow({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     if (!held.current) return;
@@ -75,7 +82,7 @@ export function GramRuler({
         decelerationRate="fast"
         scrollEventThrottle={16}
         keyboardShouldPersistTaps="handled"
-        contentOffset={{ x, y: 0 }}
+        contentOffset={start}
         onScrollBeginDrag={() => {
           clearTimeout(rest.current);
           held.current = true;
