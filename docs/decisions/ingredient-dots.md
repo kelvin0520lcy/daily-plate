@@ -2,7 +2,7 @@
 
 30 December 2026
 
-**Decision.** Ask the scan for ingredient positions again and show them as small numbered dots matched to the ingredient table. The service change was deployed to the testing project on 30 December 2026. A signed-in scan with dots is still to be confirmed.
+**Decision.** Ask the scan for ingredient positions again and show them as small numbered dots matched to the ingredient table. The service change was deployed to the testing project on 30 December 2026. The first signed-in scan from the app followed the same day: one nasi lemak photo on an Android emulator, with all eight dots on the right food.
 
 ## Why the old markers failed
 
