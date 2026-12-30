@@ -1213,3 +1213,27 @@ test("a favourite has no meal date, and leaving it returns to Meals", async () =
   await press("Cancel");
   expect(screen.getByText("No meals yet")).toBeTruthy();
 });
+
+test("Meals logs to today while Home shows an earlier day", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Previous day");
+  await press("Meals");
+  await press("Repeat recent A");
+  expect(screen.getByText(/This goes to today/)).toBeTruthy();
+  await press("Confirm meal");
+  const [first, second] = (diary.save as jest.Mock).mock.calls;
+  expect(second[0].day).toBe(first[0].day);
+  await press("Previous day");
+  await press("Meals");
+  await press("Photograph meal");
+  expect(screen.queryByText("Save to today instead")).toBeNull();
+});
+
+test("a day opened on Home still takes its own meals", async () => {
+  await setup();
+  await press("Previous day");
+  await press("Photograph meal");
+  expect(screen.getByText("Save to today instead")).toBeTruthy();
+});

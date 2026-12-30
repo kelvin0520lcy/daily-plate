@@ -1,8 +1,7 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import {
-  amount,
+  mealNumbers,
   currencies,
-  display,
   listed,
   type Goals,
   money,
@@ -314,8 +313,7 @@ export function DayView({
                 {listed(m.stall, price(m.purchase))}
               </Text>
               <Text style={[s.label, { color: color.green }]}>
-                {amount("energy", n.energy.value)} kcal,{" "}
-                {display(n.protein.value)} g protein
+                {mealNumbers(n.energy.value, n.protein.value)}
               </Text>
               {partial && <Text style={s.note}>Some values are missing</Text>}
             </View>

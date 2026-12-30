@@ -127,7 +127,12 @@ export function MealCamera({
   const photoBar = (
     <>
       <View style={[pill, { flexShrink: 1 }]}>
-        <Text style={s.label} numberOfLines={1}>
+        <Text
+          style={s.label}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+        >
           {cloud ? "Estimated by GPT" : "Offline estimate"}
         </Text>
       </View>

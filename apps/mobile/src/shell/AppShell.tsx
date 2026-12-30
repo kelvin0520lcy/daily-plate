@@ -76,7 +76,13 @@ type Screen =
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | { kind: "form"; draft: Draft }
-  | { kind: "preview"; draft: Draft; result: ReturnType<typeof review> };
+  | {
+      kind: "preview";
+      draft: Draft;
+      result: ReturnType<typeof review>;
+      /** A repeated meal opens here without the form, so Android back skips it. */
+      repeated?: boolean;
+    };
 
 function read(diary: Diary, day: string, photos?: boolean) {
   try {
@@ -224,7 +230,8 @@ export function AppShell({
   useEffect(() => {
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
       if (page.kind === "list") return false;
-      back();
+      if (page.kind === "preview" && page.repeated) cancel();
+      else back();
       return true;
     });
     return () => listener.remove();
@@ -346,27 +353,29 @@ export function AppShell({
       : page.kind === "Saved" || page.kind === "Week" || page.kind === "More"
         ? page.kind
         : undefined;
+  // Only Home shows which day is open, so other tabs always log to today.
+  const logTo = page.kind === "list" ? day : today;
   function select(next: Tab) {
     setFromMeals(false);
     setOrigin(undefined);
     setCreating(false);
     if (next === "Diary") show(today);
     else if (next === "Add")
-      navigate({ kind: "camera", draft: startDraft(day, uuid) });
+      navigate({ kind: "camera", draft: startDraft(logTo, uuid) });
     else navigate({ kind: next });
   }
   function repeat(o: Order) {
     setOrigin(o);
     setCreating(false);
     const draft = startDraft(
-      day,
+      logTo,
       uuid,
       {
         ...o,
         caption: o.photo ? readable(o.title) : undefined,
         id: o.id,
         revision: 0,
-        day,
+        day: logTo,
         createdAt: "",
         zone: "",
         items: servings(o).map(scale),
@@ -378,7 +387,12 @@ export function AppShell({
   function reviewExisting(draft: Draft) {
     // A label saved by an earlier version may need correction.
     try {
-      navigate({ kind: "preview", draft, result: review(draft, today) });
+      navigate({
+        kind: "preview",
+        draft,
+        result: review(draft, today),
+        repeated: true,
+      });
     } catch {
       form(draft);
       setError(
@@ -531,7 +545,7 @@ export function AppShell({
                   setFromMeals(true);
                   setOrigin(undefined);
                   setCreating(false);
-                  const draft = startDraft(day, uuid, meal, true);
+                  const draft = startDraft(logTo, uuid, meal, true);
                   reviewExisting(draft);
                 }}
                 library={book.library}
@@ -541,12 +555,12 @@ export function AppShell({
                   setCreating(true);
                   form(
                     startDraft(
-                      day,
+                      logTo,
                       uuid,
                       {
                         ...order,
                         revision: 0,
-                        day,
+                        day: logTo,
                         createdAt: "",
                         zone: "",
                         items: order.foods.map(scale),
@@ -562,7 +576,7 @@ export function AppShell({
                 create={() => {
                   setFromMeals(true);
                   setCreating(true);
-                  form(startDraft(day, uuid));
+                  form(startDraft(logTo, uuid));
                 }}
               />
             )}
