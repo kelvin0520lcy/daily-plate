@@ -11,11 +11,11 @@
   <a href="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml"><img src="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
 </p>
 
-| Today | Meal estimate | Progress | Meals | Profile |
+| Today | Photo estimate | Food by weight | Progress | Meals |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Today with a week strip, calories left and protein, carbs and fat](docs/screenshots/home.png) | ![Chicken rice photo with numbered ingredients and total calories](docs/screenshots/estimate.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![Recent meals with photos and a favourite](docs/screenshots/meals.png) | ![Estimated daily energy, protein and other needs](docs/screenshots/profile.png) |
+| ![Calories left in a ring, with two meals and spending](docs/screenshots/home.png) | ![Chicken rice photo with food names and a weight ruler](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
 
-<sub>Version 0.24.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the numbered dots were placed by hand. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.25.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
 **Status:** private Android pilot, version 0.25.0 (Build 35). See the [release notes](docs/releases/build-35.md).
 
