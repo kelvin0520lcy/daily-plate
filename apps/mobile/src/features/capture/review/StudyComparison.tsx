@@ -1,4 +1,10 @@
-import { display, scale, totals, type Food } from "@diary/core";
+import {
+  amount as shown,
+  display,
+  scale,
+  totals,
+  type Food,
+} from "@diary/core";
 import { Text, View } from "react-native";
 import { Action, styles as s } from "../../../ui/controls";
 
@@ -30,9 +36,9 @@ export function StudyComparison({
         <>
           <Text style={s.label}>Current ingredients</Text>
           <Text style={s.text}>
-            {target} g · {display(actual.energy.value)} kcal ·{" "}
+            {target} g · {shown("energy", actual.energy.value)} kcal ·{" "}
             {display(actual.protein.value)} g protein ·{" "}
-            {display(actual.sodium.value)} mg sodium
+            {shown("sodium", actual.sodium.value)} mg sodium
           </Text>
           {[actual.energy, actual.protein, actual.sodium].some(
             (v) => v.known < current.length,
@@ -43,9 +49,9 @@ export function StudyComparison({
       <Text style={s.label}>{study.name}</Text>
       {values && (
         <Text style={s.number}>
-          {target} g · {display(values.energy ?? null)} kcal ·{" "}
+          {target} g · {shown("energy", values.energy ?? null)} kcal ·{" "}
           {display(values.protein ?? null)} g protein ·{" "}
-          {display(values.sodium ?? null)} mg sodium
+          {shown("sodium", values.sodium ?? null)} mg sodium
         </Text>
       )}
       <Text style={s.note}>

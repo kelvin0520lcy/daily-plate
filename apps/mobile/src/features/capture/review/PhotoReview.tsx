@@ -7,7 +7,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { display, scale, type Food, type Values } from "@diary/core";
+import { amount, display, scale, type Food, type Values } from "@diary/core";
 import { shortName } from "../../catalogue/model";
 import { color, styles as s } from "../../../ui/controls";
 
@@ -109,7 +109,7 @@ export function PhotoReview({
               ? "<0.1"
               : display(food.amount)
             : "—";
-          const kcal = display(n?.energy ?? null);
+          const kcal = amount("energy", n?.energy ?? null);
           const protein = display(n?.protein ?? null);
           const open = focus === id;
           return (

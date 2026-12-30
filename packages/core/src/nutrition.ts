@@ -66,6 +66,13 @@ export function totals(items: readonly Snapshot[]) {
 export function display(value: number | null) {
   return value === null ? "—" : String(Math.round(value * 10) / 10);
 }
+// Tenths of a calorie or milligram suggest precision an estimate lacks.
+// Stored values keep every digit.
+export function amount(key: Nutrient, value: number | null) {
+  if (value === null || (key !== "energy" && key !== "sodium"))
+    return display(value);
+  return value > 0 && value < 1 ? "<1" : String(Math.round(value));
+}
 export function kcalFromKj(kj: number) {
   return kj / 4.184;
 }

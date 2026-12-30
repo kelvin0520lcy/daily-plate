@@ -7,7 +7,8 @@ import {
   totals,
   keys,
   nutrients,
-  display,
+  amount,
+  shortDay,
   price,
   type Goals,
   type Snapshot,
@@ -47,7 +48,7 @@ export function Summary({
         />
       )}
       {shown.length > 2 && (
-        <View style={[s.row, { gap: 6 }]}>
+        <View style={[s.row, { gap: 6, alignItems: "stretch" }]}>
           {shown.slice(2).map((k) => {
             const { value, known, count } = values[k];
             return (
@@ -65,7 +66,7 @@ export function Summary({
                 <View style={[s.row, { justifyContent: "space-between" }]}>
                   <Text style={s.label}>{nutrients[k].label}</Text>
                   <Text style={s.number}>
-                    {display(value) + " " + nutrients[k].unit}
+                    {amount(k, value) + " " + nutrients[k].unit}
                   </Text>
                 </View>
                 {goals && value !== null && known === count && (
@@ -151,7 +152,7 @@ export function Bill({
       {[
         stall,
         price(purchase),
-        purchase?.kind === "paid" ? purchase.date : undefined,
+        purchase?.kind === "paid" ? shortDay(purchase.date) : undefined,
       ]
         .filter(Boolean)
         .join("  ·  ")}
@@ -180,7 +181,7 @@ export function Details({ items }: { items: Snapshot[] }) {
                 (k) =>
                   nutrients[k].label +
                   " " +
-                  display(item.scaled[k]!) +
+                  amount(k, item.scaled[k]!) +
                   " " +
                   nutrients[k].unit,
               )

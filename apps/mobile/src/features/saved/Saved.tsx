@@ -4,7 +4,10 @@ import {
   price,
   totals,
   scale,
+  amount,
+  dayName,
   display,
+  localDay,
   type Order,
   type Food,
 } from "@diary/core";
@@ -42,10 +45,10 @@ export function Saved({
     stall: string | undefined,
     items: Food[],
   ) {
-    return [title, stall, ...items.flatMap((f) => [f.name, shortName(f)])]
+    const text = [title, stall, ...items.flatMap((f) => [f.name, shortName(f)])]
       .join(" ")
-      .toLowerCase()
-      .includes(term);
+      .toLowerCase();
+    return term.split(/\s+/).every((word) => text.includes(word));
   }
   const entries = distinctMeals(recent).filter((m) =>
     matches(m.caption, m.stall, m.items),
@@ -74,13 +77,13 @@ export function Saved({
       {!list.length && !entries.length && (
         <Text style={s.note}>
           {query
-            ? "No matches."
+            ? "No matches. Try the dish, stall or one ingredient."
             : "Save a meal or recipe here to log it again in a few taps."}
         </Text>
       )}
       {error && (
         <Text accessibilityRole="alert" style={{ color: color.red }}>
-          Couldn’t remove the saved meal.
+          Couldn’t remove the saved meal. Reopen Meals and try again.
         </Text>
       )}
       {list.map((o) => {
@@ -127,12 +130,14 @@ export function Saved({
                   </Text>
                 )}
                 <Text style={s.number}>
-                  {display(n.energy.value)} kcal · {display(n.protein.value)} g
-                  protein
+                  {amount("energy", n.energy.value)} kcal ·{" "}
+                  {display(n.protein.value)} g protein
                 </Text>
                 <Text style={s.note}>
                   {price(o.purchase)}
-                  {o.purchase?.kind === "paid" ? " · " + o.purchase.date : ""}
+                  {o.purchase?.kind === "paid"
+                    ? " · " + dayName(o.purchase.date, localDay(new Date()))
+                    : ""}
                 </Text>
               </View>
             </Pressable>
@@ -235,7 +240,7 @@ export function SaveOrder({
   return (
     <>
       <Text style={s.title}>
-        {replace ? "Replace order?" : "Save an order"}
+        {replace ? "Replace saved meal?" : "Save this meal"}
       </Text>
       <Text style={s.note}>
         {replace
@@ -244,7 +249,8 @@ export function SaveOrder({
       </Text>
       <View style={s.row}>
         <Field
-          title="Order name"
+          title="Name"
+          label="Order name"
           value={title}
           change={setTitle}
           placeholder="e.g. Morning toast"

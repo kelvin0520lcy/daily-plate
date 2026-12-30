@@ -1,5 +1,6 @@
 import { percentOf } from "@diary/core";
-import { View } from "react-native";
+import { Animated, View } from "react-native";
+import { useReveal } from "./useReveal";
 import { color } from "./controls";
 
 export function GoalTrack({
@@ -13,6 +14,11 @@ export function GoalTrack({
   target: number;
   limit?: boolean;
 }) {
+  const progress = useReveal(
+    target > 0 && Number.isFinite(value)
+      ? Math.max(0, Math.min(1, value / target))
+      : 0,
+  );
   if (!(target > 0) || !Number.isFinite(value)) return null;
   const percent = percentOf(value, target);
   return (
@@ -31,11 +37,14 @@ export function GoalTrack({
         overflow: "hidden",
       }}
     >
-      <View
+      <Animated.View
         style={{
           height: 8,
           borderRadius: 4,
-          width: `${Math.min(100, percent)}%`,
+          width: progress.interpolate({
+            inputRange: [0, 1],
+            outputRange: ["0%", "100%"],
+          }),
           backgroundColor: limit && value >= target ? color.red : color.green,
         }}
       />

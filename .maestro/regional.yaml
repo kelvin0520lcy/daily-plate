@@ -30,3 +30,4 @@ name: Check a regional sample and adjust only once
     element: "Cancel"
     direction: UP
 - tapOn: "Cancel"
+- tapOn: "Discard meal"

@@ -37,11 +37,28 @@ const names: Record<string, string> = {
   "168914": "Rice noodles",
   "172187": "Scrambled eggs",
   "172411": "Roast duck",
+  "167532": "White bread",
+  "168431": "Lettuce",
+  "169230": "Garlic",
+  "169655": "Sugar",
+  "170457": "Tomato",
+  "171413": "Olive oil",
+  "173410": "Butter",
+  "174290": "Firm tofu",
 };
 export function shortName(food: Pick<Food, "name" | "source">) {
   return food.source
     ? (names[food.source.id] ?? food.name.split(/,\s*/).slice(0, 2).join(", "))
     : food.name;
+}
+// Lists need a name people can scan. Sources stay in the meal details.
+export function mealTitle(items: Pick<Food, "name" | "source">[]) {
+  const names = items.map((food) =>
+    shortName(food).replace(/ · (?:MyFCD|SG study|recipe estimate)$/, ""),
+  );
+  return names.length > 3
+    ? names.slice(0, 2).join(", ") + " + " + (names.length - 2) + " more"
+    : names.join(", ");
 }
 export function ingredient(id: number): Food {
   const food = foods.find((f) => f.source.id === String(id));

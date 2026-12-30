@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import {
+  amount,
   cents,
   display,
   estimatePrice,
@@ -12,6 +13,7 @@ import {
   scale,
   totals,
 } from "@diary/core";
+import { PinnedAction } from "../../../ui/ActionBar";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
 import { studyFood } from "../../catalogue/model";
@@ -227,7 +229,7 @@ export function Portions({
         study={study}
         current={list}
         target={target}
-        apply={(amount) => {
+        apply={(grams) => {
           rememberPortions({ served, share });
           edit(0);
           replacePortions([
@@ -236,11 +238,11 @@ export function Portions({
               uncertain: undefined,
               food: {
                 ...study,
-                amount: weight || base > 10000 || base <= 0 ? amount : base,
+                amount: weight || base > 10000 || base <= 0 ? grams : base,
               },
               detail:
                 "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
-              grams: String(amount),
+              grams: String(grams),
             },
           ]);
           weigh(null);
@@ -268,7 +270,7 @@ export function Portions({
         </Text>
       )}
       <Text style={[s.heading, { color: summaryColor }]}>
-        {display(t.energy.value)} kcal{photo ? "\n" : " / "}
+        {amount("energy", t.energy.value)} kcal{photo ? "\n" : " / "}
         {display(t.protein.value)} g protein
       </Text>
     </>
@@ -298,6 +300,30 @@ export function Portions({
         {!photo && headline}
       </PlateTotals>
       {!photo && weightLabel}
+      {weight === null && (
+        <>
+          <ServingPicker
+            pair={pair}
+            base={served.map((r) => r.food.amount)}
+            current={served.map((r) => readDecimal(r.grams))}
+            choose={(amounts) =>
+              setServed(
+                served.map((r, i) => ({ ...r, grams: String(amounts[i]!) })),
+              )
+            }
+          />
+          {broth && !invalid && liquidGrams > 0 && (
+            <BrothPicker
+              grams={liquidGrams}
+              share={share}
+              choose={(value) => {
+                edit(null);
+                chooseShare(value);
+              }}
+            />
+          )}
+        </>
+      )}
       {usingStudy && previous && (
         <>
           <Text style={s.note}>Singapore study · whole dish</Text>
@@ -324,7 +350,11 @@ export function Portions({
           {text}
         </Text>
       ))}
-      {localRecipe && weight === null && comparison}
+      {localRecipe && weight === null && comparison && (
+        <Disclosure title="Compare with a Singapore serving">
+          {comparison}
+        </Disclosure>
+      )}
       {satay && (
         <SatayOffer
           offer={satay}
@@ -373,26 +403,6 @@ export function Portions({
                   ),
                 )
               }
-            />
-          )}
-          <ServingPicker
-            pair={pair}
-            base={served.map((r) => r.food.amount)}
-            current={served.map((r) => readDecimal(r.grams))}
-            choose={(amounts) =>
-              setServed(
-                served.map((r, i) => ({ ...r, grams: String(amounts[i]!) })),
-              )
-            }
-          />
-          {broth && !invalid && liquidGrams > 0 && (
-            <BrothPicker
-              grams={liquidGrams}
-              share={share}
-              choose={(value) => {
-                edit(null);
-                chooseShare(value);
-              }}
             />
           )}
         </>
@@ -547,11 +557,23 @@ export function Portions({
         </Text>
       )}
       {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
-      <Action
-        title="Confirm meal"
-        disabled={impossible || !complete || !validPrice || weight !== null}
-        onPress={() => submit(false)}
-      />
+      {weight === null && (
+        <PinnedAction
+          title="Confirm meal"
+          summary={
+            invalid
+              ? "Check portions"
+              : amount("energy", t.energy.value) +
+                " kcal · " +
+                display(t.protein.value) +
+                " g protein · " +
+                Math.round(current) +
+                " g"
+          }
+          disabled={impossible || !complete || !validPrice}
+          onPress={() => submit(false)}
+        />
+      )}
     </>
   );
 }

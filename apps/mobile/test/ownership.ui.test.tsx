@@ -223,7 +223,7 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     await press("Enable encrypted sync");
     expect(payload).toBeTruthy();
     expect(accounts.current()?.token).toBe("");
-    await press("Back to diary");
+    await press("Back");
     await press("Settings");
     await press("Backup & restore");
     await press("Reset local data");
@@ -241,7 +241,8 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     await press("Confirm cloud deletion");
     expect(payload).toBeNull();
     expect(epoch).toBe(1);
-    await press("Back to diary");
+    await press("Back");
+    await press("Home");
     await screen.findByText("222 kcal");
   } finally {
     global.fetch = original;

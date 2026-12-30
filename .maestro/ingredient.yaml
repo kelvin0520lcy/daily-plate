@@ -35,3 +35,4 @@ name: An ambiguous offline ingredient asks for its preparation
     element: "Cancel"
     direction: UP
 - tapOn: "Cancel"
+- tapOn: "Discard meal"
