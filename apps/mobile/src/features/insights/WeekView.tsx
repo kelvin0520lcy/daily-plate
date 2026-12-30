@@ -3,7 +3,8 @@ import { View, Text, Pressable } from "react-native";
 import {
   week,
   shift,
-  display,
+  amount,
+  shortDay,
   money,
   nutrients,
   keys,
@@ -14,6 +15,7 @@ import { proteinProgress } from "./proteinProgress";
 import type { Diary } from "../diary/model";
 import { Arrows } from "../../ui/Navigation";
 import { styles as s, color } from "../../ui/controls";
+const chart = 132;
 export function WeekView({
   goals,
   diary,
@@ -32,19 +34,28 @@ export function WeekView({
     () => week(anchor, (d) => diary.list(d, false)),
     [diary, anchor],
   );
-  const progress = useMemo(
+  const goalsByDay = useMemo(
     () =>
-      proteinProgress(data.days, (day) => goals.effective(day).targets.protein),
+      new Map(data.days.map(({ day }) => [day, goals.effective(day).targets])),
     [data.days, goals],
+  );
+  const progress = useMemo(
+    () => proteinProgress(data.days, (day) => goalsByDay.get(day)?.protein),
+    [data.days, goalsByDay],
   );
   const first = data.days[0]!.day,
     last = data.days[6]!.day;
-  const peak = Math.max(1, ...data.days.map((d) => d.values.energy.value ?? 0));
   const [metric, setMetric] = useState<"energy" | "protein">("energy");
-  const maximum =
-    metric === "energy"
-      ? peak
-      : Math.max(1, ...data.days.map((d) => d.values.protein.value ?? 0));
+  // Goals can change midweek, so each bar carries its own mark.
+  const targets = data.days.map(
+    ({ day }) => goalsByDay.get(day)?.[metric] ?? 0,
+  );
+  const maximum = Math.max(
+    1,
+    // Leave headroom so a goal reads as a line instead of the bar's edge.
+    ...targets.map((n) => n * 1.12),
+    ...data.days.map((d) => d.values[metric].value ?? 0),
+  );
   const completeDays = data.days.filter(
     ({ values }) =>
       values[metric].count > 0 && values[metric].known === values[metric].count,
@@ -71,7 +82,7 @@ export function WeekView({
       >
         <View style={{ gap: 3 }}>
           <Text style={s.kicker}>
-            {first} — {last}
+            {shortDay(first, today)} – {shortDay(last, today)}
           </Text>
           <Text style={s.heading}>{data.logged} of 7 days logged</Text>
         </View>
@@ -119,7 +130,9 @@ export function WeekView({
                 : "Per day with data"}
           </Text>
           <Text style={s.number}>
-            {display(data.average[metric]) + " " + nutrients[metric].unit}
+            {amount(metric, data.average[metric]) +
+              " " +
+              nutrients[metric].unit}
           </Text>
         </View>
         {completeDays < data.logged && (
@@ -166,7 +179,7 @@ export function WeekView({
                   (n === null
                     ? " unavailable"
                     : " " +
-                      display(n) +
+                      amount(metric, n) +
                       " " +
                       nutrients[metric].unit +
                       (values[metric].known < values[metric].count
@@ -178,11 +191,14 @@ export function WeekView({
                 onPress={() => open(day)}
                 style={{ flex: 1, alignItems: "center", gap: 6 }}
               >
-                <Text style={[s.label, { fontSize: 12 }]}>{display(n)}</Text>
+                <Text style={[s.label, { fontSize: 12 }]}>
+                  {amount(metric, n)}
+                </Text>
                 <View
                   style={{
                     width: "64%",
-                    height: 96,
+                    height: chart,
+                    opacity: day > today ? 0.45 : 1,
                     borderRadius: 16,
                     backgroundColor: "#F4EAD4",
                     justifyContent: "flex-end",
@@ -190,7 +206,8 @@ export function WeekView({
                 >
                   <View
                     style={{
-                      height: n === null ? 0 : Math.max(4, (96 * n) / maximum),
+                      height:
+                        n === null ? 0 : Math.max(4, (chart * n) / maximum),
                       backgroundColor:
                         n === null
                           ? color.line
@@ -201,6 +218,22 @@ export function WeekView({
                       borderRadius: 16,
                     }}
                   />
+                  {targets[i]! > 0 && (
+                    <View
+                      style={{
+                        position: "absolute",
+                        left: -4,
+                        right: -4,
+                        bottom: Math.min(
+                          chart - 2,
+                          (chart * targets[i]!) / maximum,
+                        ),
+                        height: 2,
+                        borderRadius: 1,
+                        backgroundColor: color.ink,
+                      }}
+                    />
+                  )}
                 </View>
                 <Text
                   style={[
@@ -231,6 +264,9 @@ export function WeekView({
           })}
         </View>
       </View>
+      {targets.some((n) => n > 0) && (
+        <Text style={s.note}>The dark line marks your goal for each day.</Text>
+      )}
       {data.logged ? (
         <>
           <Text style={s.note}>
@@ -263,29 +299,35 @@ export function WeekView({
                         : ""}
                     </Text>
                   </View>
-                  <Text style={s.number}>{display(n.value)}</Text>
+                  <Text style={s.number}>{amount(k, n.value)}</Text>
                   <Text style={[s.number, { width: 62, textAlign: "right" }]}>
-                    {display(data.average[k])}
+                    {amount(k, data.average[k])}
                   </Text>
                 </View>
               );
             })}
           </View>
           <Text style={s.heading}>Spending</Text>
-          {currencies.map((c) => (
-            <Text style={s.number} key={c}>
-              {c} ·{" "}
-              {data.logged
-                ? money(data.cash[c], c) +
-                  " total  /  " +
-                  money(data.cash[c] / data.logged, c) +
-                  " per logged day" +
-                  (data.cash.estimated[c]
-                    ? " · " + money(data.cash.estimated[c], c) + " estimated"
-                    : "")
-                : "—"}
-            </Text>
-          ))}
+          {currencies
+            .filter((c) => c === "SGD" || data.cash[c] > 0)
+            .map((c) => (
+              <View
+                key={c}
+                style={[s.row, { justifyContent: "space-between" }]}
+              >
+                <View>
+                  <Text style={s.number}>{money(data.cash[c], c)}</Text>
+                  {data.cash.estimated[c] > 0 && (
+                    <Text style={s.note}>
+                      Includes {money(data.cash.estimated[c], c)} estimated
+                    </Text>
+                  )}
+                </View>
+                <Text style={s.note}>
+                  {money(data.cash[c] / data.logged, c)} per logged day
+                </Text>
+              </View>
+            ))}
           <Text style={s.note}>
             {data.cash.missing} unpriced · {data.cash.prepaid} prepaid. Unpriced
             meals are excluded from these figures. Partial nutrient totals
