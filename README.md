@@ -51,6 +51,8 @@ For iOS, use `npm run ios` in place of the last command. Start later Metro sessi
 
 ## Testing
 
+Run `npm audit` and `npm audit --omit=dev` after a clean `npm ci`. The [dependency decision](docs/decisions/build-31-dependencies.md) explains the Expo tooling and SVG overrides and how to recheck them.
+
 | Command | Coverage |
 | --- | --- |
 | `npm run check` | Formatting, lint, module boundaries, types, contracts, calculations, database, UI, gateway and offline evaluation |
