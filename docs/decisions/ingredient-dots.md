@@ -2,7 +2,7 @@
 
 30 December 2026
 
-**Decision.** Ask the scan for ingredient positions again and show them as small numbered dots matched to the ingredient table. The new service version is not deployed yet.
+**Decision.** Ask the scan for ingredient positions again and show them as small numbered dots matched to the ingredient table. The service change was deployed to the testing project on 30 December 2026. A signed-in scan with dots is still to be confirmed.
 
 ## Why the old markers failed
 
@@ -33,4 +33,4 @@ Positions add about 80 output tokens. Shorter field names and scene notes save a
 
 ## Rollout
 
-Deploy the `scan` function. The spending policy stays the same because the token limits did not change. Older builds do not ask for positions and get the same reply as before. The new build also works with the previous service at about 8% more per scan.
+The testing project runs this as `scan` version 12. The spending policy stayed the same because the token limits did not change. Older builds do not ask for positions and get the same reply as before. The new build also works with the previous service at about 8% more per scan.
