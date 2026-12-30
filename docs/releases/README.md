@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.23.1 (Build 33)
+
+[Release notes](build-33.md) cover the redesigned main screens, plainer wording and complete photo notes.
+
 ## Android 0.23.0 (Build 32)
 
 [Release notes](build-32.md) cover the new interface, the source layout, spelling-tolerant search and the new scan model.
