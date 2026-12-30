@@ -876,7 +876,15 @@ test("cancelling an edited draft offers resume and discard without confirming", 
 });
 
 test("weekly known subtotals distinguish missing nutrients from an explicit zero", async () => {
-  const diary = await setup();
+  const effective = jest.fn((day: string) => ({
+    day,
+    limits: {},
+    pins: [],
+    targets: { protein: 30 },
+  }));
+  const diary = await setup({
+    goals: { effective, history: () => [], set: jest.fn() },
+  });
   const list = jest.spyOn(diary, "list").mockImplementation((day) => {
     const weekday = new Date(day + "T12:00Z").getUTCDay();
     if (![1, 2, 3].includes(weekday)) return [];
@@ -898,9 +906,12 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     return [{ id: day, day, zone: "UTC", createdAt: "", revision: 1, items }];
   });
   await press("Progress");
+  const goalReads = effective.mock.calls.length;
   const calls = list.mock.calls.length;
   await press("Protein");
   expect(list).toHaveBeenCalledTimes(calls);
+  expect(screen.getByText(/Goal checks use only complete days/)).toBeTruthy();
+  expect(effective.mock.calls.length).toBe(goalReads);
   expect(screen.getByText(/Average across 3 days with data/)).toBeTruthy();
   expect(screen.getByLabelText(/partial, known amounts only/)).toBeTruthy();
   expect(screen.getByText("Known protein per day with data")).toBeTruthy();

@@ -32,9 +32,10 @@ export function WeekView({
     () => week(anchor, (d) => diary.list(d, false)),
     [diary, anchor],
   );
-  const progress = proteinProgress(
-    data.days,
-    (day) => goals.effective(day).targets.protein,
+  const progress = useMemo(
+    () =>
+      proteinProgress(data.days, (day) => goals.effective(day).targets.protein),
+    [data.days, goals],
   );
   const first = data.days[0]!.day,
     last = data.days[6]!.day;
