@@ -104,7 +104,7 @@ export function scanClient(
   }
   function scanner(): Scanner {
     const id = generation;
-    return async (mode, image, signal, hint) => {
+    const scan: Scanner = async (mode, image, signal, hint) => {
       if (id !== generation || signal.aborted) throw Error("Cancelled");
       const day = pilotDay();
       if (limitedDay === day)
@@ -161,6 +161,11 @@ export function scanClient(
       if (id !== generation || signal.aborted) throw Error("Cancelled");
       return parseResult(mode, result);
     };
+    scan.prepare = async (signal) => {
+      if (id !== generation) throw Error("Cancelled");
+      await authorize(signal);
+    };
+    return scan;
   }
 
   const login: Login = async (email, password, signal) => {

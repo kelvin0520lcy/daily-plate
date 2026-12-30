@@ -120,7 +120,7 @@ See the [automatic analysis decision](decisions/automatic-analysis.md) for the c
 
 **Output** — Plate candidates contain food names, preparation, edible grams, alternatives and uncertainty. Labels contain printed numbers, units and serving basis. Neither supplies authoritative local IDs. Resolve personal corrections first, then barcode or label, aliases and ingredient matches. Offer a custom entry on a miss. Let the user adjust individual amounts, gravy, leftovers and serving fractions, with at most one optional clarification. Any small/large range is a recalculated scenario.
 
-**Failure** — Track request ID and draft revision. After 18 seconds for meals or 15 seconds for labels, cancellation, a new edit or leaving the screen, invalidate the pending result. Keep manual editing available on denial, quota, refusal, invalid output or timeout. Disable provider and client automatic retries. A deliberate new scan requires a new ID and explicit action. See [gateway controls](delivery.md#paid-scan-controls).
+**Failure** — Track request ID and draft revision. Renew the session first, with its own limit of 10 seconds. After 25 seconds for the scan itself, cancellation, a new edit or leaving the screen, invalidate the pending result. Keep manual editing available on denial, quota, refusal, invalid output or timeout. Disable provider and client automatic retries. A deliberate new scan requires a new ID and explicit action. See [gateway controls](delivery.md#paid-scan-controls).
 
 ## Worked extension — add a new nutrient
 
