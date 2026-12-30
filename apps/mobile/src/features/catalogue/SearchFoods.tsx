@@ -2,7 +2,13 @@ import { useState } from "react";
 import { Pressable, View, Text } from "react-native";
 import { type Food, display, scale } from "@diary/core";
 import { styles as s, Field, Action } from "../../ui/controls";
-import { manualDishes, search, shortName, malaysianServing } from "./model";
+import {
+  correctQuery,
+  manualDishes,
+  search,
+  shortName,
+  malaysianServing,
+} from "./model";
 export function SearchFoods({
   choose,
   expand,
@@ -17,8 +23,9 @@ export function SearchFoods({
     return (
       <Action kind="light" title="Find a food" onPress={() => setQuery("")} />
     );
-  const matches = search(query);
-  const dishes = manualDishes(query);
+  const term = correctQuery(query);
+  const matches = search(term);
+  const dishes = manualDishes(term);
   const saved = personal
     .filter((f) => f.name.toLowerCase().includes(query.trim().toLowerCase()))
     .slice(0, 4);
@@ -32,6 +39,9 @@ export function SearchFoods({
           change={setQuery}
         />
       </View>
+      {term !== query && (
+        <Text style={s.note}>Showing results for “{term}”.</Text>
+      )}
       {saved.map((f, i) => (
         <Pressable
           key={i}

@@ -10,22 +10,33 @@ function config(): Config | null {
     const url = env("SUPABASE_URL"),
       key = JSON.parse(env("SUPABASE_SECRET_KEYS")).default,
       publicKey = JSON.parse(env("SUPABASE_PUBLISHABLE_KEYS")).default;
-    const model = "gpt-5.4-mini-2026-03-17",
+    // OpenAI publishes no dated snapshot for this model. The provider call
+    // still rejects any reply that names a different one.
+    const model = "gpt-6.1-terra",
       token = env("OPENAI_API_KEY");
     const maxInput = 8192,
-      inRate = 0.75,
-      outRate = 4.5;
+      inRate = 1,
+      outRate = 5;
     if (
       !url ||
       !key ||
       !publicKey ||
       !token ||
-      !/-\d{4}-\d\d-\d\d$/.test(model) ||
       !Number.isSafeInteger(maxInput) ||
       ![maxInput, inRate, outRate].every((n) => Number.isFinite(n) && n > 0)
     )
       return null;
-    return { url, key, publicKey, model, token, maxInput, inRate, outRate };
+    return {
+      url,
+      key,
+      publicKey,
+      model,
+      effort: "low",
+      token,
+      maxInput,
+      inRate,
+      outRate,
+    };
   } catch {
     console.warn("Scan backend configuration missing");
     return null;
