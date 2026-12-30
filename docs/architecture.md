@@ -25,21 +25,39 @@ flowchart TD
 
 Arrows show dependencies. The dashed arrows mean an adapter implements an interface owned by its caller. At runtime, app startup passes the adapter to that caller. A test can pass a fake clock, repository or scanner the same way.
 
-### Planned source map
-
-Create a folder only when its first behaviour lands. Use [Expo's workspace guidance](https://docs.expo.dev/guides/monorepos/) with one root npm lockfile for mobile and packages. Pin the Deno graph separately for the gateway.
+### Source map
 
 | Location | Owns | Boundary |
 | --- | --- | --- |
-| `apps/mobile/app/` | Expo Router paths, layouts and navigation parameters | Thin route files delegate to screens |
-| `apps/mobile/src/bootstrap/` | Startup, environment, migrations and wiring | Only place that chooses concrete adapters |
-| `apps/mobile/src/features/<name>/` | Screens, draft state, use cases, ports and tests | Expose an intentional public entry point. Keep internal files private |
-| `apps/mobile/src/platform/` | Database connection, ordered migrations, feature repositories, camera, secure storage, files and HTTP | Convert native errors and rows into typed application results |
-| `apps/mobile/src/ui/` | Shared accessible controls, tokens, formatters | No business rules or storage |
-| `packages/core/` | Portions, nutrients, recipes, money, rankings and summaries | Pure strict TypeScript. No React, I/O, SDKs, implicit time or app imports |
-| `packages/contracts/` | Zod schemas for external payloads, versioned JSON Schema and valid/invalid examples | No UI, database rows, secrets or provider-specific response objects |
-| `supabase/` | Edge Function, provider adapter, usage SQL, migrations and integration tests | Knows nothing about the diary schema |
-| `tools/`, `eval/`, `docs/` | Catalogue import, checks, benchmarks, decisions and operating instructions | Only synthetic or redistribution-approved fixtures in Git |
+| `apps/mobile/app/` | Expo Router entry and layout | Thin route files. No logic |
+| `apps/mobile/src/bootstrap/` | Startup, fonts, account switching and wiring | The only place that chooses concrete adapters |
+| `apps/mobile/src/shell/` | Navigation between screens and the draft in progress | Opened by bootstrap. Uses features through their entry points |
+| `apps/mobile/src/features/<name>/` | Screens, draft rules and ports for one capability | `index.ts` re-exports the public parts and `model.ts` holds shared types. Everything else is private |
+| `apps/mobile/src/platform/` | Native and network adapters, grouped below | Converts native errors and rows into typed results |
+| `apps/mobile/src/ui/` | Shared accessible controls and visual tokens | No business rules or storage |
+| `packages/core/` | Portions, nutrients, money, rankings and summaries | Pure strict TypeScript. No React, I/O, SDKs or app imports |
+| `packages/contracts/` | Zod schemas and versioned JSON Schema for the scan API | No UI, database rows, secrets or provider response objects |
+| `supabase/` | Scan function, provider adapter, migrations and integration tests | Knows nothing about the diary schema |
+| `tools/`, `eval/`, `docs/` | Catalogue import, checks, benchmarks and decisions | Only synthetic or redistribution-approved fixtures in Git |
+
+Two areas are large enough to need their own folders.
+
+| `features/capture/` | Holds |
+| --- | --- |
+| `camera/` | Taking or choosing a photo, the scan itself (`useMealAnalysis`), label scans and sign-in |
+| `review/` | Checking a result: portions, ingredient rows, serving pickers and warnings |
+| `estimation/` | Pure functions that turn a scan or a dish name into grams and nutrients. No React |
+
+| `platform/` | Holds |
+| --- | --- |
+| `session.ts` | Opens one encrypted diary and connects its repositories |
+| `storage/` | SQLCipher key handling, migrations, schemas and repositories |
+| `backup/` | JSON, CSV and encrypted `.plate` files, restore and device recovery |
+| `sync/` | Merge rules, the sync engine and the cloud exchange |
+| `account/` | Profiles, sessions and the scan client |
+| `camera/` | Camera view, photo files, thumbnails and the offline classifier |
+
+`npm run lint` enforces these boundaries and rejects import cycles. To add a feature, create the folder with an `index.ts`, render it from the shell and put any native access behind an interface that bootstrap supplies.
 
 ### Feature ownership
 

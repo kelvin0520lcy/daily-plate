@@ -46,6 +46,8 @@ function check(file, spec) {
     dest.includes("/platform/")
   )
     throw Error("Platform imports belong in bootstrap");
+  if (dest.includes("/shell/") && !/\/(bootstrap|shell)\//.test(file))
+    throw Error("Only startup opens the app shell, not " + file);
   const feature = dest.match(/\/features\/([^/]+)\//)?.[1];
   if (
     feature &&
