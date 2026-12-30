@@ -155,6 +155,7 @@ export function AppShell({
   const [error, setError] = useState<Error>();
   // Pages opened from Settings return there. Unsaved work asks before closing.
   const [parent, setParent] = useState<"list" | "More">("list");
+  const [fromMeals, setFromMeals] = useState(false);
   const [unsaved, setUnsaved] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [notice, setNotice] = useState<Notice>();
@@ -173,6 +174,7 @@ export function AppShell({
     refreshDraft();
     setOrigin(undefined);
     setCreating(false);
+    setFromMeals(false);
     setDay(date);
     setMeals(read(diary, date));
     navigate({ kind: "list" });
@@ -184,6 +186,11 @@ export function AppShell({
     ) {
       refreshDraft();
       navigate({ kind: "More" });
+      return;
+    }
+    if (fromMeals && ["form", "preview", "saveOrder"].includes(page.kind)) {
+      refreshDraft();
+      select("Saved");
       return;
     }
     const edited =
@@ -317,6 +324,7 @@ export function AppShell({
         ? page.kind
         : undefined;
   function select(next: Tab) {
+    setFromMeals(false);
     setOrigin(undefined);
     setCreating(false);
     if (next === "Diary") show(today);
@@ -495,6 +503,7 @@ export function AppShell({
                   ...(diary.recentEntries?.() ?? []),
                 ]}
                 reuse={(meal) => {
+                  setFromMeals(true);
                   setOrigin(undefined);
                   setCreating(false);
                   const draft = startDraft(day, uuid, meal, true);
@@ -502,6 +511,7 @@ export function AppShell({
                 }}
                 library={book.library}
                 edit={(order) => {
+                  setFromMeals(true);
                   setOrigin(order);
                   setCreating(true);
                   form(
@@ -520,8 +530,12 @@ export function AppShell({
                     ),
                   );
                 }}
-                repeat={repeat}
+                repeat={(order) => {
+                  setFromMeals(true);
+                  repeat(order);
+                }}
                 create={() => {
+                  setFromMeals(true);
                   setCreating(true);
                   form(startDraft(day, uuid));
                 }}
@@ -721,15 +735,21 @@ export function AppShell({
                   draft={page.draft}
                   change={form}
                   today={today}
+                  dated={!creating}
                 />
               </>
             )}
             {page.kind === "preview" && (
               <>
-                <Text style={s.title}>Review meal</Text>
+                <Text style={s.title}>
+                  {creating ? "Review favourite" : "Review meal"}
+                </Text>
                 <Text style={s.note}>
-                  Not saved yet. This goes to{" "}
-                  {dayInSentence(page.draft.day, today)}.
+                  {creating
+                    ? "Not saved yet. Your diary stays the same."
+                    : "Not saved yet. This goes to " +
+                      dayInSentence(page.draft.day, today) +
+                      "."}
                 </Text>
                 <Summary items={page.result.items} />
                 <Bill {...page.result.command} />

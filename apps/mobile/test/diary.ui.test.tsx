@@ -1148,3 +1148,25 @@ test("a favourite from an older version never shows or announces its dotted name
     "Mee rebus (SG study)",
   );
 });
+
+test("a favourite has no meal date, and leaving it returns to Meals", async () => {
+  await setup();
+  await press("Meals");
+  await press("Create saved meal");
+  expect(screen.getByText("New favourite")).toBeTruthy();
+  expect(screen.queryByLabelText("Meal date")).toBeNull();
+  await type("Food 1 name", "Rice");
+  await type("Food 1 eaten grams", "100");
+  await type("Food 1 Energy", "130");
+  await press("Review meal");
+  expect(screen.getByText(/Your diary stays the same/)).toBeTruthy();
+  await press("Cancel");
+  expect(
+    screen.getByRole("button", { name: "Create saved meal" }),
+  ).toBeTruthy();
+  await press("Home");
+  await press("Add meal");
+  expect(screen.getByLabelText("Meal date")).toBeTruthy();
+  await press("Cancel");
+  expect(screen.getByText("No meals yet")).toBeTruthy();
+});

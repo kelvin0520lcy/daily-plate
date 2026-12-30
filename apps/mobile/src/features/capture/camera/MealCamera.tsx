@@ -125,8 +125,8 @@ export function MealCamera({
     <>
       {foods.length && !busy ? (
         <PlatePhoto photo={photo}>
-          <View style={pill}>
-            <Text style={s.label}>
+          <View style={[pill, { flexShrink: 1 }]}>
+            <Text style={s.label} numberOfLines={1}>
               {cloud ? "Estimated by GPT" : "Offline estimate"}
             </Text>
           </View>

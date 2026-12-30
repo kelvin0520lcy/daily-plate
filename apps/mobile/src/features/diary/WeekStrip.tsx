@@ -9,7 +9,7 @@ const size = 40;
 const radius = 17.5;
 const length = 2 * Math.PI * radius;
 
-/** The week around `day`. Each ring fills towards that day's energy goal. */
+/** The week around `day`. Rings fill towards a goal. A dot means logged. */
 export function WeekStrip({
   day,
   today,
@@ -37,11 +37,8 @@ export function WeekStrip({
         const future = date > today;
         const target = goalOn(date);
         const eaten = values.energy.value;
-        const ratio = !entries.length
-          ? 0
-          : target && eaten !== null
-            ? Math.min(1, eaten / target)
-            : 1;
+        const ratio =
+          target && eaten !== null ? Math.min(1, eaten / target) : 0;
         return (
           <Pressable
             key={date}
@@ -124,6 +121,18 @@ export function WeekStrip({
               >
                 {Number(date.slice(-2))}
               </Text>
+              {entries.length > 0 && !ratio && (
+                <View
+                  style={{
+                    position: "absolute",
+                    bottom: 5,
+                    width: 5,
+                    height: 5,
+                    borderRadius: 3,
+                    backgroundColor: color.orange,
+                  }}
+                />
+              )}
             </View>
           </Pressable>
         );

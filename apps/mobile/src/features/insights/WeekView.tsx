@@ -1,5 +1,11 @@
 import { useState, useMemo } from "react";
-import { Animated, View, Text, Pressable } from "react-native";
+import {
+  Animated,
+  View,
+  Text,
+  Pressable,
+  useWindowDimensions,
+} from "react-native";
 import {
   week,
   shift,
@@ -18,6 +24,7 @@ import { Arrows } from "../../ui/Navigation";
 import { useReveal } from "../../ui/useReveal";
 import { styles as s, color } from "../../ui/controls";
 const chart = 150;
+const typicalDay = { energy: 2000, protein: 60 };
 const limits: string[] = ["sodium", "fat", "saturatedFat", "sugar"];
 
 function Bar({ ratio, ink }: { ratio: number; ink: string }) {
@@ -71,6 +78,7 @@ export function WeekView({
   today: string;
   open: (day: string) => void;
 }) {
+  const circle = 26 * Math.min(useWindowDimensions().fontScale, 1.35);
   const [anchor, setAnchor] = useState(date);
   const data = useMemo(
     () => week(anchor, (d) => diary.list(d, false)),
@@ -108,7 +116,8 @@ export function WeekView({
     ? logged.reduce((sum, d) => sum + d.value! - d.target, 0) / logged.length
     : 0;
   const maximum = Math.max(
-    1,
+    // Without a goal, a small day should still look small.
+    targets.some((n) => n > 0) ? 1 : typicalDay[metric],
     // Leave headroom so a goal reads as a line instead of the bar's edge.
     ...targets.map((n) => n * 1.12),
     ...data.days.map((d) => d.values[metric].value ?? 0),
@@ -325,22 +334,28 @@ export function WeekView({
                 >
                   {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}
                 </Text>
-                <Text
-                  style={[
-                    s.note,
-                    {
-                      color: day === today ? color.paper : color.muted,
-                      backgroundColor:
-                        day === today ? color.green : "transparent",
-                      textAlign: "center",
-                      borderRadius: 12,
-                      minWidth: 24,
-                      paddingVertical: 2,
-                    },
-                  ]}
+                <View
+                  key={day === today ? "on" : "off"}
+                  style={{
+                    width: circle,
+                    height: circle,
+                    borderRadius: circle / 2,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor:
+                      day === today ? color.green : "transparent",
+                  }}
                 >
-                  {Number(day.slice(-2))}
-                </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      fontSize: 14,
+                      color: day === today ? color.paper : color.muted,
+                    }}
+                  >
+                    {Number(day.slice(-2))}
+                  </Text>
+                </View>
               </Pressable>
             );
           })}

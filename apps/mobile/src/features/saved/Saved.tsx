@@ -108,6 +108,40 @@ export function Saved({
       )}
       {list.map((o) => {
         const n = totals(servings(o).map(scale));
+        // In place of the card, so the question opens where the finger is.
+        if (remove === o.id)
+          return (
+            <View key={o.id} style={[s.card, { borderRadius: 20, gap: 12 }]}>
+              <Text style={s.heading}>Remove {readable(o.title)}?</Text>
+              <Text style={s.text}>
+                This removes all its saved versions. Logged meals stay in your
+                diary.
+              </Text>
+              <View style={s.row}>
+                <Action
+                  title="Remove saved meal"
+                  kind="danger"
+                  onPress={() => {
+                    try {
+                      library.remove(o.id, o.version);
+                      setOrders((old) =>
+                        old.filter((item) => item.id !== o.id),
+                      );
+                      setError(false);
+                      setRemove(undefined);
+                    } catch {
+                      setError(true);
+                    }
+                  }}
+                />
+                <Action
+                  kind="light"
+                  title="Keep"
+                  onPress={() => setRemove(undefined)}
+                />
+              </View>
+            </View>
+          );
         return (
           <View
             key={o.id}
@@ -141,7 +175,7 @@ export function Saved({
                 </Text>
                 {(o.foods.length !== 1 ||
                   shortName(o.foods[0]!).toLowerCase() !==
-                    o.title.toLowerCase()) && (
+                    readable(o.title).toLowerCase()) && (
                   <Text style={s.note}>
                     {o.foods.map(shortName).join(", ")}
                   </Text>
@@ -181,46 +215,17 @@ export function Saved({
                 label="Edit saved meal"
                 onPress={() => edit(o)}
               />
-              {remove === o.id ? (
-                <>
-                  <Text style={s.text}>
-                    Remove all saved versions? Logged meals stay in your diary.
-                  </Text>
-                  <Action
-                    title="Remove saved meal"
-                    kind="danger"
-                    onPress={() => {
-                      try {
-                        library.remove(o.id, o.version);
-                        setOrders((old) =>
-                          old.filter((item) => item.id !== o.id),
-                        );
-                        setError(false);
-                        setRemove(undefined);
-                      } catch {
-                        setError(true);
-                      }
-                    }}
-                  />
-                  <Action
-                    kind="light"
-                    title="Keep"
-                    onPress={() => setRemove(undefined)}
-                  />
-                </>
-              ) : (
-                <Pressable
-                  accessibilityRole="button"
-                  style={{
-                    minHeight: 48,
-                    justifyContent: "center",
-                    paddingHorizontal: 10,
-                  }}
-                  onPress={() => setRemove(o.id)}
-                >
-                  <Text style={{ color: color.red }}>Remove</Text>
-                </Pressable>
-              )}
+              <Pressable
+                accessibilityRole="button"
+                style={{
+                  minHeight: 48,
+                  justifyContent: "center",
+                  paddingHorizontal: 10,
+                }}
+                onPress={() => setRemove(o.id)}
+              >
+                <Text style={{ color: color.red }}>Remove</Text>
+              </Pressable>
             </View>
           </View>
         );
