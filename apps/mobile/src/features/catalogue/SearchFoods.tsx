@@ -98,20 +98,19 @@ export function FoodMatches({
         );
       })}
       {matches.length > 0 && (
-        <Text style={s.note}>
-          Per 100 g, from USDA FoodData Central (SR Legacy)
-        </Text>
+        <Text style={s.note}>Per 100 g, from USDA FoodData Central</Text>
       )}
-      {matches.slice(0, 5).map((food) => (
+      {matches.slice(0, 8).map((food) => (
         <Pressable
-          key={food.source!.id}
+          key={food.source?.id ?? food.name}
           accessibilityRole="button"
           onPress={() => {
             choose(food);
           }}
           style={s.rule}
         >
-          <Text style={s.label}>{food.name}</Text>
+          <Text style={s.label}>{shortName(food)}</Text>
+          {food.source && <Text style={s.note}>{food.name}</Text>}
           <Text style={s.note}>
             {food.values.energy} kcal, {food.values.protein} g protein
           </Text>

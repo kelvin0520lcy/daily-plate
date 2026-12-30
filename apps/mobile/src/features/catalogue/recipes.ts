@@ -26,7 +26,12 @@ const rice: Portion = [168878, 180],
   egg: Portion = [173423, 50],
   greens: Portion = [170391, 75],
   noodles: Portion = [168914, 200],
-  prawn: Portion = [175180, 60];
+  prawn: Portion = [175180, 60],
+  coffee: Portion = [171881, 210],
+  tea: Portion = [173227, 210],
+  condensed: Portion = [171275, 35],
+  evaporated: Portion = [171276, 35],
+  sugar: Portion = [169655, 12];
 const dishes: [string, Portion[]][] = [
   [
     "hainanese chicken rice|chicken rice|鸡饭|海南鸡饭|海南鸡肉饭",
@@ -116,6 +121,21 @@ const dishes: [string, Portion[]][] = [
     ],
   ],
   ["char siu", [[168250, 130], soy, [169655, 10]]],
+  // One piece weighs 84 g going by the street food survey in PMC9739403,
+  // which gives its sodium per piece and per 100 g.
+  ["roti canai|roti prata|roti kosong", [[174076, 84]]],
+  // Hot kopitiam cups of about 250 ml. The milk and sugar are set so that the
+  // sugar lands near the figures Singapore's health board publishes.
+  ["kopi", [coffee, condensed]],
+  ["kopi siu dai", [coffee, [171275, 25]]],
+  ["kopi c", [coffee, evaporated, sugar]],
+  ["kopi c kosong", [coffee, evaporated]],
+  ["kopi o", [coffee, sugar]],
+  ["teh tarik|teh", [tea, condensed]],
+  ["teh siu dai", [tea, [171275, 25]]],
+  ["teh c", [tea, evaporated, sugar]],
+  ["teh c kosong", [tea, evaporated]],
+  ["teh o", [tea, sugar]],
 ];
 // Use the same ingredient breakdown for every spelling of a study dish.
 const recipes = new Map<string, Portion[]>();
@@ -166,6 +186,10 @@ export function recipeNote(dish: string) {
     return "Includes two eggs. Add drinks separately.";
   if (key === "kaya toast")
     return "Toast, butter and kaya only. Choose the set for eggs.";
+  if (/^(?:kopi|teh)\b/.test(key))
+    return "Stalls differ. Change the milk or sugar to match your cup.";
+  if (/^roti\b/.test(key))
+    return "One plain piece. Add curry, dhal, egg or sugar separately.";
   return "Seasoning or sauces may be missing. Check the ingredients.";
 }
 type DishMatch = Food & {

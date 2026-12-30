@@ -28,7 +28,7 @@ for row in rows("food_nutrient"):
     code = row["fdc_id"]
     if code in foods and row["nutrient_id"] in mapping and row["amount"]:
         foods[code]["values"][mapping[row["nutrient_id"]]] = float(row["amount"])
-if len(foods)!=100 or len(wanted)!=100 or any(len(f["name"])>100 or "energy" not in f["values"] for f in foods.values()):
+if len(set(wanted))!=len(wanted) or len(foods)!=len(wanted) or any(len(f["name"])>100 or "energy" not in f["values"] for f in foods.values()):
     raise ValueError("Check selected records")
 output = Path("apps/mobile/src/features/catalogue/usda.json")
 output.parent.mkdir(parents=True,exist_ok=True)

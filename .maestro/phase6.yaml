@@ -12,8 +12,8 @@ name: Catalogue recipe, price and weekly nutrition on an empty test diary
 - inputText: "rice white"
 - hideKeyboard
 - scrollUntilVisible:
-    element: "Rice, white, long-grain.*"
-- tapOn: "Rice, white, long-grain.*"
+    element: "White rice.*"
+- tapOn: "White rice.*"
 - scrollUntilVisible:
     element: "Meal price in SGD"
 - tapOn: "Meal price in SGD"
