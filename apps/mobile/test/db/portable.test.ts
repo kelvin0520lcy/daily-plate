@@ -51,6 +51,10 @@ test("portable restore preserves all pictures beyond recent view and receipts wi
   assert.ok(!JSON.stringify(dump(a.db)).includes(photo));
   const preview = previewRestore(b.db, open().db, text);
   assert.equal(preview.photos, 27);
+  assert.deepEqual(
+    { ...preview.current },
+    { count: 0, first: null, last: null },
+  );
   assert.equal(preview.orders, 1);
   assert.equal(preview.count, 26);
   assert.equal(b.diary.list(day).length, 0);
@@ -169,5 +173,25 @@ test("photo labels survive encrypted snapshot restore and reject corrupt coordin
     data.meals[0].labels = bad;
     assert.throws(() => previewRestore(b.db, open().db, JSON.stringify(data)));
     assert.equal(snapshot(b.db), text);
+  }
+});
+
+test("restore preview compares the existing diary with the incoming backup", () => {
+  const a = seed(2),
+    b = seed(1),
+    scratch = open();
+  try {
+    const preview = previewRestore(b.db, scratch.db, snapshot(a.db));
+    assert.deepEqual(
+      { ...preview.current },
+      { count: 1, first: day, last: day },
+    );
+    assert.equal(preview.count, 2);
+    preview.discard();
+    assert.equal(b.diary.list(day).length, 1);
+  } finally {
+    a.sqlite.close();
+    b.sqlite.close();
+    scratch.sqlite.close();
   }
 });

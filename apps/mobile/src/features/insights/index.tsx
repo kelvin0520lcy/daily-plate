@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { View, Text, Pressable } from "react-native";
 import {
   week,
@@ -28,7 +28,10 @@ export function WeekView({
   open: (day: string) => void;
 }) {
   const [anchor, setAnchor] = useState(date);
-  const data = week(anchor, (d) => diary.list(d, false));
+  const data = useMemo(
+    () => week(anchor, (d) => diary.list(d, false)),
+    [diary, anchor],
+  );
   const progress = proteinProgress(
     data.days,
     (day) => goals.effective(day).targets.protein,
@@ -41,6 +44,10 @@ export function WeekView({
     metric === "energy"
       ? peak
       : Math.max(1, ...data.days.map((d) => d.values.protein.value ?? 0));
+  const completeDays = data.days.filter(
+    ({ values }) =>
+      values[metric].count > 0 && values[metric].known === values[metric].count,
+  ).length;
   return (
     <>
       <View style={[s.row, { justifyContent: "space-between" }]}>
@@ -104,14 +111,22 @@ export function WeekView({
         </View>
         <View style={[s.row, { justifyContent: "space-between" }]}>
           <Text style={s.label}>
-            {data.available[metric] === data.logged
-              ? "Per logged day"
-              : "Per day with data"}
+            {completeDays < data.logged
+              ? "Known " + metric + " per day with data"
+              : data.available[metric] === data.logged
+                ? "Per logged day"
+                : "Per day with data"}
           </Text>
           <Text style={s.number}>
             {display(data.average[metric]) + " " + nutrients[metric].unit}
           </Text>
         </View>
+        {completeDays < data.logged && (
+          <Text style={s.note}>
+            {completeDays} of {data.logged} logged days have complete {metric}{" "}
+            values. Partial days contribute known amounts only.
+          </Text>
+        )}
         {metric === "protein" &&
           (progress.tracked > 0 || progress.incomplete > 0) && (
             <View style={{ gap: 4 }}>

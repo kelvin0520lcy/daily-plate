@@ -13,6 +13,8 @@ import { IngredientRow } from "./IngredientRow";
 import { packGrams, reviewPlate, sandwichPair } from "./review";
 import {
   readDecimal,
+  massError,
+  percentOf,
   display,
   nutrients,
   estimatePrice,
@@ -32,13 +34,14 @@ import { styles as s, Action, color, Field } from "../../ui/controls";
 
 export type ApplyMeal = (
   foods: Food[],
-  price: string,
+  price: string | null,
   edit: boolean,
   dish?: string,
   photo?: string,
   labels?: { point: null; uncertain: boolean }[],
 ) => void;
 export function Portions({
+  sodiumLimit,
   reviewOptions,
   changeDish,
   photo,
@@ -54,7 +57,8 @@ export function Portions({
   cost,
   price,
 }: {
-  reviewOptions?: React.ReactNode;
+  sodiumLimit?: number;
+  reviewOptions?: (studySelected: boolean) => React.ReactNode;
   changeDish?: React.ReactNode;
   photo?: string;
   history?: PreviousPlate[];
@@ -79,6 +83,11 @@ export function Portions({
     }));
   const [served, setServed] = useState(initial);
   const [share, chooseShare] = useState<Share>(1);
+  const [previous, rememberPortions] = useState<{
+    served: typeof served;
+    share: Share;
+  }>();
+  const [unknownPrice, excludePrice] = useState(false);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
     cloud && served.length > 1 && liquids.length === 1 ? liquids[0] : undefined;
@@ -125,7 +134,32 @@ export function Portions({
     rows.length === foods.length &&
     rows.every((r, i) => r.id === i && r.food.amount === foods[i]!.amount);
   const pack = cloud && foods.length === 1 ? packGrams(portion) : undefined;
-  const warnings = cloud && !invalid ? reviewPlate(list, dish) : [];
+  const warnings = !invalid ? reviewPlate(list, dish) : [];
+  const impossible = list.find((item) => massError(item.basis, item.values));
+  if (impossible)
+    warnings.push(
+      impossible.name +
+        " · " +
+        massError(impossible.basis, impossible.values) +
+        " Edit the label before saving.",
+    );
+  const limit = sodiumLimit && sodiumLimit > 0 ? sodiumLimit : 2000;
+  const usingStudy =
+    !!study && rows.length === 1 && rows[0]?.food.name === study.name;
+  const localRecipe =
+    !cloud &&
+    !usingStudy &&
+    foods.length > 1 &&
+    !orders.some((o) => o.title.toLowerCase() === dish.trim().toLowerCase());
+  if (localRecipe && study) {
+    warnings.push(
+      /nasi lemak/i.test(study.name)
+        ? "Check the toppings. Sambal and anchovies may be missing."
+        : /laksa/i.test(study.name)
+          ? "Seasoning or broth may be missing. Check the paste and how much soup you drank."
+          : "Seasoning or sauces may be missing. Check the ingredients.",
+    );
+  }
   const eligible =
     !pack &&
     !warnings.length &&
@@ -156,23 +190,28 @@ export function Portions({
         checks.join(", ") +
         " before saving. Identification is uncertain.",
     );
-  if ((t.sodium.value ?? 0) >= 1000) {
+  if ((t.sodium.value ?? 0) >= limit / 2) {
     const top = known
       .map((f) => ({ name: shortName(f), mg: scale(f).scaled.sodium ?? 0 }))
       .sort((a, b) => b.mg - a.mg)[0]!;
     warnings.push(
       "Estimated sodium · " +
         (t.sodium.known < list.length ? "partial · " : "") +
-        Math.round(t.sodium.value! / 20) +
-        "% of the adult daily limit (2,000 mg). Largest source: " +
-        top.name +
-        " (" +
-        Math.round(top.mg) +
-        " mg). Check serving size and sodium per serving on the label. Edit ingredients to correct it.",
+        percentOf(t.sodium.value!, limit) +
+        (sodiumLimit
+          ? "% of your daily limit (" + display(limit) + " mg). "
+          : "% of the adult daily limit (2,000 mg). ") +
+        (usingStudy
+          ? "Scaled from one published serving."
+          : "Largest source · " +
+            top.name +
+            " (" +
+            Math.round(top.mg) +
+            " mg). Check the portion and preparation."),
     );
   }
   let validPrice = true;
-  if (cost.trim())
+  if (!unknownPrice && cost.trim())
     try {
       cents(cost);
     } catch {
@@ -181,7 +220,7 @@ export function Portions({
   const submit = (edit: boolean) =>
     apply(
       list,
-      cost,
+      unknownPrice ? null : cost,
       edit,
       dish,
       undefined,
@@ -189,6 +228,33 @@ export function Portions({
         ? rows.map(({ uncertain }) => ({ point: null, uncertain: !!uncertain }))
         : undefined,
     );
+  const comparison =
+    study && !usingStudy && !invalid ? (
+      <StudyComparison
+        study={study}
+        current={list}
+        target={target}
+        apply={(amount) => {
+          rememberPortions({ served, share });
+          edit(0);
+          replacePortions([
+            {
+              id: -1,
+              uncertain: undefined,
+              food: {
+                ...study,
+                amount: weight || base > 10000 || base <= 0 ? amount : base,
+              },
+              detail:
+                "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
+              grams: String(amount),
+            },
+          ]);
+          weigh(null);
+          showComparison(false);
+        }}
+      />
+    ) : null;
   const summaryColor = photo ? color.ink : color.paper;
   const weightLabel = (
     <Text accessibilityLiveRegion="polite" style={s.number}>
@@ -274,7 +340,23 @@ export function Portions({
         </Text>
       </View>
       {!photo && weightLabel}
-      {reviewOptions}
+      {usingStudy && previous && (
+        <>
+          <Text style={s.note}>Singapore study · whole dish</Text>
+          <Action
+            title="Return to ingredients"
+            kind="light"
+            onPress={() => {
+              setServed(previous.served);
+              chooseShare(previous.share);
+              rememberPortions(undefined);
+              edit(null);
+              weigh(null);
+            }}
+          />
+        </>
+      )}
+      {reviewOptions?.(!!previous && usingStudy)}
       {warnings.map((text) => (
         <Text
           key={text}
@@ -284,6 +366,7 @@ export function Portions({
           {text}
         </Text>
       ))}
+      {localRecipe && weight === null && comparison}
       {satay && (
         <>
           <Text style={s.note}>
@@ -435,7 +518,7 @@ export function Portions({
             </View>
           </>
         )}
-        {study && !(rows.length === 1 && rows[0]?.food.name === study.name) && (
+        {study && !usingStudy && (!localRecipe || weight !== null) && (
           <>
             {weight === null && (
               <Action
@@ -447,31 +530,7 @@ export function Portions({
                 onPress={() => showComparison(!compare)}
               />
             )}
-            {(weight !== null || compare) && (
-              <StudyComparison
-                study={study}
-                target={target}
-                apply={(amount) => {
-                  edit(0);
-                  replacePortions([
-                    {
-                      id: -1,
-                      uncertain: undefined,
-                      food: {
-                        ...study,
-                        amount:
-                          weight || base > 10000 || base <= 0 ? amount : base,
-                      },
-                      detail:
-                        "Scaled from Yeo et al. (2021) · See Settings for source. Undo portions restores the ingredients.",
-                      grams: String(amount),
-                    },
-                  ]);
-                  weigh(null);
-                  showComparison(false);
-                }}
-              />
-            )}
+            {(weight !== null || compare) && comparison}
           </>
         )}
         <View style={{ gap: 8 }}>
@@ -544,13 +603,17 @@ export function Portions({
             title="Price (S$) · 0 for free"
             label="Meal price"
             numeric
-            value={cost}
-            change={price}
+            value={unknownPrice ? "" : cost}
+            change={(v) => {
+              excludePrice(false);
+              price(v);
+            }}
           />
           <Action
             kind="light"
             title="Undo portions"
             onPress={() => {
+              rememberPortions(undefined);
               replacePortions(initial());
               edit(foods.length === 1 ? 0 : null);
               showComparison(false);
@@ -559,18 +622,25 @@ export function Portions({
           />
         </View>
         <Action
+          title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
+          kind="light"
+          onPress={() => excludePrice(!unknownPrice)}
+        />
+        <Action
           title="Edit ingredients & payment"
           kind="light"
           disabled={invalid || weight !== null}
           onPress={() => submit(true)}
         />
       </Disclosure>
-      {cost.trim() && validPrice ? (
+      {unknownPrice ? (
+        <Text style={s.note}>Price unknown · excluded from spending</Text>
+      ) : cost.trim() && validPrice ? (
         <Text style={s.note}>
           Meal price · S${(cents(cost) / 100).toFixed(2)}
         </Text>
       ) : null}
-      {!cost.trim() && (
+      {!unknownPrice && !cost.trim() && (
         <Text style={s.note}>
           {displayPrice(estimatePrice([dish, ...list.map((f) => f.name)]))} ·
           estimated price
@@ -579,7 +649,7 @@ export function Portions({
       {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
       <Action
         title="Confirm meal"
-        disabled={!complete || !validPrice || weight !== null}
+        disabled={!!impossible || !complete || !validPrice || weight !== null}
         onPress={() => submit(false)}
       />
     </>

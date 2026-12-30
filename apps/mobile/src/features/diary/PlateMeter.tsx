@@ -3,6 +3,7 @@ import Svg, { Circle } from "react-native-svg";
 import {
   display,
   guide,
+  percentOf,
   nutrients,
   type Goals,
   type totals,
@@ -111,10 +112,10 @@ export function PlateMeter({
                 accessibilityLabel={
                   nutrients[key].label +
                   " · " +
-                  Math.floor(ratio * 100) +
+                  percentOf(ratio, 1) +
                   "% of goal"
                 }
-                accessibilityValue={{ text: Math.floor(ratio * 100) + "%" }}
+                accessibilityValue={{ text: percentOf(ratio, 1) + "%" }}
               />
             )}
           </View>

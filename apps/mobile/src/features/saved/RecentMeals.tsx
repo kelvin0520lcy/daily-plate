@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { totals, display } from "@diary/core";
+import { totals, display, price } from "@diary/core";
 import type { Meal } from "../diary/model";
 import { shortName } from "../catalogue/model";
 import { color, styles as s } from "../../ui/controls";
@@ -90,6 +90,10 @@ export function RecentMeals({
                   </Text>
                 </View>
               </View>
+              <Text style={s.note}>
+                {display(m.items.reduce((sum, food) => sum + food.amount, 0))} g
+                · {price(m.purchase)}
+              </Text>
               {!!summary && (
                 <Text style={[s.label, { color: color.green }]}>
                   {summary}

@@ -10,7 +10,8 @@ Daily Plate is an offline-first food diary for Android. Take a photo, check the 
 
 *Build 29 on Android with sample meals. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.*
 
-**Build 30 in review.** The Android offline classifier now uses CPU kernels without XNNPACK. The scan client requests nutrient details without the unused position and region fields. Older clients can still request them.
+**Build 30 in review.** Check estimated ingredients and a whole-dish study at the same weight before choosing which to log. **Price unknown** leaves a meal out of spending. A cancelled manual edit can be resumed in the same diary session for up to 30 minutes.
+
 
 ## Using the diary
 

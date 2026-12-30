@@ -1,3 +1,4 @@
+import { percentOf } from "@diary/core";
 import { View } from "react-native";
 import { color } from "./controls";
 
@@ -13,7 +14,7 @@ export function GoalTrack({
   limit?: boolean;
 }) {
   if (!(target > 0) || !Number.isFinite(value)) return null;
-  const percent = Math.floor((value / target) * 100);
+  const percent = percentOf(value, target);
   return (
     <View
       accessible

@@ -1,3 +1,4 @@
+import { exportName } from "./exportName";
 import { Directory, File } from "expo-file-system";
 import { openDatabaseSync } from "expo-sqlite";
 import { requireOptionalNativeModule } from "expo-modules-core";
@@ -22,7 +23,7 @@ export function secureFiles(db: Connection): SecureArchive | undefined {
         throw Error("Invalid archive size");
       const directory = await Directory.pickDirectoryAsync();
       const file = directory.createFile(
-        "DailyPlate-" + Date.now() + ".plate",
+        exportName("plate"),
         "application/octet-stream",
       );
       try {

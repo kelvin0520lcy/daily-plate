@@ -29,7 +29,7 @@ test("barcode miss can be linked to an offline photo transcription", async () =>
   const add = jest.fn();
   await render(<Capture camera={camera} personal={[]} add={add} />);
   await press("Packaged food");
-  await press("Scan barcode");
+  await press("Scan barcode · saved labels");
   await press("Test shot");
   await press("Photo of label");
   await press("Test shot");
@@ -741,7 +741,7 @@ test("compare a local dish at the current fraction without typing a weight", asy
   await screen.findByText("Hainanese chicken rice");
   await press("Half plate");
   await press("Adjust ingredients & price");
-  await press("Compare Singapore recipe");
+  expect(screen.getByText("Compare at the same weight")).toBeTruthy();
   expect(
     screen.getByText(/206 g · 388.5 kcal · 19.2 g protein · 319 mg sodium/),
   ).toBeTruthy();
@@ -815,7 +815,7 @@ test("dish context is optional, ingredients and sodium update with the draft", a
   );
   await type("Dish name (optional)", " Ham sandwich ");
   await press("Test shot");
-  await screen.findByText(/82% of the adult/);
+  await screen.findByText(/81% of the adult/);
   expect(scan).toHaveBeenCalledWith(
     "plate",
     "AAAA",
@@ -1316,4 +1316,41 @@ test("a satay count is optional and reversible, with the original sauce left int
   await press(use);
   await press("Confirm meal");
   expect(apply.mock.calls[0][0][1]).toEqual(foods[1]);
+});
+
+test("laksa reports missing broth and compares sodium at equal weight using a custom limit", async () => {
+  await render(
+    <MealCamera
+      sodiumLimit={1200}
+      camera={camera}
+      orders={[]}
+      manual={jest.fn()}
+      apply={jest.fn()}
+    />,
+  );
+  await type("Dish name (optional)", "Laksa");
+  await press("Test shot");
+  await screen.findByText(/Seasoning or broth may be missing/);
+  expect(screen.getByText(/1380 mg sodium/)).toBeTruthy();
+  await press("Use study estimate");
+  expect(screen.getByText(/115% of your daily limit/)).toBeTruthy();
+  expect(screen.queryByText(/Seasoning or broth may be missing/)).toBeNull();
+  expect(screen.queryByText(/Nutrition uses estimated ingredients/)).toBeNull();
+  await press("Return to ingredients");
+  expect(screen.getByText(/Seasoning or broth may be missing/)).toBeTruthy();
+});
+
+test("photo review can exclude a meal from spending while preserving its food", async () => {
+  const apply = jest.fn();
+  await render(
+    <MealCamera camera={camera} manual={jest.fn()} orders={[]} apply={apply} />,
+  );
+  await type("Dish name (optional)", "Mee rebus");
+  await press("Test shot");
+  await screen.findByText(/582 g in total/);
+  await press("Price unknown");
+  expect(screen.queryByText(/estimated price/)).toBeNull();
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][1]).toBeNull();
+  expect(apply.mock.calls[0][0][0].amount).toBe(582);
 });

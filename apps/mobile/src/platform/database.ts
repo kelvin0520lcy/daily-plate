@@ -142,13 +142,29 @@ export function list(
   photos = true,
   only?: string,
 ) {
+  return readMeals(
+    db,
+    photos,
+    only ? "m.day=? AND m.id=?" : "m.day=?",
+    only ? [day, only] : [day],
+  );
+}
+const recentWithPhotos = `m.id IN (
+  SELECT m.id FROM meals m JOIN meal_photos p ON p.meal=m.id
+  ORDER BY m.createdAt DESC,m.id LIMIT 24
+)`;
+function readMeals(
+  db: Connection,
+  photos: boolean,
+  condition: "m.day=? AND m.id=?" | "m.day=?" | typeof recentWithPhotos,
+  params: string[],
+) {
   const rows = db.getAllSync<Row>(
     `SELECT m.*,i.position,i.provenance,i.name,i.basis,i.amount,n.nutrient,n.original,n.scaled
  FROM meals m JOIN meal_items i ON m.id=i.meal
  JOIN nutrient_snapshots n ON n.meal=m.id AND n.position=i.position
- WHERE m.day=? ${only ? "AND m.id=?" : ""} ORDER BY m.createdAt DESC,m.id,i.position`,
-    day,
-    ...(only ? [only] : []),
+ WHERE ${condition} ORDER BY m.createdAt DESC,m.id,i.position`,
+    ...params,
   );
   const meals = assemble(rows);
   if (photos && meals.size) {
@@ -158,9 +174,8 @@ export function list(
       caption: string | null;
       labels: string | null;
     }>(
-      `SELECT p.meal,p.jpeg,p.caption,p.labels FROM meal_photos p JOIN meals m ON m.id=p.meal WHERE m.day=? ${only ? "AND p.meal=?" : ""}`,
-      day,
-      ...(only ? [only] : []),
+      `SELECT p.meal,p.jpeg,p.caption,p.labels FROM meal_photos p JOIN meals m ON m.id=p.meal WHERE ${condition}`,
+      ...params,
     );
     for (const row of images) {
       const meal = meals.get(row.meal);
@@ -204,11 +219,7 @@ export function repository(db: Connection): Diary {
       ).values(),
     ],
     recentPhotos: () =>
-      db
-        .getAllSync<{ id: string; day: string }>(
-          `SELECT m.id,m.day FROM meals m JOIN meal_photos p ON p.meal=m.id ORDER BY m.createdAt DESC,m.id LIMIT 24`,
-        )
-        .flatMap((row) => list(db, row.day, true, row.id))
+      readMeals(db, true, recentWithPhotos, [])
         .filter((m, i, all) => all.findIndex((a) => a.photo === m.photo) === i)
         .slice(0, 12),
     save({

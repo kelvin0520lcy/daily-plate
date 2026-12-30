@@ -1,3 +1,4 @@
+import { holdDraft, forgetDraft, pendingDraft } from "./pending";
 import { Disclosure } from "../../ui/Disclosure";
 import { MenuRow } from "../../ui/MenuRow";
 import { CloudScreen, useAutomatic } from "../cloud";
@@ -113,6 +114,21 @@ export function DiaryScreen({
         : [],
     [book.library, page.kind],
   );
+  const [pending, setPending] = useState(() => pendingDraft(diary));
+  function refreshDraft() {
+    setPending(pendingDraft(diary));
+  }
+  function resumeDraft() {
+    const saved = pendingDraft(diary);
+    if (!saved) {
+      refreshDraft();
+      return;
+    }
+    setOrigin(saved.origin);
+    setCreating(saved.creating);
+    // The editable date may be incomplete. Keep the last valid diary day until confirmation.
+    navigate({ kind: "form", draft: saved.draft });
+  }
   const [busy, lock] = useState(false);
   const [origin, setOrigin] = useState<Order>();
   const [creating, setCreating] = useState(false);
@@ -122,6 +138,7 @@ export function DiaryScreen({
     setPage(next);
   };
   function show(date: string) {
+    refreshDraft();
     setOrigin(undefined);
     setCreating(false);
     setDay(date);
@@ -144,6 +161,7 @@ export function DiaryScreen({
   });
   useEffect(() => {
     const refresh = () => {
+      if (page.kind === "list") setPending(pendingDraft(diary));
       const now = localDay(new Date());
       if (now !== today) {
         setToday(now);
@@ -168,6 +186,7 @@ export function DiaryScreen({
         navigate({ kind: "preview", draft: page.draft, result });
       } else if (page.kind === "preview") {
         diary.save(page.result.command);
+        forgetDraft(diary, page.draft.operation);
         show(page.draft.day);
       } else if (page.kind === "delete") {
         diary.remove(page.operation, page.meal.id, page.meal.revision);
@@ -184,7 +203,11 @@ export function DiaryScreen({
         );
     }
   }
-  const form = (draft: Draft) => navigate({ kind: "form", draft });
+  const form = (draft: Draft) => {
+    if (page.kind === "form" || (page.kind === "camera" && draft.photo))
+      holdDraft(diary, { draft, origin, creating });
+    navigate({ kind: "form", draft });
+  };
   const tab: Tab | undefined =
     page.kind === "list"
       ? "Diary"
@@ -217,7 +240,18 @@ export function DiaryScreen({
       },
       true,
     );
-    navigate({ kind: "preview", draft, result: review(draft, today) });
+    reviewExisting(draft);
+  }
+  function reviewExisting(draft: Draft) {
+    // A label saved by an earlier version may need correction.
+    try {
+      navigate({ kind: "preview", draft, result: review(draft, today) });
+    } catch {
+      form(draft);
+      setError(
+        Error("Check the serving and label before repeating this meal."),
+      );
+    }
   }
   function saveOrder(meal: Meal, replace = false) {
     const old = replace ? origin : undefined;
@@ -281,6 +315,7 @@ export function DiaryScreen({
         {page.kind === "camera" && (
           <>
             <MealCamera
+              sodiumLimit={book.goals.effective(day).targets.sodium}
               recent={diary.recentPhotos}
               reveal={reveal}
               camera={camera}
@@ -291,7 +326,8 @@ export function DiaryScreen({
               apply={(foods, cost, edit, dish, photo, labels) => {
                 const draft = {
                   ...page.draft,
-                  cost,
+                  cost: cost ?? "",
+                  unknownPrice: cost === null,
                   photo,
                   labels,
                   originalNames: foods.map((f) => f.name.trim()),
@@ -328,11 +364,7 @@ export function DiaryScreen({
               setOrigin(undefined);
               setCreating(false);
               const draft = startDraft(day, uuid, meal, true);
-              navigate({
-                kind: "preview",
-                draft,
-                result: review(draft, today),
-              });
+              reviewExisting(draft);
             }}
             library={book.library}
             edit={(order) => {
@@ -524,9 +556,36 @@ export function DiaryScreen({
             replace={page.replace}
             save={(o) => {
               book.library.save(o);
+              forgetDraft(diary);
+              refreshDraft();
               select("Saved");
             }}
           />
+        )}
+        {page.kind === "list" && pending && (
+          <View style={s.card}>
+            <Text style={s.label}>Unfinished meal · {pending.draft.day}</Text>
+            <Text style={s.note}>
+              Available in this session for up to 30 minutes. A new edit
+              replaces it.
+            </Text>
+            <View style={s.row}>
+              <Action title="Resume draft" onPress={resumeDraft} />
+              <Action
+                title="Discard draft"
+                kind="light"
+                onPress={() => {
+                  forgetDraft(diary);
+                  refreshDraft();
+                }}
+              />
+            </View>
+          </View>
+        )}
+        {page.kind === "list" && !account?.label && meals?.length === 0 && (
+          <Text style={s.note}>
+            Shared diary · Anyone using this unlocked app can open it.
+          </Text>
         )}
         {page.kind === "list" && account?.label && (
           <>
@@ -558,7 +617,7 @@ export function DiaryScreen({
               today={today}
               meals={meals}
               goals={book.goals.effective(day)}
-              orders={book.library.list()}
+              orders={book.library.list(true, 3)}
               repeat={repeat}
               manual={() => form(startDraft(day, uuid))}
               editGoals={() => navigate({ kind: "goals" })}

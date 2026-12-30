@@ -1,4 +1,4 @@
-import { readDecimal, type Food } from "@diary/core";
+import { massError, readDecimal, type Food } from "@diary/core";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { Field, Action, styles as s } from "../../ui/controls";
@@ -9,7 +9,11 @@ export function Transcribe({ accept }: { accept: (foods: Food[]) => void }) {
     [amount, setAmount] = useState(""),
     [energy, setEnergy] = useState(""),
     [protein, setProtein] = useState("");
+  const issue = massError(readDecimal(basis), {
+    protein: readDecimal(protein),
+  });
   const valid =
+    !issue &&
     name.trim() &&
     name.trim().length <= 100 &&
     readDecimal(basis) > 0 &&
@@ -28,7 +32,12 @@ export function Transcribe({ accept }: { accept: (foods: Food[]) => void }) {
         <Field title="Food name" value={name} change={setName} />
       </View>
       <View style={s.row}>
-        <Field numeric title="Basis (g)" value={basis} change={setBasis} />
+        <Field
+          numeric
+          title="Label values are for (g)"
+          value={basis}
+          change={setBasis}
+        />
         <Field numeric title="Portion (g)" value={amount} change={setAmount} />
       </View>
       <View style={s.row}>
@@ -45,6 +54,7 @@ export function Transcribe({ accept }: { accept: (foods: Food[]) => void }) {
           change={setProtein}
         />
       </View>
+      {issue && <Text style={s.note}>{issue}</Text>}
       <Action
         title="Add to draft"
         disabled={!valid}

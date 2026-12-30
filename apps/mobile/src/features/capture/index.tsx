@@ -98,7 +98,7 @@ export function Capture({
                       />
                     ) : (
                       <Action
-                        title="Scan barcode"
+                        title="Scan barcode · saved labels"
                         kind="light"
                         disabled={!Lens}
                         onPress={() => shoot(true)}

@@ -1,5 +1,6 @@
 import {
   foodInput,
+  inputCheck,
   nutrientText,
   projectedPrice,
   type Draft,
@@ -92,7 +93,7 @@ function ItemEditor({
           <View style={s.row}>
             <Field
               numeric
-              title="Basis (g)"
+              title="Label values are for (g)"
               label={prefix + " label grams"}
               value={input.basis}
               change={(basis) => update({ ...input, basis, source: undefined })}
@@ -106,7 +107,14 @@ function ItemEditor({
             />
           </View>
           <Text style={s.note}>
-            Nutrients per {input.basis || "…"} g. Leave unknown values blank.
+            Enter the label values. Leave unknown nutrients blank.
+            {input.amount && input.basis
+              ? " Your portion = label × " +
+                input.amount +
+                " ÷ " +
+                input.basis +
+                "."
+              : ""}
           </Text>
           <View style={s.row}>
             {keys.slice(0, more ? keys.length : 2).map((key) => (
@@ -127,6 +135,7 @@ function ItemEditor({
               />
             ))}
           </View>
+          {inputCheck(input) && <Text style={s.note}>{inputCheck(input)}</Text>}
           <Action
             kind="light"
             label={prefix + (more ? " fewer nutrients" : " more nutrients")}
@@ -201,12 +210,18 @@ export function Editor({
       <View style={s.card}>
         <Text style={s.heading}>The bill</Text>
         <View style={s.row}>
-          {(["SGD", "MYR", "Prepaid"] as const).map((c) => (
+          {(["SGD", "MYR", "Prepaid", "Price unknown"] as const).map((c) => (
             <Action
               key={c}
               title={c}
               kind={
-                (draft.prepaid ? c === "Prepaid" : c === draft.currency)
+                (
+                  draft.unknownPrice
+                    ? c === "Price unknown"
+                    : draft.prepaid
+                      ? c === "Prepaid"
+                      : c === draft.currency
+                )
                   ? "primary"
                   : "light"
               }
@@ -214,17 +229,22 @@ export function Editor({
                 change({
                   ...draft,
                   prepaid: c === "Prepaid",
-                  currency: c === "Prepaid" ? draft.currency : c,
+                  currency:
+                    c === "Prepaid" || c === "Price unknown"
+                      ? draft.currency
+                      : c,
+                  unknownPrice: c === "Price unknown",
                 })
               }
             />
           ))}
         </View>
-        {!draft.prepaid && (
+        {!draft.unknownPrice && !draft.prepaid && (
           <View style={s.row}>
             <Field
               numeric
               title={"Price (" + draft.currency + ")"}
+              label={"Meal price in " + draft.currency}
               placeholder="Estimate automatically"
               value={draft.cost ?? ""}
               change={(cost) => change({ ...draft, cost })}
@@ -240,11 +260,13 @@ export function Editor({
           />
         </View>
         <Text style={s.note}>
-          {draft.prepaid
-            ? "Already paid. Excluded from daily cash spending."
-            : draft.cost?.trim()
-              ? "Enter 0 for a free meal."
-              : price(projectedPrice(draft)) + " if blank. Enter 0 for free."}
+          {draft.unknownPrice
+            ? "Excluded from spending until you add a price."
+            : draft.prepaid
+              ? "Already paid. Excluded from daily cash spending."
+              : draft.cost?.trim()
+                ? "Enter 0 for a free meal."
+                : price(projectedPrice(draft)) + " if blank. Enter 0 for free."}
         </Text>
       </View>
     </>

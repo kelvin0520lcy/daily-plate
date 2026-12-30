@@ -1,4 +1,11 @@
 import { display, nutrients, type Nutrient, type Values } from "./nutrition";
+// Truncate progress without rounding an unmet target up to 100%.
+export function percentOf(value: number, target: number) {
+  if (!(target > 0) || !Number.isFinite(value)) return 0;
+  const raw = Math.max(0, (value * 100) / target);
+  const percent = Math.floor(raw + Number.EPSILON * raw);
+  return value < target ? Math.min(99, percent) : percent;
+}
 // General adult comparisons only. See docs/phase-8.md for sources.
 export function guide(
   k: Nutrient,
@@ -43,7 +50,7 @@ export function guide(
       ? " at " + basis
       : "");
   if (n === null || target <= 0) return heading;
-  const diff = Number((target - n).toFixed(6));
+  const diff = target - n;
   const delta = display(Math.abs(diff)) + unit;
   if (!complete)
     return (
@@ -60,5 +67,5 @@ export function guide(
     : diff <= 0
       ? "goal met"
       : delta + " to go";
-  return heading + " · " + Math.floor((n / target) * 100) + "% · " + status;
+  return heading + " · " + percentOf(n, target) + "% · " + status;
 }

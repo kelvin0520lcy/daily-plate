@@ -53,6 +53,6 @@ export function localPortion(
         ref +
         " g serving · " +
         reference +
-        ". Adjust for your serving.",
+        " weight only. Nutrition uses estimated ingredients.",
   };
 }

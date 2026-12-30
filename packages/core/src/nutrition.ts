@@ -80,3 +80,66 @@ export function readDecimal(input: string) {
   const value = Number(text);
   return Number.isFinite(value) ? value : NaN;
 }
+
+export function inconsistent({ energy, protein, fat, carbs }: Values) {
+  if (energy == null || protein == null || fat == null || carbs == null)
+    return false;
+  return (
+    Math.abs(4 * (protein + carbs) + 9 * fat - energy) >
+    Math.max(20, energy * 0.2)
+  );
+}
+
+// Grams in a printed column cannot exceed its mass. Allow small
+// rounding differences in sums and subcomponents on published labels.
+export function massError(basis: number, values: Values) {
+  if (!(basis > 0)) return;
+  for (const key of keys) {
+    if (key === "energy") continue;
+    const quantity = values[key];
+    if (
+      quantity != null &&
+      quantity > basis * (key === "sodium" ? 1000 : 1) + 1e-8
+    )
+      return (
+        nutrients[key].label +
+        " cannot exceed the weight of the " +
+        basis +
+        " g serving."
+      );
+  }
+  const grams = (values.protein ?? 0) + (values.carbs ?? 0) + (values.fat ?? 0);
+  if (grams > basis + Math.max(0.5, basis * 0.03))
+    return "Protein, carbohydrate and fat together cannot exceed the serving weight.";
+}
+export function labelWarning(v: Values) {
+  if (inconsistent(v))
+    return "Check calories against the protein, carbohydrate and fat on the label.";
+  if (v.fat != null && (v.saturatedFat ?? 0) > v.fat + 0.5)
+    return "Check saturated fat against total fat.";
+  if (v.carbs != null && (v.sugar ?? 0) > v.carbs + 0.5)
+    return "Check total sugars against carbohydrate.";
+}
+
+// Round cumulative shares so hundredths add up to the entered total.
+export function distribute(amounts: number[], input: string) {
+  const target = Number(input.replace(",", "."));
+  if (
+    !/^\d+([.,]\d{1,2})?$/.test(input) ||
+    !(target > 0 && target <= 10000) ||
+    !amounts.length ||
+    amounts.some((v) => !(v > 0 && v <= 10000))
+  )
+    return;
+  const total = amounts.reduce((a, b) => a + b, 0);
+  let sum = 0,
+    previous = 0;
+  const weights = amounts.map((v) => {
+    sum += v;
+    const end = Math.round((target * 100 * sum) / total);
+    const weight = (end - previous) / 100;
+    previous = end;
+    return weight;
+  });
+  return weights.every((w) => w > 0) ? weights : undefined;
+}

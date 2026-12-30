@@ -174,6 +174,14 @@ export function previewRestore(
   const days = data.records.meals.map((m) => m.day).sort();
   let pending: Contents | undefined = data;
   return {
+    current:
+      db.getFirstSync<{
+        count: number;
+        first: string | null;
+        last: string | null;
+      }>(
+        "SELECT count(*) AS count,min(day) AS first,max(day) AS last FROM meals",
+      ) ?? undefined,
     count: days.length,
     from: days[0],
     to: days.at(-1),

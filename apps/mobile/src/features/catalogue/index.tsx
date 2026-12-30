@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, View, Text } from "react-native";
 import { type Food, display, scale } from "@diary/core";
 import { styles as s, Field, Action } from "../../ui/controls";
-import { search, regionalSearch } from "./model";
+import { manualDishes, search } from "./model";
 export function SearchFoods({
   choose,
   personal,
@@ -16,7 +16,7 @@ export function SearchFoods({
       <Action kind="light" title="Find a food" onPress={() => setQuery("")} />
     );
   const matches = search(query);
-  const dishes = regionalSearch(query);
+  const dishes = manualDishes(query);
   const saved = personal
     .filter((f) => f.name.toLowerCase().includes(query.trim().toLowerCase()))
     .slice(0, 4);
@@ -64,9 +64,16 @@ export function SearchFoods({
             }}
           >
             <Text style={s.label}>{food.name}</Text>
+            {food.name.endsWith(" · recipe estimate") && (
+              <Text style={s.note}>
+                Typical ingredients. Broth, seasoning or toppings may be
+                missing.
+              </Text>
+            )}
             <Text style={s.note}>
               {food.amount} g · {display(portion.energy ?? null)} kcal ·{" "}
-              {display(portion.protein ?? null)} g protein
+              {display(portion.protein ?? null)} g protein ·{" "}
+              {display(portion.sodium ?? null)} mg sodium
             </Text>
           </Pressable>
         );

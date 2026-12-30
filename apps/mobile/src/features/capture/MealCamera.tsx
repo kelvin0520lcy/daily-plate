@@ -33,6 +33,7 @@ export type Vision = {
   pick?: () => Promise<string | undefined>;
 };
 interface Props {
+  sodiumLimit?: number;
   recent?: () => PreviousPlate[];
   reveal?: () => void;
   camera?: Camera;
@@ -43,6 +44,7 @@ interface Props {
   apply: ApplyMeal;
 }
 export function MealCamera({
+  sodiumLimit,
   recent,
   reveal,
   camera: Lens,
@@ -306,15 +308,15 @@ export function MealCamera({
       replaceScan={cloud}
     />
   );
-  const reviewOptions = (
+  const reviewOptions = (studySelected = false) => (
     <>
-      {!!portion && (
+      {!studySelected && !!portion && (
         <Text style={s.note}>
           {cloud ? "Photo notes · " : ""}
           {portion}
         </Text>
       )}
-      {cloud && alternative && (
+      {!studySelected && cloud && alternative && (
         <>
           <Text style={s.note}>
             {dishHint.trim()
@@ -329,7 +331,7 @@ export function MealCamera({
           />
         </>
       )}
-      {original && (
+      {!studySelected && original && (
         <Action
           kind="light"
           title="Use original photo estimate"
@@ -512,9 +514,10 @@ export function MealCamera({
               {title.slice(0, 1).toUpperCase() + title.slice(1)}
             </Text>
           )}
-          {(!foods.length || (thumbnail && thumb === null)) && reviewOptions}
+          {(!foods.length || (thumbnail && thumb === null)) && reviewOptions()}
           {foods.length > 0 && !(thumbnail && thumb === null) ? (
             <Portions
+              sodiumLimit={sodiumLimit}
               reviewOptions={reviewOptions}
               changeDish={cloud ? dishSearch : undefined}
               history={history}

@@ -2,7 +2,7 @@ import type { Order, Goals } from "@diary/core";
 import type { Diary } from "./features/diary/model";
 
 export interface Library {
-  list(includePhotos?: boolean): Order[];
+  list(includePhotos?: boolean, limit?: number): Order[];
   save(order: Order): void;
   remove(id: string, version: number): void;
 }
@@ -31,6 +31,7 @@ export interface Book {
 }
 
 export type PortablePreview = PendingRestore & {
+  current?: { count: number; first: string | null; last: string | null };
   photos: number;
   from?: string;
   to?: string;

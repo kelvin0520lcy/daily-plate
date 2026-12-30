@@ -168,3 +168,82 @@ test("renaming a scanned dish removes the previous caption, pins and price hint"
     cents: 250,
   });
 });
+
+test("manual nutrition is checked against the printed basis, not grams eaten", () => {
+  for (const key of [
+    "protein",
+    "fat",
+    "sugar",
+    "carbs",
+    "fibre",
+    "saturatedFat",
+    "sodium",
+  ]) {
+    const draft = make();
+    draft.inputs[0]!.values = { [key]: key === "sodium" ? "80000" : "80" };
+    assert.throws(() => review(draft, day), /cannot exceed/);
+  }
+  const draft = make();
+  draft.inputs[0]!.amount = "1";
+  draft.inputs[0]!.values = { protein: "40", sodium: "0" };
+  assert.equal(review(draft, day).items[0]!.scaled.protein, 1);
+  draft.inputs[0]!.values = { sugar: "5.05", carbs: "4.8" };
+  assert.doesNotThrow(() => review(draft, day));
+});
+test("a price explicitly left unknown stays out of spending after edit or repeat", () => {
+  const result = review({ ...make(), unknownPrice: true }, day);
+  assert.equal(result.command.purchase, undefined);
+  for (const copy of [true, false]) {
+    const draft = startDraft(
+      day,
+      () => "new",
+      { ...result.command, items: result.items },
+      copy,
+    );
+    assert.equal(review(draft, day).command.purchase, undefined);
+  }
+});
+
+test("percentages keep exact integers but never credit an unmet goal", async () => {
+  const { percentOf, guide } = await import("@diary/core");
+  assert.equal(percentOf(1380, 1200), 115);
+  assert.equal(percentOf(0, 0), 0);
+  assert.equal(percentOf(99.99999999999999, 100), 99);
+  assert.match(
+    guide("sodium", 1380, true, { sodium: 1200 }),
+    /115% · 180 mg over/,
+  );
+  assert.doesNotMatch(
+    guide("protein", 89.99999999, true, { protein: 90 }),
+    /goal met/,
+  );
+});
+
+test("draft recovery expires, stays in its session and never crosses a profile", async () => {
+  const { holdDraft, pendingDraft, forgetDraft } =
+    await import("../src/features/diary/pending");
+  const session = {},
+    other = {};
+  const snapshot = { draft: make(), creating: false };
+  holdDraft(session, snapshot, 0);
+  assert.equal(pendingDraft(other, 10), undefined);
+  assert.equal(
+    pendingDraft(session, 10)?.draft.operation,
+    snapshot.draft.operation,
+  );
+  assert.equal(pendingDraft(session, 31 * 60 * 1000), undefined);
+  holdDraft(session, snapshot, 0);
+  forgetDraft(session);
+  assert.equal(pendingDraft(session, 1), undefined);
+});
+
+test("export filenames describe the file and include a sortable UTC time", async () => {
+  const { exportName } = await import("../src/platform/exportName");
+  const date = new Date("2026-12-30T09:05:06.003Z");
+  assert.equal(
+    exportName("plate", date),
+    "DailyPlate-Backup-2026-12-30_09-05-06.003Z.plate",
+  );
+  assert.match(exportName("csv", date), /Summary-.*[.]csv$/);
+  assert.match(exportName("json", date), /Diary-.*[.]json$/);
+});

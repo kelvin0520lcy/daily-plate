@@ -1,0 +1,25 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Five cold launches and five warm retakes offline
+---
+- repeat:
+    times: 5
+    commands:
+      - stopApp
+      - launchApp:
+          permissions:
+            camera: allow
+      - tapOn: "Photograph meal"
+      - repeat:
+          times: 2
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  text: "Take photo"
+                  enabled: true
+                timeout: 20000
+            - tapOn: "Take photo"
+            - extendedWaitUntil:
+                visible: "Change dish"
+                timeout: 30000
+            - assertVisible: "Retake"
+            - tapOn: "Retake"

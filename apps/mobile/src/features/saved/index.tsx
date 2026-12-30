@@ -111,7 +111,11 @@ export function Saved({
                 <Text style={s.kicker}>
                   {o.yieldGrams
                     ? "Recipe · " + o.portion + " g"
-                    : o.stall || "Tap to repeat"}{" "}
+                    : "Favourite · " +
+                      (o.stall ||
+                        display(
+                          o.foods.reduce((sum, food) => sum + food.amount, 0),
+                        ) + " g")}{" "}
                 </Text>
 
                 <Text style={s.heading}>{o.title}</Text>

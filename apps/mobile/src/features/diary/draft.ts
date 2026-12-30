@@ -1,5 +1,7 @@
 import {
   readDecimal,
+  massError,
+  labelWarning,
   cents,
   estimatePrice,
   keys,
@@ -51,6 +53,7 @@ export type Draft = Omit<Save, "foods"> & {
   cost?: string;
   currency?: Currency;
   prepaid?: boolean;
+  unknownPrice?: boolean;
   dish?: string;
   originalNames?: string[];
 };
@@ -82,6 +85,7 @@ export function startDraft(
       source?.purchase && source.purchase.kind !== "prepaid"
         ? source.purchase.currency
         : "SGD",
+    unknownPrice: !!source && !source.purchase,
     prepaid: source?.purchase?.kind === "prepaid",
     inputs: source?.items.map(foodInput) ?? [empty()],
   };
@@ -90,6 +94,14 @@ function decimal(text: string) {
   const value = readDecimal(text);
   if (Number.isNaN(value)) throw Error("Use numbers for grams and nutrients.");
   return value;
+}
+export function inputCheck(input: Input) {
+  const values: Values = {};
+  for (const key of keys) {
+    const v = readDecimal(input.values[key] ?? "");
+    if (Number.isFinite(v)) values[key] = v;
+  }
+  return massError(readDecimal(input.basis), values) ?? labelWarning(values);
 }
 function parse(input: Input): Food {
   const values: Values = {};
@@ -107,6 +119,8 @@ function parse(input: Input): Food {
     amount = decimal(input.amount);
   if (!(basis > 0 && amount > 0 && basis <= 1e10 && amount <= 1e10))
     throw Error("Check both gram amounts.");
+  const issue = massError(basis, values);
+  if (issue) throw Error(issue);
   return {
     barcode: input.barcode,
     source: input.source,
@@ -142,8 +156,16 @@ export function projectedPrice(draft: Draft) {
 }
 
 export function review(draft: Draft, today: string) {
-  const { inputs, cost, currency, prepaid, dish, originalNames, ...metadata } =
-    draft;
+  const {
+    inputs,
+    cost,
+    currency,
+    prepaid,
+    unknownPrice,
+    dish,
+    originalNames,
+    ...metadata
+  } = draft;
   if ((metadata.stall?.trim().length ?? 0) > 100)
     throw Error("Keep the stall name within 100 characters.");
   if (inputs.length > 100) throw Error("Use at most 100 foods per meal.");
@@ -157,22 +179,24 @@ export function review(draft: Draft, today: string) {
   const items = preview(metadata.day, foods);
   if (metadata.day > today) throw Error("Choose today or an earlier date.");
   const old = metadata.purchase;
-  const purchase: Save["purchase"] = prepaid
-    ? { kind: "prepaid" }
-    : cost?.trim()
-      ? {
-          kind: "paid",
-          currency: currency ?? "SGD",
-          cents: cents(cost),
-          date:
-            metadata.revision > 0 &&
-            old?.kind === "paid" &&
-            old.cents === cents(cost) &&
-            old.currency === currency
-              ? old.date
-              : metadata.day,
-        }
-      : projectedPrice(draft);
+  const purchase: Save["purchase"] = unknownPrice
+    ? undefined
+    : prepaid
+      ? { kind: "prepaid" }
+      : cost?.trim()
+        ? {
+            kind: "paid",
+            currency: currency ?? "SGD",
+            cents: cents(cost),
+            date:
+              metadata.revision > 0 &&
+              old?.kind === "paid" &&
+              old.cents === cents(cost) &&
+              old.currency === currency
+                ? old.date
+                : metadata.day,
+          }
+        : projectedPrice(draft);
   return {
     command: {
       ...metadata,

@@ -20,13 +20,14 @@ export function library(db: Connection): Library {
     )!.v;
   }
   return {
-    list: (includePhotos = true) =>
+    list: (includePhotos = true, limit) =>
       db
         .getAllSync<{ payload: string; jpeg?: string | null }>(
           `SELECT s.payload ${includePhotos ? ",p.jpeg" : ""} FROM saved_orders s
         JOIN (SELECT id,max(version) version FROM saved_orders GROUP BY id) USING(id,version)
         ${includePhotos ? "LEFT JOIN order_photos p ON p.id=s.id AND p.version=s.version" : ""}
-        ORDER BY s.rowid DESC`,
+        ORDER BY s.rowid DESC LIMIT ?`,
+          limit ?? -1,
         )
         .map((row) => {
           const o = unpack<Order>(row);

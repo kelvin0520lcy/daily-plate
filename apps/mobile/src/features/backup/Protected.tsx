@@ -110,8 +110,19 @@ export function Protected({
       <>
         <Text style={s.title}>Restore diary?</Text>
         <View style={s.card}>
+          {preview.current && (
+            <Text style={s.note}>
+              On this device · {preview.current.count}{" "}
+              {preview.current.count === 1 ? "meal" : "meals"}
+              {preview.current.first
+                ? " · " + preview.current.first + " — " + preview.current.last
+                : ""}
+            </Text>
+          )}
+          <Text style={s.kicker}>Incoming backup</Text>
           <Text style={s.heading}>
-            {preview.count} meals · {preview.photos} photos
+            {preview.count} {preview.count === 1 ? "meal" : "meals"} ·{" "}
+            {preview.photos} {preview.photos === 1 ? "photo" : "photos"}
           </Text>
           {!!preview.from && (
             <Text style={s.text}>
@@ -119,7 +130,8 @@ export function Protected({
             </Text>
           )}
           <Text style={s.text}>
-            {preview.orders} saved orders · {preview.goals} goal records
+            {preview.orders} saved {preview.orders === 1 ? "order" : "orders"} ·{" "}
+            {preview.goals} goal {preview.goals === 1 ? "record" : "records"}
           </Text>
         </View>
         <Text style={s.text}>

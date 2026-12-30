@@ -221,3 +221,34 @@ test("weekly reads and ingredient lookup can omit private thumbnails", () => {
   assert.equal(lib.list(false)[0]?.photo, undefined);
   assert.equal(lib.list()[0]?.photo, photo);
 });
+
+test("recent photos are batched, in newest order, with no duplicate crops", () => {
+  const { db, diary, sqlite } = open();
+  try {
+    const photos = ["/9j/AAAA", "/9j/BBBB", "/9j/AAAA"];
+    photos.forEach((photo, i) =>
+      diary.save({
+        ...command,
+        photo,
+        createdAt: "2026-12-25T00:0" + i + ":00.000Z",
+        id: "pic" + i,
+        operation: "pic" + i,
+      }),
+    );
+    const read = db.getAllSync.bind(db);
+    let queries = 0;
+    db.getAllSync = (...args) => {
+      queries++;
+      return read(...args);
+    };
+    const result = diary.recentPhotos!();
+    assert.deepEqual(
+      result.map((m) => m.id),
+      ["pic2", "pic1"],
+    );
+    assert.equal(result[0]?.items.length, command.foods.length);
+    assert.ok(queries <= 2);
+  } finally {
+    sqlite.close();
+  }
+});

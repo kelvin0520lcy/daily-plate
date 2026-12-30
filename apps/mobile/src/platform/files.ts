@@ -1,3 +1,4 @@
+import { exportName } from "./exportName";
 import { secureFiles } from "./secureFiles";
 import { Directory, File } from "expo-file-system";
 import { digestStringAsync, CryptoDigestAlgorithm } from "expo-crypto";
@@ -24,7 +25,7 @@ export function archive(db: Connection, reset: () => Promise<void>): Archive {
           throw Error("Backup exceeds 5 MB.");
       } else data = csv(snapshot);
       const directory = await Directory.pickDirectoryAsync();
-      const filename = "DailyPlate-" + Date.now() + "." + format;
+      const filename = exportName(format);
       const file = directory.createFile(
         filename,
         format === "json" ? "application/json" : "text/csv",

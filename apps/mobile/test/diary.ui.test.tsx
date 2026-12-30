@@ -186,6 +186,11 @@ test("saved breakfast takes two taps and changing the next portion does not alte
   const breakfast = {
     id: "fav",
     title: "Breakfast",
+    purchase: {
+      kind: "estimated" as const,
+      cents: 500,
+      currency: "SGD" as const,
+    },
     version: 1,
     foods: [{ name: "Egg", basis: 100, amount: 50, values: { energy: 150 } }],
   };
@@ -202,7 +207,7 @@ test("saved breakfast takes two taps and changing the next portion does not alte
   await press("Repeat Breakfast");
   await press("Back to edit");
   await type("Food 1 eaten grams", "100");
-  await type("Price (SGD)", "5.50");
+  await type("Meal price in SGD", "5.50");
   await press("Review meal");
   await press("Confirm meal");
   expect(screen.getByText("225 kcal")).toBeTruthy();
@@ -831,4 +836,66 @@ test("replacing a packaged item does not attach its barcode to another food", as
   expect(
     (diary.save as jest.Mock).mock.calls[0][0].foods[0].barcode,
   ).toBeUndefined();
+});
+
+test("impossible label mass cannot be confirmed and an unknown price is explicit", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Back to edit");
+  await type("Food 1 Protein", "80");
+  await press("Review meal");
+  expect(screen.queryByText("Confirm meal")).toBeNull();
+  expect(screen.getAllByText(/cannot exceed/).length).toBeGreaterThan(0);
+  await type("Food 1 Protein", "12");
+  await press("Price unknown");
+  await press("Review meal");
+  await press("Confirm meal");
+  expect(diary.save).toHaveBeenCalledWith(
+    expect.objectContaining({ purchase: undefined }),
+  );
+});
+
+test("cancelling an edited draft offers resume and discard without confirming", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Cancel");
+  await press("Resume draft");
+  expect(screen.getByLabelText("Food 1 name").props.value).toBe("A");
+  await press("Cancel");
+  await press("Discard draft");
+  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(diary.save).not.toHaveBeenCalled();
+});
+
+test("weekly known subtotals distinguish missing nutrients from an explicit zero", async () => {
+  const diary = await setup();
+  const list = jest.spyOn(diary, "list").mockImplementation((day) => {
+    const weekday = new Date(day + "T12:00Z").getUTCDay();
+    if (![1, 2, 3].includes(weekday)) return [];
+    const foods = [
+      {
+        name: "Beans",
+        amount: 100,
+        basis: 100,
+        values: { protein: weekday === 1 ? 30 : weekday === 2 ? 90 : 0 },
+      },
+    ];
+    const items = preview(day, foods);
+    if (weekday === 1)
+      items.push(
+        ...preview(day, [
+          { name: "Soup", amount: 100, basis: 100, values: { energy: 12 } },
+        ]),
+      );
+    return [{ id: day, day, zone: "UTC", createdAt: "", revision: 1, items }];
+  });
+  await press("Progress");
+  const calls = list.mock.calls.length;
+  await press("Protein");
+  expect(list).toHaveBeenCalledTimes(calls);
+  expect(screen.getByText("Known protein per day with data")).toBeTruthy();
+  expect(
+    screen.getByText(/2 of 3 logged days have complete protein/),
+  ).toBeTruthy();
+  expect(screen.getAllByText("40 g").length).toBeGreaterThan(0);
 });

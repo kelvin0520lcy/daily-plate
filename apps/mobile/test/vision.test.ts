@@ -85,3 +85,44 @@ test("every bundled ingredient resolves to the original source after choosing it
     assert.deepEqual(selected[0]?.values, food.values, choice);
   }
 });
+
+test("manual search resolves every offline dish, including local aliases", async () => {
+  const { menu } = await import("../src/features/capture/estimate");
+  const { manualDishes } = await import("../src/features/catalogue/recipes");
+  for (const name of menu) assert.ok(manualDishes(name).length, name);
+  for (const name of ["kaya toast", "nasi ayam", "curry mee"])
+    assert.match(manualDishes(name)[0]!.name, /recipe/i);
+  assert.equal(manualDishes("laksa").length, 2);
+});
+
+test("all 37 Singapore dishes offer equal-weight ingredient and study values wherever they differ", async () => {
+  const { manualDishes, studyFood } =
+    await import("../src/features/catalogue/model");
+  const { studyNames } = await import("../src/features/catalogue/study");
+  const { localPortion } = await import("../src/features/capture/localPortion");
+  const { scale, totals } = await import("@diary/core");
+  const names = new Set(
+    studyNames.map((name) => studyFood(name)!.name.split(" · ")[0]!),
+  );
+  assert.equal(names.size, 37);
+  let mixed = 0;
+  for (const name of names) {
+    const result = manualDishes(name);
+    const foods = localPortion(name, estimate(name, [])).foods;
+    const ref = result.find((f) => f.name === studyFood(name)!.name)!;
+    const camera = totals(foods.map(scale));
+    assert.ok(
+      Math.abs(foods.reduce((sum, f) => sum + f.amount, 0) - ref.amount) < 0.01,
+      name,
+    );
+    const manual =
+      foods.length === 1
+        ? ref
+        : result.find((f) => f.name.endsWith("recipe estimate"))!;
+    if (foods.length > 1) mixed++;
+    const scaled = scale(manual).scaled;
+    for (const key of ["energy", "protein", "sodium"] as const)
+      assert.equal(scaled[key], camera[key].value, name + " " + key);
+  }
+  assert.equal(mixed, 5);
+});
