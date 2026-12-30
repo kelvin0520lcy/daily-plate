@@ -221,6 +221,16 @@ export function MealRing({
       </Svg>
       <View
         pointerEvents="none"
+        accessible
+        accessibilityRole={eaten === undefined ? undefined : "progressbar"}
+        accessibilityLabel={
+          eaten === undefined
+            ? undefined
+            : "Energy, " +
+              percent +
+              "% of goal, " +
+              [text?.number, text?.unit, text?.note].join(" ")
+        }
         style={{
           position: "absolute",
           left: 44 * scale,
@@ -297,15 +307,6 @@ export function MealRing({
             }
           />
         ) : null,
-      )}
-      {eaten !== undefined && (
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={"Energy, " + percent + "% of goal"}
-          accessibilityValue={{ text: percent + "%" }}
-          style={{ position: "absolute" }}
-        />
       )}
     </View>
   );

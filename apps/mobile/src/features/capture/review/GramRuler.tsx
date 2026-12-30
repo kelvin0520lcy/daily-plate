@@ -11,31 +11,7 @@ import Svg, { Path } from "react-native-svg";
 import { display } from "@diary/core";
 import { color } from "../../../ui/controls";
 import { font } from "../../../ui/theme";
-
-const marks = [
-  ["Half", 0.5],
-  ["¾", 0.75],
-  ["All", 1],
-] as const;
-/** Width of the whole serving on the ruler. */
-const reach = 320;
-
-/** Even steps that suit the size of the serving. */
-export function rulerSteps(whole: number) {
-  const tick = whole >= 160 ? 10 : whole >= 80 ? 5 : whole >= 40 ? 2 : 1;
-  return { tick, fine: whole >= 160 ? 5 : whole >= 40 ? 2 : 1 };
-}
-
-/** The grams under the pointer. Close to a mark, the mark wins. */
-export function rulerGrams(x: number, whole: number, most: number) {
-  const scale = reach / whole;
-  const grams = x / scale;
-  for (const [, part] of marks)
-    if (Math.abs(part * whole - grams) * scale < 8)
-      return Math.round(part * whole * 10) / 10;
-  const { fine } = rulerSteps(whole);
-  return Math.min(most, Math.max(fine, Math.round(grams / fine) * fine));
-}
+import { marks, part, reach, rulerGrams, rulerSteps } from "./ruler";
 
 /**
  * A ruler that slides under a fixed pointer. It is a plain sideways list, so
@@ -143,8 +119,8 @@ export function GramRuler({
               <Path d={ticks(5, 12, 38)} stroke={color.muted} strokeWidth={2} />
             </Svg>
           </View>
-          {marks.map(([label, part]) => {
-            const value = Math.round(part * whole * 10) / 10;
+          {marks.map(([label, share]) => {
+            const value = part(share, whole);
             const on = Math.abs(value - grams) < 0.05;
             return (
               <Pressable
@@ -155,7 +131,7 @@ export function GramRuler({
                 onPress={() => change(value)}
                 style={{
                   position: "absolute",
-                  left: part * reach - 32,
+                  left: share * reach - 32,
                   top: 42,
                   width: 64,
                   height: 48,

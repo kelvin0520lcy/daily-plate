@@ -134,16 +134,22 @@ export function arrange(
   );
   let best = tags;
   const count = (list: (Tag | undefined)[]) => list.filter(Boolean).length;
-  // When a food is left without a name, it goes first in the next attempt.
-  for (let attempt = 0; attempt < 12; attempt++) {
-    tags = dots.map(() => undefined);
-    for (const most of [16, 9])
-      for (const i of order)
-        tags[i] ??= options(i, brief(names[i]!, most)).find((t) => fits(i, t));
-    if (!attempt || count(tags) > count(best)) best = tags;
-    const left = order.findIndex((i) => !tags[i]);
-    if (left < 0) break;
-    order.splice(first === undefined ? 0 : 1, 0, ...order.splice(left, 1));
+  // Long names first. If they leave a food without its name, all go short.
+  for (const lengths of [[16, 9], [9]]) {
+    const line = [...order];
+    for (let attempt = 0; attempt < 12; attempt++) {
+      tags = dots.map(() => undefined);
+      for (const most of lengths)
+        for (const i of line)
+          tags[i] ??= options(i, brief(names[i]!, most)).find((t) =>
+            fits(i, t),
+          );
+      if (count(tags) > count(best)) best = tags;
+      const left = line.findIndex((i) => !tags[i]);
+      if (left < 0) return best;
+      // The food left out goes early in the next attempt.
+      line.splice(first === undefined ? 0 : 1, 0, ...line.splice(left, 1));
+    }
   }
   return best;
 }

@@ -85,7 +85,7 @@ export function Portions({
   sodiumLimit?: number;
   reviewOptions?: (studySelected: boolean) => React.ReactNode;
   changeDish?: React.ReactNode;
-  photo?: string;
+  photo: string;
   /** Saved foods to offer when one is renamed or added. */
   personal?: Food[];
   /** Scrolls back up to the photo and its foods. */
@@ -523,7 +523,10 @@ export function Portions({
                   key={id}
                   title={"Change " + inSentence(shortName(food))}
                   kind="light"
-                  onPress={() => visit(id)}
+                  onPress={() => {
+                    visit(id);
+                    rename(true);
+                  }}
                 />
               ))}
             {addFood("box")}

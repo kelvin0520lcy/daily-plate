@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -23,9 +23,10 @@ import { brand, font } from "../../../ui/theme";
 import { useGlide } from "../../../ui/useGlide";
 import { shortName } from "../../catalogue/model";
 import { FoodDetail } from "./FoodEditor";
-import { GramRuler, rulerSteps } from "./GramRuler";
+import { GramRuler } from "./GramRuler";
 import type { Row } from "./IngredientTable";
 import { brief } from "./labels";
+import { rulerSteps } from "./ruler";
 
 const tile = 68;
 const open = 244;
@@ -328,6 +329,9 @@ export function FoodPanel({
   const valid = eaten > 0 && eaten <= 10000;
   const name = row ? shortName(row.food) : "";
   const { fontScale } = useWindowDimensions();
+  // Typing shows every digit. Otherwise one decimal says enough.
+  const [typing, setTyping] = useState(false);
+  const shown = valid && !typing ? display(eaten) : grams;
   const { tick } = rulerSteps(whole);
   const step = (by: number) =>
     change(
@@ -382,14 +386,16 @@ export function FoodPanel({
               <View style={{ flexDirection: "row", alignItems: "baseline" }}>
                 <TextInput
                   accessibilityLabel={name + " grams"}
-                  value={grams}
+                  value={shown}
+                  onFocus={() => setTyping(true)}
+                  onBlur={() => setTyping(false)}
                   onChangeText={change}
                   keyboardType="decimal-pad"
                   selectTextOnFocus
                   maxLength={7}
                   maxFontSizeMultiplier={1.15}
                   style={{
-                    width: (grams.length * 23 + 10) * Math.min(1.15, fontScale),
+                    width: (shown.length * 23 + 10) * Math.min(1.15, fontScale),
                     minHeight: 52,
                     padding: 0,
                     textAlign: "right",

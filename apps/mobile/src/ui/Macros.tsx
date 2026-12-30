@@ -162,7 +162,14 @@ export function GoalBars({
           <Pressable
             key={k}
             accessibilityRole="button"
-            accessibilityLabel="Show sodium and other nutrients"
+            accessibilityLabel={
+              "Sodium " +
+              amount(k, value) +
+              " mg, limit " +
+              amount(k, target ?? null) +
+              " mg"
+            }
+            accessibilityHint="Shows the other nutrients."
             onPress={openSodium}
             style={[column, paired && { flexBasis: "45%", flexGrow: 1 }]}
           >
@@ -171,6 +178,7 @@ export function GoalBars({
         ) : (
           <View
             key={k}
+            accessible
             style={[column, paired && { flexBasis: "45%", flexGrow: 1 }]}
           >
             {inside}

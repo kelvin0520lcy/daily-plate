@@ -183,6 +183,12 @@ export function AppShell({
         : [],
     [book.library, page.kind],
   );
+  // Reading photos on every redraw would make the Add menu stutter. A new page
+  // or a sync reads them again.
+  const favourites = useMemo(
+    () => (page.kind === "list" && meals ? book.library.list(true, 6) : []),
+    [book.library, meals, page],
+  );
   const [pending, setPending] = useState(() => pendingDraft(diary));
   function refreshDraft() {
     setPending(pendingDraft(diary));
@@ -672,7 +678,7 @@ export function AppShell({
                     today={today}
                     meals={meals}
                     goals={book.goals.effective(day)}
-                    orders={book.library.list(true, 6)}
+                    orders={favourites}
                     mealsOn={mealsOn}
                     goalOn={(date) => book.goals.effective(date).targets.energy}
                     repeat={repeat}
