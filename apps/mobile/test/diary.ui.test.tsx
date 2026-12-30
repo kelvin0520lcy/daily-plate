@@ -1113,3 +1113,38 @@ test("the week strip opens a past day and never a future one", async () => {
   await press("Mon 13 Jul");
   expect(select).toHaveBeenCalledWith("2026-07-13");
 });
+
+test("a favourite from an older version never shows or announces its dotted name", async () => {
+  const favourite = {
+    id: "old",
+    version: 1,
+    title: "Mee rebus · SG study",
+    foods: [
+      {
+        name: "Mee rebus · SG study",
+        basis: 100,
+        amount: 50,
+        values: { energy: 150 },
+      },
+    ],
+  };
+  await setup({
+    library: { list: () => [favourite], save: jest.fn(), remove: jest.fn() },
+  });
+  const plain = () => expect(JSON.stringify(screen.toJSON())).not.toMatch(/·/);
+  plain();
+  await press("Repeat Mee rebus (SG study)");
+  plain();
+  await press("Cancel");
+  await press("Meals");
+  plain();
+  expect(screen.getByLabelText("Log Mee rebus (SG study)")).toBeTruthy();
+  await press("Edit saved meal");
+  plain();
+  await press("Review meal");
+  await press("Name saved meal");
+  plain();
+  expect(screen.getByLabelText("Order name").props.value).toBe(
+    "Mee rebus (SG study)",
+  );
+});

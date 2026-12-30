@@ -213,7 +213,7 @@ export function DayView({
               <Pressable
                 key={o.id}
                 accessibilityRole="button"
-                accessibilityLabel={"Repeat " + o.title}
+                accessibilityLabel={"Repeat " + readable(o.title)}
                 onPress={() => repeat(o)}
                 style={({ pressed }) => ({
                   flexDirection: "row",

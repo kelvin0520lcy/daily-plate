@@ -47,7 +47,7 @@ export function SearchFoods({
           key={i}
           style={s.rule}
           accessibilityRole="button"
-          accessibilityLabel={"Use saved " + f.name}
+          accessibilityLabel={"Use saved " + readable(f.name)}
           onPress={() => {
             choose(f);
             setQuery(undefined);

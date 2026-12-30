@@ -22,7 +22,7 @@ export function orderFromMeal(
     version: (previous?.version ?? 0) + 1,
     photo: meal.photo,
     title:
-      previous?.title ??
+      (previous && readable(previous.title)) ??
       (meal.caption && readable(meal.caption)) ??
       items.map(shortName).join(" + ").slice(0, 100),
     stall,

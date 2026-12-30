@@ -332,7 +332,7 @@ export function AppShell({
       uuid,
       {
         ...o,
-        caption: o.photo ? o.title : undefined,
+        caption: o.photo ? readable(o.title) : undefined,
         id: o.id,
         revision: 0,
         day,

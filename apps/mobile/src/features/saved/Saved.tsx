@@ -122,7 +122,7 @@ export function Saved({
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={"Repeat " + o.title}
+              accessibilityLabel={"Repeat " + readable(o.title)}
               onPress={() => repeat(o)}
               style={[s.row, { alignItems: "flex-start" }]}
             >
@@ -172,7 +172,7 @@ export function Saved({
             >
               <Action
                 title="Log this meal"
-                label={"Log " + o.title}
+                label={"Log " + readable(o.title)}
                 onPress={() => repeat(o)}
               />
               <Action
@@ -238,7 +238,7 @@ export function SaveOrder({
   replace: boolean;
   save: (order: Order) => void;
 }) {
-  const [title, setTitle] = useState(base.title);
+  const [title, setTitle] = useState(readable(base.title));
   const [advanced, toggle] = useState(!!base.yieldGrams);
   const [batch, setBatch] = useState(!!base.yieldGrams);
   const [yieldText, setYield] = useState(String(base.yieldGrams ?? ""));
