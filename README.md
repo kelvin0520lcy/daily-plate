@@ -2,7 +2,7 @@
 
 Daily Plate is an offline-first food diary for Android. Take a photo, check the portions and see how the meal fits your nutrition goals and daily budget. You can also type a dish name or log a favourite again without taking another photo.
 
-**Private Android pilot · 0.22.1 (Build 29)** &nbsp; [Run locally](#run-locally) · [Install the test build](docs/build-29.md#install-on-android) · [Architecture](docs/architecture.md)
+**Private Android pilot · 0.22.2 (Build 30)** &nbsp; [Run locally](#run-locally) · [Install the test build](docs/build-30.md#install-on-android) · [Architecture](docs/architecture.md)
 
 | Today | Meal review | Weekly progress |
 |:---:|:---:|:---:|
@@ -10,17 +10,18 @@ Daily Plate is an offline-first food diary for Android. Take a photo, check the 
 
 *Build 29 on Android with sample meals. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.*
 
-**Build 30 in review.** Check estimated ingredients and a whole-dish study at the same weight before choosing which to log. **Price unknown** leaves a meal out of spending. A cancelled manual edit can be resumed in the same diary session for up to 30 minutes.
-
-
 ## Using the diary
 
 - **Log a meal.** Tap the camera to take or choose a photo. A dish name is optional. For manual entry, try searching for `mi rebus` or `mee rebus`. Both find the same regional serving.
-- **Check the estimate.** Tap the photo to enlarge it. Each ingredient has a row for grams, calories and protein. Tap a row for more nutrients. **Change dish** replaces a wrong guess without another upload. **Half plate** scales the meal, and **Adjust ingredients & price** lets you change individual amounts. A blank price uses an estimate. Enter zero for a free meal.
+- **Check the estimate.** Tap the photo to enlarge it. Each ingredient has a row for grams, calories and protein. Tap a row for more nutrients. **Change dish** replaces a wrong guess without another upload. **Half plate** scales the meal, and **Adjust ingredients & price** lets you change individual amounts. A blank price uses an estimate. Enter zero for a free meal, or choose **Price unknown** to exclude it from spending.
 - **Save or repeat.** Select **Keep photo with meal** to reopen the image and ingredient breakdown offline. **Confirm meal** writes the entry. In **Meals**, choose a favourite or recent order to start a new copy.
 - **Track the week.** **Home** compares intake and spending with your goals. Set separate SGD and MYR budgets under **Edit goals**. **Progress** shows daily energy and protein. Tap a day to see its meals. A dash means data is missing.
 
-**Check the dish before trusting the numbers.** In the [12-photo regional evaluation](docs/build-28.md#new-paired-photographs), four estimates were within 20% of the reference weight. Only one of those four also identified the dish correctly. Build 29 changes how estimates are presented. It makes no new accuracy claim.
+For supported dishes such as laksa, compare the ingredients with a published serving at the same weight. **Use study estimate** replaces the ingredient list. **Return to ingredients** restores your edits. The [Android review](docs/build-30.md#review-findings) shows how much the sodium estimates differ.
+
+If you cancel a manual edit or Android recreates the screen, look for **Resume draft** on Home. One draft stays in memory for up to 30 minutes in the same session. A new edit replaces it. Closing the process or switching accounts ends recovery.
+
+**Check the dish before trusting the numbers.** In the [12-photo regional evaluation](docs/build-28.md#new-paired-photographs), four estimates were within 20% of the reference weight. Only one of those four also identified the dish correctly. These results have yet to be validated against independent local meals.
 
 ## Privacy and recovery
 
@@ -56,7 +57,7 @@ For iOS, use `npm run ios` in place of the last command. Start later Metro sessi
 | `npm run test:cipher` | Database encryption and recovery. Requires a C compiler on macOS or Linux and OpenSSL development headers on Linux |
 | `npm run test:device` | One Maestro diary walkthrough on a fresh, disposable Android installation. It creates, edits and deletes test meals |
 
-See the [Build 29 test report](docs/build-29.md) for the standalone APK build, Android walkthroughs and open checks. The [evaluation guide](eval/README.md) covers food identification and portion measurements. CI uses synthetic data and makes no live model calls.
+See the [Build 30 test report](docs/build-30.md) for the standalone APK build, Android walkthroughs and open checks. The [evaluation guide](eval/README.md) covers food identification and portion measurements. CI uses synthetic data and makes no live model calls.
 
 ## Contributing
 

@@ -1,6 +1,10 @@
 # Daily Plate build history
 
-These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 29 guide](build-29.md).
+These notes describe the build named in each section. For current instructions see the [README](../README.md) and [Build 30 guide](build-30.md).
+
+## Android 0.22.2 · Build 30
+
+[Review findings and test matrix](build-30.md) covers the Android 15 offline capture fix, draft recovery, label checks, price options and recipe comparison. No new diary format or backend deployment.
 
 ## Android 0.22.1 · Build 29
 

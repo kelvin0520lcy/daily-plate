@@ -1,0 +1,48 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Correct an impossible label and recover a cancelled edit
+---
+- launchApp
+- scrollUntilVisible:
+    element: "Add meal"
+- tapOn: "Add meal"
+- tapOn: "Food 1 name"
+- inputText: "Test snack"
+- hideKeyboard
+- tapOn: "Food 1 label grams"
+- eraseText
+- inputText: "40"
+- hideKeyboard
+- tapOn: "Food 1 eaten grams"
+- inputText: "60"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Food 1 Protein"
+- tapOn: "Food 1 Protein"
+- inputText: "80"
+- hideKeyboard
+- tapOn: "Review meal"
+- assertNotVisible: "Confirm meal"
+- scrollUntilVisible:
+    element: ".*cannot exceed.*"
+- takeScreenshot: mass-warning
+- scrollUntilVisible:
+    element: "Food 1 Protein"
+    direction: UP
+- tapOn: "Food 1 Protein"
+- eraseText
+- inputText: "12"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Price unknown"
+- tapOn: "Price unknown"
+- tapOn: "Review meal"
+- assertVisible: "18 g"
+- assertVisible: "Price unknown"
+- tapOn: "Cancel"
+- tapOn: "Resume draft"
+- tapOn: "Review meal"
+- assertVisible: "18 g"
+- assertVisible: "Price unknown"
+- tapOn: "Cancel"
+- tapOn: "Discard draft"
+- assertNotVisible: "Resume draft"
