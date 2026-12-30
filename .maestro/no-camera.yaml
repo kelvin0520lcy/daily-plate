@@ -17,4 +17,5 @@ name: Manual entry and photo import remain available without camera access
 - assertVisible: "Restore encrypted backup"
 - assertNotVisible: "Reset local data"
 - takeScreenshot: private-backup
-- tapOn: "Cancel"
+- tapOn: "Back"
+- tapOn: "Home"

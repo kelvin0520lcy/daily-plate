@@ -410,7 +410,7 @@ test("study estimates require a matching dish and explicit selection, scaling so
   await press("Weigh meal");
   await type("Net weight (g)", "206");
   await press("Use study estimate");
-  expect(screen.getByText(/388.5 kcal\s+(?:\/ )?19.2 g protein/)).toBeTruthy();
+  expect(screen.getByText(/388 kcal\s+(?:\/ )?19.2 g protein/)).toBeTruthy();
   expect(screen.getByText(/Sodium 319 mg/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
@@ -748,9 +748,10 @@ test("compare a local dish at the current fraction without typing a weight", asy
   await screen.findByText("Hainanese chicken rice");
   await press("Half plate");
   await press("Adjust ingredients & price");
+  await press("Compare with a Singapore serving");
   expect(screen.getByText("Compare at the same weight")).toBeTruthy();
   expect(
-    screen.getByText(/206 g · 388.5 kcal · 19.2 g protein · 319 mg sodium/),
+    screen.getByText(/206 g · 388 kcal · 19.2 g protein · 319 mg sodium/),
   ).toBeTruthy();
   await press("Use study estimate");
   expect(screen.getByText(/Sodium 319 mg/)).toBeTruthy();
@@ -1338,6 +1339,7 @@ test("laksa reports missing broth and compares sodium at equal weight using a cu
   await type("Dish name (optional)", "Laksa");
   await press("Test shot");
   await screen.findByText(/Seasoning or broth may be missing/);
+  await press("Compare with a Singapore serving");
   expect(screen.getByText(/1380 mg sodium/)).toBeTruthy();
   await press("Use study estimate");
   expect(screen.getByText(/115% of your daily limit/)).toBeTruthy();

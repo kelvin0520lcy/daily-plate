@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import {
+  amount,
   currencies,
   display,
   type Goals,
@@ -13,7 +14,7 @@ import {
 import { MealPhoto } from "../../ui/MealPhoto";
 import { Arrows } from "../../ui/Navigation";
 import { Action, color, styles as s } from "../../ui/controls";
-import { shortName } from "../catalogue/model";
+import { mealTitle } from "../catalogue/model";
 import { type Meal, shift } from "./model";
 import { Summary } from "./Summary";
 
@@ -43,8 +44,10 @@ export function DayView({
   const cash = spending(meals.map((m) => m.purchase));
   return (
     <>
-      <View style={[s.row, { justifyContent: "space-between" }]}>
-        <View>
+      <View
+        style={[s.row, { justifyContent: "space-between", flexWrap: "nowrap" }]}
+      >
+        <View style={{ flexShrink: 1 }}>
           <Text style={s.title}>
             {day === today
               ? "Today"
@@ -101,6 +104,11 @@ export function DayView({
               <Text style={[s.label, { color: color.green }]}>Edit goals</Text>
             </Pressable>
           </View>
+          {!goals.targets.energy && !goals.targets.protein && (
+            <Text style={[s.note, { paddingBottom: 10 }]}>
+              Add calorie and protein goals to see what’s left each day.
+            </Text>
+          )}
           {currencies.map((c) => {
             const left = remaining(cash, c, goals.limits[c]);
             if (
@@ -213,7 +221,7 @@ export function DayView({
         </View>
       )}
       {meals.map((m) => {
-        const names = m.caption || m.items.map(shortName).join(", ");
+        const names = m.caption || mealTitle(m.items);
         const n = totals(m.items);
         return (
           <Pressable
@@ -228,8 +236,8 @@ export function DayView({
               <Text style={s.number}>{names}</Text>
               {!!m.stall && <Text style={s.note}>{m.stall}</Text>}
               <Text style={s.note}>
-                {display(n.energy.value)} kcal · {display(n.protein.value)} g
-                protein
+                {amount("energy", n.energy.value)} kcal ·{" "}
+                {display(n.protein.value)} g protein
                 {n.energy.known < m.items.length ||
                 n.protein.known < m.items.length
                   ? " · partial"

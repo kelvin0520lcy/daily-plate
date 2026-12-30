@@ -1,5 +1,5 @@
 export { DayView } from "./DayView";
-export { type Draft, foodInput, review, startDraft } from "./draft";
+export { type Draft, foodInput, isBlank, review, startDraft } from "./draft";
 export { DraftNotice } from "./DraftNotice";
 export { Editor } from "./Editor";
 export { MealDetails } from "./MealDetails";

@@ -90,6 +90,22 @@ export function startDraft(
     inputs: source?.items.map(foodInput) ?? [empty()],
   };
 }
+// Nothing here is worth offering to resume.
+export function isBlank(draft: Draft) {
+  return (
+    draft.revision === 0 &&
+    !draft.photo &&
+    !draft.cost?.trim() &&
+    !draft.stall?.trim() &&
+    draft.inputs.every(
+      (input) =>
+        !input.name.trim() &&
+        !input.barcode &&
+        !input.amount.trim() &&
+        !Object.values(input.values).some((text) => text?.trim()),
+    )
+  );
+}
 function decimal(text: string) {
   const value = readDecimal(text);
   if (Number.isNaN(value)) throw Error("Use numbers for grams and nutrients.");

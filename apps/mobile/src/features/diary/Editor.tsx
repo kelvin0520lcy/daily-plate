@@ -11,6 +11,7 @@ import { useState } from "react";
 import { View, Text } from "react-native";
 import { price, keys, nutrients, type Food } from "@diary/core";
 import { Action, Field, styles as s } from "../../ui/controls";
+import { DayPicker } from "../../ui/DayPicker";
 import { SearchFoods } from "../catalogue";
 import { shift } from "./model";
 
@@ -49,7 +50,7 @@ function ItemEditor({
           <Text style={s.heading}>{input.name}</Text>
           <Text style={s.note}>
             Adjust your portion of this {input.basis} g batch. Edit ingredients
-            in Saved.
+            in Meals.
           </Text>
           <View style={s.row}>
             <Field
@@ -93,7 +94,7 @@ function ItemEditor({
               change={(name) => update({ ...input, name, source: undefined })}
             />
           </View>
-          <View style={s.row}>
+          <View style={[s.row, { alignItems: "flex-end" }]}>
             <Field
               numeric
               title="Label values are for (g)"
@@ -166,18 +167,20 @@ export function Editor({
   return (
     <>
       <View style={s.card}>
+        <DayPicker
+          title="Meal date"
+          value={draft.day}
+          today={today}
+          change={date}
+        />
         <View style={s.row}>
-          <Field
-            title="Meal date"
-            placeholder="YYYY-MM-DD"
-            value={draft.day}
-            change={date}
-          />
-        </View>
-        <View style={s.row}>
-          <Action kind="light" title="Today" onPress={() => date(today)} />
           <Action
-            kind="light"
+            kind={draft.day === today ? "primary" : "light"}
+            title="Today"
+            onPress={() => date(today)}
+          />
+          <Action
+            kind={draft.day === shift(today, -1) ? "primary" : "light"}
             title="Yesterday"
             onPress={() => date(shift(today, -1))}
           />

@@ -243,6 +243,8 @@ test("goals, budget, weekly screen and manual prepaid entry", async () => {
       targets: { protein: 80 },
     }),
   );
+  expect(screen.getByRole("header", { name: "Settings" })).toBeTruthy();
+  await press("Home");
   await fill();
   await press("Back to edit");
   await press("Prepaid");
@@ -453,7 +455,7 @@ test("saved search filters recent photos by caption and ingredient", async () =>
   expect(screen.queryByText("Chicken rice")).toBeNull();
   await type("Find a saved meal", "cucumber");
   expect(screen.getByText("Chicken rice")).toBeTruthy();
-  expect(screen.queryByText("No matches.")).toBeNull();
+  expect(screen.queryByText(/No matches/)).toBeNull();
   expect(list).toHaveBeenCalledTimes(1);
 });
 test("personal search results do not also report no matches", async () => {
@@ -777,7 +779,7 @@ test("recent manual meals are searchable, previewed and copied independently", a
   await press("Confirm meal");
   await press("Meals");
   await type("Find a saved meal", "missing");
-  expect(screen.getByText("No matches.")).toBeTruthy();
+  expect(screen.getByText(/No matches/)).toBeTruthy();
   await type("Find a saved meal", "a");
   await press("Repeat recent A");
   expect(diary.save).toHaveBeenCalledTimes(1);
@@ -821,7 +823,7 @@ test("manual dish search preserves precision and uses the reference for the amou
   expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("582");
   await type("Food 1 eaten grams", "291");
   await press("Review meal");
-  expect(screen.getByText("328.3 kcal")).toBeTruthy();
+  expect(screen.getByText("328 kcal")).toBeTruthy();
   expect(diary.save).not.toHaveBeenCalled();
   await press("Confirm meal");
   const food = (diary.save as jest.Mock).mock.calls[0][0].foods[0];
@@ -988,4 +990,75 @@ test("a preset expands in place, retains other rows and supports ingredient edit
   await press("Confirm meal");
   expect((diary.save as jest.Mock).mock.calls[0][0].foods).toHaveLength(3);
   expect((diary.save as jest.Mock).mock.calls[0][0].foods[2].amount).toBe(8);
+});
+
+test("an invalid goal names its field and leaving asks before dropping edits", async () => {
+  const set = jest.fn();
+  await setup({
+    goals: {
+      effective: (day) => ({ day, targets: {}, limits: {}, pins: [] }),
+      set,
+      history: () => [],
+    },
+  });
+  await press("Edit goals");
+  await type("Energy (kcal)", "abc");
+  await type("SGD limit", "12.345");
+  await press("Save goals");
+  expect(set).not.toHaveBeenCalled();
+  expect(screen.getByText("Use a number above 0.")).toBeTruthy();
+  expect(screen.getByText("Use an amount like 25.00.")).toBeTruthy();
+  await type("Energy (kcal)", "1800");
+  expect(screen.queryByText("Use a number above 0.")).toBeNull();
+  await press("Cancel");
+  await press("Keep editing");
+  expect(screen.getByLabelText("Energy (kcal)").props.value).toBe("1800");
+  await press("Cancel");
+  await press("Discard changes");
+  expect(screen.getByText("Today")).toBeTruthy();
+  expect(set).not.toHaveBeenCalled();
+});
+
+test("a saved or deleted meal can be undone", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Confirm meal");
+  expect(screen.getByText("Meal saved to today")).toBeTruthy();
+  await press("Undo");
+  expect(screen.getByText("No meals yet")).toBeTruthy();
+  await fill();
+  await press("Confirm meal");
+  const saved = jest.mocked(diary.save).mock.calls.at(-1)![0];
+  await press("Open A");
+  await press("Delete");
+  await press("Delete meal");
+  expect(screen.getByText("No meals yet")).toBeTruthy();
+  await press("Undo");
+  expect(screen.getByText("240 kcal")).toBeTruthy();
+  const restored = jest.mocked(diary.save).mock.calls.at(-1)![0];
+  expect(restored).toMatchObject({
+    revision: 0,
+    createdAt: saved.createdAt,
+    purchase: saved.purchase,
+    foods: [{ name: "A", amount: 60, basis: 40 }],
+  });
+  expect(restored.id).not.toBe(saved.id);
+});
+
+test("clearing everything typed leaves no unfinished meal", async () => {
+  await setup();
+  await press("Add meal");
+  await type("Food 1 name", "R");
+  await type("Food 1 name", "");
+  await press("Cancel");
+  expect(screen.queryByText("Resume draft")).toBeNull();
+});
+
+test("the camera names an earlier day and can switch back to today", async () => {
+  await setup();
+  await press("Previous day");
+  await press("Photograph meal");
+  expect(screen.getByText("Saving to yesterday")).toBeTruthy();
+  await press("Save to today instead");
+  expect(screen.queryByText("Saving to yesterday")).toBeNull();
 });

@@ -11,12 +11,10 @@ name: Device diary remains available without account consent
     enabled: false
 - tapOn: "Automatic GPT analysis · Off"
 - assertVisible: "Automatic GPT analysis · On"
-- tapOn: "Cancel"
-- tapOn: "Settings"
+- tapOn: "Back"
 - tapOn: "Sign in"
 - assertVisible: "Automatic GPT analysis · Off"
-- tapOn: "Cancel"
-- tapOn: "Settings"
+- tapOn: "Back"
 - tapOn: "Sign in"
 - tapOn: "Sign up"
 - assertVisible: "Username"
@@ -24,4 +22,5 @@ name: Device diary remains available without account consent
     text: "Create account"
     enabled: false
 - tapOn: "Back to sign in"
-- tapOn: "Cancel"
+- tapOn: "Back"
+- tapOn: "Home"

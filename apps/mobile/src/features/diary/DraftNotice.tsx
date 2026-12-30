@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { dayName, localDay } from "@diary/core";
 import { Action, styles as s } from "../../ui/controls";
 
 export function DraftNotice({
@@ -12,7 +13,9 @@ export function DraftNotice({
 }) {
   return (
     <View style={s.card}>
-      <Text style={s.label}>Unfinished meal · {day}</Text>
+      <Text style={s.label}>
+        Unfinished meal · {dayName(day, localDay(new Date()))}
+      </Text>
       <Text style={s.note}>
         Available in this session for up to 30 minutes. A new edit replaces it.
       </Text>

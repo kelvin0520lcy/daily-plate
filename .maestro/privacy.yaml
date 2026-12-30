@@ -26,4 +26,5 @@ name: Backup passphrase and reset safeguards
     enabled: false
 - tapOn: "Keep diary"
 - assertVisible: "Your data"
-- tapOn: "Cancel"
+- tapOn: "Back"
+- tapOn: "Home"
