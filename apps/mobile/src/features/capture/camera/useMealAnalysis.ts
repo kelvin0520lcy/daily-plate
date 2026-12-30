@@ -173,7 +173,6 @@ export function useMealAnalysis({
           "plate",
           image,
           op,
-          18000,
           dishHint.trim(),
         );
         if (active.current !== op || op.signal.aborted) return;

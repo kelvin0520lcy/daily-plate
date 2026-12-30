@@ -3,7 +3,7 @@ import {
   packGrams,
   reviewPlate,
 } from "../src/features/capture/estimation/checks";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { example } from "@diary/contracts";
 import {
@@ -44,20 +44,56 @@ test("cancel before send and ignore a late response even if adapter ignores abor
   cancel.abort();
   await assert.rejects(pending);
   assert.equal(called, false);
+});
+
+/** Lets promises settle, then moves the mocked clock. */
+async function pass(t: TestContext, ms: number) {
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  t.mock.timers.tick(ms);
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+}
+const after = <T>(ms: number, value: T) =>
+  new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+
+test("a slow sign-in renewal leaves the scan its full time", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const controller = new AbortController();
-  await assert.rejects(
-    timedScan(
-      () =>
-        new Promise((resolve) =>
-          setTimeout(() => resolve(example("plate")), 20),
-        ),
-      "plate",
-      "",
-      controller,
-      2,
-    ),
+  const scan = Object.assign(() => after(20000, example("plate")), {
+    prepare: () => after(9000, undefined),
+  });
+  const pending = timedScan(scan, "plate", "", controller);
+  await pass(t, 9000);
+  await pass(t, 20000);
+  assert.equal((await pending).mode, "plate");
+  assert.equal(controller.signal.aborted, false);
+});
+
+test("a scan or renewal that never ends says so and is aborted", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const slow = new AbortController();
+  const late = assert.rejects(
+    timedScan(() => new Promise(() => {}), "plate", "", slow),
+    /Scan: The scan took too long/,
   );
-  assert.equal(controller.signal.aborted, true);
+  await pass(t, 25000);
+  await late;
+  assert.equal(slow.signal.aborted, true);
+  let sent = false;
+  const offline = new AbortController();
+  const scan = Object.assign(
+    async () => {
+      sent = true;
+      return example("plate");
+    },
+    { prepare: () => new Promise<void>(() => {}) },
+  );
+  const unreachable = assert.rejects(
+    timedScan(scan, "plate", "", offline),
+    /reach the scan service/,
+  );
+  await pass(t, 10000);
+  await unreachable;
+  assert.equal(sent, false);
 });
 test("unlisted dishes use editable model estimates without claiming catalogue provenance", () => {
   const result = example("plate");
