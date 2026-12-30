@@ -1,7 +1,13 @@
 import { WeekStrip } from "../src/features/diary/WeekStrip";
 import config from "../app.json";
-import { AccessibilityInfo, AppState } from "react-native";
-import { act, render, screen, fireEvent } from "@testing-library/react-native";
+import { AccessibilityInfo, AppState, StyleSheet } from "react-native";
+import {
+  act,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react-native";
 import { type Book } from "../src/book";
 import { AppShell } from "../src/shell/AppShell";
 import {
@@ -12,6 +18,9 @@ import {
 } from "../src/features/diary/model";
 import { DayView } from "../src/features/diary/DayView";
 import { totals, type Food, type Goals } from "@diary/core";
+import { ScrollToContext } from "../src/ui/BringIntoView";
+import { WeightInput } from "../src/ui/WeightInput";
+import { SearchFoods } from "../src/features/catalogue";
 import { GoalBars } from "../src/ui/Macros";
 import { Files } from "../src/features/backup";
 import { Saved } from "../src/features/saved";
@@ -1379,4 +1388,34 @@ test("a known part that already passes the goal fills its bar", async () => {
   expect(screen.getByTestId("goal-bar")).toHaveStyle({ width: "100%" });
   expect(screen.getByText("116.8 g")).toBeTruthy();
   expect(screen.getByText("1 of 2 known")).toBeTruthy();
+});
+
+test("focus alone resizes the weight, so Android selects it before a digit", async () => {
+  await render(
+    <WeightInput
+      name="Rice"
+      value="100"
+      change={jest.fn()}
+      tick={10}
+      fallback={100}
+    />,
+  );
+  const field = () => screen.getByLabelText("Rice grams");
+  const { width } = StyleSheet.flatten(field().props.style);
+  await fireEvent(field(), "focus");
+  expect(field().props.value).toBe("100");
+  expect(StyleSheet.flatten(field().props.style).width).not.toBe(width);
+});
+
+test("typing in the food search brings its matches above the keyboard", async () => {
+  const scrollTo = jest.fn();
+  await render(
+    <ScrollToContext.Provider value={scrollTo}>
+      <SearchFoods personal={[]} choose={jest.fn()} expand={jest.fn()} />
+    </ScrollToContext.Provider>,
+  );
+  await press("Find a food");
+  expect(scrollTo).not.toHaveBeenCalled();
+  await type("Search foods and dishes", "chicken");
+  await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
 });

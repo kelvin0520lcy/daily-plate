@@ -91,10 +91,16 @@ export function WeightInput({
             maxLength={7}
             maxFontSizeMultiplier={1.15}
             style={{
+              // Android selects the old number at the first layout after
+              // focus. The extra point makes that happen before the first
+              // digit, which the second one would otherwise replace.
               width:
                 (Math.max(2, shown.length) * 23 + 10) *
-                Math.min(1.15, fontScale),
-              minHeight: 52,
+                  Math.min(1.15, fontScale) +
+                (typing ? 1 : 0),
+              // Any lower and the field scrolls its own text, not the page.
+              minHeight: 64,
+              marginVertical: -4,
               padding: 0,
               textAlign: "right",
               fontFamily: font.heavy,

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, View, Text } from "react-native";
 import { readable, type Food, display, scale, amount } from "@diary/core";
+import { BringIntoView } from "../../ui/BringIntoView";
 import { styles as s, Field, Action } from "../../ui/controls";
 import {
   correctQuery,
@@ -137,7 +138,7 @@ export function SearchFoods({
       <Action kind="light" title="Find a food" onPress={() => setQuery("")} />
     );
   return (
-    <>
+    <BringIntoView when={!!query.trim()}>
       <View style={s.row}>
         <Field
           title="Search foods and dishes"
@@ -164,6 +165,6 @@ export function SearchFoods({
         kind="light"
         onPress={() => setQuery(undefined)}
       />
-    </>
+    </BringIntoView>
   );
 }
