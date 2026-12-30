@@ -11,7 +11,7 @@ import {
   type Values,
   type Nutrient,
 } from "@diary/core";
-import { preview, type Meal, type Save } from "./model";
+import { preview, trustedLabels, type Meal, type Save } from "./model";
 
 export interface Input {
   barcode?: string;
@@ -74,7 +74,7 @@ export function startDraft(
     zone: edit?.zone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
     createdAt: edit?.createdAt ?? new Date().toISOString(),
     photo: source?.photo,
-    labels: source?.labels,
+    labels: source && trustedLabels(source),
     caption: source?.caption,
     stall: source?.stall,
     purchase: source?.purchase,

@@ -35,6 +35,9 @@ import {
 import { BrothPicker } from "./BrothPicker";
 import { IngredientRow } from "./IngredientRow";
 import { IngredientTable } from "./IngredientTable";
+import { MarkedPhoto } from "./MarkedPhoto";
+import type { Point } from "./markers";
+import { PlatePhoto } from "./PhotoReview";
 import { MinorNutrients, PlateTotals } from "./PlateTotals";
 import {
   FriedChickenCuts,
@@ -52,7 +55,7 @@ export type ApplyMeal = (
   edit: boolean,
   dish?: string,
   photo?: string,
-  labels?: { point: null; uncertain: boolean }[],
+  labels?: { point: Point | null; uncertain: boolean }[],
 ) => void;
 export function Portions({
   sodiumLimit,
@@ -65,6 +68,9 @@ export function Portions({
   portion = "",
   details,
   uncertain = [],
+  points = [],
+  photoBar,
+  header,
   foods,
   apply,
   cloud,
@@ -81,6 +87,10 @@ export function Portions({
   portion?: string;
   details: string[];
   uncertain?: boolean[];
+  /** Where each food sits on the photo, in the order of `foods`. */
+  points?: (Point | null)[];
+  photoBar?: React.ReactNode;
+  header?: React.ReactNode;
   foods: Food[];
   apply: ApplyMeal;
   cloud: boolean;
@@ -93,6 +103,7 @@ export function Portions({
       food: f,
       detail: details[i],
       uncertain: uncertain[i],
+      point: points[i] as Point | null | undefined,
       grams: String(f.amount),
     }));
   const [served, setServed] = useState(initial);
@@ -101,6 +112,7 @@ export function Portions({
     served: typeof served;
     share: Share;
   }>();
+  const [focus, inspect] = useState<number | null>(null);
   const [unknownPrice, excludePrice] = useState(false);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
@@ -222,7 +234,10 @@ export function Portions({
       dish,
       undefined,
       photo && rows.length <= 8
-        ? rows.map(({ uncertain }) => ({ point: null, uncertain: !!uncertain }))
+        ? rows.map(({ point, uncertain }) => ({
+            point: point ?? null,
+            uncertain: !!uncertain,
+          }))
         : undefined,
     );
   const comparison =
@@ -238,6 +253,7 @@ export function Portions({
             {
               id: -1,
               uncertain: undefined,
+              point: null,
               food: {
                 ...study,
                 amount: weight || base > 10000 || base <= 0 ? grams : base,
@@ -252,8 +268,48 @@ export function Portions({
         }}
       />
     ) : null;
+  const plate = rows.map(({ id, uncertain, point }, i) => ({
+    id,
+    uncertain,
+    point,
+    food: list[i]!,
+  }));
+  const marked = plate.some((row) => row.point);
   return (
     <>
+      {photo && marked && (
+        <View style={{ gap: 10 }}>
+          <MarkedPhoto
+            photo={photo}
+            description="Meal crop"
+            rows={plate}
+            focus={focus}
+            inspect={inspect}
+            move={(id, point) =>
+              setServed(served.map((r) => (r.id === id ? { ...r, point } : r)))
+            }
+          />
+          <Text style={s.note}>
+            Tap a number to see the food. Drag it if it’s in the wrong place.
+          </Text>
+          <View
+            style={[
+              s.row,
+              {
+                justifyContent: "space-between",
+                flexWrap: "nowrap",
+                // Lines the text up with the photo above.
+                marginHorizontal: -14,
+                marginTop: -8,
+              },
+            ]}
+          >
+            {photoBar}
+          </View>
+        </View>
+      )}
+      {photo && !marked && <PlatePhoto photo={photo}>{photoBar}</PlatePhoto>}
+      {header}
       <PlateTotals
         totals={t}
         count={list.length}
@@ -329,13 +385,7 @@ export function Portions({
         </View>
       )}
       {photo && (
-        <IngredientTable
-          rows={rows.map(({ id, uncertain }, i) => ({
-            id,
-            uncertain,
-            food: list[i]!,
-          }))}
-        />
+        <IngredientTable rows={plate} focus={focus} inspect={inspect} />
       )}
       {!invalid && <MinorNutrients totals={t} count={list.length} />}
       {reviewOptions?.(!!previous && usingStudy)}

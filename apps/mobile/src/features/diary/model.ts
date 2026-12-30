@@ -48,3 +48,16 @@ export function preview(day: string, foods: Food[]) {
     );
   return foods.map(scale);
 }
+
+// Builds before this moment saved positions that often missed the food.
+const reliableSince = "2026-12-30T11:00:00";
+
+/** Photo labels, without the unreliable positions of older meals. */
+export function trustedLabels({
+  labels,
+  createdAt,
+}: Pick<Meal, "labels" | "createdAt">) {
+  return createdAt >= reliableSince
+    ? labels
+    : labels?.map((label) => ({ ...label, point: null }));
+}

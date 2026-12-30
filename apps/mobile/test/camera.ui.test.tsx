@@ -921,7 +921,7 @@ test("offline exact name uses a reference without claiming visual recognition", 
   expect(screen.getByText(/optional dish name/)).toBeTruthy();
 });
 
-test("seven foods remain readable together when the egg points to anchovies and one location is missing", async () => {
+test("seven foods stay readable when their dots overlap, and a dot can be moved", async () => {
   const names = [
     "Fried chicken",
     "White rice",
@@ -966,17 +966,31 @@ test("seven foods remain readable together when the egg points to anchovies and 
     expect(
       screen.getByLabelText("Inspect " + name).props.accessibilityHint,
     ).toContain(protein[i] + " grams protein");
-  expect(screen.queryByLabelText(/position of/)).toBeNull();
+  await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+    nativeEvent: { layout: { width: 320 } },
+  });
+  expect(screen.queryByLabelText("7, Anchovies")).toBeNull();
   await press("Inspect Boiled egg");
+  const egg = screen.getByRole("button", {
+    name: "4, Boiled egg",
+    selected: true,
+  });
+  const at = (pageX: number, pageY: number) => ({
+    nativeEvent: { pageX, pageY },
+  });
+  await fireEvent(egg, "responderGrant", at(100, 100));
+  await fireEvent(egg, "responderMove", at(180, 60));
+  await fireEvent(egg, "responderRelease", at(180, 60));
   expect(screen.getAllByTestId("plate-protein")).toHaveLength(7);
-  expect(screen.queryByText("Move marker")).toBeNull();
-  await press("Enlarge meal photo");
-  expect(screen.getByLabelText("Inspect Anchovies")).toBeTruthy();
-  await press("Reduce meal photo");
+
+  await press("1, Fried chicken");
   await press("Confirm meal");
-  expect(apply.mock.calls[0][5]).toEqual(
-    names.map(() => ({ point: null, uncertain: false })),
-  );
+  const saved = apply.mock.calls[0][5];
+  expect(saved[3].point.x).toBeGreaterThan(30);
+  expect(saved[3].point.y).toBeLessThan(65);
+  // Dots that were only spread apart keep the position from the scan.
+  expect(saved[0]).toEqual({ point: { x: 18, y: 69 }, uncertain: false });
+  expect(saved[6]).toEqual({ point: null, uncertain: false });
   expect(scan).toHaveBeenCalledTimes(1);
 });
 

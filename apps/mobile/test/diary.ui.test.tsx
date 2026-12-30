@@ -133,7 +133,7 @@ test.each([
         id: "saved",
         revision: 1,
         day,
-        createdAt: day + "T12:00:00Z",
+        createdAt: "2026-12-28T12:00:00Z",
         zone: "UTC",
         photo: "/9j/AAAA",
         labels,
@@ -156,7 +156,7 @@ test.each([
     await press("Previous day");
     await press("Open Boiled egg, Anchovies");
     await press("Enlarge meal photo");
-    expect(screen.queryByLabelText(/Approximate position/)).toBeNull();
+    expect(screen.queryByLabelText("1, Boiled egg")).toBeNull();
     expect(
       screen.getByLabelText("Inspect Boiled egg").props.accessibilityHint,
     ).toContain("6.5 grams protein");
@@ -166,6 +166,39 @@ test.each([
     expect(diary.save).not.toHaveBeenCalled();
   },
 );
+
+test("a saved photo keeps its numbered foods and opens each from the dot", async () => {
+  const diary = await setup();
+  jest.spyOn(diary, "list").mockImplementation((day) => [
+    {
+      id: "saved",
+      revision: 1,
+      day,
+      createdAt: "2027-01-02T12:00:00Z",
+      zone: "UTC",
+      photo: "/9j/AAAA",
+      labels: [
+        { point: { x: 20, y: 60 }, uncertain: false },
+        { point: null, uncertain: false },
+      ],
+      items: preview(day, [
+        { name: "Egg", basis: 100, amount: 50, values: { energy: 155 } },
+        { name: "Oil", basis: 100, amount: 8, values: { energy: 884 } },
+      ]),
+    },
+  ]);
+  await press("Previous day");
+  await press("Open Egg, Oil");
+  await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+    nativeEvent: { layout: { width: 300 } },
+  });
+  expect(screen.queryByLabelText("2, Oil")).toBeNull();
+  await press("1, Egg");
+  expect(
+    screen.getByRole("button", { name: "Inspect Egg", expanded: true }),
+  ).toBeTruthy();
+  expect(screen.getByText("50 g, 78 kcal")).toBeTruthy();
+});
 
 test("failed saves keep drafts and stale revisions offer a reload", async () => {
   const diary = await setup();

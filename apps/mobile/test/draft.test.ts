@@ -111,7 +111,7 @@ test("photo labels follow portion edits and copies but never another food or a d
     id: "original",
     revision: 1,
     day,
-    createdAt: "2026-12-25T01:00:00Z",
+    createdAt: "2027-01-02T01:00:00Z",
     zone: "Asia/Singapore",
     items: review(make(), day).items,
     photo: "/9j/AAAA",
@@ -246,4 +246,22 @@ test("export filenames describe the file and include a sortable UTC time", async
   );
   assert.match(exportName("csv", date), /Summary-.*[.]csv$/);
   assert.match(exportName("json", date), /Diary-.*[.]json$/);
+});
+
+test("positions from older builds are dropped, also from a copy", () => {
+  const meal = {
+    id: "m",
+    revision: 1,
+    day,
+    zone: "UTC",
+    photo: "/9j/AAAA",
+    labels: [{ point: { x: 10, y: 20 }, uncertain: true }],
+    items: [],
+  };
+  const labels = (createdAt: string) =>
+    startDraft(day, () => "id", { ...meal, createdAt }, true).labels;
+  assert.deepEqual(labels("2026-12-29T10:00:00.000Z"), [
+    { point: null, uncertain: true },
+  ]);
+  assert.deepEqual(labels("2027-01-02T10:00:00.000Z"), meal.labels);
 });

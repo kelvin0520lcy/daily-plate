@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Image, Pressable, View, useWindowDimensions } from "react-native";
 import { IngredientTable, type Row } from "./IngredientTable";
+import { MarkedPhoto } from "./MarkedPhoto";
 
 /** A wide photo with room for a label and a button. Tapping shows it whole. */
 export function PlatePhoto({
@@ -49,7 +50,7 @@ export function PlatePhoto({
   );
 }
 
-// Location data from older meals and the scan API is deliberately excluded.
+/** A saved meal's photo and ingredients. Older meals have no dots. */
 export function PhotoReview({
   photo,
   rows,
@@ -61,7 +62,25 @@ export function PhotoReview({
 }) {
   const { width, fontScale } = useWindowDimensions();
   const [expanded, toggle] = useState(false);
+  const [focus, inspect] = useState<number | null>(null);
   const column = expanded || width < 350 * fontScale;
+  const table = (
+    <IngredientTable rows={rows} focus={focus} inspect={inspect} saved />
+  );
+  if (rows.some((row) => row.point))
+    return (
+      <View style={{ gap: 14 }}>
+        <View style={{ gap: 4 }}>{children}</View>
+        <MarkedPhoto
+          photo={photo}
+          description="Saved meal photo"
+          rows={rows}
+          focus={focus}
+          inspect={inspect}
+        />
+        {table}
+      </View>
+    );
   return (
     <View style={{ gap: 14 }}>
       <View
@@ -92,7 +111,7 @@ export function PhotoReview({
           {children}
         </View>
       </View>
-      <IngredientTable rows={rows} saved />
+      {table}
     </View>
   );
 }

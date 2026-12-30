@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -15,9 +14,15 @@ import {
   type Values,
 } from "@diary/core";
 import { shortName } from "../../catalogue/model";
+import type { Point } from "./markers";
 import { color, styles as s } from "../../../ui/controls";
 
-export type Row = { id: number; food: Food; uncertain?: boolean };
+export type Row = {
+  id: number;
+  food: Food;
+  uncertain?: boolean;
+  point?: Point | null;
+};
 
 function extraNutrients(n?: Values) {
   if (!n) return "No nutrient details available.";
@@ -38,13 +43,18 @@ function extraNutrients(n?: Values) {
 /** Edible portions in their original order, keyed by ingredient id. */
 export function IngredientTable({
   rows,
+  focus,
+  inspect,
   saved = false,
 }: {
   rows: Row[];
+  focus: number | null;
+  inspect: (id: number | null) => void;
   saved?: boolean;
 }) {
   const { width, fontScale } = useWindowDimensions();
-  const [focus, inspect] = useState<number | null>(null);
+  // Numbers match the dots on the photo.
+  const numbered = rows.some((row) => row.point);
   const stacked = width < 350 * fontScale;
   return (
     <View style={styles.sheet}>
@@ -58,7 +68,7 @@ export function IngredientTable({
           </>
         )}
       </View>
-      {rows.map(({ food, id, uncertain }) => {
+      {rows.map(({ food, id, uncertain }, index) => {
         const name = shortName(food);
         const valid =
           Number.isFinite(food.amount) &&
@@ -102,7 +112,10 @@ export function IngredientTable({
               style={stacked ? { gap: 5, paddingVertical: 10 } : styles.line}
             >
               <View style={[{ gap: 4 }, !stacked && styles.name]}>
-                <Text style={styles.label}>{name}</Text>
+                <View style={{ flexDirection: "row", gap: 8 }}>
+                  {numbered && <Text style={styles.number}>{index + 1}</Text>}
+                  <Text style={[styles.label, { flexShrink: 1 }]}>{name}</Text>
+                </View>
                 {uncertain && <Text style={styles.check}>Please check</Text>}
               </View>
               {stacked ? (
@@ -179,6 +192,12 @@ const styles = StyleSheet.create({
   energy: { width: "19%", textAlign: "right" },
   protein: { width: "23%", textAlign: "right" },
   label: { fontWeight: "600", fontSize: 15, color: color.ink },
+  number: {
+    minWidth: 14,
+    fontFamily: "Condensed",
+    fontSize: 17,
+    color: color.green,
+  },
   value: { fontVariant: ["tabular-nums"], fontSize: 14, color: color.ink },
   highlight: {
     fontVariant: ["tabular-nums"],
