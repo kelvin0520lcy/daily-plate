@@ -114,26 +114,27 @@ export function Protected({
         <View style={s.card}>
           {preview.current && (
             <Text style={s.note}>
-              On this device · {preview.current.count}{" "}
+              On this device: {preview.current.count}{" "}
               {preview.current.count === 1 ? "meal" : "meals"}
               {preview.current.first
-                ? " · " + preview.current.first + " — " + preview.current.last
+                ? ", " + preview.current.first + " to " + preview.current.last
                 : ""}
             </Text>
           )}
           <Text style={s.kicker}>Incoming backup</Text>
           <Text style={s.heading}>
-            {preview.count} {preview.count === 1 ? "meal" : "meals"} ·{" "}
+            {preview.count} {preview.count === 1 ? "meal" : "meals"} and{" "}
             {preview.photos} {preview.photos === 1 ? "photo" : "photos"}
           </Text>
           {!!preview.from && (
             <Text style={s.text}>
-              {preview.from} — {preview.to}
+              {preview.from} to {preview.to}
             </Text>
           )}
           <Text style={s.text}>
-            {preview.orders} saved {preview.orders === 1 ? "order" : "orders"} ·{" "}
-            {preview.goals} goal {preview.goals === 1 ? "record" : "records"}
+            {preview.orders} saved {preview.orders === 1 ? "order" : "orders"}{" "}
+            and {preview.goals} goal{" "}
+            {preview.goals === 1 ? "record" : "records"}
           </Text>
         </View>
         <Text style={s.text}>

@@ -82,7 +82,7 @@ function ItemEditor({
           )}
           {input.source && (
             <Text style={s.note}>
-              USDA · {input.source.id} · {input.source.revision}
+              USDA food {input.source.id}, {input.source.revision}
             </Text>
           )}
           <View style={s.row}>

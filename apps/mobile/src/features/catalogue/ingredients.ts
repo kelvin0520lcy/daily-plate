@@ -1,5 +1,5 @@
 import foods from "./usda.json";
-import type { Food } from "@diary/core";
+import { readable, type Food } from "@diary/core";
 const aliases: Record<string, string> = {
   白饭: "white rice",
   "nasi putih": "white rice",
@@ -49,12 +49,12 @@ const names: Record<string, string> = {
 export function shortName(food: Pick<Food, "name" | "source">) {
   return food.source
     ? (names[food.source.id] ?? food.name.split(/,\s*/).slice(0, 2).join(", "))
-    : food.name;
+    : readable(food.name);
 }
 // Lists need a name people can scan. Sources stay in the meal details.
 export function mealTitle(items: Pick<Food, "name" | "source">[]) {
   const names = items.map((food) =>
-    shortName(food).replace(/ · (?:MyFCD|SG study|recipe estimate)$/, ""),
+    shortName(food).replace(/ \((?:MyFCD|SG study|recipe estimate)\)$/, ""),
   );
   return names.length > 3
     ? names.slice(0, 2).join(", ") + " + " + (names.length - 2) + " more"

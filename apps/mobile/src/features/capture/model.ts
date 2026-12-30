@@ -47,7 +47,7 @@ export function suggestions(result: Result, personal: Food[]) {
           amount: result.basis,
           values,
         } as Food,
-        note: "Printed per " + result.basis + " g · check every value",
+        note: "Printed per " + result.basis + " g. Check every value.",
       },
     ];
   }
@@ -91,12 +91,12 @@ export function suggestions(result: Result, personal: Food[]) {
       origin: match?.origin ?? "GPT estimate",
       note:
         item.name +
-        " · " +
+        ", " +
         item.preparation +
-        " · " +
+        ", " +
         item.confidence +
         " confidence" +
-        (item.alternative ? " · possibly " + item.alternative : ""),
+        (item.alternative ? ", possibly " + item.alternative : ""),
     };
   });
 }

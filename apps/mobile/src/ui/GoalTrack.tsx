@@ -26,7 +26,7 @@ export function GoalTrack({
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={
-        label + " · " + percent + "% of " + (limit ? "limit" : "goal")
+        label + ", " + percent + "% of " + (limit ? "limit" : "goal")
       }
       accessibilityValue={{ text: percent + "%" }}
       style={{

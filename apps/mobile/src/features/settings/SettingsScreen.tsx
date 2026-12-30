@@ -57,9 +57,7 @@ export function SettingsScreen({
       {account && (
         <View style={[s.card, { borderRadius: 18, gap: 10 }]}>
           <Text style={s.heading}>
-            {account.label
-              ? "Account · " + account.label
-              : "Shared device diary"}
+            {account.label ? account.label : "Shared device diary"}
           </Text>
           <Text style={s.note}>
             {account.label

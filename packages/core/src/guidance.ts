@@ -26,16 +26,17 @@ export function guide(
   if (custom == null) {
     if (k === "sugar")
       return "Includes naturally occurring sugar. Free sugar limits don’t apply to this total.";
-    if (k === "energy") return "Needs vary · set your daily goal";
+    if (k === "energy") return "Needs vary. Set your own daily goal.";
     if (k === "protein" || k === "carbs") {
       const [lo, hi] = k === "protein" ? [0.1, 0.15] : [0.45, 0.75];
       return (
-        "Adult guide " +
+        "Adults need about " +
         display((kcal * lo) / 4) +
         "–" +
         display((kcal * hi) / 4) +
-        " g at " +
-        basis
+        " g a day at " +
+        basis +
+        "."
       );
     }
   }
@@ -47,31 +48,33 @@ export function guide(
       : k === "fibre"
         ? 25
         : (kcal * (k === "fat" ? 0.3 : 0.1)) / 9);
-  const heading =
-    (custom != null ? "Your " : "Adult ") +
-    (limit ? "limit " : "goal ") +
+  const mark =
+    (custom != null ? "your " : "the adult ") +
     amount(k, target) +
     unit +
-    (custom == null && (k === "saturatedFat" || k === "fat")
-      ? " at " + basis
-      : "");
+    (limit ? " limit" : " goal");
+  const heading =
+    (custom != null ? "Your " : "The adult ") +
+    (limit ? "limit is " : "goal is ") +
+    amount(k, target) +
+    unit;
   if (n === null || target <= 0) return heading;
   const diff = target - n;
   const delta = amount(k, Math.abs(diff)) + unit;
   if (!complete)
     return (
       heading +
-      " · Partial" +
-      (limit && diff < 0 ? " · at least " + delta + " over" : "")
+      (limit && diff < 0 ? ", at least " + delta + " over" : "") +
+      ". Some values are missing."
     );
   const status = limit
     ? diff < 0
       ? delta + " over"
       : diff === 0
         ? "limit reached"
-        : delta + " below limit"
+        : delta + " left"
     : diff <= 0
       ? "goal met"
       : delta + " to go";
-  return heading + " · " + percentOf(n, target) + "% · " + status;
+  return percentOf(n, target) + "% of " + mark + ", " + status;
 }

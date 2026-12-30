@@ -1,7 +1,7 @@
-import type { Food, Order } from "@diary/core";
+import { readable, type Food, type Order } from "@diary/core";
 
 function normalized(text: string) {
-  return text.trim().toLowerCase().replace(/\s+/g, " ");
+  return readable(text.trim()).toLowerCase().replace(/\s+/g, " ");
 }
 function key(food: Food) {
   return JSON.stringify([normalized(food.name), food.source?.id, food.barcode]);

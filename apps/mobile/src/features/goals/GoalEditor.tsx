@@ -8,6 +8,8 @@ import {
   type Goals,
   type Nutrient,
   type Currency,
+  listed,
+  amount,
 } from "@diary/core";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
@@ -180,8 +182,12 @@ export function GoalEditor({
       {history.length > 0 && <Text style={s.heading}>Goal history</Text>}
       {history.map((g) => (
         <Text key={g.day} style={s.note}>
-          From {shortDay(g.day, today)} · {g.targets.energy ?? "—"} kcal /{" "}
-          {g.targets.protein ?? "—"} g protein
+          From {shortDay(g.day, today)}:{" "}
+          {listed(
+            g.targets.energy != null &&
+              amount("energy", g.targets.energy) + " kcal",
+            g.targets.protein != null && g.targets.protein + " g protein",
+          ) || "no calorie or protein goal"}
         </Text>
       ))}
     </>

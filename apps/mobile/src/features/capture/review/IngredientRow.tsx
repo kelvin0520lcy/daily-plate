@@ -1,4 +1,4 @@
-import { display, readDecimal, scale, type Food } from "@diary/core";
+import { amount, display, readDecimal, scale, type Food } from "@diary/core";
 import { View, Text, Pressable } from "react-native";
 import { Action, Field, color, styles as s } from "../../../ui/controls";
 import { shortName } from "../../catalogue/model";
@@ -24,21 +24,21 @@ export function IngredientRow({
   remove?: () => void;
 }) {
   const label = shortName(food);
-  const amount = readDecimal(grams);
-  const valid = amount > 0 && amount <= 10000;
+  const eaten = readDecimal(grams);
+  const valid = eaten > 0 && eaten <= 10000;
   const scaled =
     valid && Object.keys(food.values).length
-      ? scale({ ...food, amount }).scaled
+      ? scale({ ...food, amount: eaten }).scaled
       : undefined;
-  const half = fraction([amount], 0.5)?.[0];
+  const half = fraction([eaten], 0.5)?.[0];
   const spoons = spoonGuide(food);
   const condiment =
     !!spoons || /\b(sauce|gravy|sambal|dressing|oil)\b/i.test(label);
   const impact = scaled
-    ? display(scaled.energy ?? null) +
-      " kcal · " +
+    ? amount("energy", scaled.energy ?? null) +
+      " kcal, " +
       (condiment && scaled.sodium != null && scaled.sodium > 0
-        ? Math.round(scaled.sodium) + " mg sodium"
+        ? amount("sodium", scaled.sodium) + " mg sodium"
         : display(scaled.protein ?? null) + " g protein")
     : "";
   return (
@@ -94,7 +94,7 @@ export function IngredientRow({
                     key={c.label}
                     accessibilityRole="button"
                     accessibilityLabel={c.label}
-                    accessibilityState={{ selected: c.grams === amount }}
+                    accessibilityState={{ selected: c.grams === eaten }}
                     onPress={() => change(String(c.grams))}
                     style={{
                       flexGrow: 1,
@@ -103,14 +103,14 @@ export function IngredientRow({
                       alignItems: "center",
                       justifyContent: "center",
                       backgroundColor:
-                        amount === c.grams ? color.green : color.paper,
+                        eaten === c.grams ? color.green : color.paper,
                       borderRadius: 10,
                     }}
                   >
                     <Text
                       style={[
                         s.label,
-                        { color: amount === c.grams ? color.paper : color.ink },
+                        { color: eaten === c.grams ? color.paper : color.ink },
                       ]}
                     >
                       {c.label}

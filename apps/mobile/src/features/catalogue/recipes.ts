@@ -197,7 +197,7 @@ export function manualDishes(query: string): DishMatch[] {
     );
     if (!grams) continue;
     const title =
-      name.slice(0, 1).toUpperCase() + name.slice(1) + " · recipe estimate";
+      name.slice(0, 1).toUpperCase() + name.slice(1) + " (recipe estimate)";
     const ingredients = foods.map((food, i) => ({
       ...food,
       amount: grams[i]!,

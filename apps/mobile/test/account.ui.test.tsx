@@ -22,7 +22,7 @@ test("account sign-in defaults to local photos and clears failed credentials", a
   );
   expect(screen.getByLabelText("Password").props.value).toBe("");
   expect(screen.queryByText(/private reason/)).toBeNull();
-  await press("Automatic GPT analysis · Off");
+  await press("Automatic GPT analysis is off");
   await fireEvent.changeText(screen.getByLabelText("Password"), "synthetic");
   await press("Sign in");
   expect(enter).toHaveBeenLastCalledWith(

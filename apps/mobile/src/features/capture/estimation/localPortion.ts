@@ -46,19 +46,19 @@ export function localPortion(
   return {
     foods: foods.map((food, i) => ({ ...food, amount: weights[i]! })),
     note: cloud
-      ? "Photo estimate " +
+      ? "Adjusted from " +
         Math.round(raw) +
-        " g · adjusted to " +
+        " g to " +
         target +
         " g using a " +
         reference +
         " (" +
         ref +
         " g)."
-      : "Typical " +
+      : "A typical serving is " +
         ref +
-        " g serving · " +
+        " g, based on a " +
         reference +
-        " weight only. Nutrition uses estimated ingredients.",
+        ". The nutrition comes from the ingredients listed.",
   };
 }

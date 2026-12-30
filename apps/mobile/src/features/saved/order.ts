@@ -1,4 +1,4 @@
-import type { Order } from "@diary/core";
+import { readable, type Order } from "@diary/core";
 import { shortName } from "../catalogue/model";
 import type { Meal } from "../diary/model";
 
@@ -23,7 +23,7 @@ export function orderFromMeal(
     photo: meal.photo,
     title:
       previous?.title ??
-      meal.caption ??
+      (meal.caption && readable(meal.caption)) ??
       items.map(shortName).join(" + ").slice(0, 100),
     stall,
     purchase,

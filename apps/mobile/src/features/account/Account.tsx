@@ -178,7 +178,7 @@ export function Account({
               <Action
                 kind="light"
                 disabled={busy}
-                title={"Automatic GPT analysis · " + (allow ? "On" : "Off")}
+                title={"Automatic GPT analysis is " + (allow ? "on" : "off")}
                 onPress={() => toggle(!allow)}
               />
               <Text style={s.note}>

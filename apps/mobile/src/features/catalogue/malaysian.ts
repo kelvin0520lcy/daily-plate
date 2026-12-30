@@ -109,7 +109,7 @@ export function malaysianFood(dish: string): Food | undefined {
   const row = lookup(dish);
   if (row)
     return {
-      name: row.name + " · MyFCD",
+      name: row.name + " (MyFCD)",
       amount: row.amount,
       basis: 100,
       values: { ...row.values },
@@ -120,8 +120,8 @@ export function malaysianServing(dish: string) {
   if (row)
     return (
       ("atlas" in row
-        ? "Indonesian photo atlas weight · generic MyFCD nutrition · "
-        : "Malaysian reference · ") +
+        ? "Weight from an Indonesian photo atlas, nutrition from MyFCD: "
+        : "Malaysian reference: ") +
       row.serving +
       " (" +
       row.amount +

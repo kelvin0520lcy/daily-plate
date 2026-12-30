@@ -59,7 +59,7 @@ name: Offline diary on a fresh test installation
 - assertVisible: "1 of 2 known"
 - assertVisible: "200 mg"
 - tapOn: "Confirm meal"
-- assertVisible: "1 logged"
+- assertVisible: "1 meal"
 - stopApp
 - launchApp
 - assertVisible: "240 kcal"
@@ -79,7 +79,7 @@ name: Offline diary on a fresh test installation
 - tapOn: "Review meal"
 - tapOn: "Confirm meal"
 - assertVisible: "160 kcal"
-- assertVisible: "1 logged"
+- assertVisible: "1 meal"
 - scrollUntilVisible:
     element: "Open Toast, Salt"
 - tapOn: "Open Toast, Salt"

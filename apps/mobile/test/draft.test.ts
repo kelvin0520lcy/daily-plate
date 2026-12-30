@@ -211,7 +211,7 @@ test("percentages keep exact integers but never credit an unmet goal", async () 
   assert.equal(percentOf(99.99999999999999, 100), 99);
   assert.match(
     guide("sodium", 1380, true, { sodium: 1200 }),
-    /115% · 180 mg over/,
+    /115% of your 1,200 mg limit, 180 mg over/,
   );
   assert.doesNotMatch(
     guide("protein", 89.99999999, true, { protein: 90 }),
