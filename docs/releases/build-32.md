@@ -1,6 +1,6 @@
-# Daily Plate 0.23.0 · Android Build 32
+# Daily Plate 0.23.0 (Build 32)
 
-30 December 2026 · Private pilot. The diary format is unchanged, so Build 30 and 31 diaries open directly. Follow the [installation steps](../../README.md#install-on-android).
+30 December 2026, private pilot. The diary format is unchanged, so Build 30 and 31 diaries open directly. Follow the [installation steps](../../README.md#install-on-android).
 
 ## What changed for users
 

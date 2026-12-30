@@ -1,4 +1,4 @@
-# D05 and Q03 · Encrypted portable backups
+# D05 and Q03: Encrypted portable backups
 
 This implementation refines the separate Phase 12 proposal. The database stays local and the scan service has no role in recovery. Choose a passphrase independent of the installation key and login. Losing it makes the backup unrecoverable. Each export is a new file. No scheduled upload or cloud ownership change.
 

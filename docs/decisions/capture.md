@@ -1,4 +1,4 @@
-# S01–S04 · Camera and scan boundary
+# S01–S04: Camera and scan boundary
 
 For current quota policy see [account scan limits](account-scan-limits.md). For current photo storage see [labelled photos](labelled-photos.md).
 

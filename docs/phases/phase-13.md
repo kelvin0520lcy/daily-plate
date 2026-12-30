@@ -1,6 +1,6 @@
-# Phase 13 · Account isolation verification
+# Phase 13: Account isolation verification
 
-S03 and Q03 · Daily Plate 0.13.0, Android build 14. See the [ownership decision](../decisions/account-isolation.md) for the data boundary and rollback. The APK uses existing Supabase Auth. The updated server-side session check needs a separate migration and scan function deployment.
+S03 and Q03, Daily Plate 0.13.0, Android build 14. See the [ownership decision](../decisions/account-isolation.md) for the data boundary and rollback. The APK uses existing Supabase Auth. The updated server-side session check needs a separate migration and scan function deployment.
 
 ## Reproduce locally
 

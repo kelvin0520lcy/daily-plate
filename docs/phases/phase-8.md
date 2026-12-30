@@ -1,4 +1,4 @@
-# Daily Plate 0.8.0 · Build 9
+# Daily Plate 0.8.0 (Build 9)
 
 Android review build on `feature/photo-diary-guidance`. D02 and D05 cover meal reuse, D03 covers guidance and Q02–Q03 cover portion checks and native review. P01 remains gated on independent testing.
 

@@ -1,10 +1,10 @@
-# Daily Plate 0.19.0 · Android pilot
+# Daily Plate 0.19.0: Android pilot
 
 This build covers S04 (analysis), Q02 (measured comparisons) and Q03 (Android checks). Q02 remains open. The camera can produce a plausible total for the wrong food.
 
 ## Review on a phone
 
-1. Make an encrypted backup under **Settings → Backup & restore**. Install over Build 24 and check **Settings** for 0.19.0 · Build 25. If Android rejects the update, keep the old installation and check the package and signing certificate.
+1. Make an encrypted backup under **Settings → Backup & restore**. Install over Build 24 and check **Settings** for 0.19.0 (Build 25). If Android rejects the update, keep the old installation and check the package and signing certificate.
 2. Open the centre camera. If the dish is familiar, enter its name first. With automatic analysis on, each photo and optional name goes to the testing service. Check the dish name and the visible ingredients before accepting the numbers.
 3. Tap a label for the full name and nutrition. Move or hide a misplaced pin. A label with no line has no supported position. Serving shortcuts change all contributions.
 4. For the wrong dish, open **Adjust ingredients & price → Change dish**. Choosing a local recipe or saved meal replaces the food estimates, edits and pins. Price and the photo preference survive. The new serving is a local reference. No new image is sent. For a missing recipe, use **Enter manually**.
@@ -27,14 +27,14 @@ The source is the Indonesian Ministry of Health’s [Buku Foto Makanan (2014)](h
 
 Remove all text and portion captions. Keep the complete food area, pad the frame to a square and resize to 960 × 960. Send one photo without a hint per case and no personal history. Compare summed edible grams on the initial draft before confirmation with the printed reference. Never substitute the reference into the draft or count a manual correction as recognition. Use `node --import tsx eval/weighed.mjs private/p19/v8/cases.json` or the equivalent v9 file in this local workspace. For another machine follow [the private replay protocol](../../eval/README.md). No media, account data or model payloads are in source control.
 
-| Figure · PDF page | Dish | Reference g | Revision 8 raw and draft g | Error g | Model description |
+| Figure, PDF page | Dish | Reference g | Revision 8 raw and draft g | Error g | Model description |
 | --- | --- | ---: | ---: | ---: | --- |
-| F.7 · 239 | Bubur ayam | 300 | 300 | 0 | Coconut rice bowl |
-| F.9 · 241 | Ketupat tahu / doclang | 400 | 350 | −50 | Savoury snack plate |
-| F.10 · 242 | Kuetiaw goreng | 275 | 300 | +25 | Stir-fried flat noodles |
-| F.12 · 244 | Mie bakso | 400 | 450 | +50 | Braised pork noodle soup |
-| F.13 · 245 | Mie goreng | 300 | 350 | +50 | Stir-fried noodles |
-| F.20 · 252 | Soto mie | 250 | 350 | +100 | Mixed seafood noodles |
+| F.7, 239 | Bubur ayam | 300 | 300 | 0 | Coconut rice bowl |
+| F.9, 241 | Ketupat tahu / doclang | 400 | 350 | −50 | Savoury snack plate |
+| F.10, 242 | Kuetiaw goreng | 275 | 300 | +25 | Stir-fried flat noodles |
+| F.12, 244 | Mie bakso | 400 | 450 | +50 | Braised pork noodle soup |
+| F.13, 245 | Mie goreng | 300 | 350 | +50 | Stir-fried noodles |
+| F.20, 252 | Soto mie | 250 | 350 | +100 | Mixed seafood noodles |
 
 - **Revision 8, six results.** Mean absolute error 45.8 g, signed bias +29.2 g and worst absolute error 100 g. Only one of 24 items returned a point, on the background. The gram match on F.7 conceals an incorrect identification. This baseline predates the prompt fix.
 - **Revision 9, one result.** F.7 yielded four distinct coordinates but identified cereal with milk or yogurt, 203 g against 300 g. The other five have no result after the daily limit. The gateway rejected the next reservation and the client cached the limit. The corrected version has insufficient evidence for an accuracy claim. The seven calls together accounted for about US$0.025 in the pilot ledger.

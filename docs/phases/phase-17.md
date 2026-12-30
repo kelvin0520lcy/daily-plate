@@ -1,4 +1,4 @@
-# Phase 17 · Photo review, correction history and reliability
+# Phase 17: Photo review, correction history and reliability
 
 S04, Q02 and Q03. Captured-photo analysis avoids continuous camera transmission. A scan can include one optional name. It goes to the existing testing gateway and OpenAI with the photo. No new model, extra request, permission or charge rate. The existing shared budget and scan quota apply. The name is untrusted context, excluded from accounting calls and logs. Keep it free of personal details.
 
@@ -26,13 +26,13 @@ The two-diary SQLite test injects an unavailable network, missing upload acknowl
 
 For offline acceptance, use the emulator camera and type Laksa. The displayed recipe comes from the selected name. Verify the second ingredient, change its portion, undo, then cancel. Check a fresh automatic scan separately after the gateway rollout. No private images or live credentials are needed for the repository tests.
 
-## Build 20 · S04 photo review
+## Build 20: S04 photo review
 
 The two rows of callouts leave the square crop visible. Cards show grams, calories and protein. Only items with coordinates receive a line and ring. Examples without positions include offline recipes and invisible sauces. The highlighted card shows the full name and available sodium. Tap again to restore all markers on the current page. Next cycles through the full set, including additional pages for narrow displays or larger text. The totals always cover the entire meal.
 
 Test with six synthetic ingredients including one without a point. Check all five markers, isolate one, return to the group, remove a food and verify the total. Run the photo-review Maestro flow offline for the named recipe. No gateway, permission, model, cost, schema or dependency changes.
 
-## Build 21 · S04, Q02
+## Build 21: S04, Q02
 
 The photo review uses the same square crop as the scanner. Labels can move to avoid other labels, markers and crossing lines. Hidden, overlapping and uncertain predictions remain available as unplaced foods. Marker corrections belong to the active review. Stable row IDs keep them attached during changes to other ingredients. No additional model request, schema change or permission. See [thumbnail processing](../decisions/photo-marker-checks.md).
 
@@ -40,7 +40,7 @@ Three live public-photo scans used the existing testing quota. Android replay of
 
 Run the camera UI and placement unit tests plus the Android photo-review flow. Test marker correction with a known photo after changes to the crop or preview. Check both the displayed target and the captured tap, especially after scrolling. If automatic positioning fails, hide the marker or place it manually and verify the ingredients before confirming.
 
-## Build 22 · S04 and Q02
+## Build 22: S04 and Q02
 
 Every detected food gets one label. Selecting a food highlights it without hiding its neighbours. The label includes estimated protein for the current portion. A dash means missing nutrition. A question mark indicates uncertain identity. Missing locations get a label without a dot. Overlapping ingredients can share an endpoint. Layout compares several placement orders, avoids covering markers and extends the canvas if the phone cannot fit every label. No new permission, dependency, backend, schema or recurring cost.
 
@@ -48,7 +48,7 @@ Four approved scans were replayed through the Android review screen. The sandwic
 
 The layout tests cover all 256 presence patterns for eight candidate locations across six width and font settings, including identical coordinates, edges and close clusters. Run `npm run check` and the Android photo-review and portions flows. When a point is absent, confirm that the label remains readable and that placing or hiding a marker leaves nutrition unchanged.
 
-## Build 23 · S04 and Q02
+## Build 23: S04 and Q02
 
 Import the original square image where possible. A tall Daily Plate screenshot can be reframed if it contains a single clear meal square. The centre crop remains the fallback. If old labels or other content are visible in the source, use Retake and select the original photo. Review all ingredients even when the dots look right.
 

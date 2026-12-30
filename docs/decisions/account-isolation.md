@@ -1,4 +1,4 @@
-# Phase 13 · S03 and Q03 · Diary ownership
+# Phase 13: Diary ownership (S03 and Q03)
 
 Daily Plate remains offline first. The original device diary is shared with anyone using the unlocked app. Keep it separate across upgrades, even when a scan session exists. Never infer its owner from the person who scanned a photo. A fresh password sign-in against the fixed testing project opens a separate local account diary. Use the UUID from the confirmed Supabase Auth response. Email may change and only a masked hint is retained. Ignore editable metadata. Another project must use its own storage namespace.
 

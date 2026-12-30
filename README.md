@@ -113,10 +113,10 @@ Features cannot import each other's internals or the platform layer. `npm run li
 
 | Topic | Read |
 | --- | --- |
-| How it fits together | [Architecture](docs/architecture.md) · [Decision records](docs/decisions) |
-| What changed | [Release notes](docs/releases/README.md) · [Roadmap](docs/roadmap.md) |
-| How to contribute | [Contributing](CONTRIBUTING.md) · [Review and release process](docs/delivery.md) |
-| How it is measured | [Evaluation guide](eval/README.md) · [Pilot criteria](docs/pilot.md) |
+| How it fits together | [Architecture](docs/architecture.md), [Decision records](docs/decisions) |
+| What changed | [Release notes](docs/releases/README.md), [Roadmap](docs/roadmap.md) |
+| How to contribute | [Contributing](CONTRIBUTING.md), [Review and release process](docs/delivery.md) |
+| How it is measured | [Evaluation guide](eval/README.md), [Pilot criteria](docs/pilot.md) |
 
 ## Food data
 
