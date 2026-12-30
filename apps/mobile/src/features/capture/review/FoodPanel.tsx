@@ -302,10 +302,9 @@ export function FoodPanel({
   return (
     <View
       style={{
-        marginTop: -24,
-        paddingTop: 10,
+        paddingTop: 8,
         paddingBottom: 6,
-        gap: 12,
+        gap: 7,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         backgroundColor: color.paper,

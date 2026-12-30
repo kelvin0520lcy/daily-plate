@@ -5,6 +5,7 @@ import { AppState } from "react-native";
 import { example } from "@diary/contracts";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
+import { HoldPageContext } from "../src/ui/HoldPage";
 import { GramRuler } from "../src/features/capture/review/GramRuler";
 import { Correction } from "../src/features/capture/camera/Correction";
 import {
@@ -1646,4 +1647,42 @@ test("the ruler follows a slow slide without being scrolled back", async () => {
   await act(async () => jest.advanceTimersByTime(100));
   expect(latest).toBe(130);
   jest.useRealTimers();
+});
+
+test("the page stays still while a dot is being moved", async () => {
+  const hold = jest.fn();
+  const view = await render(
+    <HoldPageContext.Provider value={hold}>
+      <Portions
+        dish="Rice and egg"
+        photo="sample"
+        details={["", ""]}
+        points={[
+          { x: 40, y: 40 },
+          { x: 70, y: 60 },
+        ]}
+        foods={[
+          { name: "Rice", amount: 200, basis: 100, values: { energy: 130 } },
+          { name: "Egg", amount: 50, basis: 100, values: { energy: 144 } },
+        ]}
+        apply={jest.fn()}
+        cloud
+        cost=""
+        price={jest.fn()}
+      />
+    </HoldPageContext.Provider>,
+  );
+  await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+    nativeEvent: { layout: { width: 360 } },
+  });
+  for (const leave of ["Done", "Cancel", "Hide dot"]) {
+    await press("Move dot");
+    expect(hold).toHaveBeenLastCalledWith(true);
+    await press(leave);
+    expect(hold).toHaveBeenLastCalledWith(false);
+  }
+  await press("Inspect Egg");
+  await press("Move dot");
+  await view.unmount();
+  expect(hold).toHaveBeenLastCalledWith(false);
 });

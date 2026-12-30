@@ -38,6 +38,7 @@ function Bar({
       }}
     >
       <Animated.View
+        testID="goal-bar"
         style={{
           height: 6,
           borderRadius: 3,
@@ -98,7 +99,6 @@ export function GoalBars({
         const { value, known, count } = values[k];
         const limit = k === "sodium";
         const target = goals.targets[k] ?? (limit ? 2000 : undefined);
-        const whole = known === count && value !== null;
         const over = !!target && value !== null && value > target;
         const ink = limit
           ? brand.yolk
@@ -120,13 +120,17 @@ export function GoalBars({
                 fontVariant: ["tabular-nums"],
               }}
             >
-              {value === null
-                ? "No data"
-                : amount(k, value) + (target ? "" : " " + nutrients[k].unit)}
+              {value === null ? "No data" : amount(k, value)}
+              {value !== null && (
+                <Text style={{ fontFamily: font.semi, fontSize: 14 }}>
+                  {" " + nutrients[k].unit}
+                </Text>
+              )}
             </Text>
             {!!target && (
               <Bar
-                ratio={whole || (limit && over) ? value! / target : 0}
+                // With some values missing, this is the least it can be.
+                ratio={(value ?? 0) / target}
                 ink={ink}
                 over={limit && over}
               />

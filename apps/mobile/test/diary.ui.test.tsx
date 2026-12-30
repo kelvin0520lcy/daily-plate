@@ -1,6 +1,6 @@
 import { WeekStrip } from "../src/features/diary/WeekStrip";
 import config from "../app.json";
-import { AppState } from "react-native";
+import { AccessibilityInfo, AppState } from "react-native";
 import { act, render, screen, fireEvent } from "@testing-library/react-native";
 import { type Book } from "../src/book";
 import { AppShell } from "../src/shell/AppShell";
@@ -11,7 +11,8 @@ import {
   StaleMeal,
 } from "../src/features/diary/model";
 import { DayView } from "../src/features/diary/DayView";
-import type { Food, Goals } from "@diary/core";
+import { totals, type Food, type Goals } from "@diary/core";
+import { GoalBars } from "../src/ui/Macros";
 import { Files } from "../src/features/backup";
 import { Saved } from "../src/features/saved";
 
@@ -477,7 +478,7 @@ test("sodium shows beside its limit and other nutrients are one tap away", async
     ],
     { pins: ["sodium"] },
   );
-  expect(screen.getByText("1,582")).toBeTruthy();
+  expect(screen.getByText("1,582 mg")).toBeTruthy();
   expect(screen.getByText("of 2,000 mg")).toBeTruthy();
   await press("More nutrients");
   expect(screen.getByText(/19 g to go/)).toBeTruthy();
@@ -1357,4 +1358,28 @@ test("without a calorie goal the ring invites one", async () => {
   await press("Cancel");
   await press("Set a goal");
   expect(screen.getByLabelText("Energy (kcal)")).toBeTruthy();
+});
+
+test("a known part that already passes the goal fills its bar", async () => {
+  jest
+    .spyOn(AccessibilityInfo, "isReduceMotionEnabled")
+    .mockResolvedValue(true);
+  const foods = [{ scaled: { protein: 116.8 } }, { scaled: {} }];
+  await render(
+    <GoalBars
+      values={totals(foods)}
+      goals={{
+        day: "2026-12-30",
+        pins: [],
+        limits: {},
+        targets: { protein: 90 },
+      }}
+      sodium={false}
+      openSodium={jest.fn()}
+    />,
+  );
+  await act(async () => {});
+  expect(screen.getByTestId("goal-bar")).toHaveStyle({ width: "100%" });
+  expect(screen.getByText("116.8 g")).toBeTruthy();
+  expect(screen.getByText("1 of 2 known")).toBeTruthy();
 });

@@ -203,7 +203,6 @@ export function Navigation({
                 borderWidth: StyleSheet.hairlineWidth,
                 borderColor: color.line,
                 backgroundColor: color.paper,
-                opacity: open ? 0.35 : 1,
               },
               floating,
             ]}
@@ -219,7 +218,8 @@ export function Navigation({
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={tabNames[tab]}
                   onPress={() => select(tab)}
-                  style={{ flex: 1 }}
+                  // The bar itself stays solid over the page.
+                  style={{ flex: 1, opacity: open ? 0.35 : 1 }}
                 >
                   <View
                     // Android can lose the rounding when only the colour changes.

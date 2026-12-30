@@ -4,7 +4,7 @@ Accepted by the owner after sketches, on 30 December 2026. It restyles existing 
 
 ## What changed
 
-- **Numbers first, with a picture beside each.** Exact values stay in text. A ring, bar or split shows the same value next to it. A partial total never claims what is left.
+- **Numbers first, with a picture beside each.** Exact values stay in text. A ring, bar or split shows the same value next to it. A partial total never claims what is left. Its bar on Today fills with the known part, which is the least it can be.
 - **Three tabs and one Add button.** Today, Meals and Progress float above the page. Add opens photo, packaged food and typing. Settings opens from the button on Today.
 - **Names on the photo.** Each scanned food has a short name beside its dot. A name never covers another dot or name. If one has no room, its number still matches the strip of foods under the photo. The names can be hidden.
 - **One place to edit a food.** The photo, the strip and the table all select the same food. Its weight, ruler, name and dot are changed under the photo.

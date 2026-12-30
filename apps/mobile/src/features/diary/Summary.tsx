@@ -70,6 +70,8 @@ export function NutrientRows({
     <View style={{ gap: 14 }}>
       {shown.map((k) => {
         const { value, known, count } = values[k];
+        const target =
+          goals && (goals.targets[k] ?? (k === "sodium" ? 2000 : 0));
         return (
           <View key={k} style={{ gap: 1 }}>
             <View style={[s.row, { justifyContent: "space-between" }]}>
@@ -78,15 +80,17 @@ export function NutrientRows({
                 {amount(k, value) + " " + nutrients[k].unit}
               </Text>
             </View>
-            {goals && value !== null && known === count && (
-              <GoalTrack
-                label={nutrients[k].label}
-                value={value}
-                target={goals.targets[k] ?? (k === "sodium" ? 2000 : 0)}
-                gentle={k === "sodium"}
-                limit={limited.includes(k)}
-              />
-            )}
+            {!!target &&
+              value !== null &&
+              (known === count || value >= target) && (
+                <GoalTrack
+                  label={nutrients[k].label}
+                  value={value}
+                  target={target}
+                  gentle={k === "sodium"}
+                  limit={limited.includes(k)}
+                />
+              )}
             {goals && value !== null && (
               <Text style={s.note}>
                 {guide(k, value, known === count, goals.targets)}

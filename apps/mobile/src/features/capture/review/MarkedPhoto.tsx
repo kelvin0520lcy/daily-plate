@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { shortName } from "../../catalogue/model";
 import { color, styles as s } from "../../../ui/controls";
+import { useHeldPage } from "../../../ui/HoldPage";
 import { brand, font } from "../../../ui/theme";
 import type { Row } from "./IngredientTable";
 import { arrange, type Box, type Tag } from "./labels";
@@ -178,7 +179,7 @@ export function MarkedPhoto({
   /** Fills the width of the screen, without rounded corners. */
   bare?: boolean;
 }) {
-  const { fontScale } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const [side, setSide] = useState(0);
   const [drag, setDrag] = useState<Point>();
   const [names, showNames] = useState(true);
@@ -196,7 +197,7 @@ export function MarkedPhoto({
     if (!side) return { dots: [], tags: [] };
     const blocked: Box[] = [
       ...(children ? [{ x: side - 172, y: 0, w: 172, h: 64 }] : []),
-      { x: 0, y: side - (bare ? 78 : 54), w: 128, h: 78 },
+      { x: 0, y: side - 54, w: 128, h: 54 },
     ];
     const dots = spread(
       marked.map(({ point }) => place(point, side, dot / 2)),
@@ -212,9 +213,11 @@ export function MarkedPhoto({
         { side, dot, size, first: selected, blocked },
       ),
     };
-  }, [bare, children, marked, selected, side, size]);
+  }, [children, marked, selected, side, size]);
   const at = drag ?? dots[selected];
   const lifted = !!moving && selected >= 0;
+  // A photo taller than the screen must still scroll to reach Done.
+  useHeldPage(lifted && side < height - 160);
 
   // Tap areas of close dots overlap, so the closest number wins.
   function press(index: number, { nativeEvent }: GestureResponderEvent) {
@@ -305,6 +308,31 @@ export function MarkedPhoto({
           style={{ width: "100%", height: "100%", borderRadius: corner }}
         />
       </Pressable>
+      {bare && (
+        // Continues the photo behind the rounded corners of the panel below.
+        <View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            position: "absolute",
+            top: "100%",
+            left: 0,
+            right: 0,
+            height: 28,
+            overflow: "hidden",
+          }}
+        >
+          <Image
+            source={{ uri: "data:image/jpeg;base64," + photo }}
+            style={{
+              width: "100%",
+              aspectRatio: 1,
+              transform: [{ scaleY: -1 }],
+            }}
+          />
+        </View>
+      )}
       {dots.map((centre, i) => {
         const { row, number } = marked[i]!;
         const active = i === selected;
@@ -396,7 +424,7 @@ export function MarkedPhoto({
           style={{
             position: "absolute",
             left: 8,
-            bottom: bare ? 30 : 4,
+            bottom: 4,
             minHeight: 48,
             justifyContent: "center",
             zIndex: 3,
@@ -474,7 +502,7 @@ export function MarkedPhoto({
                 position: "absolute",
                 left: 12,
                 right: 12,
-                bottom: bare ? 34 : 10,
+                bottom: 10,
                 paddingHorizontal: 18,
                 paddingVertical: 2,
                 borderRadius: 26,
