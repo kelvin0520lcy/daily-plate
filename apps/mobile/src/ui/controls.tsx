@@ -107,7 +107,8 @@ export function Action({
         styles.button,
         kind === "light" && { backgroundColor: "#F1E7D2" },
         kind === "danger" && { backgroundColor: color.red },
-        { opacity: pressed || disabled ? 0.5 : 1 },
+        disabled && { opacity: 0.5 },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
       ]}
     >
       <Text
@@ -130,7 +131,9 @@ export function Field({
   change,
   numeric = false,
   placeholder,
+  error,
 }: {
+  error?: string;
   title: string;
   label?: string;
   value: string;
@@ -142,7 +145,7 @@ export function Field({
     <View style={{ gap: 6, flexGrow: 1, flexBasis: 125 }}>
       <Text style={styles.label}>{title}</Text>
       <TextInput
-        style={styles.field}
+        style={[styles.field, !!error && { borderColor: color.red }]}
         value={value}
         onChangeText={change}
         accessibilityLabel={label}
@@ -153,6 +156,14 @@ export function Field({
         selectTextOnFocus={numeric}
         autoCorrect={false}
       />
+      {!!error && (
+        <Text
+          accessibilityRole="alert"
+          style={[styles.note, { color: color.red }]}
+        >
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
