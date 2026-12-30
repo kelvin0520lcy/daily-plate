@@ -29,7 +29,12 @@ import { satayOffer } from "./satay";
 import { distribute } from "./measurement";
 import { useState } from "react";
 import { View, Text } from "react-native";
-import { shortName, studyFood } from "../catalogue/model";
+import {
+  shortName,
+  studyFood,
+  recipeNote,
+  friedCuts,
+} from "../catalogue/model";
 import { styles as s, Action, color, Field } from "../../ui/controls";
 
 export type ApplyMeal = (
@@ -151,15 +156,17 @@ export function Portions({
     !usingStudy &&
     foods.length > 1 &&
     !orders.some((o) => o.title.toLowerCase() === dish.trim().toLowerCase());
-  if (localRecipe && study) {
-    warnings.push(
-      /nasi lemak/i.test(study.name)
-        ? "Check the toppings. Sambal and anchovies may be missing."
-        : /laksa/i.test(study.name)
-          ? "Seasoning or broth may be missing. Check the paste and how much soup you drank."
-          : "Seasoning or sauces may be missing. Check the ingredients.",
-    );
-  }
+  if (localRecipe) warnings.push(recipeNote(dish));
+  // Only offer a replacement for one unambiguous chicken entry. Keep
+  // sauces, other edits and the chosen broth fraction intact.
+  const chicken = served.filter(
+    (row) =>
+      !row.food.batch &&
+      !row.food.barcode &&
+      /^(?:crispy |breaded )?fried chicken(?: · MyFCD)?$|^ayam goreng$/i.test(
+        row.food.name.trim(),
+      ),
+  );
   const eligible =
     !pack &&
     !warnings.length &&
@@ -449,6 +456,36 @@ export function Portions({
                 }
               />
             </>
+          )}
+          {chicken.length === 1 && !invalid && pack === undefined && (
+            <Disclosure title="One piece of fried chicken?">
+              <Text style={s.note}>
+                Edible weight without bone, from the Indonesian photo atlas.
+                Nutrition per gram stays the same.
+              </Text>
+              <View style={[s.row, { flexWrap: "wrap" }]}>
+                {friedCuts.map(([cut, grams]) => (
+                  <Action
+                    key={cut}
+                    title={cut + " · " + grams + " g"}
+                    kind="light"
+                    onPress={() =>
+                      setServed(
+                        served.map((row) =>
+                          row === chicken[0]
+                            ? {
+                                ...row,
+                                food: { ...row.food, amount: grams },
+                                grams: String(grams),
+                              }
+                            : row,
+                        ),
+                      )
+                    }
+                  />
+                ))}
+              </View>
+            </Disclosure>
           )}
           <ServingPicker
             pair={pair}

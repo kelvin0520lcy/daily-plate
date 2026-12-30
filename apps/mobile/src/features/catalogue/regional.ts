@@ -2,7 +2,7 @@ import type { Food } from "@diary/core";
 import { studyNames, studyName, studyFood } from "./study";
 import { malaysianNames, malaysianFood } from "./malaysian";
 export { studyName, studyFood } from "./study";
-export { malaysianFood, malaysianServing } from "./malaysian";
+export { friedCuts, malaysianFood, malaysianServing } from "./malaysian";
 export const regionalNames = [...studyNames, ...malaysianNames];
 export function dishKey(name: string) {
   return (
@@ -32,6 +32,26 @@ export function regionalSearch(query: string) {
     .slice(0, 4);
 }
 
+// Malaysian Ministry of Health, Poster 17. The curry noodle serving
+// includes chicken. Do not apply it to generic curry mee or laksa.
+function posterWeight(dish: string) {
+  switch (dish.trim().toLowerCase()) {
+    case "nasi ayam":
+      return 330;
+    case "mi kari ayam":
+    case "mee kari ayam":
+    case "chicken curry noodles":
+      return 410;
+  }
+}
+export function weightSource(dish: string) {
+  if (posterWeight(dish)) return "Malaysian MOH serving";
+  const sample = studyFood(dish);
+  if (!sample) return "Estimated ingredient weights";
+  return servingGrams(dish) === sample.basis
+    ? "Singapore sample"
+    : "Singapore stall reference";
+}
 // Pooled median for noodles and mean for carrot cake. See eval/stalls.mjs.
 export function servingGrams(dish: string) {
   switch (studyName(dish)) {
@@ -40,6 +60,6 @@ export function servingGrams(dish: string) {
     case "Fried carrot cake":
       return 321;
     default:
-      return studyFood(dish)?.basis;
+      return posterWeight(dish) ?? studyFood(dish)?.basis;
   }
 }

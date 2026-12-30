@@ -963,3 +963,18 @@ test("energy alone can block a meal until the label units are corrected", async 
   await press("Review meal");
   expect(screen.getByText("Confirm meal")).toBeTruthy();
 });
+
+test("a preset expands in place, retains other rows and supports ingredient edits", async () => {
+  const diary = await setup();
+  await press("Add meal");
+  await press("Find a food");
+  await type("Search foods and dishes", "kaya toast");
+  expect(screen.getAllByText(/Kaya · MyFCD/).length).toBeGreaterThan(0);
+  await press("Use Kaya toast · recipe estimate");
+  expect(screen.getByLabelText("Food 3 name").props.value).toBe("Kaya · MyFCD");
+  await type("Food 3 eaten grams", "8");
+  await press("Review meal");
+  await press("Confirm meal");
+  expect((diary.save as jest.Mock).mock.calls[0][0].foods).toHaveLength(3);
+  expect((diary.save as jest.Mock).mock.calls[0][0].foods[2].amount).toBe(8);
+});

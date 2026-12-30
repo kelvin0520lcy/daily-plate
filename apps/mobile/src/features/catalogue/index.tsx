@@ -2,13 +2,15 @@ import { useState } from "react";
 import { Pressable, View, Text } from "react-native";
 import { type Food, display, scale } from "@diary/core";
 import { styles as s, Field, Action } from "../../ui/controls";
-import { manualDishes, search } from "./model";
+import { manualDishes, search, shortName, malaysianServing } from "./model";
 export function SearchFoods({
   choose,
+  expand,
   personal,
 }: {
   personal: Food[];
   choose: (food: Food) => void;
+  expand: (foods: Food[]) => void;
 }) {
   const [query, setQuery] = useState<string>();
   if (query === undefined)
@@ -59,16 +61,30 @@ export function SearchFoods({
             accessibilityLabel={"Use " + food.name}
             style={s.rule}
             onPress={() => {
-              choose(food);
+              if (food.ingredients) expand(food.ingredients);
+              else choose(food);
               setQuery(undefined);
             }}
           >
             <Text style={s.label}>{food.name}</Text>
-            {food.name.endsWith(" · recipe estimate") && (
-              <Text style={s.note}>
-                Typical ingredients. Broth, seasoning or toppings may be
-                missing.
-              </Text>
+            {food.ingredients ? (
+              <>
+                <Text style={s.note}>
+                  {food.weightSource} · Edit individually
+                </Text>
+                <Text style={s.text}>
+                  {food.ingredients
+                    .map((f) => shortName(f) + " " + display(f.amount) + " g")
+                    .join(" · ")}
+                </Text>
+                <Text style={s.note}>{food.note}</Text>
+              </>
+            ) : (
+              food.name.endsWith(" · MyFCD") && (
+                <Text style={s.note}>
+                  {malaysianServing(food.name.split(" · ")[0]!)}
+                </Text>
+              )
             )}
             <Text style={s.note}>
               {food.amount} g · {display(portion.energy ?? null)} kcal ·{" "}

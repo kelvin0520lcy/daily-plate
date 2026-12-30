@@ -1,7 +1,7 @@
 import { includesDish } from "./review";
 import type { Food } from "@diary/core";
 import { distribute } from "./measurement";
-import { studyFood, studyName, servingGrams } from "../catalogue/model";
+import { weightSource, studyName, servingGrams } from "../catalogue/model";
 const exceptions =
   /\b(sides?|plus|each|per|weighed|unclear|unknown|sticks?|oz|lbs?|ml|litres?|liters?|pieces?|skewers?|quarter|third|thirds|portions|servings|plates|bowls)\b|[×⅓⅔]|\d\s*(?:oz|lbs?|ml|l)\b/i;
 const sizeQualifiers =
@@ -13,8 +13,14 @@ export function localPortion(
   photoEvidence?: string,
 ): { foods: Food[]; note?: string } {
   const ref = servingGrams(dish);
-  const pooled = ref !== studyFood(dish)?.basis;
-  if (!ref || foods.length < 2 || foods.some((f) => f.batch || f.barcode))
+
+  if (
+    !ref ||
+    (photoEvidence !== undefined &&
+      weightSource(dish) === "Malaysian MOH serving") ||
+    foods.length < 2 ||
+    foods.some((f) => f.batch || f.barcode)
+  )
     return { foods };
   const raw = foods.reduce((sum, f) => sum + f.amount, 0);
   const cloud = photoEvidence !== undefined;
@@ -35,8 +41,8 @@ export function localPortion(
     foods.map((f) => f.amount),
     String(target),
   );
-  if (!weights || target === raw) return { foods };
-  const reference = pooled ? "Singapore stall reference" : "Singapore sample";
+  if (!weights || (cloud && target === raw)) return { foods };
+  const reference = weightSource(dish);
   return {
     foods: foods.map((food, i) => ({ ...food, amount: weights[i]! })),
     note: cloud

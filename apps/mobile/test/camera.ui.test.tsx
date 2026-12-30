@@ -1358,3 +1358,35 @@ test("photo review can exclude a meal from spending while preserving its food", 
   expect(apply.mock.calls[0][1]).toBeNull();
   expect(apply.mock.calls[0][0][0].amount).toBe(582);
 });
+
+test("an edible fried chicken reference changes only the selected portion", async () => {
+  const apply = jest.fn();
+  const foods = [
+    {
+      name: "Fried chicken",
+      basis: 100,
+      amount: 150,
+      values: { energy: 268, protein: 22 },
+    },
+    { name: "Rice", basis: 100, amount: 180, values: { energy: 130 } },
+  ];
+  await render(
+    <Portions
+      dish="Rice and fried chicken"
+      foods={foods}
+      photo="AAAA"
+      cloud
+      cost=""
+      price={jest.fn()}
+      details={[]}
+      apply={apply}
+    />,
+  );
+  await press("One piece of fried chicken?");
+  await press("Drumstick · 70 g");
+  await press("Confirm meal");
+  expect(apply.mock.calls[0][0]).toEqual([
+    { ...foods[0], amount: 70 },
+    foods[1],
+  ]);
+});
