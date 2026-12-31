@@ -1,5 +1,6 @@
 package expo.modules.platereminders
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,6 +12,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.text.format.DateFormat
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -19,8 +21,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-internal const val TAP = "daily-plate.tap"
-internal const val PAGE = "daily-plate.page"
 private const val NAME = "expo.modules.platereminders."
 private const val REMIND = NAME + "REMIND"
 private const val WAIT = NAME + "WAIT"
@@ -161,7 +161,7 @@ internal class Reminders(private val context: Context) {
       .setContentText(text)
       // Three times don't fit on one line.
       .setStyle(Notification.BigTextStyle().bigText(text))
-      .setContentIntent(open(QUESTION, day, now))
+      .setContentIntent(open(QUESTION, day))
     if (times.isNotEmpty()) {
       builder.addAction(button("Same as usual", own("keep", KEEP) {}))
       builder.addAction(button("None $name", own("skip", SKIP) { putExtra("day", day) }))
@@ -188,16 +188,19 @@ internal class Reminders(private val context: Context) {
     if (ReminderRules.logged(meal, System.currentTimeMillis())) shade.cancel(MEAL)
   }
 
-  /** Whether this tap is new. Android can deliver an old one again after closing the app. */
-  fun take(tap: Intent?): String? {
-    val page = tap?.getStringExtra(PAGE) ?: return null
-    val source = if (page == "log") "log" else "plan"
-    val at = tap.getLongExtra(TAP, 0)
-    if (at <= store.getLong("tap-$source", 0)) return null
-    store.edit().putLong("tap-$source", at).apply()
+  /** Remembers what a tap asked for until the diary is open. */
+  fun tapped(page: String, shown: Int) {
     // A button that opens the app leaves its notification behind.
-    shade.cancel(tap.getIntExtra("shown", MEAL))
-    return page
+    shade.cancel(shown)
+    store.edit().putString("page", page).putLong("tapped", System.currentTimeMillis()).commit()
+  }
+
+  /** What was tapped, once. A tap from long ago, when the diary failed to open, is dropped. */
+  fun take(): String? {
+    val page = store.getString("page", null) ?: return null
+    store.edit().remove("page").apply()
+    val age = System.currentTimeMillis() - store.getLong("tapped", 0)
+    return page.takeIf { age in 0 until 10 * ReminderRules.MINUTE }
   }
 
   fun allowed(): Boolean {
@@ -219,14 +222,14 @@ internal class Reminders(private val context: Context) {
     val builder = notification()
       .setContentTitle("Log $meal?")
       .setContentText("Tap to add it. Not eaten yet? Ask again later.")
-      .setContentIntent(open(MEAL, "log", now))
+      .setContentIntent(open(MEAL, "log"))
     for ((minutes, title) in listOf(30 to "In 30 min", 60 to "In 1 hour")) {
       if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
       builder.addAction(
         button(title, own("$minutes", WAIT) { putExtra("meal", meal).putExtra("minutes", minutes) }),
       )
     }
-    open(MEAL, date(0, now), now)?.let { builder.addAction(button("Pick a time", it)) }
+    builder.addAction(button("Pick a time", open(MEAL, date(0, now))))
     shade.notify(MEAL, builder.build())
   }
 
@@ -250,14 +253,27 @@ internal class Reminders(private val context: Context) {
     Notification.Action.Builder(null as Icon?, title, tap).build()
 
   /** Opens the app on "log", or on the plan of a date. */
-  private fun open(shown: Int, page: String, now: Long): PendingIntent? {
-    val main = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
-      ?: return null
-    val intent = Intent().setComponent(main).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      .putExtra(TAP, now).putExtra(PAGE, page).putExtra("shown", shown)
-    // The number tells them apart. An address would look like a link to the app.
-    val request = shown * 2 + if (page == "log") 1 else 0
-    return PendingIntent.getActivity(context, request, intent, FIXED)
+  private fun open(shown: Int, page: String) = PendingIntent.getActivity(
+    context, 0,
+    Intent(context, TapActivity::class.java).setData(Uri.parse("plate-reminder:$shown/$page"))
+      .putExtra("page", page).putExtra("shown", shown)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    FIXED,
+  )
+}
+
+/**
+ * Notes a tap and opens the app. The tap can't travel with the app's own intent: when Android
+ * has cleared the app from memory, Expo drops a new intent that comes before it has loaded.
+ */
+class TapActivity : Activity() {
+  override fun onCreate(state: Bundle?) {
+    super.onCreate(state)
+    intent.getStringExtra("page")?.let {
+      Reminders(applicationContext).tapped(it, intent.getIntExtra("shown", MEAL))
+    }
+    packageManager.getLaunchIntentForPackage(packageName)?.let(::startActivity)
+    finish()
   }
 }
 

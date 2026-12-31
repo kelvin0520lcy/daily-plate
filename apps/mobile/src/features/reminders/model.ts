@@ -50,6 +50,7 @@ export interface Reminders {
   waiting(): { meal: MealTime; minute: number } | null;
   /** What a tapped notification asks to open, once: "log", or a day to plan. */
   takeTap(): string | null;
+  /** Calls when a tap may be waiting, which includes any return to the app. */
   onTap(answer: () => void): () => void;
 }
 
