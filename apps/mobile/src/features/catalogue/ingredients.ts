@@ -1,7 +1,9 @@
 import foods from "./usda.json";
 import { readable, type Food } from "@diary/core";
 import { foodNames } from "./foodNames";
+import { dish, dishes, dishWords } from "./dishes";
 import { powders, powderWords } from "./powders";
+import { oneSpelling } from "./spellings";
 const aliases: Record<string, string> = {
   白饭: "white rice",
   "nasi putih": "white rice",
@@ -55,14 +57,21 @@ export function ingredient(id: number): Food {
 const index = [
   ...foods.map((food) => ({ food, words: foodNames[food.source.id]?.[1] })),
   ...powders.map((food) => ({ food, words: powderWords(food) })),
+  ...dishes.map((food) => ({ food, words: dishWords(food) })),
 ].map(({ food, words }) => {
   const name = shortName(food).toLowerCase();
+  const text = [name, food.name.toLowerCase(), words].join(" ");
   return {
     food: food as Food,
-    name,
-    text: [name, food.name.toLowerCase(), words].join(" "),
+    name: oneSpelling(name),
+    text: text + " " + oneSpelling(text),
+    prepared: !!dish(food),
   };
 });
+/** Words from the names on offer, for correcting misspelt searches. */
+export const searchWords = [
+  ...new Set(index.flatMap(({ text }) => text.split(/[^\p{L}]+/u))),
+];
 /**
  * Closest names first. Raw and dry foods follow the ready-to-eat ones unless
  * asked for, because most weights are taken at the table.
@@ -70,27 +79,38 @@ const index = [
 export function search(query: string): Food[] {
   const key = query.trim().toLowerCase();
   const term = Object.hasOwn(aliases, key) ? aliases[key]! : key;
-  const terms = term.split(/[\s,]+/).filter(Boolean);
+  const typed = term.split(/[\s,/-]+/).filter(Boolean);
+  // A half typed word has no other spelling yet, so both forms are tried.
+  const terms = typed.map(oneSpelling);
+  const wanted = terms.join(" ");
   if (!terms.length) return [];
   const uncooked = /\b(?:raw|dry|dried|uncooked)\b/;
-  const rank = (name: string) => {
-    if (name === term) return 0;
+  const rank = (name: string, prepared: boolean) => {
+    if (name === wanted) return 0;
     const words = name.split(/[\s,]+/);
     const whole = terms.every(
       (t) => words.includes(t) || words.includes(t + "s"),
     );
     const close = whole
-      ? name.startsWith(term)
+      ? name.startsWith(wanted)
         ? 1
         : 2
       : terms.every((t) => name.includes(t))
         ? 3
         : 4;
+    // "Egg" means an egg before it means an egg tart.
+    if (prepared) return Math.max(close, 2) + 0.5;
     return close + (uncooked.test(name) && !uncooked.test(term) ? 4 : 0);
   };
   return index
-    .filter(({ text }) => terms.every((t) => text.includes(t)))
-    .map(({ food, name }) => ({ food, rank: rank(name) }))
+    .filter(({ text }) =>
+      typed.every(
+        (word, i) =>
+          text.includes(terms[i]!) ||
+          text.includes(word.length > 4 ? word.replace(/s$/, "") : word),
+      ),
+    )
+    .map(({ food, name, prepared }) => ({ food, rank: rank(name, prepared) }))
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 12)
     .map(({ food }) => ({ ...food, values: { ...food.values } }));
@@ -102,8 +122,10 @@ export function exactIngredient(name: string) {
     (f) => f.name.toLowerCase() === key || shortName(f).toLowerCase() === key,
   );
   if (matches.length === 1) return ingredient(Number(matches[0]!.source.id));
-  const powder = powders.find((f) => f.name.toLowerCase() === key);
-  if (powder) return { ...powder, values: { ...powder.values } };
+  const typical = [...powders, ...dishes].find(
+    (f) => f.name.toLowerCase() === key,
+  );
+  if (typical) return { ...typical, values: { ...typical.values } };
 }
 export function approved(food: Food) {
   return (

@@ -1,0 +1,143 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import foods from "../src/features/catalogue/usda.json";
+import {
+  correctQuery,
+  dish,
+  dishes,
+  estimate,
+  isReference,
+  manualDishes,
+  scoops,
+  search,
+  shortName,
+  weighing,
+} from "../src/features/catalogue/model";
+import { scale } from "@diary/core";
+
+const first = (query: string) => shortName(search(query)[0]!);
+
+test("everyday foods in Malaysia and Singapore can all be found", () => {
+  const everyday = `char siew pau, kaya pau, red bean pau, chicken pau, vegetable pau, mantou,
+    siew mai, har gow, xiao long bao, chee cheong fun, dumpling, wonton soup, wantan mee,
+    pan mee, yong tau foo, beef rendang, chicken rendang, popiah, nasi briyani, nasi kandar,
+    nasi kerabu, nasi dagang, nasi tomato, nasi lemak, roti canai, roti telur, roti john,
+    murtabak, tosai, vadai, chapati, tandoori chicken, dhal, fish curry, asam pedas, asam laksa,
+    curry laksa, sarawak laksa, curry puff, karipap, mee goreng mamak, maggi goreng, mee sup,
+    fish ball noodles, beef noodles, prawn mee, hokkien mee, lor mee, wat tan hor,
+    kuey teow soup, kolo mee, bak kut teh, chicken rice, char siew rice, roast pork, congee,
+    bubur ayam, chwee kueh, carrot cake, oyster omelette, satay, rojak, pasembur, cendol,
+    ais kacang, tau fu fah, youtiao, egg tart, pineapple tart, kuih lapis, onde onde,
+    seri muka, apam balik, pisang goreng, keropok lekor, otak otak, ayam percik,
+    kangkung belacan, lemang, ketupat, milo, teh tarik, bandung, bubble tea, pizza, burger,
+    nuggets, spaghetti bolognese, carbonara, salmon sushi, ramen, udon, kimchi, bibimbap,
+    half boiled egg, tuna sandwich, sausage, doughnut, pancake, waffle, chicken chop,
+    fish and chips, grilled salmon, tom yam, green curry, pad thai, kung pao chicken,
+    steamed egg, economy rice, biscuit`;
+  for (const name of everyday.split(/,\s*/)) {
+    const query = correctQuery(name.trim());
+    assert.ok(search(query).length || manualDishes(query).length, name);
+  }
+});
+
+test("the same dish turns up however its name is spelt", () => {
+  for (const name of [
+    "char siew pau",
+    "Char Siu Bao",
+    "char siu pau",
+    "bbq pork bun",
+    "叉烧包",
+  ])
+    assert.equal(first(name), "Char siew pau", name);
+  assert.equal(first("siu mai"), "Siew mai");
+  assert.equal(first("karipap"), "Curry puff");
+  assert.equal(first("kuay tiao soup"), "Kway teow soup");
+  assert.equal(first("tosei"), "Thosai");
+  assert.equal(correctQuery("rendnag"), "rendang");
+  // Half typed words keep finding the food.
+  for (const typed of ["char", "char si", "char siew p"])
+    assert.ok(
+      search(typed).some((food) => food.name === "Char siew pau"),
+      typed,
+    );
+  // Spellings also reach the older recipes.
+  assert.ok(manualDishes("wantan mee").length);
+  assert.ok(manualDishes("char kuay teow").length);
+  assert.ok(search("mi").some((food) => /milk/i.test(food.name)));
+});
+
+test("each dish starts at one serving with believable values", () => {
+  const names = [...foods.map(shortName), ...dishes.map((d) => d.name)];
+  assert.deepEqual(
+    names.filter((name, i) => names.indexOf(name) !== i),
+    [],
+  );
+  for (const food of dishes) {
+    const entry = dish(food)!;
+    assert.equal(food.amount, entry.grams, food.name);
+    assert.ok(food.amount >= 10 && food.amount <= 700, food.name);
+    assert.deepEqual(estimate(food.name, []), [food], food.name);
+    assert.ok(isReference(food));
+    assert.ok(!food.source, "older builds reject unknown sources");
+    const { energy, protein, fat, carbs, sodium } = food.values;
+    assert.ok(sodium !== undefined, food.name);
+    if (!/beer|wine/i.test(food.name))
+      assert.ok(
+        Math.abs(protein! * 4 + carbs! * 4 + fat! * 9 - energy!) <=
+          Math.max(15, energy! * 0.12),
+        food.name,
+      );
+  }
+});
+
+test("local recipes land near the published figures for the same serving", () => {
+  // Malaysian Food Composition Database, kcal in a serving of this many grams.
+  for (const [name, grams, kcal] of [
+    ["Chicken pau", 85, 203],
+    ["Curry puff", 40, 128],
+    ["Kuih lapis", 87, 132],
+    ["Kuih seri muka", 99, 192],
+    ["Kuih ketayap", 65, 140],
+    ["Onde onde", 15, 30],
+    ["Apam balik", 115, 282],
+    ["Roti telur", 135, 356],
+    ["Thosai", 80, 147],
+    ["Mee goreng mamak", 325, 598],
+    ["Mee soup", 563, 383],
+    ["Curry laksa", 650, 761],
+    ["Mamak rojak", 330, 752],
+  ] as const) {
+    const food = dishes.find((d) => d.name === name)!;
+    const ours = scale({ ...food, amount: grams }).scaled.energy!;
+    assert.ok(Math.abs(ours / kcal - 1) < 0.15, name + " " + Math.round(ours));
+  }
+});
+
+test("plain foods come before dishes that only contain them", () => {
+  assert.ok(["Boiled egg", "Egg noodles"].includes(first("egg")), first("egg"));
+  assert.equal(first("chicken"), "Chicken breast");
+  assert.equal(first("tofu"), "Tofu");
+});
+
+test("dishes count in servings and say how far to trust them", () => {
+  const pau = search("char siew pau")[0]!;
+  assert.deepEqual(
+    scoops(pau)!.choices.map((c) => [c.label, c.grams]),
+    [
+      ["½ bun", 50],
+      ["1 bun", 100],
+      ["1½ buns", 150],
+      ["2 buns", 200],
+    ],
+  );
+  assert.match(weighing(pau)!, /Stalls and brands differ/);
+  assert.match(
+    weighing(search("beef rendang")[0]!)!,
+    /typical recipe, mainly braised beef, coconut milk/,
+  );
+  // Edited values are the person's own.
+  assert.equal(
+    dish({ ...pau, values: { ...pau.values, energy: 999 } }),
+    undefined,
+  );
+});

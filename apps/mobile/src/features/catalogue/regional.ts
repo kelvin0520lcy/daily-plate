@@ -1,6 +1,7 @@
 import type { Food } from "@diary/core";
 import { studyNames, studyName, studyFood } from "./study";
 import { malaysianNames, malaysianFood } from "./malaysian";
+import { oneSpelling } from "./spellings";
 export { studyName, studyFood } from "./study";
 export { friedCuts, malaysianFood, malaysianServing } from "./malaysian";
 export const regionalNames = [...studyNames, ...malaysianNames];
@@ -16,15 +17,15 @@ export function regionalFood(name: string): Food | undefined {
   return { ...sample, amount: servingGrams(name) ?? sample.basis };
 }
 export function regionalSearch(query: string) {
-  const term = query.trim().toLowerCase();
+  const term = oneSpelling(query);
   if (!term) return [];
   const found = new Map<string, Food>();
   for (const name of regionalNames) {
-    if (!name.includes(term)) continue;
+    if (!oneSpelling(name).includes(term)) continue;
     const food = regionalFood(name);
     if (food) found.set(food.name, food);
   }
-  const exact = regionalFood(term);
+  const exact = regionalFood(query);
   return [...found.values()]
     .sort(
       (a, b) => Number(b.name === exact?.name) - Number(a.name === exact?.name),

@@ -69,7 +69,7 @@ export const foodNames: Record<string, [name: string, words?: string]> = {
   172544: ["Minced lamb", "cooked ground mince"],
   174370: ["Minced lamb, raw", "uncooked ground mince"],
   // Fish and seafood
-  175168: ["Salmon", "cooked farmed fillet"],
+  175168: ["Salmon", "cooked grilled baked farmed fillet"],
   175167: ["Salmon, raw", "uncooked farmed fillet sashimi"],
   171998: ["Wild salmon", "cooked fillet"],
   173686: ["Wild salmon, raw", "uncooked fillet"],
@@ -99,7 +99,7 @@ export const foodNames: Record<string, [name: string, words?: string]> = {
   174203: ["Crab stick", "imitation surimi"],
   167742: ["Scallops", "cooked steamed"],
   // Eggs
-  173424: ["Boiled egg", "hard-boiled cooked"],
+  173424: ["Boiled egg", "hard-boiled half soft boiled cooked"],
   173423: ["Fried egg", "cooked"],
   172187: ["Scrambled eggs", "cooked"],
   172185: ["Plain omelette", "omelet egg cooked"],

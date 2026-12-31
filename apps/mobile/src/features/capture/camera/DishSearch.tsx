@@ -4,7 +4,8 @@ import { Action, Field, styles as s } from "../../../ui/controls";
 import {
   correctQuery,
   dishKey,
-  menu,
+  dish,
+  matchingNames,
   search,
   shortName,
   exactIngredient,
@@ -78,14 +79,14 @@ export function dishChoices(
     if (title.toLowerCase().includes(term)) add(title);
   // Keep exact spellings selectable without filling the list with synonyms.
   const choices = new Map<string, string>();
-  for (const name of menu) {
-    if (!name.includes(term)) continue;
+  for (const name of matchingNames(term)) {
     const key = dishKey(name);
     if (name === term || !choices.has(key)) choices.set(key, name);
   }
   for (const name of choices.values()) add(name);
-  if (!replaceScan) {
-    for (const food of search(term)) {
+  for (const food of search(term)) {
+    // A plain ingredient cannot stand in for the whole scanned plate.
+    if (!replaceScan || dish(food)) {
       const title = shortName(food);
       add(
         exactIngredient(title)?.source?.id === food.source?.id

@@ -12,6 +12,7 @@ import {
   distribute,
   inconsistent,
 } from "../src/features/capture/estimation/measurement";
+import { dishChoices } from "../src/features/capture/camera/DishSearch";
 import { studyFood } from "../src/features/catalogue/study";
 
 const originalState = AppState.currentState;
@@ -1156,7 +1157,7 @@ test("an offline name without a local recipe explains the missing estimate after
       login={Object.assign(async () => scan, { resume: () => scan })}
       vision={{
         thumbnail: async () => "sample",
-        classify: async () => [{ name: "Ham and cheese sandwich", score: 0.9 }],
+        classify: async () => [{ name: "Unlisted synthetic dish", score: 0.9 }],
       }}
       orders={[]}
       apply={jest.fn()}
@@ -1166,7 +1167,7 @@ test("an offline name without a local recipe explains the missing estimate after
   await press("Test shot");
   await screen.findByText(/Scan limit reached/);
   await press("Estimate offline");
-  await screen.findByText(/Unsure about “Ham and cheese sandwich”/);
+  await screen.findByText(/Unsure about “Unlisted synthetic dish”/);
   expect(screen.getByText(/No offline nutrition match/)).toBeTruthy();
   expect(screen.queryByText("Confirm meal")).toBeNull();
   await press("Enter manually");
@@ -1689,4 +1690,10 @@ test("the page stays still while a dot is being moved", async () => {
   await press("Move dot");
   await view.unmount();
   expect(tell).toHaveBeenLastCalledWith(undefined);
+});
+
+test("a scanned photo can be changed to a dish but not to one ingredient", () => {
+  expect(dishChoices("char siu bao", [], true)).toContain("Char siew pau");
+  expect(dishChoices("salmon", [], true)).not.toContain("Salmon");
+  expect(dishChoices("salmon", [], false)).toContain("Salmon");
 });

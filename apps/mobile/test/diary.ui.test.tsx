@@ -994,6 +994,20 @@ test("protein powder goes in by the scoop and its values can be replaced", async
   await type("Food 1 Protein", "80");
   expect(screen.getByText("51.2 g")).toBeTruthy();
 });
+test("a dish is found by another spelling and counted in servings", async () => {
+  await setup();
+  await add();
+  await press("Find a food");
+  await type("Search foods and dishes", "char siu bao");
+  expect(
+    screen.getByText("1 bun, 100 g has 273 kcal and 11.2 g protein"),
+  ).toBeTruthy();
+  await fireEvent.press(screen.getByText("Char siew pau"));
+  expect(screen.getByText("In 100 g")).toBeTruthy();
+  await press("2 buns");
+  expect(screen.getByText("In 200 g")).toBeTruthy();
+  total("546");
+});
 test("replacing a packaged item does not attach its barcode to another food", async () => {
   const diary = await setup();
   await add();

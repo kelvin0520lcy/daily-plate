@@ -3,6 +3,7 @@ import { Pressable, View, Text } from "react-native";
 import { readable, type Food, display, scale, amount } from "@diary/core";
 import { BringIntoView } from "../../ui/BringIntoView";
 import { styles as s, Field, Action } from "../../ui/controls";
+import { dish, servingLabel } from "./dishes";
 import {
   correctQuery,
   manualDishes,
@@ -10,6 +11,19 @@ import {
   shortName,
   malaysianServing,
 } from "./model";
+/** Dishes by the serving, everything else per 100 g. */
+function serving(food: Food) {
+  const known = dish(food);
+  const { energy, protein } = known ? scale(food).scaled : food.values;
+  return (
+    (known ? servingLabel(known.unit, 1) + ", " + known.grams : "100") +
+    " g has " +
+    amount("energy", energy ?? null) +
+    " kcal and " +
+    display(protein ?? null) +
+    " g protein"
+  );
+}
 /** Foods and dishes that fit what was typed, ready to tap. */
 export function FoodMatches({
   query,
@@ -99,9 +113,9 @@ export function FoodMatches({
         );
       })}
       {matches.length > 0 && (
-        <Text style={s.note}>Per 100 g, from USDA FoodData Central</Text>
+        <Text style={s.note}>From USDA FoodData Central</Text>
       )}
-      {matches.slice(0, 8).map((food) => (
+      {matches.map((food) => (
         <Pressable
           key={food.source?.id ?? food.name}
           accessibilityRole="button"
@@ -112,9 +126,7 @@ export function FoodMatches({
         >
           <Text style={s.label}>{shortName(food)}</Text>
           {food.source && <Text style={s.note}>{food.name}</Text>}
-          <Text style={s.note}>
-            {food.values.energy} kcal, {food.values.protein} g protein
-          </Text>
+          <Text style={s.note}>{serving(food)}</Text>
         </Pressable>
       ))}
       {!matches.length && !dishes.length && !saved.length && (
