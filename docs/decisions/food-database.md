@@ -8,6 +8,7 @@ The offline list grows from 100 to 246 USDA records, plus five typical protein p
 | --- | --- | --- |
 | 246 foods, raw and cooked | USDA FoodData Central, SR Legacy (April 2018) | CC0 |
 | Whey, whey isolate, casein, soy and plant protein powder | USDA FoodData Central, branded foods (29 October 2026) | CC0 |
+| 124 prepared dishes, by the serving | USDA survey foods, FNDDS 2021-2023 (October 2024) | CC0 |
 | Weight of one roti canai, 84 g | Haron et al., Foods 2022, 11, 3791 | CC BY 4.0 |
 
 Both USDA archives are pinned by SHA-256. `tools/import-usda.py` and `tools/protein-powders.py` rebuild `usda.json` and `powders.json` from them. The first 100 records are unchanged, so existing meals keep their source.
@@ -27,6 +28,16 @@ The reviewed USDA records have no plain casein or pea powder, and the one called
 | Plant | 102 | 58.3 | 45 to 74 | 33 |
 
 The range leaves out the lowest and highest tenth where there are enough brands. These are mostly American labels. The app shows the range and points to the barcode or label. Editing any value turns the entry into the person's own food.
+
+## Prepared dishes
+
+Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 215 more dishes. 124 are USDA survey records under the names used here. The other 91 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
+
+The recipes and serving weights are our estimates, not lab results. A test keeps 13 of them within 15% of the calories the Malaysian Food Composition Database gives for the same weight. We used those figures only as a check. Salt varies most between stalls. For six dishes, such as asam laksa and kolo mee, it was set near the levels Haron et al. measured. The form says when a dish is a recipe and names its main ingredients.
+
+SR Legacy has no palm sugar, belacan or dried shrimp, so brown sugar, salt and prawns stand in. Fresh rambutan and mangosteen are still missing because USDA only has them in syrup.
+
+Names are matched in one spelling, so "char siu bao" finds "char siew pau" and "kuay tiao" finds "kway teow". Plain foods are listed before dishes that contain them. On the photo screen a dish can replace a wrong scan, but a single ingredient cannot.
 
 ## Weights
 
@@ -51,4 +62,4 @@ The differences are too small to act on. The 85 answers repeat the same plates a
 
 ## Compatibility
 
-The stored format is unchanged and needs no migration. Builds up to 34 accept only the first 100 records, so they reject a backup or synced meal that uses a new one. Update every device before syncing.
+The stored format is unchanged and needs no migration. Dishes are saved without a source, like a food typed by hand, so older builds can read them. Builds up to 34 accept only the first 100 records, so they reject a backup or synced meal that uses a new one. Update every device before syncing.

@@ -1,0 +1,336 @@
+# Prepared dishes for the offline food search. See tools/dishes.py.
+#
+# A line that starts with a number takes a whole dish from USDA's survey foods:
+#   code | name | other words people search for | unit | grams in one
+# A line that starts with = is a recipe. The next line lists its ingredients as
+# they end up in one serving, so their grams add up to the serving.
+
+# Pau and dim sum
+58123110 | Char siew pau | bbq barbecue pork bun big meat daging steamed babi 叉烧包 | bun | 100
+58123120 | Red bean pau | tau sar kacang merah sweet bean paste bun steamed 豆沙包 | bun | 100
+= Chicken pau | pau ayam bun steamed 鸡包 | bun | 85
+flour 34, sugar 5, oil 2, water 19.4, chicken thigh 18, onion 4, soy sauce 1.6, cornstarch 1
+= Vegetable pau | pau sayur sengkuang jicama bun steamed 菜包 | bun | 85
+flour 34, sugar 4, oil 3, water 18.5, jicama 14, cabbage 6, carrot 4, soy sauce 1, salt 0.5
+= Kaya pau | coconut egg jam bun steamed 加椰包 | bun | 70
+flour 32, sugar 11, oil 1.5, coconut milk 5, egg 4, water 16.4, salt 0.1
+= Mantou | plain steamed bun pau kosong 馒头 | bun | 60
+flour 36, sugar 4, oil 1, water 18.9, salt 0.1
+= Siew mai | shumai shao mai pork prawn dumpling dim sum 烧卖 | piece | 20
+minced pork 9, prawns 4, wonton skin 4, water 2, sesame oil 0.4, soy sauce 0.5, sugar 0.1
+= Har gow | hakau prawn dumpling dim sum 虾饺 | piece | 25
+prawns 11, cornstarch 6, water 6.7, oil 0.8, sesame oil 0.3, salt 0.2
+= Xiao long bao | xlb soup dumpling pau 小笼包 | piece | 30
+flour 9.5, minced pork 10, chicken stock 9.7, soy sauce 0.6, sesame oil 0.2
+= Chee cheong fun | rice noodle roll sweet sauce dim sum 猪肠粉 | plate | 235
+rice flour 42, cornstarch 6, water 152, oil 6, hoisin sauce 24, sesame oil 1.5, sesame 2, chilli 1.5
+= Lotus paste pau | lin yong bun lotus seed 莲蓉包 | bun | 80
+flour 32, sugar 12, oil 4, lotus seed 9, water 23
+58112510 | Steamed dumpling | gyoza jiaozi potsticker wonton pork 饺子 | piece | 25
+58111110 | Fried dumpling | gyoza jiaozi potsticker wonton pork 锅贴 | piece | 25
+58408010 | Wonton soup | dumpling 云吞汤 | bowl | 245
+= Youtiao | yau char kwai cakoi cakoy you tiao dough stick fritter 油条 | piece | 50
+flour 27, palm oil 10, water 12.4, salt 0.6
+= Egg tart | dan tat portuguese 蛋挞 | tart | 60
+pie crust 24, egg 14, sugar 8, evaporated milk 6, water 8
+= Radish cake, steamed | chwee kueh preserved chai poh water 水粿 | piece | 45
+rice flour 8, water 32.8, preserved radish 1.6, oil 2.2, soy sauce 0.4
+
+# Snacks and kuih
+= Curry puff | karipap epok epok potato 咖喱角 | piece | 45
+flour 17, palm oil 6, water 4, potato 12, chicken thigh 3, onion 2.2, curry powder 0.5, salt 0.3
+58124500 | Samosa | potato | piece | 50
+58175000 | Vadai | vade vada masala lentil fritter | piece | 30
+= Popiah | popia fresh spring roll basah 薄饼 | roll | 165
+flour 21, water 24, jicama 60, carrot 10, egg 9, fried tofu 9, bean sprouts 10, hoisin sauce 8, oil 4, peanuts 4, lettuce 5, garlic 0.6, salt 0.4
+58110130 | Fried spring roll | popiah goreng egg roll chun kuen lumpia 春卷 | roll | 64
+58110200 | Vietnamese spring roll | summer fresh rice paper goi cuon | roll | 71
+= Apam balik | ban chang kuih peanut pancake turnover min jiang 曼煎粿 | piece | 115
+flour 28, sugar 13, peanuts 9, egg 7, margarine 4, sweetcorn 8, oil 1.5, water 43.9, salt 0.6
+= Onde onde | ondeh buah melaka klepon kuih gula melaka | piece | 15
+rice flour 3.7, palm sugar 2.4, fresh coconut 1.7, water 7.18, salt 0.02
+= Kuih lapis | nine layer steamed 九层糕 | piece | 90
+rice flour 11, cornstarch 6, coconut milk 17, sugar 10, water 45.9, salt 0.1
+= Kuih seri muka | pandan custard glutinous rice pulut kaya salat | piece | 100
+glutinous rice 45, coconut milk 23, sugar 13, flour 3, rice flour 3, egg 8, water 4.35, salt 0.65
+= Kuih ketayap | dadar gulung coconut pancake roll | piece | 65
+flour 14, egg 6, fresh coconut 12, palm sugar 9, oil 1, water 22.8, salt 0.2
+= Kuih keria | sweet potato doughnut | piece | 35
+sweet potato 14, flour 8, sugar 6, palm oil 4, water 3
+= Putu piring | steamed rice cake gula melaka kueh tutu | piece | 55
+rice flour 20, palm sugar 7, fresh coconut 5, water 22.6, salt 0.4
+= Pineapple tart | nastar 黄梨酥 | piece | 18
+flour 7.5, butter 4, jam 6, sugar 0.5
+= Keropok lekor | fish sausage fried crackers | serving | 100
+fish paste 38, cornstarch 30, palm oil 9, water 21.5, salt 1.5
+= Otak otak | otah spicy fish cake grilled | piece | 50
+fish paste 30, coconut milk 8, egg 4, chilli 3, onion 2, cornstarch 1.5, sugar 0.8, salt 0.7
+= Fish ball | bebola ikan fishball 鱼丸 | piece | 12
+fish paste 9.8, cornstarch 1.2, water 0.8, salt 0.2
+= Tauhu sumbat | stuffed fried tofu bakar tau kwa | serving | 150
+fried tofu 60, bean sprouts 25, cucumber 25, jicama 15, peanut sauce 25
+= Lemang | glutinous rice bamboo coconut pulut | serving | 120
+glutinous rice 96, coconut milk 23.4, salt 0.6
+= Ketupat | nasi impit himpit compressed rice cube lontong | serving | 150
+rice 150
+58111200 | Crab rangoon | cheese wonton puff | piece | 23
+
+# Rice
+27213010 | Beef or mutton biryani | nasi briyani beriani daging kambing | plate | 392
+= Chicken biryani | nasi briyani beriani ayam | plate | 370
+rice 235, chicken thigh with skin 95, ghee 12, onion 14, yogurt 10, curry powder 2, salt 2
+= Nasi kandar | mamak rice fried chicken curry gravy | plate | 445
+rice 230, fried chicken thigh 90, cabbage 40, coconut milk 20, onion 15, oil 7, curry powder 4, water 36.6, salt 2.4
+= Nasi kerabu | blue rice kelantan herb ulam | plate | 310
+rice 180, mackerel 45, toasted coconut 7, bean sprouts 21, cucumber 20, egg 25, oil 3, fish sauce 6, chilli 2, salt 1
+= Nasi dagang | terengganu kelantan coconut rice tuna curry gulai ikan | plate | 375
+rice 215, coconut milk 60, mackerel 75, onion 10, oil 4, chilli 5, palm sugar 3, curry powder 1, salt 2
+= Nasi minyak | nasi tomato ghee rice jagung | plate | 260
+rice 232, ghee 9, onion 7, evaporated milk 6, tomato 4.6, salt 1.4
+= Nasi paprik | paprik ayam thai chicken rice | plate | 400
+rice 230, chicken thigh 80, onion 25, carrot 18, green beans 15, oil 12, oyster sauce 10, soy sauce 4, sugar 3, chilli 3
+= Nasi goreng pattaya | fried rice wrapped in omelette egg usa | plate | 385
+rice 230, egg 70, chicken thigh 38, oil 16, ketchup 15, onion 8, soy sauce 7, garlic 1
+= Char siew rice | roast pork barbecue wu mei fan 叉烧饭 | plate | 350
+rice 225, roast pork shoulder 80, cucumber 25, sugar 7, soy sauce 8, oil 5
+= Roast pork rice | siew yuk siu yoke crispy pork belly 烧肉饭 | plate | 335
+rice 225, pork belly 32, roast pork shoulder 45, cucumber 25, soy sauce 6, oil 2
+= Chicken porridge | bubur ayam congee rice jook 鸡粥 | bowl | 380
+rice 100, water 232, chicken breast 38, oil 3, onion 4, soy sauce 2, salt 1
+56205101 | Plain porridge | congee rice bubur nasi jook moi 白粥 | bowl | 255
+58150100 | Bibimbap | korean mixed rice | bowl | 450
+27146155 | Chicken curry rice | japanese kare | plate | 400
+27320500 | Sweet and sour pork rice | 咕噜肉饭 | plate | 400
+
+# Noodles
+= Curry laksa | curry mee kari laksa lemak nyonya coconut 咖喱叻沙 | bowl | 650
+egg noodles 200, coconut milk 95, fried tofu 40, prawns 30, chicken thigh 30, bean sprouts 35, onion 12, oil 6, curry powder 6, water 191.8, salt 4.2
+= Asam laksa | penang laksa assam sour fish 亚参叻沙 | bowl | 640
+rice noodles 215, mackerel 60, water 297.7, cucumber 20, pineapple 18, onion 10, chilli 5, tamarind 5, sugar 3, fish sauce 2, salt 4.3
+= Sarawak laksa | kuching sambal belacan | bowl | 600
+rice noodles 200, coconut milk 45, prawns 40, chicken breast 30, egg 25, bean sprouts 30, chicken stock 100, oil 5, curry powder 4, water 118, salt 3
+= Pan mee | ban mian hand torn noodles soup minced pork anchovies 板面 | bowl | 580
+flour 80, water 330, minced pork 35, egg 45, anchovies 4, mushrooms 15, spinach 30, oil 8, soy sauce 5, chicken stock 26, salt 2
+= Pan mee, dry | chilli ban mian kin kin minced pork anchovies 辣椒板面 | bowl | 330
+flour 80, water 104, minced pork 45, egg 45, anchovies 6, spinach 25, oil 15, soy sauce 7, chilli 3
+= Kolo mee | sarawak dry noodles kampua 哥罗面 | bowl | 185
+egg noodles 135, lard 9, roast pork shoulder 22, minced pork 12, pak choi 2.8, soy sauce 1.5, salt 2.7
+= KL Hokkien mee | dark soy fried noodles hokkien char 福建炒面 | plate | 380
+egg noodles 240, minced pork 18, prawns 25, cabbage 40, lard 17, soy sauce 9, cornstarch 3, water 27, salt 1
+= Prawn mee soup | har mee penang hokkien mee udang 虾面 | bowl | 580
+egg noodles 170, prawns 45, roast pork shoulder 20, bean sprouts 30, water spinach 20, egg 25, chicken stock 100, oil 8, chilli 6, water 153, salt 3
+= Lor mee | loh mee thick gravy braised noodles 卤面 | bowl | 540
+egg noodles 200, roast pork shoulder 30, egg 25, cornstarch 14, bean sprouts 25, chicken stock 80, oil 5, soy sauce 9, sugar 3, water 147, salt 2
+= Wat tan hor | wa tan ho char hor fun hofun egg gravy kung fu cantonese kway teow 滑蛋河 | plate | 480
+rice noodles 230, egg 35, prawns 30, minced pork 15, pak choi 25, cornstarch 7, oil 14, soy sauce 5, chicken stock 80, water 38, salt 1
+= Kway teow soup | sup flat rice noodles chicken fish ball 粿条汤 | bowl | 540
+rice noodles 200, chicken breast 30, fish paste 30, bean sprouts 25, chicken stock 100, oil 5, onion 4, water 143, salt 3
+= Fish ball noodles | fishball bebola ikan mee 鱼圆面 | bowl | 520
+egg noodles 170, fish paste 65, cornstarch 8, chicken stock 100, lettuce 20, oil 5, water 149, salt 3
+= Mee soup | mee sup bihun sup noodle chicken 汤面 | bowl | 560
+egg noodles 180, chicken breast 35, bean sprouts 30, chicken stock 120, oil 3, onion 4, water 185, salt 3
+= Beef noodles | beef noodle soup ngau lam mee daging 牛肉面 | bowl | 560
+rice noodles 200, braised beef 60, bean sprouts 25, radish 25, beef stock 150, oil 4, onion 4, water 89, salt 3
+= Mee goreng mamak | indian muslim fried noodles 印度炒面 | plate | 335
+egg noodles 205, oil 15, egg 30, fried tofu 20, potato 20, bean sprouts 15, ketchup 12, soy sauce 7, prawns 5.7, sugar 3, salt 2.3
+= Maggi goreng | fried instant noodles mamak indomie mee segera | plate | 300
+instant noodles 75, water 115, egg 50, oil 12, cabbage 30, tomato 10, soy sauce 4, chilli 4
+= Instant noodle soup | maggi mee kari segera ramen packet 快熟面 | bowl | 430
+instant noodles 80, water 350
+= Udon soup | japanese thick noodles 乌冬 | bowl | 550
+wheat noodles 230, water 260, fish stock 40, soy sauce 12, onion 6, sugar 2
+58407056 | Ramen with meat and egg | tonkotsu shoyu miso japanese 拉面 | bowl | 550
+58407042 | Chicken ramen | japanese noodles | bowl | 550
+28310330 | Pho with meat | vietnamese beef noodle soup | bowl | 600
+58137230 | Chicken pad thai | phad thai fried rice noodles | plate | 350
+58137240 | Seafood pad thai | phad thai prawn fried rice noodles | plate | 350
+58136160 | Chicken lo mein | chow mein stir fried egg noodles | plate | 350
+58135110 | Rice noodles with meat and vegetables | chow fun beef hor fun fried kway teow | plate | 350
+= Tteokbokki | topokki spicy rice cakes korean | serving | 250
+rice flour 78, water 130, fish paste 20, sugar 10, chilli 8, soy sauce 3.5, salt 0.5
+
+# Soup and one-bowl dishes
+= Yong tau foo | yong tofu niang dou fu stuffed tofu soup 酿豆腐 | bowl | 450
+firm tofu 60, fried tofu 30, fish paste 60, aubergine 35, okra 25, chicken stock 80, cornstarch 4, oil 4, water 149.5, salt 2.5
+= Bak kut teh | pork rib herbal soup 肉骨茶 | bowl | 450
+braised pork ribs 55, roast pork shoulder 40, fried tofu 15, mushrooms 25, garlic 5, soy sauce 10, water 300
+= Tom yam | tom yum goong thai prawn hot sour soup | bowl | 420
+prawns 55, mushrooms 35, tomato 30, chicken stock 80, water 202, fish sauce 10, chilli 4, oil 3, sugar 1
+28340750 | Hot and sour soup | 酸辣汤 | bowl | 245
+41601070 | Miso soup | tofu japanese | bowl | 245
+28340660 | Chicken soup | sup ayam broth 鸡汤 | bowl | 245
+75649110 | Vegetable soup | sup sayur | bowl | 245
+74601000 | Tomato soup | | bowl | 245
+
+# Meat, fish and curries
+= Beef rendang | rendang daging tok 仁当牛肉 | serving | 100
+braised beef 62, coconut milk 17, toasted coconut 3, onion 9, chilli 5, oil 1.5, palm sugar 1.2, salt 0.9, curry powder 0.4
+= Chicken rendang | rendang ayam 仁当鸡 | serving | 120
+chicken thigh 80, coconut milk 18, toasted coconut 3, onion 9, chilli 5, oil 2, palm sugar 1.5, salt 1, curry powder 0.5
+= Asam pedas | assam ikan pari sour spicy fish stew | serving | 260
+mackerel 95, water 77, tomato 30, okra 25, onion 12, chilli 7, oil 5, tamarind 4, sugar 3.4, salt 1.6
+= Fish curry | kari ikan gulai curry fish 咖喱鱼 | serving | 240
+mackerel 95, water 60, coconut milk 28, tomato 15, okra 15, onion 14, oil 6, curry powder 5, salt 2
+27116100 | Beef curry | kari daging | serving | 240
+41311030 | Dhal curry | dal lentil gravy dalca | serving | 120
+72125310 | Palak paneer | spinach cheese indian | serving | 200
+= Tandoori chicken | ayam tandoori grilled indian | piece | 130
+chicken thigh 117, yogurt 8, oil 3, curry powder 1, salt 1
+= Ayam percik | grilled chicken coconut kelantan | piece | 150
+chicken thigh with skin 110, coconut milk 24, onion 6, chilli 4, palm sugar 4, tamarind 1, salt 1
+= Ikan bakar | grilled fish sambal stingray pari | serving | 150
+snapper 126, chilli 9, onion 6, oil 5, sugar 2.6, salt 1.4
+= Steamed fish | ikan stim hong kong style soy ginger 蒸鱼 | serving | 150
+snapper 135, soy sauce 5, oil 5, ginger 3, onion 2
+= Salted egg chicken | ayam telur masin butter 咸蛋鸡 | serving | 180
+fried chicken thigh 150, egg yolk 14, butter 10, evaporated milk 4, sugar 1, salt 1
+= Roast pork belly | siew yuk siu yoke crispy 烧肉 | serving | 80
+pork belly 36, roast pork shoulder 43, salt 1
+= Thai green curry | chicken kaeng khiao wan gaeng | serving | 250
+chicken thigh 80, coconut milk 80, aubergine 40, green beans 20, water 17, fish sauce 8, palm sugar 3, oil 2
+27120060 | Sweet and sour pork | ku lo yuk goo lou 咕噜肉 | serving | 180
+27146100 | Sweet and sour chicken | | serving | 180
+27445220 | Kung pao chicken | gong bao cashew dried chilli 宫保鸡丁 | serving | 180
+27146360 | Sesame chicken | | serving | 180
+27145000 | Teriyaki chicken | japanese grilled | serving | 150
+27416400 | Beef stir fry | black pepper beef vegetables soy | serving | 180
+27415110 | Beef and broccoli | stir fry | serving | 180
+27450150 | Tempura | prawn vegetable japanese | serving | 120
+= Chicken chop | western fried black pepper mushroom gravy fries | plate | 330
+fried chicken thigh 160, fries 80, cabbage 35, mayonnaise 8, water 40, cornstarch 3, oil 2, soy sauce 2
+= Fish and chips | western fried fish fries | plate | 280
+battered fish 150, fries 120, mayonnaise 10
+26137140 | Fried salmon | | piece | 140
+24198729 | Chicken nuggets | nugget | piece | 16
+24198739 | Chicken tenders | popcorn strips | piece | 50
+24167230 | Fried chicken wing | kepak ayam goreng | piece | 55
+22701000 | Pork ribs | spare bbq | piece | 35
+23101000 | Lamb chop | kambing | piece | 90
+27214100 | Meatloaf | meatball beef | serving | 108
+25221830 | Chicken sausage | sosej frankfurter | piece | 45
+25221405 | Pork sausage | breakfast | piece | 45
+25210110 | Hot dog sausage | frankfurter sosej | piece | 57
+26213140 | Fried squid | calamari sotong goreng | serving | 90
+
+# Eggs, tofu and vegetables
+= Oyster omelette | orh luak or chien fried oyster egg 蚝煎 | plate | 230
+egg 95, oysters 45, cornstarch 15, water 54, oil 16, fish sauce 4, chilli 1
+= Steamed egg | savoury custard 蒸蛋 | serving | 170
+egg 75, water 91, soy sauce 3, sesame oil 1
+= Roti telur | egg prata canai | piece | 135
+paratha 84, egg 48.8, oil 2, salt 0.2
+= Murtabak | martabak meat egg stuffed flatbread | piece | 280
+flour 74, oil 20, egg 60, onion 45, minced beef 42, water 36, curry powder 1.4, salt 1.6
+= Roti john | egg minced meat sandwich baguette | serving | 230
+bread roll 92, egg 58, minced beef 38, onion 16, oil 10, mayonnaise 10, chilli 5, salt 1
+= Thosai | tosai tosei dosa plain kosong | piece | 80
+rice flour 22, urad dal 8, oil 3.6, water 45.9, salt 0.5
+= Kangkung belacan | sambal kangkong water spinach morning glory | serving | 150
+water spinach 127, oil 10, chilli 6, garlic 3, prawns 2.7, salt 1.3
+= Stir fried vegetables | sayur goreng campur kailan oyster sauce garlic choy sum 炒青菜 | serving | 150
+pak choi 134, oil 7, oyster sauce 6, garlic 2.5, salt 0.5
+75502520 | Kimchi | korean pickled cabbage | serving | 50
+32105200 | Egg foo yong | fu yung omelette 芙蓉蛋 | piece | 86
+= Sambal | sambal tumis belacan nasi lemak chilli paste | serving | 30
+chilli 13, onion 7, oil 4.5, palm sugar 3, water 1.2, tamarind 0.7, salt 0.6
+= Fruit rojak | rojak buah salad pineapple prawn paste 罗惹 | serving | 240
+cucumber 45, pineapple 45, jicama 40, fried tofu 25, mango 20, peanuts 14, palm sugar 16, hoisin sauce 14, bean sprouts 15, chilli 5, salt 1
+= Mamak rojak | pasembur indian fritters peanut sauce | plate | 330
+flour 42, water 52, palm oil 24, fried tofu 40, potato 45, egg 45, cucumber 25, jicama 25, peanut sauce 25, sugar 6, salt 1
+
+# Sandwiches, burgers, pizza and pasta
+58106225 | Cheese pizza | margherita | slice | 119
+58106555 | Pepperoni pizza | | slice | 124
+58106625 | Meat pizza | chicken sausage beef | slice | 138
+58106347 | Vegetable pizza | vegetarian | slice | 152
+27510531 | Hamburger | beef burger | burger | 115
+27510155 | Cheeseburger | beef burger cheese | burger | 165
+27540146 | Fried chicken burger | mcchicken zinger ayam goreng mcd | burger | 140
+27540152 | Grilled chicken burger | ayam | burger | 140
+27550000 | Fish burger | filet o fish ikan fillet | burger | 130
+27564000 | Hot dog in a bun | sausage bun frankfurter roll | piece | 102
+27550720 | Tuna sandwich | mayonnaise | sandwich | 180
+32203010 | Egg mayo sandwich | salad mayonnaise | sandwich | 180
+34001100 | Fried egg sandwich | roti telur | sandwich | 115
+27520220 | Ham and cheese sandwich | | sandwich | 135
+14640100 | Grilled cheese sandwich | toastie toasted | sandwich | 116
+27540123 | Club sandwich | | sandwich | 130
+27540300 | Grilled chicken wrap | tortilla | wrap | 161
+27516010 | Kebab | shawarma gyro doner pita sandwich | piece | 200
+58146120 | Spaghetti bolognese | bolognaise pasta meat tomato sauce mince | plate | 350
+58146401 | Carbonara | spaghetti pasta cream sauce bacon | plate | 350
+58146221 | Pasta with tomato sauce | spaghetti marinara | plate | 350
+58130011 | Lasagne | lasagna meat | piece | 232
+58102310 | Beef burrito | mexican | piece | 200
+58102050 | Chicken taco | mexican | piece | 50
+58104740 | Chicken quesadilla | mexican tortilla cheese | piece | 140
+
+# Sushi
+58151420 | Salmon sushi | nigiri sake | piece | 35
+58151440 | Tuna sushi | nigiri maguro | piece | 35
+58151430 | Prawn sushi | nigiri ebi | piece | 35
+58151410 | Eel sushi | nigiri unagi | piece | 35
+58151450 | Egg sushi | nigiri tamago | piece | 50
+58151180 | California roll | maki sushi crab | piece | 30
+58151200 | Salmon sushi roll | maki | piece | 30
+58151230 | Vegetable sushi roll | maki cucumber kappa | piece | 22
+
+# Sides and salads
+71404010 | Hash brown | potato breakfast | piece | 55
+75415022 | Onion rings | | serving | 90
+71601010 | Potato salad | mayonnaise | serving | 138
+27446360 | Chicken caesar salad | | bowl | 286
+27450060 | Tuna mayo | salad mayonnaise | serving | 60
+51121015 | Garlic bread | | slice | 39
+41205070 | Hummus | chickpea dip | serving | 30
+41209000 | Falafel | chickpea | piece | 17
+
+# Breakfast, bakes and sweets
+57134000 | Corn flakes | cereal cornflakes | bowl | 30
+55101000 | Pancake | hotcake | piece | 40
+55201000 | Waffle | | piece | 75
+53521110 | Doughnut | donut glazed | piece | 60
+51160100 | Cinnamon roll | bun | piece | 90
+53510100 | Fruit danish | pastry | piece | 56
+52302500 | Chocolate chip muffin | | piece | 113
+51180010 | Bagel | | piece | 105
+53118100 | Sponge cake | kek | slice | 65
+53105270 | Chocolate cake | kek coklat | slice | 100
+53104500 | Cheesecake | kek keju | slice | 125
+53204000 | Brownie | chocolate | piece | 50
+53206000 | Chocolate chip cookie | biscuit biskut | piece | 15
+53239000 | Butter cookie | shortbread biscuit biskut mentega | piece | 10
+54308000 | Cream cracker | biscuit biskut tawar plain | piece | 10
+53233000 | Oat cookie | oatmeal biscuit biskut | piece | 20
+53710400 | Granola bar | cereal muesli | bar | 40
+54403045 | Popcorn | bertih jagung | cup | 11
+13210300 | Custard | pudding | serving | 130
+13120100 | Chocolate ice cream bar | magnum aiskrim | bar | 75
+13120730 | Ice cream cone | aiskrim cornetto | cone | 125
+11459990 | Frozen yogurt | froyo | cup | 175
+= Cendol | chendol coconut milk palm sugar iced dessert 煎蕊 | bowl | 300
+coconut milk 60, palm sugar 32, rice flour 9, kidney beans 25, water 173.6, salt 0.4
+= Ais kacang | abc air batu campur ice kachang shaved ice 红豆冰 | bowl | 350
+sweet red beans 40, sweetcorn 25, condensed milk 15, evaporated milk 30, sugar 22, peanuts 5, water 213
+= Tau fu fah | taufufa tau huay douhua soya bean curd dessert tauhu fa 豆花 | bowl | 300
+silken tofu 210, sugar 20, water 70
+
+# Drinks
+92306910 | Bubble tea | boba milk pearl 珍珠奶茶 | cup | 435
+92101900 | Latte | coffee kopi susu | cup | 360
+95310600 | Energy drink | red bull | can | 260
+95321000 | Sports drink | isotonic 100plus gatorade | bottle | 524
+92305040 | Sweet iced tea | teh o ais lemon | glass | 300
+11542100 | Chocolate milkshake | milk shake | cup | 405
+11553110 | Fruit smoothie | | cup | 350
+11512005 | Hot chocolate | cocoa koko | cup | 248
+93101000 | Beer | bir | can | 360
+93401010 | Red wine | wain | glass | 150
+= Milo with milk | chocolate malt drink ais | glass | 230
+malt powder 20, condensed milk 18, water 192
+= Sirap bandung | rose syrup milk drink air | glass | 250
+sugar 22, condensed milk 12, evaporated milk 25, water 191
+= Sugarcane juice | air tebu 甘蔗水 | glass | 250
+sugar 32, water 218
+= Barley drink | air barli water 薏米水 | glass | 250
+barley 30, sugar 18, water 202

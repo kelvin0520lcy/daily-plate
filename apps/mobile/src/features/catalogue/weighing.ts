@@ -1,4 +1,5 @@
 import type { Food } from "@diary/core";
+import { dish, servingLabel } from "./dishes";
 import { approved, ingredient, shortName } from "./ingredients";
 import { powder } from "./powders";
 
@@ -57,6 +58,11 @@ export function rawOrCooked(food: Sourced) {
   return { state, other };
 }
 
+const list = (words: string[]) =>
+  words.length > 1
+    ? words.slice(0, -1).join(", ") + " and " + words.at(-1)
+    : words.join();
+
 /** What to put on the scale, or how far to trust a typical value. */
 export function weighing(food: Food) {
   const label = powder(food);
@@ -68,6 +74,13 @@ export function weighing(food: Food) {
       label.protein.join(" to ") +
       " g protein per 100 g. For your own tub, scan its barcode or label."
     );
+  const known = dish(food);
+  if (known)
+    return known.madeOf
+      ? "Estimated from a typical recipe, mainly " +
+          list(known.madeOf) +
+          ". Stalls differ."
+      : "Typical values. Stalls and brands differ.";
   const pair = rawOrCooked(food);
   if (pair)
     return pair.state === "cooked"
@@ -89,9 +102,21 @@ export function scoops(food: Food) {
         grams: label.scoop * n,
       })),
     };
+  const known = dish(food);
+  if (known) {
+    const small = known.grams <= 60;
+    return {
+      description:
+        "a typical " + known.unit + " of " + known.grams + " g, so adjust it",
+      choices: (small ? [1, 2, 3, 4] : [0.5, 1, 1.5, 2]).map((n) => ({
+        label: servingLabel(known.unit, n),
+        grams: known.grams * n,
+      })),
+    };
+  }
 }
 
 /** Values that come from a reference, so only the weight needs entering. */
 export function isReference(food: Food) {
-  return approved(food) || !!powder(food);
+  return approved(food) || !!powder(food) || !!dish(food);
 }

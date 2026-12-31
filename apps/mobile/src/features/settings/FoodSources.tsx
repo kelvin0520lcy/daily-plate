@@ -11,6 +11,11 @@ export function FoodSources() {
         preparation and portion before confirming.
       </Text>
       <Text style={s.note}>
+        Prepared dishes come from USDA survey foods, FNDDS 2021-2023 (CC0), or
+        from typical recipes of USDA ingredients. Stalls differ, so treat them
+        as estimates.
+      </Text>
+      <Text style={s.note}>
         Protein powders are the middle of what brands print on their labels,
         from USDA FoodData Central branded foods, October 2026 (CC0). Brands
         differ, so scan your own tub when you can.

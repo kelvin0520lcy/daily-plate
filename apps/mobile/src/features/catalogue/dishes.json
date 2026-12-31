@@ -1,0 +1,3487 @@
+[
+  {
+    "name": "Char siew pau",
+    "words": "bbq barbecue pork bun big meat daging steamed babi 叉烧包",
+    "unit": "bun",
+    "grams": 100,
+    "values": {
+      "energy": 273,
+      "protein": 11.2,
+      "fat": 7.6,
+      "carbs": 39.8,
+      "fibre": 1.2,
+      "sodium": 354,
+      "saturatedFat": 2.3,
+      "sugar": 5.9
+    }
+  },
+  {
+    "name": "Red bean pau",
+    "words": "tau sar kacang merah sweet bean paste bun steamed 豆沙包",
+    "unit": "bun",
+    "grams": 100,
+    "values": {
+      "energy": 268,
+      "protein": 6.7,
+      "fat": 2.9,
+      "carbs": 54.3,
+      "fibre": 3.4,
+      "sodium": 268,
+      "saturatedFat": 0.9,
+      "sugar": 22.3
+    }
+  },
+  {
+    "name": "Chicken pau",
+    "words": "pau ayam bun steamed 鸡包",
+    "unit": "bun",
+    "grams": 85,
+    "values": {
+      "energy": 235,
+      "protein": 9.6,
+      "fat": 4.5,
+      "carbs": 38.0,
+      "fibre": 1.2,
+      "sodium": 130,
+      "saturatedFat": 0.9,
+      "sugar": 6.2
+    },
+    "madeOf": ["flour", "chicken thigh", "sugar", "onion"]
+  },
+  {
+    "name": "Vegetable pau",
+    "words": "pau sayur sengkuang jicama bun steamed 菜包",
+    "unit": "bun",
+    "grams": 85,
+    "values": {
+      "energy": 205,
+      "protein": 4.5,
+      "fat": 4.0,
+      "carbs": 37.5,
+      "sodium": 299
+    },
+    "madeOf": ["flour", "jicama", "cabbage", "sugar"]
+  },
+  {
+    "name": "Kaya pau",
+    "words": "coconut egg jam bun steamed 加椰包",
+    "unit": "bun",
+    "grams": 70,
+    "values": {
+      "energy": 271,
+      "protein": 5.6,
+      "fat": 4.8,
+      "carbs": 51.0,
+      "fibre": 1.4,
+      "sodium": 67,
+      "saturatedFat": 2.1,
+      "sugar": 16.1
+    },
+    "madeOf": ["flour", "sugar", "coconut milk", "egg"]
+  },
+  {
+    "name": "Mantou",
+    "words": "plain steamed bun pau kosong 馒头",
+    "unit": "bun",
+    "grams": 60,
+    "values": {
+      "energy": 259,
+      "protein": 6.2,
+      "fat": 2.3,
+      "carbs": 52.5,
+      "fibre": 1.6,
+      "sodium": 67,
+      "saturatedFat": 0.4,
+      "sugar": 6.8
+    },
+    "madeOf": ["flour", "sugar", "oil", "salt"]
+  },
+  {
+    "name": "Siew mai",
+    "words": "shumai shao mai pork prawn dumpling dim sum 烧卖",
+    "unit": "piece",
+    "grams": 20,
+    "values": {
+      "energy": 233,
+      "protein": 18.6,
+      "fat": 11.7,
+      "carbs": 12.3,
+      "sodium": 310,
+      "saturatedFat": 3.8
+    },
+    "madeOf": ["minced pork", "prawns", "wonton skin", "soy sauce"]
+  },
+  {
+    "name": "Har gow",
+    "words": "hakau prawn dumpling dim sum 虾饺",
+    "unit": "piece",
+    "grams": 25,
+    "values": {
+      "energy": 174,
+      "protein": 10.6,
+      "fat": 4.5,
+      "carbs": 22.0,
+      "sodium": 362,
+      "saturatedFat": 0.7
+    },
+    "madeOf": ["prawns", "cornstarch", "oil", "sesame oil"]
+  },
+  {
+    "name": "Xiao long bao",
+    "words": "xlb soup dumpling pau 小笼包",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 233,
+      "protein": 12.9,
+      "fat": 8.3,
+      "carbs": 25.4,
+      "fibre": 0.9,
+      "sodium": 183,
+      "saturatedFat": 2.8,
+      "sugar": 0.6
+    },
+    "madeOf": ["minced pork", "chicken stock", "flour", "soy sauce"]
+  },
+  {
+    "name": "Chee cheong fun",
+    "words": "rice noodle roll sweet sauce dim sum 猪肠粉",
+    "unit": "plate",
+    "grams": 235,
+    "values": {
+      "energy": 131,
+      "protein": 1.6,
+      "fat": 4.2,
+      "carbs": 21.4,
+      "fibre": 0.8,
+      "sodium": 168,
+      "saturatedFat": 0.7,
+      "sugar": 2.8
+    },
+    "madeOf": ["rice flour", "hoisin sauce", "cornstarch", "oil"]
+  },
+  {
+    "name": "Lotus paste pau",
+    "words": "lin yong bun lotus seed 莲蓉包",
+    "unit": "bun",
+    "grams": 80,
+    "values": {
+      "energy": 285,
+      "protein": 5.9,
+      "fat": 5.6,
+      "carbs": 52.8,
+      "sodium": 3,
+      "saturatedFat": 0.9
+    },
+    "madeOf": ["flour", "sugar", "lotus seed", "oil"]
+  },
+  {
+    "name": "Steamed dumpling",
+    "words": "gyoza jiaozi potsticker wonton pork 饺子",
+    "unit": "piece",
+    "grams": 25,
+    "values": {
+      "energy": 113,
+      "protein": 6.9,
+      "fat": 4.6,
+      "carbs": 11.1,
+      "fibre": 1.2,
+      "sodium": 368,
+      "saturatedFat": 1.4,
+      "sugar": 2.3
+    }
+  },
+  {
+    "name": "Fried dumpling",
+    "words": "gyoza jiaozi potsticker wonton pork 锅贴",
+    "unit": "piece",
+    "grams": 25,
+    "values": {
+      "energy": 192,
+      "protein": 8.8,
+      "fat": 11.1,
+      "carbs": 14.0,
+      "fibre": 1.5,
+      "sodium": 467,
+      "saturatedFat": 2.5,
+      "sugar": 2.9
+    }
+  },
+  {
+    "name": "Wonton soup",
+    "words": "dumpling 云吞汤",
+    "unit": "bowl",
+    "grams": 245,
+    "values": {
+      "energy": 33,
+      "protein": 2.4,
+      "fat": 1.3,
+      "carbs": 3.0,
+      "fibre": 0.3,
+      "sodium": 370,
+      "saturatedFat": 0.4,
+      "sugar": 0.7
+    }
+  },
+  {
+    "name": "Youtiao",
+    "words": "yau char kwai cakoi cakoy you tiao dough stick fritter 油条",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 373,
+      "protein": 5.6,
+      "fat": 20.5,
+      "carbs": 41.2,
+      "fibre": 1.5,
+      "sodium": 467,
+      "saturatedFat": 9.9,
+      "sugar": 0.1
+    },
+    "madeOf": ["flour", "palm oil", "salt"]
+  },
+  {
+    "name": "Egg tart",
+    "words": "dan tat portuguese 蛋挞",
+    "unit": "tart",
+    "grams": 60,
+    "values": {
+      "energy": 301,
+      "protein": 5.0,
+      "fat": 14.5,
+      "carbs": 37.9,
+      "fibre": 0.6,
+      "sodium": 233,
+      "saturatedFat": 5.6
+    },
+    "madeOf": ["pie crust", "egg", "sugar", "evaporated milk"]
+  },
+  {
+    "name": "Radish cake, steamed",
+    "words": "chwee kueh preserved chai poh water 水粿",
+    "unit": "piece",
+    "grams": 45,
+    "values": {
+      "energy": 118,
+      "protein": 1.4,
+      "fat": 5.2,
+      "carbs": 16.5,
+      "fibre": 1.3,
+      "sodium": 62,
+      "saturatedFat": 0.8,
+      "sugar": 1.4
+    },
+    "madeOf": ["rice flour", "oil", "preserved radish", "soy sauce"]
+  },
+  {
+    "name": "Curry puff",
+    "words": "karipap epok epok potato 咖喱角",
+    "unit": "piece",
+    "grams": 45,
+    "values": {
+      "energy": 296,
+      "protein": 6.3,
+      "fat": 14.4,
+      "carbs": 35.3,
+      "fibre": 2.2,
+      "sodium": 268,
+      "saturatedFat": 6.8,
+      "sugar": 0.6
+    },
+    "madeOf": ["flour", "potato", "palm oil", "chicken thigh"]
+  },
+  {
+    "name": "Samosa",
+    "words": "potato",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 310,
+      "protein": 5.1,
+      "fat": 17.5,
+      "carbs": 33.2,
+      "fibre": 1.8,
+      "sodium": 388,
+      "saturatedFat": 4.4,
+      "sugar": 1.3
+    }
+  },
+  {
+    "name": "Vadai",
+    "words": "vade vada masala lentil fritter",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 266,
+      "protein": 12.8,
+      "fat": 9.7,
+      "carbs": 33.2,
+      "fibre": 5.8,
+      "sodium": 315,
+      "saturatedFat": 1.3,
+      "sugar": 1.3
+    }
+  },
+  {
+    "name": "Popiah",
+    "words": "popia fresh spring roll basah 薄饼",
+    "unit": "roll",
+    "grams": 165,
+    "values": {
+      "energy": 133,
+      "protein": 4.3,
+      "fat": 5.6,
+      "carbs": 17.0,
+      "sodium": 188
+    },
+    "madeOf": ["jicama", "flour", "carrot", "bean sprouts"]
+  },
+  {
+    "name": "Fried spring roll",
+    "words": "popiah goreng egg roll chun kuen lumpia 春卷",
+    "unit": "roll",
+    "grams": 64,
+    "values": {
+      "energy": 272,
+      "protein": 7.6,
+      "fat": 14.7,
+      "carbs": 27.0,
+      "fibre": 2.0,
+      "sodium": 447,
+      "saturatedFat": 2.4,
+      "sugar": 5.1
+    }
+  },
+  {
+    "name": "Vietnamese spring roll",
+    "words": "summer fresh rice paper goi cuon",
+    "unit": "roll",
+    "grams": 71,
+    "values": {
+      "energy": 112,
+      "protein": 5.7,
+      "fat": 2.6,
+      "carbs": 17.2,
+      "fibre": 1.9,
+      "sodium": 395,
+      "saturatedFat": 0.5,
+      "sugar": 3.9
+    }
+  },
+  {
+    "name": "Apam balik",
+    "words": "ban chang kuih peanut pancake turnover min jiang 曼煎粿",
+    "unit": "piece",
+    "grams": 115,
+    "values": {
+      "energy": 230,
+      "protein": 5.4,
+      "fat": 8.9,
+      "carbs": 33.1,
+      "fibre": 1.5,
+      "sodium": 240,
+      "saturatedFat": 1.6,
+      "sugar": 12.1
+    },
+    "madeOf": ["flour", "sugar", "peanuts", "sweetcorn"]
+  },
+  {
+    "name": "Onde onde",
+    "words": "ondeh buah melaka klepon kuih gula melaka",
+    "unit": "piece",
+    "grams": 15,
+    "values": {
+      "energy": 191,
+      "protein": 1.9,
+      "fat": 4.1,
+      "carbs": 37.2,
+      "fibre": 1.6,
+      "sodium": 60,
+      "saturatedFat": 3.5,
+      "sugar": 16.3
+    },
+    "madeOf": ["rice flour", "palm sugar", "fresh coconut", "salt"]
+  },
+  {
+    "name": "Kuih lapis",
+    "words": "nine layer steamed 九层糕",
+    "unit": "piece",
+    "grams": 90,
+    "values": {
+      "energy": 157,
+      "protein": 1.2,
+      "fat": 4.7,
+      "carbs": 28.0,
+      "fibre": 0.8,
+      "sodium": 49,
+      "saturatedFat": 4.0,
+      "sugar": 11.7
+    },
+    "madeOf": ["coconut milk", "rice flour", "sugar", "cornstarch"]
+  },
+  {
+    "name": "Kuih seri muka",
+    "words": "pandan custard glutinous rice pulut kaya salat",
+    "unit": "piece",
+    "grams": 100,
+    "values": {
+      "energy": 180,
+      "protein": 2.9,
+      "fat": 6.4,
+      "carbs": 28.5,
+      "fibre": 1.1,
+      "sodium": 269,
+      "saturatedFat": 5.1,
+      "sugar": 13.8
+    },
+    "madeOf": ["glutinous rice", "coconut milk", "sugar", "egg"]
+  },
+  {
+    "name": "Kuih ketayap",
+    "words": "dadar gulung coconut pancake roll",
+    "unit": "piece",
+    "grams": 65,
+    "values": {
+      "energy": 223,
+      "protein": 4.0,
+      "fat": 8.8,
+      "carbs": 32.9,
+      "fibre": 2.2,
+      "sodium": 142,
+      "saturatedFat": 6.0,
+      "sugar": 14.7
+    },
+    "madeOf": ["flour", "fresh coconut", "palm sugar", "egg"]
+  },
+  {
+    "name": "Kuih keria",
+    "words": "sweet potato doughnut",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 281,
+      "protein": 2.9,
+      "fat": 11.7,
+      "carbs": 41.7,
+      "fibre": 1.6,
+      "sodium": 12,
+      "saturatedFat": 5.7,
+      "sugar": 19.5
+    },
+    "madeOf": ["sweet potato", "flour", "sugar", "palm oil"]
+  },
+  {
+    "name": "Putu piring",
+    "words": "steamed rice cake gula melaka kueh tutu",
+    "unit": "piece",
+    "grams": 55,
+    "values": {
+      "energy": 214,
+      "protein": 2.5,
+      "fat": 3.6,
+      "carbs": 43.0,
+      "fibre": 1.7,
+      "sodium": 289,
+      "saturatedFat": 2.8,
+      "sugar": 13.0
+    },
+    "madeOf": ["rice flour", "palm sugar", "fresh coconut", "salt"]
+  },
+  {
+    "name": "Pineapple tart",
+    "words": "nastar 黄梨酥",
+    "unit": "piece",
+    "grams": 18,
+    "values": {
+      "energy": 414,
+      "protein": 4.6,
+      "fat": 18.5,
+      "carbs": 57.5,
+      "fibre": 1.5,
+      "sodium": 154,
+      "saturatedFat": 11.5,
+      "sugar": 19.1
+    },
+    "madeOf": ["flour", "jam", "butter", "sugar"]
+  },
+  {
+    "name": "Keropok lekor",
+    "words": "fish sausage fried crackers",
+    "unit": "serving",
+    "grams": 100,
+    "values": {
+      "energy": 231,
+      "protein": 5.8,
+      "fat": 9.4,
+      "carbs": 30.0,
+      "fibre": 0.3,
+      "sodium": 639,
+      "saturatedFat": 4.5,
+      "sugar": 0.0
+    },
+    "madeOf": ["fish paste", "cornstarch", "palm oil", "salt"]
+  },
+  {
+    "name": "Otak otak",
+    "words": "otah spicy fish cake grilled",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 129,
+      "protein": 10.6,
+      "fat": 5.1,
+      "carbs": 10.3,
+      "fibre": 0.5,
+      "sodium": 643,
+      "saturatedFat": 3.8,
+      "sugar": 2.6
+    },
+    "madeOf": ["fish paste", "coconut milk", "egg", "chilli"]
+  },
+  {
+    "name": "Fish ball",
+    "words": "bebola ikan fishball 鱼丸",
+    "unit": "piece",
+    "grams": 12,
+    "values": {
+      "energy": 119,
+      "protein": 12.4,
+      "fat": 0.7,
+      "carbs": 14.7,
+      "fibre": 0.1,
+      "sodium": 764,
+      "saturatedFat": 0.2,
+      "sugar": 0.0
+    },
+    "madeOf": ["fish paste", "cornstarch", "salt"]
+  },
+  {
+    "name": "Tauhu sumbat",
+    "words": "stuffed fried tofu bakar tau kwa",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 148,
+      "protein": 8.4,
+      "fat": 9.2,
+      "carbs": 10.5,
+      "sodium": 62
+    },
+    "madeOf": ["fried tofu", "bean sprouts", "cucumber", "peanut sauce"]
+  },
+  {
+    "name": "Lemang",
+    "words": "glutinous rice bamboo coconut pulut",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 122,
+      "protein": 2.1,
+      "fat": 4.8,
+      "carbs": 18.0,
+      "fibre": 1.2,
+      "sodium": 201,
+      "saturatedFat": 4.2,
+      "sugar": 0.7
+    },
+    "madeOf": ["glutinous rice", "coconut milk", "salt"]
+  },
+  {
+    "name": "Ketupat",
+    "words": "nasi impit himpit compressed rice cube lontong",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 130,
+      "protein": 2.7,
+      "fat": 0.3,
+      "carbs": 28.2,
+      "fibre": 0.4,
+      "sodium": 1,
+      "saturatedFat": 0.1,
+      "sugar": 0.1
+    },
+    "madeOf": ["rice"]
+  },
+  {
+    "name": "Crab rangoon",
+    "words": "cheese wonton puff",
+    "unit": "piece",
+    "grams": 23,
+    "values": {
+      "energy": 314,
+      "protein": 9.4,
+      "fat": 15.1,
+      "carbs": 35.1,
+      "fibre": 1.2,
+      "sodium": 840,
+      "saturatedFat": 7.2,
+      "sugar": 3.5
+    }
+  },
+  {
+    "name": "Beef or mutton biryani",
+    "words": "nasi briyani beriani daging kambing",
+    "unit": "plate",
+    "grams": 392,
+    "values": {
+      "energy": 145,
+      "protein": 8.5,
+      "fat": 6.8,
+      "carbs": 12.2,
+      "fibre": 1.0,
+      "sodium": 98,
+      "saturatedFat": 3.0,
+      "sugar": 1.7
+    }
+  },
+  {
+    "name": "Chicken biryani",
+    "words": "nasi briyani beriani ayam",
+    "unit": "plate",
+    "grams": 370,
+    "values": {
+      "energy": 176,
+      "protein": 7.9,
+      "fat": 7.4,
+      "carbs": 18.7,
+      "fibre": 0.6,
+      "sodium": 238,
+      "saturatedFat": 3.1,
+      "sugar": 0.3
+    },
+    "madeOf": ["rice", "chicken thigh with skin", "onion", "ghee"]
+  },
+  {
+    "name": "Nasi kandar",
+    "words": "mamak rice fried chicken curry gravy",
+    "unit": "plate",
+    "grams": 445,
+    "values": {
+      "energy": 151,
+      "protein": 7.2,
+      "fat": 6.0,
+      "carbs": 16.8,
+      "fibre": 1.0,
+      "sodium": 230,
+      "saturatedFat": 2.1
+    },
+    "madeOf": ["rice", "fried chicken thigh", "cabbage", "coconut milk"]
+  },
+  {
+    "name": "Nasi kerabu",
+    "words": "blue rice kelantan herb ulam",
+    "unit": "plate",
+    "grams": 310,
+    "values": {
+      "energy": 141,
+      "protein": 6.7,
+      "fat": 4.4,
+      "carbs": 18.1,
+      "sodium": 307,
+      "saturatedFat": 1.8
+    },
+    "madeOf": ["rice", "mackerel", "egg", "bean sprouts"]
+  },
+  {
+    "name": "Nasi dagang",
+    "words": "terengganu kelantan coconut rice tuna curry gulai ikan",
+    "unit": "plate",
+    "grams": 375,
+    "values": {
+      "energy": 166,
+      "protein": 7.1,
+      "fat": 7.1,
+      "carbs": 18.3,
+      "fibre": 0.8,
+      "sodium": 232,
+      "saturatedFat": 4.2,
+      "sugar": 1.5
+    },
+    "madeOf": ["rice", "mackerel", "coconut milk", "onion"]
+  },
+  {
+    "name": "Nasi minyak",
+    "words": "nasi tomato ghee rice jagung",
+    "unit": "plate",
+    "grams": 260,
+    "values": {
+      "energy": 152,
+      "protein": 2.6,
+      "fat": 3.9,
+      "carbs": 25.7,
+      "fibre": 0.4,
+      "sodium": 212,
+      "saturatedFat": 2.3,
+      "sugar": 0.4
+    },
+    "madeOf": ["rice", "ghee", "onion", "evaporated milk"]
+  },
+  {
+    "name": "Nasi paprik",
+    "words": "paprik ayam thai chicken rice",
+    "unit": "plate",
+    "grams": 400,
+    "values": {
+      "energy": 148,
+      "protein": 6.8,
+      "fat": 4.8,
+      "carbs": 18.6,
+      "fibre": 0.6,
+      "sodium": 149,
+      "saturatedFat": 1.0,
+      "sugar": 1.4
+    },
+    "madeOf": ["rice", "chicken thigh", "onion", "carrot"]
+  },
+  {
+    "name": "Nasi goreng pattaya",
+    "words": "fried rice wrapped in omelette egg usa",
+    "unit": "plate",
+    "grams": 385,
+    "values": {
+      "energy": 164,
+      "protein": 6.6,
+      "fat": 6.9,
+      "carbs": 18.4,
+      "fibre": 0.3,
+      "sodium": 174,
+      "saturatedFat": 1.5,
+      "sugar": 1.0
+    },
+    "madeOf": ["rice", "egg", "chicken thigh", "oil"]
+  },
+  {
+    "name": "Char siew rice",
+    "words": "roast pork barbecue wu mei fan 叉烧饭",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 173,
+      "protein": 7.3,
+      "fat": 6.5,
+      "carbs": 20.5,
+      "fibre": 0.3,
+      "sodium": 144,
+      "saturatedFat": 2.1,
+      "sugar": 2.2
+    },
+    "madeOf": ["rice", "roast pork shoulder", "cucumber", "soy sauce"]
+  },
+  {
+    "name": "Roast pork rice",
+    "words": "siew yuk siu yoke crispy pork belly 烧肉饭",
+    "unit": "plate",
+    "grams": 335,
+    "values": {
+      "energy": 183,
+      "protein": 6.1,
+      "fat": 8.7,
+      "carbs": 19.3,
+      "fibre": 0.3,
+      "sodium": 113,
+      "saturatedFat": 3.1,
+      "sugar": 0.2
+    },
+    "madeOf": ["rice", "roast pork shoulder", "pork belly", "cucumber"]
+  },
+  {
+    "name": "Chicken porridge",
+    "words": "bubur ayam congee rice jook 鸡粥",
+    "unit": "bowl",
+    "grams": 380,
+    "values": {
+      "energy": 58,
+      "protein": 3.9,
+      "fat": 1.2,
+      "carbs": 7.5,
+      "fibre": 0.1,
+      "sodium": 142,
+      "saturatedFat": 0.2,
+      "sugar": 0.1
+    },
+    "madeOf": ["rice", "chicken breast", "onion", "oil"]
+  },
+  {
+    "name": "Plain porridge",
+    "words": "congee rice bubur nasi jook moi 白粥",
+    "unit": "bowl",
+    "grams": 255,
+    "values": {
+      "energy": 39,
+      "protein": 0.8,
+      "fat": 0.1,
+      "carbs": 8.4,
+      "fibre": 0.1,
+      "sodium": 234,
+      "saturatedFat": 0.0,
+      "sugar": 0.0
+    }
+  },
+  {
+    "name": "Bibimbap",
+    "words": "korean mixed rice",
+    "unit": "bowl",
+    "grams": 450,
+    "values": {
+      "energy": 76,
+      "protein": 5.5,
+      "fat": 2.4,
+      "carbs": 8.1,
+      "fibre": 1.1,
+      "sodium": 435,
+      "saturatedFat": 0.5,
+      "sugar": 1.5
+    }
+  },
+  {
+    "name": "Chicken curry rice",
+    "words": "japanese kare",
+    "unit": "plate",
+    "grams": 400,
+    "values": {
+      "energy": 116,
+      "protein": 5.0,
+      "fat": 4.0,
+      "carbs": 15.1,
+      "fibre": 1.0,
+      "sodium": 324,
+      "saturatedFat": 1.0,
+      "sugar": 1.6
+    }
+  },
+  {
+    "name": "Sweet and sour pork rice",
+    "words": "咕噜肉饭",
+    "unit": "plate",
+    "grams": 400,
+    "values": {
+      "energy": 187,
+      "protein": 9.8,
+      "fat": 8.8,
+      "carbs": 16.5,
+      "fibre": 0.6,
+      "sodium": 261,
+      "saturatedFat": 2.4,
+      "sugar": 7.2
+    }
+  },
+  {
+    "name": "Curry laksa",
+    "words": "curry mee kari laksa lemak nyonya coconut 咖喱叻沙",
+    "unit": "bowl",
+    "grams": 650,
+    "values": {
+      "energy": 119,
+      "protein": 5.4,
+      "fat": 6.8,
+      "carbs": 10.0,
+      "sodium": 267,
+      "saturatedFat": 3.7
+    },
+    "madeOf": ["egg noodles", "coconut milk", "fried tofu", "bean sprouts"]
+  },
+  {
+    "name": "Asam laksa",
+    "words": "penang laksa assam sour fish 亚参叻沙",
+    "unit": "bowl",
+    "grams": 640,
+    "values": {
+      "energy": 62,
+      "protein": 3.1,
+      "fat": 1.0,
+      "carbs": 9.7,
+      "fibre": 0.5,
+      "sodium": 304,
+      "saturatedFat": 0.3,
+      "sugar": 1.2
+    },
+    "madeOf": ["rice noodles", "mackerel", "cucumber", "pineapple"]
+  },
+  {
+    "name": "Sarawak laksa",
+    "words": "kuching sambal belacan",
+    "unit": "bowl",
+    "grams": 600,
+    "values": {
+      "energy": 91,
+      "protein": 5.1,
+      "fat": 3.6,
+      "carbs": 9.6,
+      "sodium": 244,
+      "saturatedFat": 2.0
+    },
+    "madeOf": ["rice noodles", "chicken stock", "coconut milk", "prawns"]
+  },
+  {
+    "name": "Pan mee",
+    "words": "ban mian hand torn noodles soup minced pork anchovies 板面",
+    "unit": "bowl",
+    "grams": 580,
+    "values": {
+      "energy": 97,
+      "protein": 4.6,
+      "fat": 3.7,
+      "carbs": 11.1,
+      "fibre": 0.6,
+      "sodium": 235,
+      "saturatedFat": 1.0,
+      "sugar": 0.2
+    },
+    "madeOf": ["flour", "egg", "minced pork", "spinach"]
+  },
+  {
+    "name": "Pan mee, dry",
+    "words": "chilli ban mian kin kin minced pork anchovies 辣椒板面",
+    "unit": "bowl",
+    "grams": 330,
+    "values": {
+      "energy": 196,
+      "protein": 8.7,
+      "fat": 9.1,
+      "carbs": 19.1,
+      "fibre": 0.9,
+      "sodium": 222,
+      "saturatedFat": 2.3,
+      "sugar": 0.2
+    },
+    "madeOf": ["flour", "minced pork", "egg", "spinach"]
+  },
+  {
+    "name": "Kolo mee",
+    "words": "sarawak dry noodles kampua 哥罗面",
+    "unit": "bowl",
+    "grams": 185,
+    "values": {
+      "energy": 199,
+      "protein": 7.9,
+      "fat": 10.3,
+      "carbs": 18.4,
+      "fibre": 0.9,
+      "sodium": 628,
+      "saturatedFat": 3.6,
+      "sugar": 0.3
+    },
+    "madeOf": ["egg noodles", "roast pork shoulder", "minced pork", "lard"]
+  },
+  {
+    "name": "KL Hokkien mee",
+    "words": "dark soy fried noodles hokkien char 福建炒面",
+    "unit": "plate",
+    "grams": 380,
+    "values": {
+      "energy": 155,
+      "protein": 6.0,
+      "fat": 6.8,
+      "carbs": 17.3,
+      "sodium": 249,
+      "saturatedFat": 2.4
+    },
+    "madeOf": ["egg noodles", "cabbage", "prawns", "minced pork"]
+  },
+  {
+    "name": "Prawn mee soup",
+    "words": "har mee penang hokkien mee udang 虾面",
+    "unit": "bowl",
+    "grams": 580,
+    "values": {
+      "energy": 85,
+      "protein": 5.2,
+      "fat": 3.4,
+      "carbs": 8.5,
+      "sodium": 250,
+      "saturatedFat": 0.8
+    },
+    "madeOf": ["egg noodles", "chicken stock", "prawns", "bean sprouts"]
+  },
+  {
+    "name": "Lor mee",
+    "words": "loh mee thick gravy braised noodles 卤面",
+    "unit": "bowl",
+    "grams": 540,
+    "values": {
+      "energy": 101,
+      "protein": 4.2,
+      "fat": 3.5,
+      "carbs": 13.1,
+      "fibre": 0.5,
+      "sodium": 272,
+      "saturatedFat": 0.9,
+      "sugar": 1.1
+    },
+    "madeOf": ["egg noodles", "chicken stock", "roast pork shoulder", "egg"]
+  },
+  {
+    "name": "Wat tan hor",
+    "words": "wa tan ho char hor fun hofun egg gravy kung fu cantonese kway teow 滑蛋河",
+    "unit": "plate",
+    "grams": 480,
+    "values": {
+      "energy": 116,
+      "protein": 4.7,
+      "fat": 4.6,
+      "carbs": 13.6,
+      "sodium": 194,
+      "saturatedFat": 1.0
+    },
+    "madeOf": ["rice noodles", "chicken stock", "egg", "prawns"]
+  },
+  {
+    "name": "Kway teow soup",
+    "words": "sup flat rice noodles chicken fish ball 粿条汤",
+    "unit": "bowl",
+    "grams": 540,
+    "values": {
+      "energy": 71,
+      "protein": 3.8,
+      "fat": 1.5,
+      "carbs": 10.2,
+      "fibre": 0.4,
+      "sodium": 262,
+      "saturatedFat": 0.3,
+      "sugar": 0.5
+    },
+    "madeOf": ["rice noodles", "chicken stock", "chicken breast", "fish paste"]
+  },
+  {
+    "name": "Fish ball noodles",
+    "words": "fishball bebola ikan mee 鱼圆面",
+    "unit": "bowl",
+    "grams": 520,
+    "values": {
+      "energy": 79,
+      "protein": 3.9,
+      "fat": 2.0,
+      "carbs": 11.3,
+      "fibre": 0.4,
+      "sodium": 273,
+      "saturatedFat": 0.4,
+      "sugar": 0.5
+    },
+    "madeOf": ["egg noodles", "chicken stock", "fish paste", "lettuce"]
+  },
+  {
+    "name": "Mee soup",
+    "words": "mee sup bihun sup noodle chicken 汤面",
+    "unit": "bowl",
+    "grams": 560,
+    "values": {
+      "energy": 69,
+      "protein": 4.1,
+      "fat": 1.7,
+      "carbs": 9.1,
+      "fibre": 0.4,
+      "sodium": 246,
+      "saturatedFat": 0.4,
+      "sugar": 0.6
+    },
+    "madeOf": ["egg noodles", "chicken stock", "chicken breast", "bean sprouts"]
+  },
+  {
+    "name": "Beef noodles",
+    "words": "beef noodle soup ngau lam mee daging 牛肉面",
+    "unit": "bowl",
+    "grams": 560,
+    "values": {
+      "energy": 77,
+      "protein": 4.6,
+      "fat": 2.3,
+      "carbs": 9.3,
+      "fibre": 0.5,
+      "sodium": 277,
+      "saturatedFat": 0.7,
+      "sugar": 0.4
+    },
+    "madeOf": ["rice noodles", "beef stock", "braised beef", "bean sprouts"]
+  },
+  {
+    "name": "Mee goreng mamak",
+    "words": "indian muslim fried noodles 印度炒面",
+    "unit": "plate",
+    "grams": 335,
+    "values": {
+      "energy": 169,
+      "protein": 5.9,
+      "fat": 7.8,
+      "carbs": 19.4,
+      "fibre": 1.1,
+      "sodium": 435,
+      "saturatedFat": 1.4,
+      "sugar": 2.3
+    },
+    "madeOf": ["egg noodles", "egg", "fried tofu", "potato"]
+  },
+  {
+    "name": "Maggi goreng",
+    "words": "fried instant noodles mamak indomie mee segera",
+    "unit": "plate",
+    "grams": 300,
+    "values": {
+      "energy": 173,
+      "protein": 5.0,
+      "fat": 10.0,
+      "carbs": 16.1,
+      "fibre": 1.0,
+      "sodium": 565,
+      "saturatedFat": 3.2,
+      "sugar": 1.0
+    },
+    "madeOf": ["instant noodles", "egg", "cabbage", "oil"]
+  },
+  {
+    "name": "Instant noodle soup",
+    "words": "maggi mee kari segera ramen packet 快熟面",
+    "unit": "bowl",
+    "grams": 430,
+    "values": {
+      "energy": 82,
+      "protein": 1.9,
+      "fat": 3.3,
+      "carbs": 11.2,
+      "fibre": 0.5,
+      "sodium": 348,
+      "saturatedFat": 1.5,
+      "sugar": 0.4
+    },
+    "madeOf": ["instant noodles"]
+  },
+  {
+    "name": "Udon soup",
+    "words": "japanese thick noodles 乌冬",
+    "unit": "bowl",
+    "grams": 550,
+    "values": {
+      "energy": 59,
+      "protein": 2.1,
+      "fat": 0.1,
+      "carbs": 12.1,
+      "sodium": 202,
+      "saturatedFat": 0.0
+    },
+    "madeOf": ["wheat noodles", "fish stock", "soy sauce", "onion"]
+  },
+  {
+    "name": "Ramen with meat and egg",
+    "words": "tonkotsu shoyu miso japanese 拉面",
+    "unit": "bowl",
+    "grams": 550,
+    "values": {
+      "energy": 127,
+      "protein": 7.1,
+      "fat": 4.6,
+      "carbs": 14.0,
+      "fibre": 0.9,
+      "sodium": 333,
+      "saturatedFat": 1.1,
+      "sugar": 0.4
+    }
+  },
+  {
+    "name": "Chicken ramen",
+    "words": "japanese noodles",
+    "unit": "bowl",
+    "grams": 550,
+    "values": {
+      "energy": 126,
+      "protein": 7.0,
+      "fat": 3.9,
+      "carbs": 15.4,
+      "fibre": 1.0,
+      "sodium": 354,
+      "saturatedFat": 0.7,
+      "sugar": 0.4
+    }
+  },
+  {
+    "name": "Pho with meat",
+    "words": "vietnamese beef noodle soup",
+    "unit": "bowl",
+    "grams": 600,
+    "values": {
+      "energy": 77,
+      "protein": 5.8,
+      "fat": 3.3,
+      "carbs": 5.6,
+      "fibre": 0.4,
+      "sodium": 365,
+      "saturatedFat": 1.3,
+      "sugar": 0.5
+    }
+  },
+  {
+    "name": "Chicken pad thai",
+    "words": "phad thai fried rice noodles",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 154,
+      "protein": 8.1,
+      "fat": 7.5,
+      "carbs": 14.4,
+      "fibre": 1.2,
+      "sodium": 384,
+      "saturatedFat": 1.3,
+      "sugar": 4.1
+    }
+  },
+  {
+    "name": "Seafood pad thai",
+    "words": "phad thai prawn fried rice noodles",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 147,
+      "protein": 6.8,
+      "fat": 6.8,
+      "carbs": 15.0,
+      "fibre": 1.2,
+      "sodium": 349,
+      "saturatedFat": 1.1,
+      "sugar": 4.2
+    }
+  },
+  {
+    "name": "Chicken lo mein",
+    "words": "chow mein stir fried egg noodles",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 130,
+      "protein": 9.2,
+      "fat": 3.1,
+      "carbs": 16.2,
+      "fibre": 1.0,
+      "sodium": 413,
+      "saturatedFat": 0.7,
+      "sugar": 2.1
+    }
+  },
+  {
+    "name": "Rice noodles with meat and vegetables",
+    "words": "chow fun beef hor fun fried kway teow",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 102,
+      "protein": 7.1,
+      "fat": 2.7,
+      "carbs": 11.5,
+      "fibre": 0.9,
+      "sodium": 162,
+      "saturatedFat": 0.8,
+      "sugar": 1.1
+    }
+  },
+  {
+    "name": "Tteokbokki",
+    "words": "topokki spicy rice cakes korean",
+    "unit": "serving",
+    "grams": 250,
+    "values": {
+      "energy": 140,
+      "protein": 3.3,
+      "fat": 0.5,
+      "carbs": 29.9,
+      "fibre": 0.8,
+      "sodium": 170,
+      "saturatedFat": 0.1,
+      "sugar": 4.2
+    },
+    "madeOf": ["rice flour", "fish paste", "sugar", "chilli"]
+  },
+  {
+    "name": "Yong tau foo",
+    "words": "yong tofu niang dou fu stuffed tofu soup 酿豆腐",
+    "unit": "bowl",
+    "grams": 450,
+    "values": {
+      "energy": 63,
+      "protein": 5.0,
+      "fat": 3.2,
+      "carbs": 4.1,
+      "fibre": 0.6,
+      "sodium": 264,
+      "saturatedFat": 0.5,
+      "sugar": 0.9
+    },
+    "madeOf": ["chicken stock", "firm tofu", "fish paste", "aubergine"]
+  },
+  {
+    "name": "Bak kut teh",
+    "words": "pork rib herbal soup 肉骨茶",
+    "unit": "bowl",
+    "grams": 450,
+    "values": {
+      "energy": 88,
+      "protein": 6.7,
+      "fat": 6.3,
+      "carbs": 1.1,
+      "fibre": 0.3,
+      "sodium": 145,
+      "saturatedFat": 2.2,
+      "sugar": 0.3
+    },
+    "madeOf": [
+      "braised pork ribs",
+      "roast pork shoulder",
+      "mushrooms",
+      "fried tofu"
+    ]
+  },
+  {
+    "name": "Tom yam",
+    "words": "tom yum goong thai prawn hot sour soup",
+    "unit": "bowl",
+    "grams": 420,
+    "values": {
+      "energy": 32,
+      "protein": 4.0,
+      "fat": 1.0,
+      "carbs": 1.8,
+      "sodium": 231,
+      "saturatedFat": 0.2
+    },
+    "madeOf": ["chicken stock", "prawns", "mushrooms", "tomato"]
+  },
+  {
+    "name": "Hot and sour soup",
+    "words": "酸辣汤",
+    "unit": "bowl",
+    "grams": 245,
+    "values": {
+      "energy": 39,
+      "protein": 2.6,
+      "fat": 1.2,
+      "carbs": 4.3,
+      "fibre": 0.5,
+      "sodium": 376,
+      "saturatedFat": 0.2,
+      "sugar": 0.4
+    }
+  },
+  {
+    "name": "Miso soup",
+    "words": "tofu japanese",
+    "unit": "bowl",
+    "grams": 245,
+    "values": {
+      "energy": 24,
+      "protein": 2.2,
+      "fat": 0.8,
+      "carbs": 2.3,
+      "fibre": 0.6,
+      "sodium": 467,
+      "saturatedFat": 0.2,
+      "sugar": 0.8
+    }
+  },
+  {
+    "name": "Chicken soup",
+    "words": "sup ayam broth 鸡汤",
+    "unit": "bowl",
+    "grams": 245,
+    "values": {
+      "energy": 40,
+      "protein": 3.4,
+      "fat": 1.1,
+      "carbs": 4.0,
+      "fibre": 0.8,
+      "sodium": 249,
+      "saturatedFat": 0.3,
+      "sugar": 1.1
+    }
+  },
+  {
+    "name": "Vegetable soup",
+    "words": "sup sayur",
+    "unit": "bowl",
+    "grams": 245,
+    "values": {
+      "energy": 27,
+      "protein": 0.8,
+      "fat": 0.5,
+      "carbs": 5.1,
+      "fibre": 1.0,
+      "sodium": 243,
+      "saturatedFat": 0.1,
+      "sugar": 1.3
+    }
+  },
+  {
+    "name": "Tomato soup",
+    "words": "",
+    "unit": "bowl",
+    "grams": 245,
+    "values": {
+      "energy": 19,
+      "protein": 0.7,
+      "fat": 0.4,
+      "carbs": 3.6,
+      "fibre": 0.9,
+      "sodium": 244,
+      "saturatedFat": 0.1,
+      "sugar": 2.0
+    }
+  },
+  {
+    "name": "Beef rendang",
+    "words": "rendang daging tok 仁当牛肉",
+    "unit": "serving",
+    "grams": 100,
+    "values": {
+      "energy": 238,
+      "protein": 20.1,
+      "fat": 15.3,
+      "carbs": 5.0,
+      "sodium": 398,
+      "saturatedFat": 8.3
+    },
+    "madeOf": ["braised beef", "coconut milk", "onion", "chilli"]
+  },
+  {
+    "name": "Chicken rendang",
+    "words": "rendang ayam 仁当鸡",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 194,
+      "protein": 17.2,
+      "fat": 11.9,
+      "carbs": 4.5,
+      "sodium": 398,
+      "saturatedFat": 6.0
+    },
+    "madeOf": ["chicken thigh", "coconut milk", "onion", "chilli"]
+  },
+  {
+    "name": "Asam pedas",
+    "words": "assam ikan pari sour spicy fish stew",
+    "unit": "serving",
+    "grams": 260,
+    "values": {
+      "energy": 106,
+      "protein": 9.8,
+      "fat": 5.7,
+      "carbs": 3.8,
+      "fibre": 0.6,
+      "sodium": 282,
+      "saturatedFat": 1.4,
+      "sugar": 2.8
+    },
+    "madeOf": ["mackerel", "tomato", "okra", "onion"]
+  },
+  {
+    "name": "Fish curry",
+    "words": "kari ikan gulai curry fish 咖喱鱼",
+    "unit": "serving",
+    "grams": 240,
+    "values": {
+      "energy": 140,
+      "protein": 11.0,
+      "fat": 9.6,
+      "carbs": 2.9,
+      "fibre": 1.7,
+      "sodium": 371,
+      "saturatedFat": 4.0,
+      "sugar": 1.0
+    },
+    "madeOf": ["mackerel", "coconut milk", "tomato", "okra"]
+  },
+  {
+    "name": "Beef curry",
+    "words": "kari daging",
+    "unit": "serving",
+    "grams": 240,
+    "values": {
+      "energy": 113,
+      "protein": 7.6,
+      "fat": 6.6,
+      "carbs": 6.5,
+      "fibre": 1.4,
+      "sodium": 359,
+      "saturatedFat": 1.8,
+      "sugar": 2.6
+    }
+  },
+  {
+    "name": "Dhal curry",
+    "words": "dal lentil gravy dalca",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 111,
+      "protein": 3.7,
+      "fat": 5.7,
+      "carbs": 12.3,
+      "fibre": 3.4,
+      "sodium": 383,
+      "saturatedFat": 1.3,
+      "sugar": 3.2
+    }
+  },
+  {
+    "name": "Palak paneer",
+    "words": "spinach cheese indian",
+    "unit": "serving",
+    "grams": 200,
+    "values": {
+      "energy": 101,
+      "protein": 5.4,
+      "fat": 7.0,
+      "carbs": 4.3,
+      "fibre": 0.9,
+      "sodium": 242,
+      "saturatedFat": 1.8,
+      "sugar": 1.9
+    }
+  },
+  {
+    "name": "Tandoori chicken",
+    "words": "ayam tandoori grilled indian",
+    "unit": "piece",
+    "grams": 130,
+    "values": {
+      "energy": 188,
+      "protein": 22.6,
+      "fat": 10.0,
+      "carbs": 0.7,
+      "fibre": 0.4,
+      "sodium": 397,
+      "saturatedFat": 2.6,
+      "sugar": 0.3
+    },
+    "madeOf": ["chicken thigh", "yogurt", "oil", "curry powder"]
+  },
+  {
+    "name": "Ayam percik",
+    "words": "grilled chicken coconut kelantan",
+    "unit": "piece",
+    "grams": 150,
+    "values": {
+      "energy": 221,
+      "protein": 17.5,
+      "fat": 14.6,
+      "carbs": 4.5,
+      "fibre": 0.5,
+      "sodium": 337,
+      "saturatedFat": 6.4,
+      "sugar": 3.7
+    },
+    "madeOf": ["chicken thigh with skin", "coconut milk", "onion", "chilli"]
+  },
+  {
+    "name": "Ikan bakar",
+    "words": "grilled fish sambal stingray pari",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 148,
+      "protein": 22.2,
+      "fat": 4.8,
+      "carbs": 2.6,
+      "fibre": 0.2,
+      "sodium": 410,
+      "saturatedFat": 0.8
+    },
+    "madeOf": ["snapper", "chilli", "onion", "oil"]
+  },
+  {
+    "name": "Steamed fish",
+    "words": "ikan stim hong kong style soy ginger 蒸鱼",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 149,
+      "protein": 24.1,
+      "fat": 4.9,
+      "carbs": 0.7,
+      "fibre": 0.1,
+      "sodium": 238,
+      "saturatedFat": 0.9
+    },
+    "madeOf": ["snapper", "soy sauce", "oil", "ginger"]
+  },
+  {
+    "name": "Salted egg chicken",
+    "words": "ayam telur masin butter 咸蛋鸡",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 288,
+      "protein": 23.7,
+      "fat": 19.2,
+      "carbs": 3.7,
+      "fibre": 0.1,
+      "sodium": 330,
+      "saturatedFat": 7.1
+    },
+    "madeOf": ["fried chicken thigh", "egg yolk", "butter", "evaporated milk"]
+  },
+  {
+    "name": "Roast pork belly",
+    "words": "siew yuk siu yoke crispy 烧肉",
+    "unit": "serving",
+    "grams": 80,
+    "values": {
+      "energy": 390,
+      "protein": 16.7,
+      "fat": 35.4,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 535,
+      "saturatedFat": 12.9,
+      "sugar": 0.0
+    },
+    "madeOf": ["roast pork shoulder", "pork belly", "salt"]
+  },
+  {
+    "name": "Thai green curry",
+    "words": "chicken kaeng khiao wan gaeng",
+    "unit": "serving",
+    "grams": 250,
+    "values": {
+      "energy": 152,
+      "protein": 9.1,
+      "fat": 11.1,
+      "carbs": 5.1,
+      "fibre": 1.4,
+      "sodium": 291,
+      "saturatedFat": 7.6,
+      "sugar": 3.2
+    },
+    "madeOf": ["chicken thigh", "coconut milk", "aubergine", "green beans"]
+  },
+  {
+    "name": "Sweet and sour pork",
+    "words": "ku lo yuk goo lou 咕噜肉",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 260,
+      "protein": 8.9,
+      "fat": 13.6,
+      "carbs": 25.5,
+      "fibre": 1.0,
+      "sodium": 304,
+      "saturatedFat": 2.7,
+      "sugar": 10.3
+    }
+  },
+  {
+    "name": "Sweet and sour chicken",
+    "words": "",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 250,
+      "protein": 10.1,
+      "fat": 12.6,
+      "carbs": 23.9,
+      "fibre": 1.0,
+      "sodium": 246,
+      "saturatedFat": 1.9,
+      "sugar": 11.5
+    }
+  },
+  {
+    "name": "Kung pao chicken",
+    "words": "gong bao cashew dried chilli 宫保鸡丁",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 129,
+      "protein": 9.8,
+      "fat": 7.0,
+      "carbs": 6.9,
+      "fibre": 1.5,
+      "sodium": 402,
+      "saturatedFat": 1.4,
+      "sugar": 3.0
+    }
+  },
+  {
+    "name": "Sesame chicken",
+    "words": "",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 293,
+      "protein": 14.3,
+      "fat": 14.2,
+      "carbs": 26.9,
+      "fibre": 0.7,
+      "sodium": 482,
+      "saturatedFat": 2.4,
+      "sugar": 16.0
+    }
+  },
+  {
+    "name": "Teriyaki chicken",
+    "words": "japanese grilled",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 163,
+      "protein": 25.7,
+      "fat": 6.0,
+      "carbs": 1.6,
+      "fibre": 0.0,
+      "sodium": 723,
+      "saturatedFat": 1.5,
+      "sugar": 1.5
+    }
+  },
+  {
+    "name": "Beef stir fry",
+    "words": "black pepper beef vegetables soy",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 102,
+      "protein": 10.7,
+      "fat": 4.8,
+      "carbs": 4.4,
+      "fibre": 1.0,
+      "sodium": 338,
+      "saturatedFat": 1.8,
+      "sugar": 2.6
+    }
+  },
+  {
+    "name": "Beef and broccoli",
+    "words": "stir fry",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 160,
+      "protein": 10.4,
+      "fat": 10.6,
+      "carbs": 5.1,
+      "fibre": 1.3,
+      "sodium": 440,
+      "saturatedFat": 1.9,
+      "sugar": 1.2
+    }
+  },
+  {
+    "name": "Tempura",
+    "words": "prawn vegetable japanese",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 177,
+      "protein": 4.0,
+      "fat": 16.0,
+      "carbs": 4.5,
+      "fibre": 1.1,
+      "sodium": 22,
+      "saturatedFat": 2.4,
+      "sugar": 1.6
+    }
+  },
+  {
+    "name": "Chicken chop",
+    "words": "western fried black pepper mushroom gravy fries",
+    "unit": "plate",
+    "grams": 330,
+    "values": {
+      "energy": 231,
+      "protein": 14.0,
+      "fat": 13.3,
+      "carbs": 13.0,
+      "fibre": 1.2,
+      "sodium": 144,
+      "saturatedFat": 2.9
+    },
+    "madeOf": ["fried chicken thigh", "fries", "cabbage", "mayonnaise"]
+  },
+  {
+    "name": "Fish and chips",
+    "words": "western fried fish fries",
+    "unit": "plate",
+    "grams": 280,
+    "values": {
+      "energy": 275,
+      "protein": 8.7,
+      "fat": 14.8,
+      "carbs": 26.8,
+      "fibre": 2.1,
+      "sodium": 413,
+      "saturatedFat": 2.4,
+      "sugar": 0.4
+    },
+    "madeOf": ["battered fish", "fries", "mayonnaise"]
+  },
+  {
+    "name": "Fried salmon",
+    "words": "",
+    "unit": "piece",
+    "grams": 140,
+    "values": {
+      "energy": 307,
+      "protein": 17.4,
+      "fat": 20.7,
+      "carbs": 11.7,
+      "fibre": 0.5,
+      "sodium": 391,
+      "saturatedFat": 3.6,
+      "sugar": 0.2
+    }
+  },
+  {
+    "name": "Chicken nuggets",
+    "words": "nugget",
+    "unit": "piece",
+    "grams": 16,
+    "values": {
+      "energy": 307,
+      "protein": 15.9,
+      "fat": 20.4,
+      "carbs": 14.9,
+      "fibre": 0.9,
+      "sodium": 594,
+      "saturatedFat": 3.6,
+      "sugar": 0.1
+    }
+  },
+  {
+    "name": "Chicken tenders",
+    "words": "popcorn strips",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 271,
+      "protein": 19.2,
+      "fat": 14.0,
+      "carbs": 17.2,
+      "fibre": 1.2,
+      "sodium": 769,
+      "saturatedFat": 2.5,
+      "sugar": 0.4
+    }
+  },
+  {
+    "name": "Fried chicken wing",
+    "words": "kepak ayam goreng",
+    "unit": "piece",
+    "grams": 55,
+    "values": {
+      "energy": 323,
+      "protein": 17.8,
+      "fat": 21.3,
+      "carbs": 15.0,
+      "fibre": 0.3,
+      "sodium": 843,
+      "saturatedFat": 5.0,
+      "sugar": 0.1
+    }
+  },
+  {
+    "name": "Pork ribs",
+    "words": "spare bbq",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 254,
+      "protein": 16.2,
+      "fat": 15.1,
+      "carbs": 12.1,
+      "fibre": 0.3,
+      "sodium": 678,
+      "saturatedFat": 5.4,
+      "sugar": 9.9
+    }
+  },
+  {
+    "name": "Lamb chop",
+    "words": "kambing",
+    "unit": "piece",
+    "grams": 90,
+    "values": {
+      "energy": 264,
+      "protein": 27.4,
+      "fat": 16.3,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 387,
+      "saturatedFat": 6.6,
+      "sugar": 0.0
+    }
+  },
+  {
+    "name": "Meatloaf",
+    "words": "meatball beef",
+    "unit": "serving",
+    "grams": 108,
+    "values": {
+      "energy": 199,
+      "protein": 17.5,
+      "fat": 10.7,
+      "carbs": 7.2,
+      "fibre": 0.4,
+      "sodium": 416,
+      "saturatedFat": 4.0,
+      "sugar": 1.8
+    }
+  },
+  {
+    "name": "Chicken sausage",
+    "words": "sosej frankfurter",
+    "unit": "piece",
+    "grams": 45,
+    "values": {
+      "energy": 193,
+      "protein": 19.6,
+      "fat": 12.2,
+      "carbs": 1.1,
+      "fibre": 0.0,
+      "sodium": 705,
+      "saturatedFat": 3.0,
+      "sugar": 0.0
+    }
+  },
+  {
+    "name": "Pork sausage",
+    "words": "breakfast",
+    "unit": "piece",
+    "grams": 45,
+    "values": {
+      "energy": 325,
+      "protein": 18.5,
+      "fat": 27.2,
+      "carbs": 1.4,
+      "fibre": 0.0,
+      "sodium": 814,
+      "saturatedFat": 8.8,
+      "sugar": 1.1
+    }
+  },
+  {
+    "name": "Hot dog sausage",
+    "words": "frankfurter sosej",
+    "unit": "piece",
+    "grams": 57,
+    "values": {
+      "energy": 310,
+      "protein": 11.7,
+      "fat": 28.0,
+      "carbs": 2.9,
+      "fibre": 0.0,
+      "sodium": 828,
+      "saturatedFat": 11.4,
+      "sugar": 1.3
+    }
+  },
+  {
+    "name": "Fried squid",
+    "words": "calamari sotong goreng",
+    "unit": "serving",
+    "grams": 90,
+    "values": {
+      "energy": 234,
+      "protein": 13.8,
+      "fat": 13.2,
+      "carbs": 14.1,
+      "fibre": 0.5,
+      "sodium": 377,
+      "saturatedFat": 1.9,
+      "sugar": 0.2
+    }
+  },
+  {
+    "name": "Oyster omelette",
+    "words": "orh luak or chien fried oyster egg 蚝煎",
+    "unit": "plate",
+    "grams": 230,
+    "values": {
+      "energy": 178,
+      "protein": 9.0,
+      "fat": 11.8,
+      "carbs": 8.3,
+      "fibre": 0.1,
+      "sodium": 238,
+      "saturatedFat": 2.6,
+      "sugar": 0.2
+    },
+    "madeOf": ["egg", "oysters", "oil", "cornstarch"]
+  },
+  {
+    "name": "Steamed egg",
+    "words": "savoury custard 蒸蛋",
+    "unit": "serving",
+    "grams": 170,
+    "values": {
+      "energy": 69,
+      "protein": 5.7,
+      "fat": 4.8,
+      "carbs": 0.4,
+      "fibre": 0.0,
+      "sodium": 163,
+      "saturatedFat": 1.5,
+      "sugar": 0.2
+    },
+    "madeOf": ["egg", "soy sauce", "sesame oil"]
+  },
+  {
+    "name": "Roti telur",
+    "words": "egg prata canai",
+    "unit": "piece",
+    "grams": 135,
+    "values": {
+      "energy": 268,
+      "protein": 8.5,
+      "fat": 13.1,
+      "carbs": 28.5,
+      "fibre": 6.0,
+      "sodium": 390,
+      "saturatedFat": 5.0,
+      "sugar": 2.7
+    },
+    "madeOf": ["paratha", "egg", "oil", "salt"]
+  },
+  {
+    "name": "Murtabak",
+    "words": "martabak meat egg stuffed flatbread",
+    "unit": "piece",
+    "grams": 280,
+    "values": {
+      "energy": 233,
+      "protein": 9.9,
+      "fat": 11.3,
+      "carbs": 22.1,
+      "fibre": 1.3,
+      "sodium": 267,
+      "saturatedFat": 2.6,
+      "sugar": 0.8
+    },
+    "madeOf": ["flour", "egg", "onion", "minced beef"]
+  },
+  {
+    "name": "Roti john",
+    "words": "egg minced meat sandwich baguette",
+    "unit": "serving",
+    "grams": 230,
+    "values": {
+      "energy": 257,
+      "protein": 11.5,
+      "fat": 13.7,
+      "carbs": 21.1,
+      "fibre": 1.4,
+      "sodium": 476,
+      "saturatedFat": 3.1,
+      "sugar": 0.7
+    },
+    "madeOf": ["bread roll", "egg", "minced beef", "onion"]
+  },
+  {
+    "name": "Thosai",
+    "words": "tosai tosei dosa plain kosong",
+    "unit": "piece",
+    "grams": 80,
+    "values": {
+      "energy": 175,
+      "protein": 4.2,
+      "fat": 5.1,
+      "carbs": 27.9,
+      "fibre": 2.5,
+      "sodium": 248,
+      "saturatedFat": 0.8
+    },
+    "madeOf": ["rice flour", "urad dal", "oil", "salt"]
+  },
+  {
+    "name": "Kangkung belacan",
+    "words": "sambal kangkong water spinach morning glory",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 82,
+      "protein": 2.4,
+      "fat": 6.9,
+      "carbs": 4.1,
+      "fibre": 1.7,
+      "sodium": 442,
+      "saturatedFat": 1.1
+    },
+    "madeOf": ["water spinach", "oil", "chilli", "garlic"]
+  },
+  {
+    "name": "Stir fried vegetables",
+    "words": "sayur goreng campur kailan oyster sauce garlic choy sum 炒青菜",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 56,
+      "protein": 1.6,
+      "fat": 4.8,
+      "carbs": 2.6,
+      "fibre": 0.9,
+      "sodium": 269,
+      "saturatedFat": 0.8,
+      "sugar": 0.8
+    },
+    "madeOf": ["pak choi", "oil", "oyster sauce", "garlic"]
+  },
+  {
+    "name": "Kimchi",
+    "words": "korean pickled cabbage",
+    "unit": "serving",
+    "grams": 50,
+    "values": {
+      "energy": 15,
+      "protein": 1.1,
+      "fat": 0.5,
+      "carbs": 2.4,
+      "fibre": 1.6,
+      "sodium": 498,
+      "saturatedFat": 0.1,
+      "sugar": 1.1
+    }
+  },
+  {
+    "name": "Egg foo yong",
+    "words": "fu yung omelette 芙蓉蛋",
+    "unit": "piece",
+    "grams": 86,
+    "values": {
+      "energy": 125,
+      "protein": 11.7,
+      "fat": 6.2,
+      "carbs": 5.2,
+      "fibre": 0.3,
+      "sodium": 340,
+      "saturatedFat": 1.7,
+      "sugar": 3.1
+    }
+  },
+  {
+    "name": "Sambal",
+    "words": "sambal tumis belacan nasi lemak chilli paste",
+    "unit": "serving",
+    "grams": 30,
+    "values": {
+      "energy": 203,
+      "protein": 1.1,
+      "fat": 15.2,
+      "carbs": 17.3,
+      "fibre": 1.2,
+      "sodium": 784,
+      "saturatedFat": 2.4,
+      "sugar": 13.9
+    },
+    "madeOf": ["chilli", "onion", "oil", "palm sugar"]
+  },
+  {
+    "name": "Fruit rojak",
+    "words": "rojak buah salad pineapple prawn paste 罗惹",
+    "unit": "serving",
+    "grams": 240,
+    "values": {
+      "energy": 126,
+      "protein": 4.2,
+      "fat": 5.3,
+      "carbs": 17.6,
+      "sodium": 262
+    },
+    "madeOf": ["cucumber", "pineapple", "jicama", "fried tofu"]
+  },
+  {
+    "name": "Mamak rojak",
+    "words": "pasembur indian fritters peanut sauce",
+    "unit": "plate",
+    "grams": 330,
+    "values": {
+      "energy": 199,
+      "protein": 5.8,
+      "fat": 11.6,
+      "carbs": 18.5,
+      "sodium": 165
+    },
+    "madeOf": ["potato", "egg", "flour", "fried tofu"]
+  },
+  {
+    "name": "Cheese pizza",
+    "words": "margherita",
+    "unit": "slice",
+    "grams": 119,
+    "values": {
+      "energy": 266,
+      "protein": 11.4,
+      "fat": 9.7,
+      "carbs": 33.3,
+      "fibre": 2.3,
+      "sodium": 540,
+      "saturatedFat": 4.5,
+      "sugar": 3.6
+    }
+  },
+  {
+    "name": "Pepperoni pizza",
+    "words": "",
+    "unit": "slice",
+    "grams": 124,
+    "values": {
+      "energy": 282,
+      "protein": 11.7,
+      "fat": 11.9,
+      "carbs": 32.0,
+      "fibre": 2.3,
+      "sodium": 620,
+      "saturatedFat": 5.1,
+      "sugar": 3.3
+    }
+  },
+  {
+    "name": "Meat pizza",
+    "words": "chicken sausage beef",
+    "unit": "slice",
+    "grams": 138,
+    "values": {
+      "energy": 280,
+      "protein": 11.5,
+      "fat": 12.4,
+      "carbs": 30.6,
+      "fibre": 2.3,
+      "sodium": 570,
+      "saturatedFat": 5.0,
+      "sugar": 3.3
+    }
+  },
+  {
+    "name": "Vegetable pizza",
+    "words": "vegetarian",
+    "unit": "slice",
+    "grams": 152,
+    "values": {
+      "energy": 221,
+      "protein": 9.3,
+      "fat": 8.2,
+      "carbs": 27.6,
+      "fibre": 2.1,
+      "sodium": 463,
+      "saturatedFat": 3.6,
+      "sugar": 3.4
+    }
+  },
+  {
+    "name": "Hamburger",
+    "words": "beef burger",
+    "unit": "burger",
+    "grams": 115,
+    "values": {
+      "energy": 285,
+      "protein": 15.5,
+      "fat": 11.7,
+      "carbs": 28.3,
+      "fibre": 1.0,
+      "sodium": 396,
+      "saturatedFat": 4.3,
+      "sugar": 4.1
+    }
+  },
+  {
+    "name": "Cheeseburger",
+    "words": "beef burger cheese",
+    "unit": "burger",
+    "grams": 165,
+    "values": {
+      "energy": 296,
+      "protein": 17.9,
+      "fat": 16.2,
+      "carbs": 18.7,
+      "fibre": 0.6,
+      "sodium": 438,
+      "saturatedFat": 6.9,
+      "sugar": 3.0
+    }
+  },
+  {
+    "name": "Fried chicken burger",
+    "words": "mcchicken zinger ayam goreng mcd",
+    "unit": "burger",
+    "grams": 140,
+    "values": {
+      "energy": 281,
+      "protein": 12.2,
+      "fat": 13.5,
+      "carbs": 27.5,
+      "fibre": 1.7,
+      "sodium": 571,
+      "saturatedFat": 3.1,
+      "sugar": 3.1
+    }
+  },
+  {
+    "name": "Grilled chicken burger",
+    "words": "ayam",
+    "unit": "burger",
+    "grams": 140,
+    "values": {
+      "energy": 226,
+      "protein": 21.5,
+      "fat": 6.2,
+      "carbs": 19.4,
+      "fibre": 0.7,
+      "sodium": 430,
+      "saturatedFat": 1.4,
+      "sugar": 2.8
+    }
+  },
+  {
+    "name": "Fish burger",
+    "words": "filet o fish ikan fillet",
+    "unit": "burger",
+    "grams": 130,
+    "values": {
+      "energy": 235,
+      "protein": 14.5,
+      "fat": 8.2,
+      "carbs": 25.7,
+      "fibre": 0.9,
+      "sodium": 462,
+      "saturatedFat": 2.4,
+      "sugar": 3.1
+    }
+  },
+  {
+    "name": "Hot dog in a bun",
+    "words": "sausage bun frankfurter roll",
+    "unit": "piece",
+    "grams": 102,
+    "values": {
+      "energy": 296,
+      "protein": 10.8,
+      "fat": 17.4,
+      "carbs": 23.7,
+      "fibre": 0.8,
+      "sodium": 681,
+      "saturatedFat": 6.7,
+      "sugar": 3.9
+    }
+  },
+  {
+    "name": "Tuna sandwich",
+    "words": "mayonnaise",
+    "unit": "sandwich",
+    "grams": 180,
+    "values": {
+      "energy": 218,
+      "protein": 9.9,
+      "fat": 11.8,
+      "carbs": 18.3,
+      "fibre": 1.0,
+      "sodium": 429,
+      "saturatedFat": 1.9,
+      "sugar": 3.2
+    }
+  },
+  {
+    "name": "Egg mayo sandwich",
+    "words": "salad mayonnaise",
+    "unit": "sandwich",
+    "grams": 180,
+    "values": {
+      "energy": 260,
+      "protein": 10.0,
+      "fat": 16.6,
+      "carbs": 17.1,
+      "fibre": 0.8,
+      "sodium": 402,
+      "saturatedFat": 3.5,
+      "sugar": 2.5
+    }
+  },
+  {
+    "name": "Fried egg sandwich",
+    "words": "roti telur",
+    "unit": "sandwich",
+    "grams": 115,
+    "values": {
+      "energy": 228,
+      "protein": 10.5,
+      "fat": 9.1,
+      "carbs": 26.1,
+      "fibre": 1.2,
+      "sodium": 353,
+      "saturatedFat": 2.6,
+      "sugar": 2.9
+    }
+  },
+  {
+    "name": "Ham and cheese sandwich",
+    "words": "",
+    "unit": "sandwich",
+    "grams": 135,
+    "values": {
+      "energy": 213,
+      "protein": 14.1,
+      "fat": 7.5,
+      "carbs": 22.4,
+      "fibre": 1.0,
+      "sodium": 716,
+      "saturatedFat": 3.3,
+      "sugar": 2.8
+    }
+  },
+  {
+    "name": "Grilled cheese sandwich",
+    "words": "toastie toasted",
+    "unit": "sandwich",
+    "grams": 116,
+    "values": {
+      "energy": 343,
+      "protein": 11.0,
+      "fat": 20.8,
+      "carbs": 28.1,
+      "fibre": 1.2,
+      "sodium": 822,
+      "saturatedFat": 10.0,
+      "sugar": 4.5
+    }
+  },
+  {
+    "name": "Club sandwich",
+    "words": "",
+    "unit": "sandwich",
+    "grams": 130,
+    "values": {
+      "energy": 222,
+      "protein": 15.1,
+      "fat": 7.5,
+      "carbs": 23.1,
+      "fibre": 1.0,
+      "sodium": 769,
+      "saturatedFat": 2.2,
+      "sugar": 2.6
+    }
+  },
+  {
+    "name": "Grilled chicken wrap",
+    "words": "tortilla",
+    "unit": "wrap",
+    "grams": 161,
+    "values": {
+      "energy": 252,
+      "protein": 20.8,
+      "fat": 10.4,
+      "carbs": 17.3,
+      "fibre": 1.2,
+      "sodium": 574,
+      "saturatedFat": 4.0,
+      "sugar": 1.6
+    }
+  },
+  {
+    "name": "Kebab",
+    "words": "shawarma gyro doner pita sandwich",
+    "unit": "piece",
+    "grams": 200,
+    "values": {
+      "energy": 184,
+      "protein": 11.2,
+      "fat": 6.8,
+      "carbs": 18.8,
+      "fibre": 1.0,
+      "sodium": 323,
+      "saturatedFat": 2.5,
+      "sugar": 1.7
+    }
+  },
+  {
+    "name": "Spaghetti bolognese",
+    "words": "bolognaise pasta meat tomato sauce mince",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 147,
+      "protein": 7.6,
+      "fat": 7.1,
+      "carbs": 13.3,
+      "fibre": 0.8,
+      "sodium": 325,
+      "saturatedFat": 2.7,
+      "sugar": 1.3
+    }
+  },
+  {
+    "name": "Carbonara",
+    "words": "spaghetti pasta cream sauce bacon",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 213,
+      "protein": 5.7,
+      "fat": 14.1,
+      "carbs": 15.4,
+      "fibre": 0.9,
+      "sodium": 562,
+      "saturatedFat": 4.6,
+      "sugar": 0.6
+    }
+  },
+  {
+    "name": "Pasta with tomato sauce",
+    "words": "spaghetti marinara",
+    "unit": "plate",
+    "grams": 350,
+    "values": {
+      "energy": 160,
+      "protein": 3.4,
+      "fat": 8.0,
+      "carbs": 18.4,
+      "fibre": 1.7,
+      "sodium": 387,
+      "saturatedFat": 1.1,
+      "sugar": 2.7
+    }
+  },
+  {
+    "name": "Lasagne",
+    "words": "lasagna meat",
+    "unit": "piece",
+    "grams": 232,
+    "values": {
+      "energy": 139,
+      "protein": 7.5,
+      "fat": 5.0,
+      "carbs": 16.2,
+      "fibre": 1.6,
+      "sodium": 390,
+      "saturatedFat": 2.3,
+      "sugar": 3.3
+    }
+  },
+  {
+    "name": "Beef burrito",
+    "words": "mexican",
+    "unit": "piece",
+    "grams": 200,
+    "values": {
+      "energy": 267,
+      "protein": 13.3,
+      "fat": 10.7,
+      "carbs": 28.3,
+      "fibre": 2.0,
+      "sodium": 454,
+      "saturatedFat": 4.3,
+      "sugar": 2.2
+    }
+  },
+  {
+    "name": "Chicken taco",
+    "words": "mexican",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 211,
+      "protein": 16.2,
+      "fat": 9.6,
+      "carbs": 15.3,
+      "fibre": 2.1,
+      "sodium": 378,
+      "saturatedFat": 2.5,
+      "sugar": 0.3
+    }
+  },
+  {
+    "name": "Chicken quesadilla",
+    "words": "mexican tortilla cheese",
+    "unit": "piece",
+    "grams": 140,
+    "values": {
+      "energy": 287,
+      "protein": 14.4,
+      "fat": 13.0,
+      "carbs": 27.3,
+      "fibre": 1.9,
+      "sodium": 601,
+      "saturatedFat": 5.1,
+      "sugar": 2.1
+    }
+  },
+  {
+    "name": "Salmon sushi",
+    "words": "nigiri sake",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 107,
+      "protein": 8.9,
+      "fat": 1.7,
+      "carbs": 13.4,
+      "fibre": 0.6,
+      "sodium": 317,
+      "saturatedFat": 0.3,
+      "sugar": 0.8
+    }
+  },
+  {
+    "name": "Tuna sushi",
+    "words": "nigiri maguro",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 100,
+      "protein": 9.7,
+      "fat": 0.3,
+      "carbs": 13.4,
+      "fibre": 0.6,
+      "sodium": 306,
+      "saturatedFat": 0.1,
+      "sugar": 0.8
+    }
+  },
+  {
+    "name": "Prawn sushi",
+    "words": "nigiri ebi",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 103,
+      "protein": 9.1,
+      "fat": 0.7,
+      "carbs": 13.9,
+      "fibre": 0.6,
+      "sodium": 329,
+      "saturatedFat": 0.2,
+      "sugar": 0.8
+    }
+  },
+  {
+    "name": "Eel sushi",
+    "words": "nigiri unagi",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 126,
+      "protein": 7.6,
+      "fat": 4.2,
+      "carbs": 13.4,
+      "fibre": 0.6,
+      "sodium": 308,
+      "saturatedFat": 0.8,
+      "sugar": 0.8
+    }
+  },
+  {
+    "name": "Egg sushi",
+    "words": "nigiri tamago",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 119,
+      "protein": 7.3,
+      "fat": 5.2,
+      "carbs": 10.2,
+      "fibre": 0.4,
+      "sodium": 338,
+      "saturatedFat": 1.7,
+      "sugar": 0.7
+    }
+  },
+  {
+    "name": "California roll",
+    "words": "maki sushi crab",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 94,
+      "protein": 2.9,
+      "fat": 0.7,
+      "carbs": 18.4,
+      "fibre": 1.0,
+      "sodium": 428,
+      "saturatedFat": 0.1,
+      "sugar": 2.1
+    }
+  },
+  {
+    "name": "Salmon sushi roll",
+    "words": "maki",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 103,
+      "protein": 6.9,
+      "fat": 1.3,
+      "carbs": 15.3,
+      "fibre": 0.7,
+      "sodium": 350,
+      "saturatedFat": 0.2,
+      "sugar": 0.9
+    }
+  },
+  {
+    "name": "Vegetable sushi roll",
+    "words": "maki cucumber kappa",
+    "unit": "piece",
+    "grams": 22,
+    "values": {
+      "energy": 93,
+      "protein": 1.8,
+      "fat": 1.5,
+      "carbs": 17.6,
+      "fibre": 1.4,
+      "sodium": 361,
+      "saturatedFat": 0.2,
+      "sugar": 1.2
+    }
+  },
+  {
+    "name": "Hash brown",
+    "words": "potato breakfast",
+    "unit": "piece",
+    "grams": 55,
+    "values": {
+      "energy": 272,
+      "protein": 2.6,
+      "fat": 17.0,
+      "carbs": 28.9,
+      "fibre": 2.7,
+      "sodium": 566,
+      "saturatedFat": 2.5,
+      "sugar": 0.6
+    }
+  },
+  {
+    "name": "Onion rings",
+    "words": "",
+    "unit": "serving",
+    "grams": 90,
+    "values": {
+      "energy": 352,
+      "protein": 4.2,
+      "fat": 19.8,
+      "carbs": 39.9,
+      "fibre": 2.6,
+      "sodium": 575,
+      "saturatedFat": 3.2,
+      "sugar": 5.0
+    }
+  },
+  {
+    "name": "Potato salad",
+    "words": "mayonnaise",
+    "unit": "serving",
+    "grams": 138,
+    "values": {
+      "energy": 157,
+      "protein": 2.0,
+      "fat": 9.4,
+      "carbs": 16.2,
+      "fibre": 1.3,
+      "sodium": 329,
+      "saturatedFat": 1.4,
+      "sugar": 5.0
+    }
+  },
+  {
+    "name": "Chicken caesar salad",
+    "words": "",
+    "unit": "bowl",
+    "grams": 286,
+    "values": {
+      "energy": 63,
+      "protein": 8.5,
+      "fat": 1.9,
+      "carbs": 3.0,
+      "fibre": 1.0,
+      "sodium": 265,
+      "saturatedFat": 0.8,
+      "sugar": 1.0
+    }
+  },
+  {
+    "name": "Tuna mayo",
+    "words": "salad mayonnaise",
+    "unit": "serving",
+    "grams": 60,
+    "values": {
+      "energy": 194,
+      "protein": 10.1,
+      "fat": 15.8,
+      "carbs": 2.9,
+      "fibre": 0.4,
+      "sodium": 418,
+      "saturatedFat": 2.5,
+      "sugar": 2.1
+    }
+  },
+  {
+    "name": "Garlic bread",
+    "words": "",
+    "unit": "slice",
+    "grams": 39,
+    "values": {
+      "energy": 349,
+      "protein": 8.3,
+      "fat": 16.6,
+      "carbs": 41.6,
+      "fibre": 2.5,
+      "sodium": 620,
+      "saturatedFat": 5.3,
+      "sugar": 3.7
+    }
+  },
+  {
+    "name": "Hummus",
+    "words": "chickpea dip",
+    "unit": "serving",
+    "grams": 30,
+    "values": {
+      "energy": 243,
+      "protein": 7.3,
+      "fat": 17.1,
+      "carbs": 14.9,
+      "fibre": 5.4,
+      "sodium": 438,
+      "saturatedFat": 2.2,
+      "sugar": 0.3
+    }
+  },
+  {
+    "name": "Falafel",
+    "words": "chickpea",
+    "unit": "piece",
+    "grams": 17,
+    "values": {
+      "energy": 514,
+      "protein": 8.3,
+      "fat": 41.2,
+      "carbs": 29.0,
+      "fibre": 4.8,
+      "sodium": 499,
+      "saturatedFat": 5.4,
+      "sugar": 4.5
+    }
+  },
+  {
+    "name": "Corn flakes",
+    "words": "cereal cornflakes",
+    "unit": "bowl",
+    "grams": 30,
+    "values": {
+      "energy": 365,
+      "protein": 6.4,
+      "fat": 1.6,
+      "carbs": 79.5,
+      "fibre": 3.5,
+      "sodium": 703,
+      "saturatedFat": 0.2,
+      "sugar": 9.4
+    }
+  },
+  {
+    "name": "Pancake",
+    "words": "hotcake",
+    "unit": "piece",
+    "grams": 40,
+    "values": {
+      "energy": 282,
+      "protein": 7.4,
+      "fat": 12.1,
+      "carbs": 35.3,
+      "fibre": 2.1,
+      "sodium": 508,
+      "saturatedFat": 3.0,
+      "sugar": 7.0
+    }
+  },
+  {
+    "name": "Waffle",
+    "words": "",
+    "unit": "piece",
+    "grams": 75,
+    "values": {
+      "energy": 373,
+      "protein": 8.7,
+      "fat": 18.8,
+      "carbs": 41.5,
+      "fibre": 2.5,
+      "sodium": 597,
+      "saturatedFat": 4.2,
+      "sugar": 8.3
+    }
+  },
+  {
+    "name": "Doughnut",
+    "words": "donut glazed",
+    "unit": "piece",
+    "grams": 60,
+    "values": {
+      "energy": 421,
+      "protein": 6.1,
+      "fat": 22.7,
+      "carbs": 47.9,
+      "fibre": 2.1,
+      "sodium": 316,
+      "saturatedFat": 9.4,
+      "sugar": 22.8
+    }
+  },
+  {
+    "name": "Cinnamon roll",
+    "words": "bun",
+    "unit": "piece",
+    "grams": 90,
+    "values": {
+      "energy": 372,
+      "protein": 6.2,
+      "fat": 16.4,
+      "carbs": 50.9,
+      "fibre": 2.4,
+      "sodium": 304,
+      "saturatedFat": 3.1,
+      "sugar": 31.7
+    }
+  },
+  {
+    "name": "Fruit danish",
+    "words": "pastry",
+    "unit": "piece",
+    "grams": 56,
+    "values": {
+      "energy": 371,
+      "protein": 5.4,
+      "fat": 18.5,
+      "carbs": 47.8,
+      "fibre": 1.9,
+      "sodium": 445,
+      "saturatedFat": 4.9,
+      "sugar": 27.5
+    }
+  },
+  {
+    "name": "Chocolate chip muffin",
+    "words": "",
+    "unit": "piece",
+    "grams": 113,
+    "values": {
+      "energy": 402,
+      "protein": 5.8,
+      "fat": 19.0,
+      "carbs": 55.4,
+      "fibre": 1.8,
+      "sodium": 306,
+      "saturatedFat": 5.4,
+      "sugar": 32.9
+    }
+  },
+  {
+    "name": "Bagel",
+    "words": "",
+    "unit": "piece",
+    "grams": 105,
+    "values": {
+      "energy": 264,
+      "protein": 10.6,
+      "fat": 1.3,
+      "carbs": 52.4,
+      "fibre": 1.6,
+      "sodium": 422,
+      "saturatedFat": 0.4,
+      "sugar": 8.4
+    }
+  },
+  {
+    "name": "Sponge cake",
+    "words": "kek",
+    "unit": "slice",
+    "grams": 65,
+    "values": {
+      "energy": 290,
+      "protein": 5.4,
+      "fat": 2.7,
+      "carbs": 61.0,
+      "fibre": 0.5,
+      "sodium": 623,
+      "saturatedFat": 0.8,
+      "sugar": 36.7
+    }
+  },
+  {
+    "name": "Chocolate cake",
+    "words": "kek coklat",
+    "unit": "slice",
+    "grams": 100,
+    "values": {
+      "energy": 345,
+      "protein": 3.3,
+      "fat": 15.2,
+      "carbs": 52.2,
+      "fibre": 1.6,
+      "sodium": 295,
+      "saturatedFat": 4.1,
+      "sugar": 37.8
+    }
+  },
+  {
+    "name": "Cheesecake",
+    "words": "kek keju",
+    "unit": "slice",
+    "grams": 125,
+    "values": {
+      "energy": 399,
+      "protein": 5.3,
+      "fat": 26.5,
+      "carbs": 34.8,
+      "fibre": 0.5,
+      "sodium": 277,
+      "saturatedFat": 14.4,
+      "sugar": 26.6
+    }
+  },
+  {
+    "name": "Brownie",
+    "words": "chocolate",
+    "unit": "piece",
+    "grams": 50,
+    "values": {
+      "energy": 405,
+      "protein": 4.8,
+      "fat": 16.3,
+      "carbs": 63.9,
+      "fibre": 2.1,
+      "sodium": 286,
+      "saturatedFat": 4.2,
+      "sugar": 36.6
+    }
+  },
+  {
+    "name": "Chocolate chip cookie",
+    "words": "biscuit biskut",
+    "unit": "piece",
+    "grams": 15,
+    "values": {
+      "energy": 492,
+      "protein": 5.1,
+      "fat": 24.7,
+      "carbs": 65.4,
+      "fibre": 2.0,
+      "sodium": 311,
+      "saturatedFat": 8.1,
+      "sugar": 32.9
+    }
+  },
+  {
+    "name": "Butter cookie",
+    "words": "shortbread biscuit biskut mentega",
+    "unit": "piece",
+    "grams": 10,
+    "values": {
+      "energy": 514,
+      "protein": 5.4,
+      "fat": 26.2,
+      "carbs": 63.8,
+      "fibre": 1.3,
+      "sodium": 353,
+      "saturatedFat": 8.1,
+      "sugar": 21.6
+    }
+  },
+  {
+    "name": "Cream cracker",
+    "words": "biscuit biskut tawar plain",
+    "unit": "piece",
+    "grams": 10,
+    "values": {
+      "energy": 446,
+      "protein": 7.6,
+      "fat": 13.8,
+      "carbs": 71.7,
+      "fibre": 3.4,
+      "sodium": 687,
+      "saturatedFat": 2.9,
+      "sugar": 10.3
+    }
+  },
+  {
+    "name": "Oat cookie",
+    "words": "oatmeal biscuit biskut",
+    "unit": "piece",
+    "grams": 20,
+    "values": {
+      "energy": 450,
+      "protein": 6.2,
+      "fat": 18.1,
+      "carbs": 68.7,
+      "fibre": 2.8,
+      "sodium": 520,
+      "saturatedFat": 4.5,
+      "sugar": 24.7
+    }
+  },
+  {
+    "name": "Granola bar",
+    "words": "cereal muesli",
+    "unit": "bar",
+    "grams": 40,
+    "values": {
+      "energy": 389,
+      "protein": 5.0,
+      "fat": 10.0,
+      "carbs": 69.8,
+      "fibre": 22.5,
+      "sodium": 237,
+      "saturatedFat": 3.4,
+      "sugar": 25.0
+    }
+  },
+  {
+    "name": "Popcorn",
+    "words": "bertih jagung",
+    "unit": "cup",
+    "grams": 11,
+    "values": {
+      "energy": 498,
+      "protein": 9.0,
+      "fat": 28.0,
+      "carbs": 57.9,
+      "fibre": 10.0,
+      "sodium": 157,
+      "saturatedFat": 5.0,
+      "sugar": 0.5
+    }
+  },
+  {
+    "name": "Custard",
+    "words": "pudding",
+    "unit": "serving",
+    "grams": 130,
+    "values": {
+      "energy": 97,
+      "protein": 5.1,
+      "fat": 3.6,
+      "carbs": 11.0,
+      "fibre": 0.0,
+      "sodium": 84,
+      "saturatedFat": 1.6,
+      "sugar": 10.9
+    }
+  },
+  {
+    "name": "Chocolate ice cream bar",
+    "words": "magnum aiskrim",
+    "unit": "bar",
+    "grams": 75,
+    "values": {
+      "energy": 331,
+      "protein": 4.1,
+      "fat": 24.1,
+      "carbs": 24.5,
+      "fibre": 0.8,
+      "sodium": 68,
+      "saturatedFat": 13.2,
+      "sugar": 18.3
+    }
+  },
+  {
+    "name": "Ice cream cone",
+    "words": "aiskrim cornetto",
+    "unit": "cone",
+    "grams": 125,
+    "values": {
+      "energy": 215,
+      "protein": 3.7,
+      "fat": 10.8,
+      "carbs": 25.8,
+      "fibre": 0.8,
+      "sodium": 87,
+      "saturatedFat": 6.6,
+      "sugar": 20.6
+    }
+  },
+  {
+    "name": "Frozen yogurt",
+    "words": "froyo",
+    "unit": "cup",
+    "grams": 175,
+    "values": {
+      "energy": 127,
+      "protein": 3.0,
+      "fat": 3.6,
+      "carbs": 21.6,
+      "fibre": 0.0,
+      "sodium": 63,
+      "saturatedFat": 2.3,
+      "sugar": 19.9
+    }
+  },
+  {
+    "name": "Cendol",
+    "words": "chendol coconut milk palm sugar iced dessert 煎蕊",
+    "unit": "bowl",
+    "grams": 300,
+    "values": {
+      "energy": 108,
+      "protein": 1.4,
+      "fat": 4.9,
+      "carbs": 15.9,
+      "fibre": 1.1,
+      "sodium": 60,
+      "saturatedFat": 4.2,
+      "sugar": 11.0
+    },
+    "madeOf": ["coconut milk", "palm sugar", "kidney beans", "rice flour"]
+  },
+  {
+    "name": "Ais kacang",
+    "words": "abc air batu campur ice kachang shaved ice 红豆冰",
+    "unit": "bowl",
+    "grams": 350,
+    "values": {
+      "energy": 92,
+      "protein": 1.9,
+      "fat": 1.8,
+      "carbs": 17.6,
+      "sodium": 42,
+      "saturatedFat": 0.8
+    },
+    "madeOf": ["sweet red beans", "evaporated milk", "sweetcorn", "sugar"]
+  },
+  {
+    "name": "Tau fu fah",
+    "words": "taufufa tau huay douhua soya bean curd dessert tauhu fa 豆花",
+    "unit": "bowl",
+    "grams": 300,
+    "values": {
+      "energy": 68,
+      "protein": 5.0,
+      "fat": 2.6,
+      "carbs": 7.5,
+      "fibre": 0.1,
+      "sodium": 7,
+      "saturatedFat": 0.4,
+      "sugar": 7.1
+    },
+    "madeOf": ["silken tofu", "sugar"]
+  },
+  {
+    "name": "Bubble tea",
+    "words": "boba milk pearl 珍珠奶茶",
+    "unit": "cup",
+    "grams": 435,
+    "values": {
+      "energy": 55,
+      "protein": 0.4,
+      "fat": 1.4,
+      "carbs": 10.4,
+      "fibre": 0.1,
+      "sodium": 9,
+      "saturatedFat": 0.8,
+      "sugar": 3.5
+    }
+  },
+  {
+    "name": "Latte",
+    "words": "coffee kopi susu",
+    "unit": "cup",
+    "grams": 360,
+    "values": {
+      "energy": 43,
+      "protein": 2.8,
+      "fat": 1.6,
+      "carbs": 4.3,
+      "fibre": 0.0,
+      "sodium": 35,
+      "saturatedFat": 0.9,
+      "sugar": 4.1
+    }
+  },
+  {
+    "name": "Energy drink",
+    "words": "red bull",
+    "unit": "can",
+    "grams": 260,
+    "values": {
+      "energy": 43,
+      "protein": 0.5,
+      "fat": 0.0,
+      "carbs": 10.2,
+      "fibre": 0.0,
+      "sodium": 39,
+      "saturatedFat": 0.0,
+      "sugar": 10.2
+    }
+  },
+  {
+    "name": "Sports drink",
+    "words": "isotonic 100plus gatorade",
+    "unit": "bottle",
+    "grams": 524,
+    "values": {
+      "energy": 26,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 6.4,
+      "fibre": 0.0,
+      "sodium": 39,
+      "saturatedFat": 0.0,
+      "sugar": 5.2
+    }
+  },
+  {
+    "name": "Sweet iced tea",
+    "words": "teh o ais lemon",
+    "unit": "glass",
+    "grams": 300,
+    "values": {
+      "energy": 30,
+      "protein": 0.0,
+      "fat": 0.1,
+      "carbs": 7.3,
+      "fibre": 0.1,
+      "sodium": 4,
+      "saturatedFat": 0.0,
+      "sugar": 7.1
+    }
+  },
+  {
+    "name": "Chocolate milkshake",
+    "words": "milk shake",
+    "unit": "cup",
+    "grams": 405,
+    "values": {
+      "energy": 150,
+      "protein": 3.7,
+      "fat": 6.7,
+      "carbs": 20.4,
+      "fibre": 1.6,
+      "sodium": 80,
+      "saturatedFat": 4.0,
+      "sugar": 13.4
+    }
+  },
+  {
+    "name": "Fruit smoothie",
+    "words": "",
+    "unit": "cup",
+    "grams": 350,
+    "values": {
+      "energy": 66,
+      "protein": 2.3,
+      "fat": 1.1,
+      "carbs": 12.0,
+      "fibre": 1.1,
+      "sodium": 28,
+      "saturatedFat": 0.6,
+      "sugar": 8.9
+    }
+  },
+  {
+    "name": "Hot chocolate",
+    "words": "cocoa koko",
+    "unit": "cup",
+    "grams": 248,
+    "values": {
+      "energy": 72,
+      "protein": 1.8,
+      "fat": 1.0,
+      "carbs": 13.9,
+      "fibre": 0.2,
+      "sodium": 66,
+      "saturatedFat": 0.6,
+      "sugar": 12.0
+    }
+  },
+  {
+    "name": "Beer",
+    "words": "bir",
+    "unit": "can",
+    "grams": 360,
+    "values": {
+      "energy": 43,
+      "protein": 0.5,
+      "fat": 0.0,
+      "carbs": 3.5,
+      "fibre": 0.0,
+      "sodium": 4,
+      "saturatedFat": 0.0,
+      "sugar": 0.0
+    }
+  },
+  {
+    "name": "Red wine",
+    "words": "wain",
+    "unit": "glass",
+    "grams": 150,
+    "values": {
+      "energy": 85,
+      "protein": 0.1,
+      "fat": 0.0,
+      "carbs": 2.6,
+      "fibre": 0.0,
+      "sodium": 4,
+      "saturatedFat": 0.0,
+      "sugar": 0.6
+    }
+  },
+  {
+    "name": "Milo with milk",
+    "words": "chocolate malt drink ais",
+    "unit": "glass",
+    "grams": 230,
+    "values": {
+      "energy": 61,
+      "protein": 1.1,
+      "fat": 1.1,
+      "carbs": 11.8,
+      "fibre": 0.4,
+      "sodium": 30,
+      "saturatedFat": 0.6,
+      "sugar": 10.1
+    },
+    "madeOf": ["malt powder", "condensed milk"]
+  },
+  {
+    "name": "Sirap bandung",
+    "words": "rose syrup milk drink air",
+    "unit": "glass",
+    "grams": 250,
+    "values": {
+      "energy": 63,
+      "protein": 1.1,
+      "fat": 1.2,
+      "carbs": 12.4,
+      "fibre": 0.0,
+      "sodium": 20,
+      "saturatedFat": 0.7,
+      "sugar": 12.4
+    },
+    "madeOf": ["evaporated milk", "sugar", "condensed milk"]
+  },
+  {
+    "name": "Sugarcane juice",
+    "words": "air tebu 甘蔗水",
+    "unit": "glass",
+    "grams": 250,
+    "values": {
+      "energy": 50,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 12.8,
+      "fibre": 0.0,
+      "sodium": 4,
+      "saturatedFat": 0.0,
+      "sugar": 12.8
+    },
+    "madeOf": ["sugar"]
+  },
+  {
+    "name": "Barley drink",
+    "words": "air barli water 薏米水",
+    "unit": "glass",
+    "grams": 250,
+    "values": {
+      "energy": 43,
+      "protein": 0.3,
+      "fat": 0.1,
+      "carbs": 10.6,
+      "fibre": 0.5,
+      "sodium": 4,
+      "saturatedFat": 0.0,
+      "sugar": 7.2
+    },
+    "madeOf": ["barley", "sugar"]
+  }
+]

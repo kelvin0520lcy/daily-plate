@@ -3,7 +3,9 @@ import { AppState } from "react-native";
 import { request } from "@diary/contracts";
 import type { Food, Order } from "@diary/core";
 import {
+  dish as knownDish,
   dishKey,
+  servingLabel,
   estimate,
   malaysianServing,
   menu,
@@ -144,6 +146,15 @@ export function useMealAnalysis({
             : "Singapore stall reference") +
             ", " +
             amount +
+            " g. Adjust to your serving.",
+        );
+      } else if (raw.length === 1 && knownDish(raw[0]!)) {
+        const { unit, grams } = knownDish(raw[0]!)!;
+        setPortion(
+          "Shown for " +
+            servingLabel(unit, 1) +
+            ", " +
+            grams +
             " g. Adjust to your serving.",
         );
       } else if (
