@@ -2,6 +2,7 @@ import {
   readDecimal,
   cents,
   fitAround,
+  decidesTargets,
   hasTargets,
   keys,
   currencies,
@@ -123,6 +124,9 @@ export function GoalEditor({
       if (n > 0 && n <= 1e10) result.targets[key] = n;
       else invalid[key] = "Use a number above 0.";
     }
+    // Blank from the start means only a cash limit was wanted.
+    if (!hasTargets(result) && history.some(decidesTargets))
+      result.cleared = true;
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       setFailure("Check the highlighted goals.");
