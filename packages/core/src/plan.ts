@@ -30,8 +30,10 @@ export function goalsOn(day: string, saved: Goals[]): Goals {
   const all = [...saved].sort((a, b) => a.day.localeCompare(b.day));
   const past = all.filter((g) => g.day <= day);
   const current = past.at(-1);
-  // Targets that were cleared on purpose stay cleared.
-  const first = past.some(hasTargets) ? undefined : all.find(hasTargets);
+  // Targets cleared on purpose stay cleared. A cash limit alone isn't that.
+  const cleared = current && !Object.keys(current.limits ?? {}).length;
+  const first =
+    cleared || past.some(hasTargets) ? undefined : all.find(hasTargets);
   const base = current ??
     all[0] ?? { day, targets: {}, limits: {}, pins: ["sodium"] };
   if (!first) return base;

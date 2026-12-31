@@ -157,3 +157,9 @@ test("targets cleared on purpose stay cleared", () => {
   ];
   assert.deepEqual(goalsOn("2026-12-07", saved).targets, {});
 });
+
+test("clearing today does not borrow a goal that starts tomorrow", () => {
+  const saved = [from("2026-12-10", {}), from("2026-12-11", { energy: 1700 })];
+  assert.deepEqual(goalsOn("2026-12-10", saved).targets, {});
+  assert.equal(goalsOn("2026-12-11", saved).targets.energy, 1700);
+});
