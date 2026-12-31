@@ -232,6 +232,8 @@ export function AppShell({
       title: "Undo",
       run: () => {
         holdDraft(diary, value);
+        // Discarding erased it from the phone, so put it back there too.
+        storeDraft(diary);
         refreshDraft();
         setNotice(undefined);
       },

@@ -218,6 +218,11 @@ test("a typed meal survives a restart, and a discarded photo does not", async ()
   await press("Cancel");
   await press("Discard draft");
   expect(device.stored()).toBeUndefined();
+  // The phone may kill the app before it is ever left.
+  await press("Undo");
+  expect(device.stored()?.text).toContain("Kaya toast");
+  await press("Discard draft");
+  expect(device.stored()).toBeUndefined();
   await shoot();
   await screen.findByText("Estimated by GPT");
   await device.go("background");
