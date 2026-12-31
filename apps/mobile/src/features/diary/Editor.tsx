@@ -2,9 +2,12 @@ import {
   foodInput,
   inputCheck,
   inputFood,
+  addRecipe,
   portionValues,
   nutrientText,
   projectedPrice,
+  rename,
+  titleText,
   type Draft,
   type Input,
   empty,
@@ -126,7 +129,7 @@ function ItemEditor({
   personal: Food[];
   index: number;
   update: (input: Input) => void;
-  expand: (foods: Food[]) => void;
+  expand: (foods: Food[], name: string) => void;
   remove?: () => void;
 }) {
   const [more, setMore] = useState(false);
@@ -270,6 +273,76 @@ function ItemEditor({
     </View>
   );
 }
+/** What the meal cost and where, for the form and for a saved meal. */
+export function BillFields({
+  draft,
+  change,
+}: {
+  draft: Draft;
+  change: (draft: Draft) => void;
+}) {
+  return (
+    <>
+      <View style={s.row}>
+        {(["SGD", "MYR", "Prepaid", "Price unknown"] as const).map((c) => (
+          <Action
+            key={c}
+            title={c}
+            kind={
+              (
+                draft.unknownPrice
+                  ? c === "Price unknown"
+                  : draft.prepaid
+                    ? c === "Prepaid"
+                    : c === draft.currency
+              )
+                ? "primary"
+                : "light"
+            }
+            onPress={() =>
+              change({
+                ...draft,
+                prepaid: c === "Prepaid",
+                currency:
+                  c === "Prepaid" || c === "Price unknown" ? draft.currency : c,
+                unknownPrice: c === "Price unknown",
+              })
+            }
+          />
+        ))}
+      </View>
+      {!draft.unknownPrice && !draft.prepaid && (
+        <View style={s.row}>
+          <Field
+            numeric
+            title={"Price (" + draft.currency + ")"}
+            label={"Meal price in " + draft.currency}
+            placeholder="Estimate automatically"
+            value={draft.cost ?? ""}
+            change={(cost) => change({ ...draft, cost })}
+          />
+        </View>
+      )}
+      <View style={s.row}>
+        <Field
+          title="Stall or place"
+          placeholder="Optional"
+          value={draft.stall ?? ""}
+          change={(stall) => change({ ...draft, stall })}
+        />
+      </View>
+      <Text style={s.note}>
+        {draft.unknownPrice
+          ? "Excluded from spending until you add a price."
+          : draft.prepaid
+            ? "Already paid. Excluded from daily cash spending."
+            : draft.cost?.trim()
+              ? "Enter 0 for a free meal."
+              : price(projectedPrice(draft)) + " if blank. Enter 0 for free."}
+      </Text>
+    </>
+  );
+}
 export function Editor({
   draft,
   personal,
@@ -310,22 +383,25 @@ export function Editor({
           </View>
         </View>
       )}
+      {dated &&
+        !inputs[0]?.batch &&
+        (inputs.length > 1 || !!titleText(draft)) && (
+          <View style={s.row}>
+            <Field
+              title="Meal name"
+              placeholder="Optional, such as Laksa"
+              value={titleText(draft)}
+              change={(name) => change(rename(draft, name))}
+            />
+          </View>
+        )}
       {inputs.map((input, i) => (
         <ItemEditor
           personal={personal}
           key={i}
           input={input}
           index={i}
-          expand={(foods) =>
-            change({
-              ...draft,
-              inputs: [
-                ...inputs.slice(0, i),
-                ...foods.map(foodInput),
-                ...inputs.slice(i + 1),
-              ],
-            })
-          }
+          expand={(foods, name) => change(addRecipe(draft, i, foods, name))}
           update={(item) =>
             change({
               ...draft,
@@ -349,65 +425,7 @@ export function Editor({
       )}
       <View style={s.card}>
         <Text style={s.heading}>The bill</Text>
-        <View style={s.row}>
-          {(["SGD", "MYR", "Prepaid", "Price unknown"] as const).map((c) => (
-            <Action
-              key={c}
-              title={c}
-              kind={
-                (
-                  draft.unknownPrice
-                    ? c === "Price unknown"
-                    : draft.prepaid
-                      ? c === "Prepaid"
-                      : c === draft.currency
-                )
-                  ? "primary"
-                  : "light"
-              }
-              onPress={() =>
-                change({
-                  ...draft,
-                  prepaid: c === "Prepaid",
-                  currency:
-                    c === "Prepaid" || c === "Price unknown"
-                      ? draft.currency
-                      : c,
-                  unknownPrice: c === "Price unknown",
-                })
-              }
-            />
-          ))}
-        </View>
-        {!draft.unknownPrice && !draft.prepaid && (
-          <View style={s.row}>
-            <Field
-              numeric
-              title={"Price (" + draft.currency + ")"}
-              label={"Meal price in " + draft.currency}
-              placeholder="Estimate automatically"
-              value={draft.cost ?? ""}
-              change={(cost) => change({ ...draft, cost })}
-            />
-          </View>
-        )}
-        <View style={s.row}>
-          <Field
-            title="Stall or place"
-            placeholder="Optional"
-            value={draft.stall ?? ""}
-            change={(stall) => change({ ...draft, stall })}
-          />
-        </View>
-        <Text style={s.note}>
-          {draft.unknownPrice
-            ? "Excluded from spending until you add a price."
-            : draft.prepaid
-              ? "Already paid. Excluded from daily cash spending."
-              : draft.cost?.trim()
-                ? "Enter 0 for a free meal."
-                : price(projectedPrice(draft)) + " if blank. Enter 0 for free."}
-        </Text>
+        <BillFields draft={draft} change={change} />
       </View>
     </>
   );

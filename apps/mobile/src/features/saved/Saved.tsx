@@ -19,7 +19,7 @@ import { MacroKey, SplitBar } from "../../ui/Macros";
 import { font } from "../../ui/theme";
 import { Favourites } from "./Favourites";
 import { type Meal } from "../diary/model";
-import { shortName } from "../catalogue/model";
+import { mealSource, oneSpelling, shortName } from "../catalogue/model";
 import { RecentMeals, distinctMeals } from "./RecentMeals";
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
@@ -55,7 +55,9 @@ export function Saved({
     const text = [title, stall, ...items.flatMap((f) => [f.name, shortName(f)])]
       .join(" ")
       .toLowerCase();
-    return term.split(/\s+/).every((word) => text.includes(word));
+    const has = (all: string, words: string) =>
+      words.split(/\s+/).every((word) => all.includes(word));
+    return has(text, term) || has(oneSpelling(text), oneSpelling(term));
   }
   const entries = distinctMeals(recent).filter((m) =>
     matches(m.caption, m.stall, m.items),
@@ -200,6 +202,7 @@ export function Saved({
                     <Text style={s.note}>
                       {listed(
                         order.stall,
+                        mealSource({ ...order, items: order.foods }),
                         order.yieldGrams
                           ? "recipe, " + order.portion + " g portion"
                           : display(

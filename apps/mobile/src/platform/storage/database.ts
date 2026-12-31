@@ -1,6 +1,5 @@
 import { mealSchema, photoLabels } from "./schema";
 import {
-  type Purchase,
   type Nutrient,
   type Snapshot,
   type Values,
@@ -93,6 +92,7 @@ export function migrate(db: Connection, target = migrations.length) {
   });
 }
 
+type Details = Pick<Meal, "purchase" | "stall" | "caption" | "recipe">;
 interface Row extends Omit<Meal, "items"> {
   details: string;
   provenance: string;
@@ -133,7 +133,7 @@ function assemble(rows: Row[]) {
         day,
         createdAt,
         zone,
-        ...(JSON.parse(row.details) as Pick<Meal, "stall" | "purchase">),
+        ...(JSON.parse(row.details) as Details),
         items: [],
       };
       meals.set(id, meal);
@@ -294,9 +294,18 @@ export function repository(db: Connection): Diary {
       photo,
       caption,
       labels,
+      recipe,
     }) {
       once(operation, () => {
         const items = preview(day, foods);
+        const title = caption?.trim().slice(0, 100) || undefined;
+        // With a photo the caption is stored beside it, not in the records.
+        const details = {
+          purchase,
+          stall,
+          caption: photo ? undefined : title,
+          recipe,
+        };
         mealSchema.parse({
           id,
           revision: revision + 1,
@@ -304,8 +313,7 @@ export function repository(db: Connection): Diary {
           zone,
           createdAt,
           items,
-          purchase,
-          stall,
+          ...details,
         });
         if (revision === 0) {
           db.runSync(
@@ -327,7 +335,7 @@ export function repository(db: Connection): Diary {
             throw new StaleMeal();
           db.runSync("DELETE FROM meal_items WHERE meal=?", id);
         }
-        writeDetails(db, id, items, purchase, stall);
+        writeDetails(db, { id, items, ...details });
         db.runSync("DELETE FROM meal_photos WHERE meal=?", id);
         if (photo) {
           checkPhoto(photo);
@@ -335,7 +343,7 @@ export function repository(db: Connection): Diary {
             "INSERT INTO meal_photos(meal,jpeg,caption) VALUES (?,?,?)",
             id,
             photo,
-            caption?.trim().slice(0, 100) ?? "",
+            title ?? "",
           );
           if (labels) {
             if (labels.length !== items.length)
@@ -366,14 +374,18 @@ export function repository(db: Connection): Diary {
 
 export function writeDetails(
   db: Connection,
-  id: string,
-  items: Snapshot[],
-  purchase?: Purchase,
-  stall?: string,
+  {
+    id,
+    items,
+    purchase,
+    stall,
+    caption,
+    recipe,
+  }: Details & Pick<Meal, "id" | "items">,
 ) {
   db.runSync(
     "UPDATE meals SET details=? WHERE id=?",
-    JSON.stringify({ purchase, stall }),
+    JSON.stringify({ purchase, stall, caption, recipe }),
     id,
   );
   items.forEach((item, index) => {

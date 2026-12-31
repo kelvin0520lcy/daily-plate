@@ -10,7 +10,10 @@ import {
 interface Metadata {
   photo?: string;
   labels?: { point: { x: number; y: number } | null; uncertain: boolean }[];
+  /** What the meal is called. Without one, its foods name it. */
   caption?: string;
+  /** The foods started as a recipe estimate, not as separate entries. */
+  recipe?: true;
   purchase?: Purchase;
   stall?: string;
 
