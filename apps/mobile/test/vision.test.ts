@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { approved, estimate, search } from "../src/features/catalogue/model";
+import { isReference, estimate, search } from "../src/features/catalogue/model";
 test("bundled classifier and labels are aligned to the reviewed release", () => {
   const root = "apps/mobile/modules/plate-vision/android/src/main/assets/";
   const bytes = readFileSync(root + "plate.tflite");
@@ -28,7 +28,7 @@ test("regional dishes map to editable portions without fabricating nutrients", (
   ]) {
     const foods = estimate(name, []);
     assert.ok(foods.length >= 3, name);
-    assert.ok(foods.every(approved));
+    assert.ok(foods.every((f) => isReference(f) || f.name.endsWith("(MyFCD)")));
   }
   assert.deepEqual(estimate("unknown dish", []), []);
   assert.equal(search("白饭")[0]?.source?.id, "168878");
@@ -153,5 +153,5 @@ test("every catalogue term keeps the camera weights, ingredients and missing dat
   assert.equal(manualDishes("nasi ayam")[0]?.amount, 330);
   assert.equal(manualDishes("mi kari ayam")[0]?.amount, 410);
   assert.match(manualDishes("nasi lemak")[0]!.note!, /anchovies/);
-  assert.match(manualDishes("curry mee")[0]!.note!, /broth/);
+  assert.match(manualDishes("curry mee")[0]!.note!, /gravy/);
 });

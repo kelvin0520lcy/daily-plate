@@ -1,6 +1,6 @@
 # D01: Food database and weights
 
-The offline list grows from 100 to 246 USDA records, 214 prepared dishes, five typical protein powders, and eleven local drinks and breads built from those records. No scan, account or network request is involved.
+The offline list grows from 100 to 246 USDA records, 218 prepared dishes, five typical protein powders, and eleven local drinks and breads built from those records. No scan, account or network request is involved.
 
 ## Sources
 
@@ -31,7 +31,7 @@ The range leaves out the lowest and highest tenth where there are enough brands.
 
 ## Prepared dishes
 
-Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 214 more dishes. 123 are USDA survey records under the names used here. The other 91 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
+Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 218 more dishes. 123 are USDA survey records under the names used here. The other 95 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
 
 The recipes and serving weights are our estimates, not lab results. A test keeps 13 of them within 15% of the calories the Malaysian Food Composition Database gives for the same weight. We used those figures only as a check. Salt varies most between stalls. For a few dishes, such as asam laksa and kolo mee, it was set near the levels Haron et al. measured. The form says when a dish is a recipe and names its main ingredients.
 
@@ -44,6 +44,8 @@ Names are matched in one spelling, so "char siu bao" finds "char siew pau" and "
 Every nutrient is stored for a known weight and scaled to the amount eaten. That already held for scans, labels, barcodes and saved meals. The typed form scaled correctly on saving but never showed the result, so changing the grams appeared to do nothing. It now shows the nutrients in the amount eaten with every key.
 
 37 foods come in a raw or dry version and a cooked one. The form says which weight the values are for and swaps between them, keeping the grams. 180 g of chicken breast is 297 kcal if weighed cooked and 216 kcal if weighed raw. No cooking yield is guessed. Search lists the cooked version first.
+
+Offline plates list their ingredients so each can be corrected. They used to leave out the parts that carry most of the salt, so laksa had no gravy and nasi lemak no sambal or anchovies. Those parts are now foods of their own, such as Laksa gravy and Coconut rice, and can be searched too. A test keeps six plates within 20% of the published calories and inside the published range for sodium. Nasi lemak sits between two sources that disagree: 459 mg a plate in the Singapore study and about 1,270 mg at the stalls Haron et al. measured.
 
 Kopi and teh are recipes from coffee or tea, milk and sugar, sized for a 250 ml cup. Their weights are estimates and can be edited. Roti canai uses a USDA paratha made with wholemeal flour, the closest record available.
 
