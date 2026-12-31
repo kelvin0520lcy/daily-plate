@@ -3,5 +3,12 @@ export { type Draft, foodInput, isBlank, review, startDraft } from "./draft";
 export { DraftNotice } from "./DraftNotice";
 export { Editor } from "./Editor";
 export { MealDetails } from "./MealDetails";
-export { forgetDraft, holdDraft, pendingDraft } from "./pending";
+export {
+  forgetDraft,
+  holdDraft,
+  type Pending,
+  pendingDraft,
+  reopenDraft,
+  storeDraft,
+} from "./pending";
 export { Bill, Details, Summary } from "./Summary";

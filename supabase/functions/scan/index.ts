@@ -42,4 +42,10 @@ function config(): Config | null {
     return null;
   }
 }
-Deno.serve((req) => handle(req, config()));
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
+Deno.serve((req) => {
+  const reply = handle(req, config());
+  // Lets the cost settle when the phone has already hung up.
+  EdgeRuntime.waitUntil(reply);
+  return reply;
+});

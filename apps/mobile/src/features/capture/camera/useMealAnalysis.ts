@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { AppState } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { request } from "@diary/contracts";
 import type { Food, Order } from "@diary/core";
 import {
@@ -13,10 +12,16 @@ import {
 } from "../../catalogue/model";
 import { localPortion } from "../estimation/localPortion";
 import { photoPortion } from "../estimation/photoPortion";
-import { type Login, regionalHint, type Scanner, timedScan } from "../model";
+import {
+  type Analysis,
+  type Guess,
+  type Login,
+  type Position,
+  regionalHint,
+  type Scanner,
+  timedScan,
+} from "../model";
 
-export type Position = { x: number; y: number } | null;
-type Guess = { name: string; score: number };
 export type Vision = {
   thumbnail?: (photo: string) => Promise<string>;
   classify?: (image: string) => Promise<Guess[]>;
@@ -26,22 +31,26 @@ export type Vision = {
 
 /**
  * Runs one photo through the scan service, then the offline model or dish menu,
- * and holds the resulting draft. Leaving the app or retaking cancels the scan.
+ * and holds the resulting draft. A scan keeps going while another app is open.
+ * Cancelling or retaking ends it.
  */
 export function useMealAnalysis({
   vision,
   login,
   orders,
+  restored,
 }: {
   vision?: Vision;
   login?: Login;
   orders: Order[];
+  /** A photo from before the app was closed. */
+  restored?: Analysis;
 }) {
-  const [dishHint, setDishHint] = useState("");
-  const [foods, setFoods] = useState<Food[]>([]);
+  const [dishHint, setDishHint] = useState(restored?.dishHint ?? "");
+  const [foods, setFoods] = useState<Food[]>(restored?.foods ?? []);
   const validHint =
     !dishHint.trim() || request.shape.hint.safeParse(dishHint.trim()).success;
-  const [photo, setPhoto] = useState("");
+  const [photo, setPhoto] = useState(restored?.photo ?? "");
   const [thumb, setThumb] = useState<string | null>(null);
   const thumbnail = vision?.thumbnail;
   useEffect(() => {
@@ -59,25 +68,67 @@ export function useMealAnalysis({
       live = false;
     };
   }, [photo, thumbnail]);
-  const [guesses, setGuesses] = useState<Guess[]>([]);
-  const [title, setTitle] = useState("");
+  const [guesses, setGuesses] = useState<Guess[]>(restored?.guesses ?? []);
+  const [title, setTitle] = useState(restored?.title ?? "");
 
-  const [alternative, setAlternative] = useState<string>();
-  const [original, setOriginal] = useState<Food[]>();
-  const [portion, setPortion] = useState("");
-  const [uncertain, setUncertain] = useState<boolean[]>([]);
+  const [alternative, setAlternative] = useState(restored?.alternative);
+  const [original, setOriginal] = useState(restored?.original);
+  const [portion, setPortion] = useState(restored?.portion ?? "");
+  const [uncertain, setUncertain] = useState<boolean[]>(
+    restored?.uncertain ?? [],
+  );
   // Where each food sits on the square photo, in percent. Same order as foods.
-  const [points, setPoints] = useState<Position[]>([]);
-  const [details, setDetails] = useState<string[]>([]);
+  const [points, setPoints] = useState<Position[]>(restored?.points ?? []);
+  const [details, setDetails] = useState<string[]>(restored?.details ?? []);
   const [busy, setBusy] = useState("");
-  const [message, setMessage] = useState("");
-  /** Why the last scan gave no result. The person picks what happens next. */
-  const [stopped, setStopped] = useState("");
+  const [message, setMessage] = useState(restored?.message ?? "");
+  const [stopped, setStopped] = useState(restored?.stopped ?? "");
   const [scan, setScan] = useState<Scanner | undefined>(() =>
     login?.resume?.(),
   );
-  const [cloud, setCloud] = useState(false);
-  const [query, setQuery] = useState("");
+  const [cloud, setCloud] = useState(restored?.cloud ?? false);
+  const [query, setQuery] = useState(restored?.query ?? "");
+  const snapshot = useMemo<Analysis | undefined>(
+    () =>
+      photo
+        ? {
+            photo,
+            dishHint,
+            foods,
+            guesses,
+            title,
+            alternative,
+            original,
+            portion,
+            uncertain,
+            points,
+            details,
+            message,
+            // Seen only if the app closes before this check ends.
+            stopped: busy ? "The app closed before it was done." : stopped,
+            cloud,
+            query,
+          }
+        : undefined,
+    [
+      photo,
+      dishHint,
+      foods,
+      guesses,
+      title,
+      alternative,
+      original,
+      portion,
+      uncertain,
+      points,
+      details,
+      message,
+      busy,
+      stopped,
+      cloud,
+      query,
+    ],
+  );
   const active = useRef<AbortController | null>(null);
   function cancel() {
     active.current?.abort();
@@ -107,17 +158,10 @@ export function useMealAnalysis({
   }
   useEffect(() => {
     mounted.current = true;
-    const sub = AppState.addEventListener("change", (v) => {
-      if (v !== "active" && active.current) {
-        cancel();
-        setStopped("It stopped when you left the app.");
-      }
-    });
     return () => {
       active.current?.abort();
       active.current = null;
       mounted.current = false;
-      sub.remove();
     };
   }, []);
   function select(dish: string) {
@@ -174,7 +218,7 @@ export function useMealAnalysis({
     setGuesses([]);
     select("");
     setStopped("");
-    if (scanner && AppState.currentState === "active") {
+    if (scanner) {
       const op = new AbortController();
       active.current = op;
       setBusy("Estimating foods and portions…");
@@ -339,6 +383,7 @@ export function useMealAnalysis({
     select,
     setDishHint,
     setQuery,
+    snapshot,
     stopped,
     thumb,
     tryAgain: () => void inspect(photo),

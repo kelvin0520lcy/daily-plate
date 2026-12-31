@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import {
   amount,
@@ -23,6 +23,7 @@ import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
 import { Segments } from "../../../ui/Segments";
 import { shortName, studyFood } from "../../catalogue/model";
+import type { Edits } from "../model";
 import { brothAmount, isBroth, type Share } from "../estimation/broth";
 import { packGrams, sandwichPair } from "../estimation/checks";
 import { distribute } from "../estimation/measurement";
@@ -61,19 +62,7 @@ import { ServingPicker } from "./ServingPicker";
 import { StudyComparison } from "./StudyComparison";
 import { WeighMeal } from "./WeighMeal";
 
-type Row = {
-  id: number;
-  food: Food;
-  /** The food before a change for oil or gravy. */
-  usual?: Food;
-  /** Chosen by the person, so oil and gravy leave it alone. */
-  fixed?: boolean;
-  detail?: string;
-  uncertain?: boolean;
-  point?: Point | null;
-  grams: string;
-  whole: number;
-};
+type Row = Edits["served"][number];
 
 export type ApplyMeal = (
   foods: Food[],
@@ -109,6 +98,8 @@ export function Portions({
   currency = "SGD",
   changeCurrency,
   price,
+  start,
+  changed,
 }: {
   sodiumLimit?: number;
   reviewOptions?: (studySelected: boolean) => React.ReactNode;
@@ -142,6 +133,10 @@ export function Portions({
   currency?: Currency;
   changeCurrency?: (currency: Currency) => void;
   price: (text: string) => void;
+  /** Changes made before the app was closed. */
+  start?: Edits;
+  /** Reports each change, and nothing once this estimate is gone. */
+  changed?: (edits?: Edits) => void;
 }) {
   const initial = (): Row[] =>
     foods.map((f, i) => ({
@@ -153,14 +148,10 @@ export function Portions({
       grams: String(f.amount),
       whole: f.amount,
     }));
-  const [served, setServed] = useState(initial);
-  const [share, chooseShare] = useState<Share>(1);
-  const [rich, setRich] = useState<Richness>("normal");
-  const [previous, rememberPortions] = useState<{
-    served: Row[];
-    share: Share;
-    rich: Richness;
-  }>();
+  const [served, setServed] = useState(() => start?.served ?? initial());
+  const [share, chooseShare] = useState<Share>(start?.share ?? 1);
+  const [rich, setRich] = useState<Richness>(start?.rich ?? "normal");
+  const [previous, rememberPortions] = useState(start?.previous);
   // The food under the photo: one to check first, otherwise the heaviest in
   // calories, because a wrong weight there changes the most.
   const [focus, setFocus] = useState<number | null>(() => {
@@ -182,7 +173,11 @@ export function Portions({
     inspect(id);
     if (id !== null) reveal?.();
   };
-  const [unknownPrice, excludePrice] = useState(false);
+  const [unknownPrice, excludePrice] = useState(start?.unknownPrice ?? false);
+  useEffect(() => {
+    changed?.({ served, share, rich, previous, unknownPrice });
+  }, [changed, served, share, rich, previous, unknownPrice]);
+  useEffect(() => () => changed?.(), [changed]);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
     cloud && served.length > 1 && liquids.length === 1 ? liquids[0] : undefined;
