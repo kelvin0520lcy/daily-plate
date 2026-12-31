@@ -1,6 +1,6 @@
 # D01: Food database and weights
 
-The offline list grows from 100 to 246 USDA records, 214 prepared dishes five typical protein powders and eleven local drinks and breads built from those records. No scan, account or network request is involved.
+The offline list grows from 100 to 246 USDA records, 214 prepared dishes, five typical protein powders, and eleven local drinks and breads built from those records. No scan, account or network request is involved.
 
 ## Sources
 
