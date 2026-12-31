@@ -19,6 +19,17 @@ export const profileLimits = {
   heightCm: [100, 250],
   weightKg: [25, 350],
 } as const;
+/**
+ * Who the estimate is for. The formula was tested on adults of 19 to 78. The
+ * other limits are our own, set to catch typing mistakes and bodies that need
+ * a professional. Outside them there is no estimate at all, never a capped one.
+ */
+export const supported = {
+  age: [19, 78],
+  heightCm: [140, 210],
+  bmi: [16, 50],
+  leastEnergy: 1200,
+} as const;
 export const activityLevel = {
   low: 1.4,
   moderate: 1.6,
@@ -89,13 +100,30 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
         "These formulas don’t fit pregnancy, breastfeeding or conditions that change what you should eat. Ask your doctor or dietitian for targets, then enter them in Daily goals.",
     };
   // Only the birth year is known, so 19 this year means at least 18 today.
-  if (age < 19)
+  if (age < supported.age[0])
     return {
       kind: "unavailable",
       reason:
         "These formulas are for adults, from the year you turn 19. Growing bodies need different amounts, so ask a doctor or dietitian.",
     };
+  if (age > supported.age[1])
+    return {
+      kind: "unavailable",
+      reason:
+        "The calorie formula was only tested up to age 78. Ask a doctor or dietitian for targets, then enter them in Daily goals.",
+    };
   const bmi = weightKg / (heightCm / 100) ** 2;
+  if (
+    heightCm < supported.heightCm[0] ||
+    heightCm > supported.heightCm[1] ||
+    bmi < supported.bmi[0] ||
+    bmi > supported.bmi[1]
+  )
+    return {
+      kind: "unavailable",
+      reason:
+        "These formulas don’t cover this height and weight. Check both numbers. If they are right, ask a doctor or dietitian for targets, then enter them in Daily goals.",
+    };
   const change = energyChange[aim];
   if (change < 0 && bmi < 18.5)
     return {
@@ -106,6 +134,12 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
   const constant = { male: 5, female: -161, unspecified: -78 }[sex];
   const resting = 10 * weightKg + 6.25 * heightCm - 5 * age + constant;
   const maintenance = resting * activityLevel[profile.activity];
+  if (maintenance + change < supported.leastEnergy && change >= 0)
+    return {
+      kind: "unavailable",
+      reason:
+        "This comes out too low to suggest as a goal. Check your details. If they are right, ask a doctor or dietitian for targets, then enter them in Daily goals.",
+    };
   const floor = sex === "female" ? 1200 : 1500;
   if (change < 0 && maintenance <= floor)
     return {
@@ -142,10 +176,6 @@ export function estimateNeeds(profile: Profile, year: number): Needs {
       "Protein counts " +
         Math.round(counted) +
         " kg of your weight, because body fat needs little extra protein.",
-    );
-  if (age > 78)
-    notes.push(
-      "The calorie formula was tested up to age 78, so treat this as a rough guide.",
     );
   if (sex === "unspecified")
     notes.push("Uses the midpoint between the female and male formulas.");

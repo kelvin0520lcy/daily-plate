@@ -91,6 +91,31 @@ test("a scanned barcode that was logged before needs no label or lookup", async 
   expect(add).toHaveBeenCalledWith([chocolate]);
   expect(lookUp).not.toHaveBeenCalled();
 });
+test("a drink from the lookup is shown in mL and stored without a unit", async () => {
+  const add = jest.fn(),
+    drink: Food = {
+      barcode: "012345678905",
+      name: "Cola",
+      basis: 100,
+      amount: 330,
+      values: { energy: 42 },
+    };
+  await render(
+    <PackagedFood
+      start
+      camera={camera}
+      personal={[]}
+      lookUp={async () => ({ ...drink, volume: true })}
+      add={add}
+    />,
+  );
+  await type("Barcode", "012345678905");
+  await press("Look up online");
+  expect(screen.getByText("330 mL portion, 42 kcal per 100 mL")).toBeTruthy();
+  expect(screen.getByText(/enter the mL you drank/)).toBeTruthy();
+  await press("Use Cola");
+  expect(add).toHaveBeenCalledWith([drink]);
+});
 test("a new barcode is looked up once scanned, but typed digits wait for a tap", async () => {
   const add = jest.fn(),
     lookUp = jest.fn(async () => chocolate);
@@ -218,7 +243,7 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await press("Price");
   await press("Inspect White rice");
   await press("Half White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("132.1");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("130.2");
   await type("Meal price", "5.50");
   await press("Price");
   expect(screen.queryByLabelText("Meal price")).toBeNull();
@@ -227,8 +252,8 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   expect(screen.getByLabelText("Meal price").props.value).toBe("5.50");
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
-  expect(apply.mock.calls[0]![0][0].amount).toBe(132.07);
-  expect(apply.mock.calls[0]![0][1].amount).toBe(103.5);
+  expect(apply.mock.calls[0]![0][0].amount).toBe(130.21);
+  expect(apply.mock.calls[0]![0][1].amount).toBe(102.02);
   expect(apply.mock.calls[0]![1]).toBe("5.50");
 });
 test("a remembered session analyses each shot once and scales the estimated plate without typing", async () => {
@@ -509,12 +534,12 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   await press("Inspect White rice");
   await press("Apply weight");
   expect(screen.getByRole("button", { name: "Confirm meal" })).toBeEnabled();
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("330.8");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("326.2");
   await press("Half plate");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("165.4");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("163.1");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("264.2");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("260.4");
   expect(apply).not.toHaveBeenCalled();
 });
 test("inconsistent label shows the suspect numbers and lets me correct the product name", async () => {
@@ -811,15 +836,13 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   await press("½ cup");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("79");
   await press("Inspect Chicken breast");
-  expect(screen.getByLabelText("Chicken breast grams").props.value).toBe(
-    "103.5",
-  );
+  expect(screen.getByLabelText("Chicken breast grams").props.value).toBe("102");
   await press("Inspect White rice");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("39.5");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("264.2");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("260.4");
   expect(apply).not.toHaveBeenCalled();
 });
 
@@ -967,7 +990,7 @@ test("seasoning adjustments update the selected row only and never log automatic
   await press("Confirm meal");
   expect(
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
-  ).toEqual([264.15, 103.5, 11.82, 4.5, 3]);
+  ).toEqual([260.42, 102.02, 11.66, 4.5, 3]);
 });
 
 test("dish context is optional, ingredients and sodium update with the draft", async () => {

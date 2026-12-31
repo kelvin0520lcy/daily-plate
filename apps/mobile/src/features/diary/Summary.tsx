@@ -21,7 +21,7 @@ import { color, styles as s } from "../../ui/controls";
 import { GoalTrack } from "../../ui/GoalTrack";
 import { Donut, MacroList } from "../../ui/Macros";
 import { font } from "../../ui/theme";
-import { shortName } from "../catalogue/model";
+import { origin, shortName } from "../catalogue/model";
 
 type Totals = ReturnType<typeof totals>;
 const limited: Nutrient[] = ["sodium", "fat", "saturatedFat", "sugar"];
@@ -77,7 +77,10 @@ export function NutrientRows({
             <View style={[s.row, { justifyContent: "space-between" }]}>
               <Text style={s.text}>{nutrients[k].label}</Text>
               <Text style={s.number}>
-                {amount(k, value) + " " + nutrients[k].unit}
+                {(value !== null && known < count ? "At least " : "") +
+                  amount(k, value) +
+                  " " +
+                  nutrients[k].unit}
               </Text>
             </View>
             {!!target &&
@@ -145,6 +148,16 @@ export function Total({
           }
           style={{ width: size * 0.58, alignItems: "center" }}
         >
+          {partial && (
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.1}
+              style={[s.note, { fontSize: 13, lineHeight: 16 }]}
+            >
+              At least
+            </Text>
+          )}
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -286,6 +299,9 @@ export function Details({ items }: { items: Snapshot[] }) {
             <Text style={s.note}>
               USDA food {item.source.id}, {item.source.revision}
             </Text>
+          )}
+          {!item.source && !!origin(item) && (
+            <Text style={s.note}>{origin(item)}</Text>
           )}
           <Text style={s.text}>
             {keys

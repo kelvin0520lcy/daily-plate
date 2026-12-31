@@ -8,12 +8,16 @@ import {
   estimate,
   isReference,
   manualDishes,
+  origin,
   scoops,
   search,
   shortName,
   weighing,
 } from "../src/features/catalogue/model";
-import { scale, totals } from "@diary/core";
+import { keys, scale, totals, type Food } from "@diary/core";
+import { malaysianFood } from "../src/features/catalogue/malaysian";
+import { powders } from "../src/features/catalogue/powders";
+import { studyFood } from "../src/features/catalogue/study";
 
 const first = (query: string) => shortName(search(query)[0]!);
 
@@ -117,12 +121,13 @@ test("offline plates include their sauces and salt", async () => {
   const { localPortion } =
     await import("../src/features/capture/estimation/localPortion");
   // Per 100 g. Energy is from the Singapore study, except nasi ayam and mi kari
-  // ayam, which use MyFCD. Sodium spans the study and the stalls in PMC9739403.
+  // ayam, which use MyFCD. Sodium spans the study, the stalls in PMC9739403 and
+  // the dishes tested by KK Women's and Children's Hospital.
   for (const [name, kcal, low, high] of [
     ["Hainanese chicken rice", 189, 155, 299],
     ["Nasi lemak", 188, 116, 322],
     ["Laksa", 153, 239, 307],
-    ["Char kway teow", 230, 325, 418],
+    ["Char kway teow", 182, 325, 418],
     ["Nasi ayam", 151, 155, 299],
     ["Mi kari ayam", 129, 200, 337],
   ] as const) {
@@ -161,6 +166,47 @@ test("dishes count in servings and say how far to trust them", () => {
   // Edited values are the person's own.
   assert.equal(
     dish({ ...pau, values: { ...pau.values, energy: 999 } }),
+    undefined,
+  );
+});
+
+test("any edited value makes a reference the person's own, whichever it is", () => {
+  const references: Food[] = [
+    ...dishes,
+    ...powders,
+    studyFood("char kway teow")!,
+    malaysianFood("chicken satay")!,
+  ];
+  for (const food of references) {
+    assert.ok(origin(food), food.name);
+    assert.ok(origin({ ...food, amount: food.amount + 7 }), food.name);
+    for (const key of keys) {
+      const { [key]: value, ...rest } = food.values;
+      const edited =
+        value === undefined
+          ? { ...rest, [key]: 0 } // Zero is a claim, unlike unknown.
+          : { ...rest, [key]: value + 1 };
+      const changed = [edited, ...(value === undefined ? [] : [rest])];
+      for (const values of changed) {
+        const own = { ...food, values };
+        assert.equal(origin(own), undefined, food.name + " " + key);
+        assert.ok(!isReference(own), food.name + " " + key);
+      }
+    }
+  }
+});
+
+test("each dish says whose numbers it uses", () => {
+  const from = (name: string) => origin(dishes.find((d) => d.name === name)!);
+  assert.equal(from("Char siew pau"), "Similar food from USDA, “Bao bun”");
+  assert.equal(from("Lor mee"), "Our recipe, from USDA ingredients");
+  assert.equal(
+    origin(studyFood("char kway teow")!),
+    "Singapore study, one sample",
+  );
+  assert.match(origin(search("salmon")[0]!)!, /USDA/);
+  assert.equal(
+    origin({ name: "Toast", basis: 100, amount: 30, values: {} }),
     undefined,
   );
 });

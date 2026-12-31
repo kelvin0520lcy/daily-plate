@@ -36,6 +36,9 @@ export function PlateTotals({
       >
         <View style={[{ gap: 8 }, stacked ? { width: "100%" } : { flex: 1 }]}>
           <View>
+            {t.energy.value !== null && t.energy.known < count && (
+              <Text style={s.note}>At least</Text>
+            )}
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -109,8 +112,8 @@ export function MinorNutrients({
         >
           <Text style={s.note}>{nutrients[k].label}</Text>
           <Text style={s.number}>
+            {t[k].known < count ? "At least " : ""}
             {amount(k, t[k].value)} {nutrients[k].unit}
-            {t[k].known !== count ? " or more" : ""}
           </Text>
         </View>
       ))}

@@ -16,9 +16,9 @@ import { brand, color } from "../../ui/theme";
 
 import { PhotoScan } from "./camera/PhotoScan";
 import type { Mode } from "@diary/contracts";
-import type { Camera, Login, ProductLookup } from "./model";
+import type { Camera, Login, Product, ProductLookup } from "./model";
 
-type Online = { state: "busy" | "missing" | "failed" } | { food: Food };
+type Online = { state: "busy" | "missing" | "failed" } | { food: Product };
 
 function sameLabel(a: Food, b: Food) {
   return (
@@ -64,7 +64,7 @@ export function PackagedFood({
     select(undefined);
     show(false);
   }
-  function chooseFood(food: Food) {
+  function chooseFood({ volume: _volume, ...food }: Product) {
     add([food]);
     close();
   }
@@ -97,6 +97,7 @@ export function PackagedFood({
   const matches = known(code);
   const state = online && "state" in online ? online.state : undefined;
   const found = online && "food" in online ? online.food : undefined;
+  const unit = (food: Food) => (food === found && found.volume ? " mL" : " g");
   const typeLabel = () =>
     chooseFood({
       ...(valid && { barcode: code }),
@@ -212,12 +213,13 @@ export function PackagedFood({
                             <Text style={s.heading}>{readable(food.name)}</Text>
                             <Text style={s.text}>
                               {[
-                                food.amount > 0 && food.amount + " g portion",
+                                food.amount > 0 &&
+                                  food.amount + unit(food) + " portion",
                                 food.values.energy != null &&
                                   amount("energy", food.values.energy) +
                                     " kcal per " +
                                     food.basis +
-                                    " g",
+                                    unit(food),
                                 food.values.protein != null &&
                                   amount("protein", food.values.protein) +
                                     " g protein",
@@ -227,6 +229,13 @@ export function PackagedFood({
                             </Text>
                             {food === found && (
                               <>
+                                {found.volume && (
+                                  <Text style={s.note}>
+                                    This label is per 100 mL. On the next
+                                    screen, enter the mL you drank where it asks
+                                    for grams.
+                                  </Text>
+                                )}
                                 <Text style={s.note}>
                                   Anyone can edit these values, so check them
                                   against the pack.

@@ -1,5 +1,6 @@
 import type { Food } from "@diary/core";
 import data from "./powders.json";
+import { sameValues } from "./sameValues";
 
 /**
  * Typical protein powders. Each value is the middle one across the brands in
@@ -27,8 +28,6 @@ export function powder(food: Pick<Food, "name" | "basis" | "values">) {
   return data.powders.find(
     (p) =>
       p.name === food.name &&
-      food.basis === 100 &&
-      p.values.protein === food.values.protein &&
-      p.values.energy === food.values.energy,
+      sameValues({ basis: 100, values: p.values }, food),
   );
 }

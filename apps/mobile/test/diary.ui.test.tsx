@@ -153,7 +153,7 @@ test("manual confirmation, partial coverage, edit, copy and delete", async () =>
   await press("Food 2 more nutrients");
   await type("Food 2 Sodium", "200");
   await press("Review meal");
-  expect(screen.getByText("200 mg")).toBeTruthy();
+  expect(screen.getByText("At least 200 mg")).toBeTruthy();
   expect(screen.getByText("1 of 2 known")).toBeTruthy();
   await press("Confirm meal");
   expect(diary.save).toHaveBeenCalledTimes(1);

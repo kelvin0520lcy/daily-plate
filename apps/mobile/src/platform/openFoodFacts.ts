@@ -2,17 +2,18 @@ import {
   barcodePattern,
   kcalFromKj,
   massError,
-  type Food,
   type Nutrient,
   type Values,
 } from "@diary/core";
-import type { ProductLookup } from "../features/capture";
+import type { Product, ProductLookup } from "../features/capture";
 
 const fields = [
   "code",
   "product_name",
   "brands",
   "serving_quantity",
+  "serving_quantity_unit",
+  "product_quantity_unit",
   "nutriments",
 ].join(",");
 const names: Record<Exclude<Nutrient, "energy" | "sodium">, string> = {
@@ -33,7 +34,10 @@ const tidy = (value: unknown) =>
 const bare = (code: string) => code.replace(/^0+/, "");
 
 /** Volunteers enter these records, so anything implausible counts as missing. */
-export function readProduct(barcode: string, reply: unknown): Food | undefined {
+export function readProduct(
+  barcode: string,
+  reply: unknown,
+): Product | undefined {
   const product = (reply as { product?: Record<string, unknown> } | null)
     ?.product;
   if (!product || bare(String(product.code)) !== bare(barcode)) return;
@@ -60,7 +64,13 @@ export function readProduct(barcode: string, reply: unknown): Food | undefined {
     brand && !title.toLowerCase().includes(brand.toLowerCase())
       ? brand + " " + title
       : title;
-  const serving = positive(product.serving_quantity) ?? 0;
+  const pack = tidy(product.product_quantity_unit).toLowerCase();
+  const portion = tidy(product.serving_quantity_unit).toLowerCase() || pack;
+  // Turning mL into g needs a density nobody recorded, so a portion counts
+  // only in the unit of the label.
+  const unit = pack || portion;
+  const known = portion === unit && ["g", "ml"].includes(unit);
+  const serving = (known && positive(product.serving_quantity)) || 0;
   return {
     barcode,
     name: name.slice(0, 100).trim(),
@@ -68,6 +78,7 @@ export function readProduct(barcode: string, reply: unknown): Food | undefined {
     // Zero leaves the weight for the person to fill in.
     amount: serving <= 1000 ? serving : 0,
     values,
+    ...(unit === "ml" && { volume: true as const }),
   };
 }
 
