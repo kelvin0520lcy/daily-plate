@@ -13,11 +13,11 @@
 
 | Today | Photo estimate | Food by weight | Progress | Meals |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Calories left in a ring, with two meals and spending](docs/screenshots/home.png) | ![Chicken rice photo with food names and a weight ruler](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
+| ![Calories left in a ring, with two meals and spending](docs/screenshots/home.png) | ![Chicken rice photo with food names, a weight ruler, and the total weight and price above the confirm button](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
 
-<sub>Version 0.25.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.26.1 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.26.0 (Build 37). See the [release notes](docs/releases/build-37.md).
+**Status:** private Android pilot, version 0.26.1 (Build 38). See the [release notes](docs/releases/build-38.md).
 
 ## Contents
 
@@ -47,7 +47,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 37 and that an older meal still opens.
+3. Check that **Settings** shows Build 38 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 

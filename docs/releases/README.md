@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.26.1 (Build 38)
+
+[Release notes](build-38.md) cover remembered barcodes with online lookup, meals that keep their dish name, price edits from the meal, and clearer totals on Today and Progress.
+
 ## Android 0.26.0 (Build 37)
 
 [Release notes](build-37.md) cover backups and sync for large diaries, unfinished meals that survive leaving the app, better offline local dishes, and oil, gravy and RM prices after a scan.
