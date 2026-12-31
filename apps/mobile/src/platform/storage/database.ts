@@ -64,6 +64,8 @@ CREATE INDEX order_photos_digest ON order_photos(digest);
 -- Holds received photos until one transaction moves them into the diary.
 CREATE TABLE photo_inbox (digest TEXT PRIMARY KEY NOT NULL, jpeg TEXT NOT NULL);
 ALTER TABLE sync_state ADD COLUMN parts TEXT;`,
+  `-- Version 11 guards older clients from meal names and recipe marks in details JSON.
+SELECT 1;`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.
