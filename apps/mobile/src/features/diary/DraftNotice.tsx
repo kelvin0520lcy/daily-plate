@@ -17,7 +17,7 @@ export function DraftNotice({
         Unfinished meal for {dayInSentence(day, localDay(new Date()))}
       </Text>
       <Text style={s.note}>
-        Available in this session for up to 30 minutes. A new edit replaces it.
+        Kept on this phone for a day. A new edit replaces it.
       </Text>
       <View style={s.row}>
         <Action title="Resume draft" onPress={resume} />

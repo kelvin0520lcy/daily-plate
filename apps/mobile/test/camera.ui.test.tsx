@@ -209,7 +209,7 @@ test("first sign in analyses the selected meal and retake reuses the session", a
   expect(scan).toHaveBeenCalledTimes(2);
   expect(login).toHaveBeenCalledTimes(1);
 });
-test("a camera result delivered in the background never starts an upload", async () => {
+test("a photo taken just before leaving the app is still scanned", async () => {
   const before = AppState.currentState;
   AppState.currentState = "background";
   try {
@@ -226,7 +226,8 @@ test("a camera result delivered in the background never starts an upload", async
       />,
     );
     await press("Test shot");
-    expect(scan).not.toHaveBeenCalled();
+    await screen.findByText("Estimated by GPT");
+    expect(scan).toHaveBeenCalledTimes(1);
   } finally {
     AppState.currentState = before;
   }

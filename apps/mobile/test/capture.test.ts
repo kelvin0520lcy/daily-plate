@@ -68,6 +68,29 @@ test("a slow sign-in renewal leaves the scan its full time", async (t) => {
   assert.equal(controller.signal.aborted, false);
 });
 
+test("a reply waiting behind a late timer is still read", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const away = async (answer: Promise<ReturnType<typeof example>>) => {
+    const controller = new AbortController();
+    const pending = timedScan(() => answer, "plate", "", controller);
+    // Android held every timer until the app was opened again.
+    await pass(t, 0);
+    t.mock.timers.setTime(Date.now() + 60000);
+    return { controller, pending };
+  };
+  let reply = (_: ReturnType<typeof example>) => {};
+  const back = await away(new Promise((resolve) => (reply = resolve)));
+  await pass(t, 100);
+  reply(example("plate"));
+  assert.equal((await back.pending).mode, "plate");
+  const lost = await away(new Promise(() => {}));
+  const late = assert.rejects(lost.pending, /The scan took too long/);
+  await pass(t, 0);
+  await pass(t, 5000);
+  await late;
+  assert.equal(lost.controller.signal.aborted, true);
+});
+
 test("a scan or renewal that never ends says so and is aborted", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const slow = new AbortController();

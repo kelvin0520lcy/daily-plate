@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import {
   amount,
@@ -19,6 +19,7 @@ import { PinnedAction } from "../../../ui/ActionBar";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
 import { shortName, studyFood } from "../../catalogue/model";
+import type { Edits } from "../model";
 import { brothAmount, isBroth, type Share } from "../estimation/broth";
 import { packGrams, sandwichPair } from "../estimation/checks";
 import { distribute } from "../estimation/measurement";
@@ -82,6 +83,8 @@ export function Portions({
   cloud,
   cost,
   price,
+  start,
+  changed,
 }: {
   sodiumLimit?: number;
   reviewOptions?: (studySelected: boolean) => React.ReactNode;
@@ -113,23 +116,24 @@ export function Portions({
   cloud: boolean;
   cost: string;
   price: (text: string) => void;
+  /** Changes made before the app was closed. */
+  start?: Edits;
+  /** Reports each change, and nothing once this estimate is gone. */
+  changed?: (edits?: Edits) => void;
 }) {
-  const initial = () =>
+  const initial = (): Edits["served"] =>
     foods.map((f, i) => ({
       id: i,
       food: f,
       detail: details[i],
       uncertain: uncertain[i],
-      point: points[i] as Point | null | undefined,
+      point: points[i],
       grams: String(f.amount),
       whole: f.amount,
     }));
-  const [served, setServed] = useState(initial);
-  const [share, chooseShare] = useState<Share>(1);
-  const [previous, rememberPortions] = useState<{
-    served: typeof served;
-    share: Share;
-  }>();
+  const [served, setServed] = useState(() => start?.served ?? initial());
+  const [share, chooseShare] = useState<Share>(start?.share ?? 1);
+  const [previous, rememberPortions] = useState(start?.previous);
   // The food under the photo: one to check first, otherwise the heaviest in
   // calories, because a wrong weight there changes the most.
   const [focus, setFocus] = useState<number | null>(() => {
@@ -151,7 +155,11 @@ export function Portions({
     inspect(id);
     if (id !== null) reveal?.();
   };
-  const [unknownPrice, excludePrice] = useState(false);
+  const [unknownPrice, excludePrice] = useState(start?.unknownPrice ?? false);
+  useEffect(() => {
+    changed?.({ served, share, previous, unknownPrice });
+  }, [changed, served, share, previous, unknownPrice]);
+  useEffect(() => () => changed?.(), [changed]);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
     cloud && served.length > 1 && liquids.length === 1 ? liquids[0] : undefined;

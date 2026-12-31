@@ -6,6 +6,51 @@ export type Camera = ComponentType<{
 import type { Mode, Result } from "@diary/contracts";
 import { sourceFor, miniature } from "./estimation/source";
 import type { Food, Values } from "@diary/core";
+import type { Share } from "./estimation/broth";
+
+export type Position = { x: number; y: number } | null;
+export type Guess = { name: string; score: number };
+/** Changes made to the portions of a photo estimate. */
+export interface Edits {
+  served: {
+    id: number;
+    food: Food;
+    detail?: string;
+    uncertain?: boolean;
+    point?: Position;
+    grams: string;
+    whole: number;
+  }[];
+  share: Share;
+  previous?: Pick<Edits, "served" | "share">;
+  unknownPrice: boolean;
+}
+/** One photo and its result, with everything needed to show it again. */
+export interface Analysis {
+  photo: string;
+  dishHint: string;
+  foods: Food[];
+  guesses: Guess[];
+  title: string;
+  alternative?: string;
+  original?: Food[];
+  portion: string;
+  uncertain: boolean[];
+  points: Position[];
+  details: string[];
+  message: string;
+  /** Why the last scan gave no result. The person picks what happens next. */
+  stopped: string;
+  cloud: boolean;
+  query: string;
+}
+/** A photo meal in progress. Changing its shape needs a new draft format. */
+export interface PhotoWork {
+  analysis: Analysis;
+  cost: string;
+  keep: boolean;
+  edits?: Edits;
+}
 export type ScanQuota = { limit: number; used: number };
 export type Login = ((
   email: string,
@@ -141,6 +186,10 @@ export function regionalHint(dish: string, items: string[]) {
 // scan that has already been counted and paid for.
 const scanLimit = 32000;
 const signInLimit = 10000;
+// Android stops timers while another app is open. A limit that ends late may
+// meet a reply that has arrived but hasn't been read yet.
+const lateBy = 1000;
+const catchUp = 5000;
 
 export async function timedScan(
   scan: Scanner,
@@ -156,9 +205,14 @@ export async function timedScan(
     const ended = new Promise<never>((_, reject) => {
       stop = () => reject(Error("Cancelled"));
       signal.addEventListener("abort", stop, { once: true });
-      timer = setTimeout(() => {
+      const giveUp = () => {
         reject(Error("Scan: " + late));
         controller.abort();
+      };
+      const due = Date.now() + ms;
+      timer = setTimeout(() => {
+        if (Date.now() - due < lateBy) giveUp();
+        else timer = setTimeout(giveUp, catchUp);
       }, ms);
     });
     try {
