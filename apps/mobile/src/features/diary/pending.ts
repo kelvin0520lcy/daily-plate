@@ -1,6 +1,7 @@
-import type { Order } from "@diary/core";
+import { listed, type Order } from "@diary/core";
 import type { PhotoWork } from "../capture/model";
-import type { Draft } from "./draft";
+import { mealTitle } from "../catalogue/model";
+import { type Draft, titleText } from "./draft";
 import type { Diary } from "./model";
 
 export type Pending = {
@@ -10,6 +11,21 @@ export type Pending = {
   /** Set while the meal is still on the photo screen. */
   photo?: PhotoWork;
 };
+/** What to call an unfinished meal, with its weight when it is one food. */
+export function pendingName({ draft, photo }: Pending) {
+  const foods = draft.inputs.filter((input) => input.name.trim());
+  const [only] = foods;
+  const name =
+    photo?.analysis.title.trim() || titleText(draft).trim() || mealTitle(foods);
+  if (!name) return draft.photo || photo ? "Photo meal" : "No name yet";
+  return listed(
+    name.slice(0, 1).toUpperCase() + name.slice(1),
+    !photo &&
+      foods.length === 1 &&
+      !!only?.amount.trim() &&
+      only.amount.trim() + " g",
+  );
+}
 type Session = Pick<Diary, "unfinished">;
 type Slot = { value: Pending; until: number };
 // A draft written by a build with another format is dropped, not guessed at.

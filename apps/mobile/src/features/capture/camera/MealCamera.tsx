@@ -8,7 +8,7 @@ import {
 import { Image, Pressable, Text, View } from "react-native";
 import { type Currency, type Food, readable, type Order } from "@diary/core";
 import { Icon } from "../../../ui/art";
-import { Action, color, styles as s } from "../../../ui/controls";
+import { Action, styles as s } from "../../../ui/controls";
 import { HeaderButton, onHeader, PageHeader } from "../../../ui/Header";
 import { brand } from "../../../ui/theme";
 import type { PreviousPlate } from "../estimation/personalAmounts";
@@ -150,6 +150,7 @@ export function MealCamera({
       select={select}
       orders={orders}
       replaceScan={cloud}
+      title={title ? undefined : "Search for the dish"}
     />
   );
   const reviewOptions = (studySelected = false) => (
@@ -278,7 +279,7 @@ export function MealCamera({
       </Pressable>
     </>
   );
-  const header = (
+  const signIn = (
     <>
       {!cloud && login && !scan && (
         <>
@@ -305,11 +306,13 @@ export function MealCamera({
           )}
         </>
       )}
+    </>
+  );
+  const heading = (
+    <>
       {!!message && (
-        <Text
-          accessibilityRole="alert"
-          style={foods.length ? s.note : [s.text, { color: color.red }]}
-        >
+        // It says what to do next. Nothing has gone wrong.
+        <Text accessibilityRole="alert" style={foods.length ? s.note : s.text}>
           {message}
         </Text>
       )}
@@ -325,16 +328,13 @@ export function MealCamera({
       )}
     </>
   );
-  const more = (
-    <>
-      {!cloud && dishSearch}
-      <Action
-        title="Enter manually"
-        kind="light"
-        disabled={waiting}
-        onPress={enter}
-      />
-    </>
+  const byHand = (
+    <Action
+      title="Enter manually"
+      kind="light"
+      disabled={waiting}
+      onPress={enter}
+    />
   );
   if (reviewing)
     return (
@@ -360,7 +360,12 @@ export function MealCamera({
         day={day}
         currency={currency}
         changeCurrency={changeCurrency}
-        header={header}
+        header={
+          <>
+            {heading}
+            {signIn}
+          </>
+        }
         cost={cost}
         price={setCost}
         apply={(foods, cost, edit, dish, _photo, labels) =>
@@ -376,7 +381,8 @@ export function MealCamera({
         cloud={cloud}
         portion={portion}
       >
-        {more}
+        {!cloud && dishSearch}
+        {byHand}
       </Portions>
     );
   return (
@@ -392,15 +398,17 @@ export function MealCamera({
           />
           <Action title="Retake" kind="light" onPress={startOver} />
         </View>
-        {header}
-        {reviewOptions()}
+        {heading}
         {!foods.length && !!title && (
           <Text accessibilityLiveRegion="polite" style={s.text}>
             No offline nutrition match for this suggestion. Choose another dish
             or enter the ingredients manually.
           </Text>
         )}
-        {more}
+        {dishSearch}
+        {reviewOptions()}
+        {byHand}
+        {signIn}
       </View>
     </>
   );
