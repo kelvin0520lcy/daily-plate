@@ -19,7 +19,9 @@ If you sync more than one phone, update all of them. Once a diary passes about 4
 
 ## Service changes
 
-Syncing a diary above about 4 MB needs the `sync_parts` database migration. The scan function also has an update that settles the cost of a scan when the phone disconnects. The app works without either, but a larger diary then stays on the phone only.
+The `sync_parts` migration, which syncing a diary above about 4 MB needs, was applied to the testing project on 31 December 2026. Syncing from the app against it hasn't been tested yet.
+
+The scan function also has an update that settles the cost of a scan when the phone disconnects. It isn't deployed yet, and the app works without it.
 
 ## Verification
 
