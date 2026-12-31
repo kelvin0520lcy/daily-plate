@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { dayName, listed, price, readable } from "@diary/core";
+import { BringIntoView } from "../../ui/BringIntoView";
 import { Disclosure } from "../../ui/Disclosure";
+import { useKeyboardOpen } from "../../ui/useKeyboardOpen";
 import { Action, color, Field, styles as s } from "../../ui/controls";
 import { PhotoReview } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
@@ -75,6 +77,7 @@ function Price({ meal, save }: { meal: Meal; save: (cost: Cost) => void }) {
 function NameMeal({ save }: { save: (name: string) => void }) {
   const [name, setName] = useState<string>();
   const [error, setError] = useState("");
+  const typing = useKeyboardOpen();
   if (name === undefined)
     return (
       <Pressable
@@ -97,45 +100,50 @@ function NameMeal({ save }: { save: (name: string) => void }) {
     }
   }
   return (
-    <View style={s.card}>
-      <View style={s.row}>
-        <Field
-          title="Meal name"
-          placeholder="Such as Laksa"
-          value={name}
-          change={setName}
-          asked={1}
-        />
-      </View>
-      <Text style={s.note}>
-        Today and Meals will show this name. The foods and numbers stay the
-        same.
-      </Text>
-      {!!error && (
-        <Text accessibilityRole="alert" style={[s.text, { color: color.red }]}>
-          {error}
+    <BringIntoView when={typing}>
+      <View style={s.card}>
+        <View style={s.row}>
+          <Field
+            title="Meal name"
+            placeholder="Such as Laksa"
+            value={name}
+            change={setName}
+            asked={1}
+          />
+        </View>
+        <Text style={s.note}>
+          Today and Meals will show this name. The foods and numbers stay the
+          same.
         </Text>
-      )}
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Action
-            title="Save name"
-            disabled={!name.trim()}
-            onPress={() => submit(name)}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Action
-            title="Cancel"
-            kind="light"
-            onPress={() => {
-              setName(undefined);
-              setError("");
-            }}
-          />
+        {!!error && (
+          <Text
+            accessibilityRole="alert"
+            style={[s.text, { color: color.red }]}
+          >
+            {error}
+          </Text>
+        )}
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Action
+              title="Save name"
+              disabled={!name.trim()}
+              onPress={() => submit(name)}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Action
+              title="Cancel"
+              kind="light"
+              onPress={() => {
+                setName(undefined);
+                setError("");
+              }}
+            />
+          </View>
         </View>
       </View>
-    </View>
+    </BringIntoView>
   );
 }
 

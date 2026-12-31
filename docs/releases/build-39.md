@@ -34,3 +34,4 @@ Not checked on Android yet.
 Known faults:
 
 - On a small screen with text at 140%, the **Meal saved** message covers **Set it myself** for a few seconds.
+- At that text size, **At least** and **kcal** touch the ring in the details of a meal with a missing calorie value.
