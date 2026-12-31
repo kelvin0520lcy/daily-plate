@@ -1,6 +1,7 @@
 import type { Cloud, Report } from "../../features/cloud/model";
 import { exchangeFor, wireCodec, LoginRequired, Unavailable } from "./exchange";
 import { syncEngine, InvalidKey, Stale, Oversize } from "./engine";
+import { TooLarge } from "../backup/backup";
 import { cipher, hash } from "../backup/secureFiles";
 import type { Connection } from "../storage/database";
 import { randomUUID } from "expo-crypto";
@@ -12,10 +13,7 @@ function failure(error: unknown): Report {
   if (error instanceof LoginRequired) return { kind: "login" };
   if (error instanceof InvalidKey) return { kind: "locked" };
   if (error instanceof Stale) return { kind: "stale" };
-  if (
-    error instanceof Oversize ||
-    (error instanceof Error && error.message === "Backup too large")
-  )
+  if (error instanceof Oversize || error instanceof TooLarge)
     return { kind: "large" };
   if (error instanceof Unavailable) return { kind: "unavailable" };
   return { kind: "offline" };

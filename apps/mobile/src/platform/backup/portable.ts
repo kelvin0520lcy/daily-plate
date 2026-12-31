@@ -2,7 +2,13 @@ import { z } from "zod";
 import { cleanJpeg } from "@diary/contracts";
 import { backupSchema, photoLabels } from "../storage/schema";
 import { checkPhoto, transaction, type Connection } from "../storage/database";
-import { dump, keepProfile, replaceRecords, maxBytes } from "./backup";
+import {
+  dump,
+  keepProfile,
+  maxBytes,
+  replaceRecords,
+  TooLarge,
+} from "./backup";
 
 export const maxPlaintext = 16_000_000;
 const id = z.string().min(1).max(128);
@@ -66,7 +72,7 @@ function media(db: Connection) {
 }
 function size(text: string, max: number) {
   if (text.length > max || new TextEncoder().encode(text).length > max)
-    throw Error("Backup too large");
+    throw new TooLarge();
 }
 function validate(data: Contents) {
   size(JSON.stringify(data.records), maxBytes);
@@ -87,7 +93,7 @@ export function snapshot(db: Connection) {
     const bytes = db.getFirstSync<{ n: number }>(
       "SELECT (SELECT coalesce(sum(length(jpeg)),0) FROM meal_photos)+(SELECT coalesce(sum(length(jpeg)),0) FROM order_photos) n",
     )!.n;
-    if (bytes > maxPlaintext) throw Error("Backup too large");
+    if (bytes > maxPlaintext) throw new TooLarge();
     const data = format.parse({ format: 2, records: dump(db), ...media(db) });
     validate(data);
     text = JSON.stringify(data);
