@@ -108,7 +108,7 @@ test("a scan finishes while another app is open, and its changes survive a resta
   await device.go("active");
   await screen.findByText("Estimated by GPT");
   await press("Half plate");
-  await press("Weight and price");
+  await press("Price");
   await type("Meal price", "5.50");
   await device.go("background");
   await first.close();
@@ -125,6 +125,50 @@ test("a scan finishes while another app is open, and its changes survive a resta
   expect(command.purchase.cents).toBe(550);
   expect(device.stored()).toBeUndefined();
   expect(screen.queryByText("Resume draft")).toBeNull();
+});
+
+test("the oil and gravy choice and the currency survive a restart", async () => {
+  const curry: Result = {
+    version: 1,
+    mode: "plate",
+    items: [
+      {
+        name: "house curry",
+        grams: 200,
+        kcalPer100: 150,
+        proteinPer100: 8,
+        fatPer100: 10,
+        sodiumMgPer100: 400,
+        preparation: "simmered",
+        alternative: null,
+        confidence: "medium",
+      },
+    ],
+  };
+  const device = phone(async () => curry);
+  const first = await device.start();
+  await shoot();
+  await screen.findByText("Estimated by GPT");
+  await press("Gravy, Extra");
+  await press("Price");
+  await press("RM");
+  await type("Meal price", "9");
+  await device.go("background");
+  await first.close();
+
+  await device.start();
+  await press("Resume draft");
+  await screen.findByText("Estimated by GPT");
+  expect(
+    screen.getByRole("button", { name: "Gravy, Extra" }).props
+      .accessibilityState,
+  ).toMatchObject({ selected: true });
+  // Going back to less still starts from the usual food, not the extra one.
+  await press("Gravy, Less");
+  await press("Confirm meal");
+  const command = device.save.mock.calls[0][0];
+  expect(command.foods[0].values).toMatchObject({ fat: 7.5, sodium: 300 });
+  expect(command.purchase).toMatchObject({ cents: 900, currency: "MYR" });
 });
 
 test("a result that arrives after leaving is stored too", async () => {

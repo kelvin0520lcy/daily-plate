@@ -7,6 +7,7 @@ import type { Mode, Result } from "@diary/contracts";
 import { sourceFor, miniature } from "./estimation/source";
 import type { Food, Values } from "@diary/core";
 import type { Share } from "./estimation/broth";
+import type { Richness } from "./estimation/richness";
 
 export type Position = { x: number; y: number } | null;
 export type Guess = { name: string; score: number };
@@ -15,6 +16,10 @@ export interface Edits {
   served: {
     id: number;
     food: Food;
+    /** The food before a change for oil or gravy. */
+    usual?: Food;
+    /** Chosen by the person, so oil and gravy leave it alone. */
+    fixed?: boolean;
     detail?: string;
     uncertain?: boolean;
     point?: Position;
@@ -22,7 +27,8 @@ export interface Edits {
     whole: number;
   }[];
   share: Share;
-  previous?: Pick<Edits, "served" | "share">;
+  rich: Richness;
+  previous?: Pick<Edits, "served" | "share" | "rich">;
   unknownPrice: boolean;
 }
 /** One photo and its result, with everything needed to show it again. */

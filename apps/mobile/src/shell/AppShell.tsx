@@ -9,12 +9,15 @@ import {
   View,
 } from "react-native";
 import {
+  type Currency,
   dayInSentence,
   estimateNeeds,
   type Order,
   scale,
   servings,
   readable,
+  shift,
+  usualCurrency,
 } from "@diary/core";
 import type { Book } from "../book";
 import { Account, type Accounts, Recovery } from "../features/account";
@@ -452,11 +455,25 @@ export function AppShell({
     if (next === "Diary") show(today);
     else navigate({ kind: next });
   }
+  function newDraft() {
+    // Meals without their photos, newest first, until one has a price.
+    let last: Currency | undefined;
+    for (let back = 0; back < 14 && !last; back++)
+      last = mealsOn(shift(today, -back))
+        .flatMap(({ purchase: p }) =>
+          p && p.kind !== "prepaid" ? [p.currency] : [],
+        )
+        .at(0);
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const { limits } = book.goals.effective(logTo);
+    const currency = usualCurrency(limits, last, zone);
+    return startDraft(logTo, uuid, undefined, false, currency);
+  }
   function add(way: AddWay) {
     setFromMeals(page.kind === "Saved");
     setOrigin(undefined);
     setCreating(false);
-    const draft = startDraft(logTo, uuid);
+    const draft = newDraft();
     if (way === "photo") navigate({ kind: "camera", draft });
     else navigate({ kind: "form", draft, packaged: way === "packaged" });
   }
@@ -616,6 +633,10 @@ export function AppShell({
                     login={login}
                     orders={book.library.list(false)}
                     manual={(photo) => form({ ...page.draft, photo })}
+                    currency={page.draft.currency}
+                    changeCurrency={(currency) =>
+                      setPage({ ...page, draft: { ...page.draft, currency } })
+                    }
                     apply={(foods, cost, edit, dish, photo, labels) => {
                       const draft = {
                         ...page.draft,
@@ -686,7 +707,7 @@ export function AppShell({
                     create={() => {
                       setFromMeals(true);
                       setCreating(true);
-                      form(startDraft(logTo, uuid));
+                      form(newDraft());
                     }}
                   />
                 )}

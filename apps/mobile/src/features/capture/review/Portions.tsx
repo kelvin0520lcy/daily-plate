@@ -3,6 +3,9 @@ import { Text, View } from "react-native";
 import {
   amount,
   cents,
+  currencies,
+  type Currency,
+  currencySigns,
   display,
   estimatePrice,
   type Food,
@@ -18,11 +21,19 @@ import {
 import { PinnedAction } from "../../../ui/ActionBar";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
+import { Segments } from "../../../ui/Segments";
 import { shortName, studyFood } from "../../catalogue/model";
 import type { Edits } from "../model";
 import { brothAmount, isBroth, type Share } from "../estimation/broth";
 import { packGrams, sandwichPair } from "../estimation/checks";
 import { distribute } from "../estimation/measurement";
+import {
+  carriers,
+  enrich,
+  richness,
+  type Richness,
+  richnessTitle,
+} from "../estimation/richness";
 import {
   personalAmounts,
   type PreviousPlate,
@@ -50,6 +61,8 @@ import {
 import { ServingPicker } from "./ServingPicker";
 import { StudyComparison } from "./StudyComparison";
 import { WeighMeal } from "./WeighMeal";
+
+type Row = Edits["served"][number];
 
 export type ApplyMeal = (
   foods: Food[],
@@ -82,6 +95,8 @@ export function Portions({
   apply,
   cloud,
   cost,
+  currency = "SGD",
+  changeCurrency,
   price,
   start,
   changed,
@@ -115,13 +130,15 @@ export function Portions({
   apply: ApplyMeal;
   cloud: boolean;
   cost: string;
+  currency?: Currency;
+  changeCurrency?: (currency: Currency) => void;
   price: (text: string) => void;
   /** Changes made before the app was closed. */
   start?: Edits;
   /** Reports each change, and nothing once this estimate is gone. */
   changed?: (edits?: Edits) => void;
 }) {
-  const initial = (): Edits["served"] =>
+  const initial = (): Row[] =>
     foods.map((f, i) => ({
       id: i,
       food: f,
@@ -133,6 +150,7 @@ export function Portions({
     }));
   const [served, setServed] = useState(() => start?.served ?? initial());
   const [share, chooseShare] = useState<Share>(start?.share ?? 1);
+  const [rich, setRich] = useState<Richness>(start?.rich ?? "normal");
   const [previous, rememberPortions] = useState(start?.previous);
   // The food under the photo: one to check first, otherwise the heaviest in
   // calories, because a wrong weight there changes the most.
@@ -157,8 +175,8 @@ export function Portions({
   };
   const [unknownPrice, excludePrice] = useState(start?.unknownPrice ?? false);
   useEffect(() => {
-    changed?.({ served, share, previous, unknownPrice });
-  }, [changed, served, share, previous, unknownPrice]);
+    changed?.({ served, share, rich, previous, unknownPrice });
+  }, [changed, served, share, rich, previous, unknownPrice]);
   useEffect(() => () => changed?.(), [changed]);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
@@ -171,7 +189,7 @@ export function Portions({
     if (!share) return [];
     return [{ ...r, grams: String(brothAmount(liquidGrams, share)) }];
   });
-  function replacePortions(next: typeof served) {
+  function replacePortions(next: Row[]) {
     setServed(next);
     chooseShare(1);
   }
@@ -271,7 +289,60 @@ export function Portions({
     } catch {
       validPrice = false;
     }
-  const guess = estimatePrice([dish, ...list.map((f) => f.name)]);
+  const carried = carriers(served);
+  const richTitle =
+    usingStudy || /using typical spoon weights/.test(portion)
+      ? undefined
+      : richnessTitle(carried);
+  function chooseRichness(level: Richness) {
+    const change = richness[level] / richness[rich];
+    const resize = (n: number) => Math.round(n * change * 100) / 100;
+    setServed(
+      served.map((r, i) => {
+        const carries = carried[i];
+        if (!carries) return r;
+        if (carries === "own oil" || carries === "own gravy") {
+          const grams = readDecimal(r.grams);
+          return {
+            ...r,
+            grams: grams > 0 ? String(resize(grams)) : r.grams,
+            food: { ...r.food, amount: resize(r.food.amount) },
+            whole: resize(r.whole),
+          };
+        }
+        // Always from the usual values, so choices never add up.
+        const usual = r.usual ?? r.food;
+        const { name, amount } = r.food;
+        const food = enrich(usual, carries, level);
+        return {
+          ...r,
+          usual,
+          food:
+            food.name === name && food.amount === amount
+              ? food
+              : { ...food, name, amount },
+        };
+      }),
+    );
+    setRich(level);
+  }
+  /** Calories the choice adds to what is on the plate now. */
+  const richEnergy =
+    rich === "normal" || invalid
+      ? 0
+      : rows.reduce((sum, r) => {
+          const i = served.findIndex((row) => row.id === r.id);
+          const grams = readDecimal(r.grams);
+          const kcal = (f: Food) => ((f.values.energy ?? 0) * grams) / f.basis;
+          if (carried[i]?.startsWith("own"))
+            return sum + kcal(r.food) * (1 - 1 / richness[rich]);
+          return sum + (r.usual ? kcal(r.food) - kcal(r.usual) : 0);
+        }, 0);
+  const guess = estimatePrice(
+    [dish, ...list.map((f) => f.name)],
+    currency,
+    complete ? (t.energy.value ?? undefined) : undefined,
+  );
   const submit = (edit: boolean) =>
     apply(
       list,
@@ -293,7 +364,8 @@ export function Portions({
         current={list}
         target={target}
         apply={(grams) => {
-          rememberPortions({ served, share });
+          rememberPortions({ served, share, rich });
+          setRich("normal");
           inspect(-1);
           replacePortions([
             {
@@ -358,6 +430,7 @@ export function Portions({
       {
         id,
         food,
+        fixed: true,
         detail: "You added this. Check the weight.",
         uncertain: false,
         point: null,
@@ -427,6 +500,12 @@ export function Portions({
                     ? {
                         ...r,
                         food: { ...food, amount: r.food.amount },
+                        // A new name keeps the values, and so the choice for
+                        // oil and gravy. Another food brings its own.
+                        ...(food.values !== r.food.values && {
+                          usual: undefined,
+                          fixed: true,
+                        }),
                         detail: "You changed this food.",
                         uncertain: false,
                       }
@@ -494,6 +573,31 @@ export function Portions({
                 }}
               />
             )}
+            {richTitle && (
+              <View style={{ gap: 7 }}>
+                <Text style={s.kicker}>{richTitle}</Text>
+                <Segments
+                  name={richTitle}
+                  choices={[
+                    ["less", "Less"],
+                    ["normal", "Normal"],
+                    ["extra", "Extra"],
+                  ]}
+                  value={rich}
+                  change={chooseRichness}
+                />
+                {rich !== "normal" && (
+                  <Text accessibilityLiveRegion="polite" style={s.note}>
+                    {Math.abs(richEnergy) >= 1 &&
+                      (richEnergy > 0 ? "Adds" : "Takes off") +
+                        " about " +
+                        Math.round(Math.abs(richEnergy)) +
+                        " kcal. "}
+                    A rough adjustment, based on how much stalls differ.
+                  </Text>
+                )}
+              </View>
+            )}
           </>
         )}
         {usingStudy && previous && (
@@ -505,6 +609,7 @@ export function Portions({
               onPress={() => {
                 setServed(previous.served);
                 chooseShare(previous.share);
+                setRich(previous.rich);
                 rememberPortions(undefined);
                 inspect(null);
                 weigh(null);
@@ -617,9 +722,50 @@ export function Portions({
           </>
         )}
         <Disclosure
-          title="Weight and price"
+          title="Price"
+          value={
+            unknownPrice
+              ? "Unknown"
+              : !validPrice
+                ? undefined
+                : cost.trim()
+                  ? money(cents(cost), currency)
+                  : "About " + money(guess.cents, currency)
+          }
+          required={!validPrice}
+        >
+          <Segments
+            choices={currencies.map((c) => [c, currencySigns[c]] as const)}
+            value={currency}
+            change={(c) => {
+              excludePrice(false);
+              changeCurrency?.(c);
+            }}
+          />
+          <View style={s.row}>
+            <Field
+              title={"Price in " + currencySigns[currency] + " (0 if free)"}
+              label="Meal price"
+              numeric
+              value={unknownPrice ? "" : cost}
+              placeholder={(guess.cents / 100).toFixed(2)}
+              error={validPrice ? undefined : "Use a price like 5.50."}
+              change={(v) => {
+                excludePrice(false);
+                price(v);
+              }}
+            />
+          </View>
+          <Action
+            title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
+            kind="light"
+            onPress={() => excludePrice(!unknownPrice)}
+          />
+        </Disclosure>
+        <Disclosure
+          title="Weigh or edit the meal"
           initiallyOpen={foods.length === 1}
-          required={!validPrice || weight !== null}
+          required={weight !== null}
         >
           {weight === null && changeDish}
           {weight === null ? (
@@ -654,33 +800,17 @@ export function Portions({
               {(weight !== null || compare) && comparison}
             </>
           )}
-          <View style={s.row}>
-            <Field
-              title="Price in S$ (0 if free)"
-              label="Meal price"
-              numeric
-              value={unknownPrice ? "" : cost}
-              change={(v) => {
-                excludePrice(false);
-                price(v);
-              }}
-            />
-            <Action
-              kind="light"
-              title="Undo changes"
-              onPress={() => {
-                rememberPortions(undefined);
-                replacePortions(initial());
-                inspect(foods.length === 1 ? 0 : null);
-                showComparison(false);
-                weigh(null);
-              }}
-            />
-          </View>
           <Action
-            title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
             kind="light"
-            onPress={() => excludePrice(!unknownPrice)}
+            title="Undo changes"
+            onPress={() => {
+              rememberPortions(undefined);
+              replacePortions(initial());
+              setRich("normal");
+              inspect(foods.length === 1 ? 0 : null);
+              showComparison(false);
+              weigh(null);
+            }}
           />
           <Action
             title="Edit ingredients & payment"
@@ -689,21 +819,6 @@ export function Portions({
             onPress={() => submit(true)}
           />
         </Disclosure>
-        {validPrice && (
-          <View style={[s.row, { justifyContent: "space-between" }]}>
-            <Text style={s.label}>
-              {unknownPrice || cost.trim() ? "Price" : "Estimated price"}
-            </Text>
-            <Text style={s.number}>
-              {unknownPrice
-                ? "Unknown, not counted"
-                : cost.trim()
-                  ? money(cents(cost), "SGD")
-                  : money(guess.cents, guess.currency)}
-            </Text>
-          </View>
-        )}
-        {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
         {weight === null && (
           <PinnedAction
             title="Confirm meal"

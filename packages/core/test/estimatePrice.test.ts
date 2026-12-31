@@ -19,3 +19,10 @@ test("a snack or drink on its own keeps its own price", () => {
   assert.equal(cents("Chocolate milk drink"), 160);
   assert.equal(estimatePrice(["Something else"], "MYR").cents, 900);
 });
+
+test("a light food without its own price costs less than a meal", () => {
+  assert.equal(estimatePrice(["Banana"], "SGD", 105).cents, 150);
+  assert.equal(estimatePrice(["Banana"], "MYR", 105).cents, 250);
+  assert.equal(estimatePrice(["Pasta"], "MYR", 700).cents, 900);
+  assert.equal(estimatePrice(["Laksa"], "MYR", 105).cents, 1000);
+});

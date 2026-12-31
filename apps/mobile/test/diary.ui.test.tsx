@@ -1457,3 +1457,20 @@ test("focus alone resizes a number field, but not a text field", async () => {
   await fireEvent(screen.getByLabelText("Calories"), "blur");
   expect(margin("Calories")).toBeUndefined();
 });
+
+test("a new meal is priced in the currency of the budget", async () => {
+  await setup({
+    goals: {
+      effective: (day) => ({
+        day,
+        pins: [],
+        limits: { MYR: 2500 },
+        targets: {},
+      }),
+      history: () => [],
+      set: jest.fn(),
+    },
+  });
+  await add();
+  expect(screen.getByLabelText("Meal price in MYR")).toBeTruthy();
+});

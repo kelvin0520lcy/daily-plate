@@ -3,6 +3,7 @@ import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState, StyleSheet } from "react-native";
 import { example } from "@diary/contracts";
+import type { Food } from "@diary/core";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
 import { PageTaskContext } from "../src/ui/PageTask";
@@ -109,14 +110,15 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   expect(classify).toHaveBeenCalledWith("AAAA");
   expect(screen.getByText("About 412 g in total")).toBeTruthy();
   expect(screen.queryByLabelText("Meal price")).toBeNull();
-  await press("Weight and price");
+  await press("Price");
   await press("Inspect White rice");
   await press("Half White rice");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("132.1");
   await type("Meal price", "5.50");
-  await press("Weight and price");
+  await press("Price");
   expect(screen.queryByLabelText("Meal price")).toBeNull();
-  await press("Weight and price");
+  expect(screen.getByText("S$5.50")).toBeTruthy();
+  await press("Price");
   expect(screen.getByLabelText("Meal price").props.value).toBe("5.50");
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
@@ -365,7 +367,7 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Weigh meal");
   await type("Net weight (g)", "-2");
   expect(screen.getByRole("button", { name: "Apply weight" })).toBeDisabled();
@@ -433,7 +435,7 @@ test("study estimates require a matching dish and explicit selection, scaling so
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Weigh meal");
   await type("Net weight (g)", "206");
   await press("Use study estimate");
@@ -538,7 +540,7 @@ test("portion editing rejects scientific notation and accepts comma decimals", a
     />,
   );
   await press("Test shot");
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Inspect White rice");
   await type("White rice grams", "1e3");
   expect(screen.getByRole("button", { name: "Confirm meal" })).toBeDisabled();
@@ -644,7 +646,7 @@ test("mixed dishes identify the uncertain ingredient and let me remove a duplica
   await press("Test shot");
   await screen.findByText(/Check the whole dish/);
   expect(screen.getByText(/isn’t sure about the egg/)).toBeTruthy();
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Inspect Egg");
   await press("Remove Egg");
   expect(screen.queryByText(/Check the whole dish/)).toBeNull();
@@ -670,7 +672,7 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   );
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Inspect White rice");
   await press("Portion guide for White rice");
   await press("½ cup");
@@ -764,7 +766,7 @@ test("saved ingredient weights are opt-in, scale once, and undo returns to the p
     screen.getByRole("button", { name: "¾ plate" }).props.accessibilityState
       .selected,
   ).toBe(true);
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Undo changes");
   expect(screen.getByText("About 250 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
@@ -787,7 +789,7 @@ test("compare a local dish at the current fraction without typing a weight", asy
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
   await press("Half plate");
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Compare with a Singapore serving");
   expect(screen.getByText("Compare at the same weight")).toBeTruthy();
   expect(
@@ -819,7 +821,7 @@ test("seasoning adjustments update the selected row only and never log automatic
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
   expect(screen.queryByLabelText("Cooking oil grams")).toBeNull();
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Inspect Cooking oil");
   await press("1 tsp");
   expect(screen.getByLabelText("Cooking oil grams").props.value).toBe("4.5");
@@ -1219,8 +1221,9 @@ test("replace a mistaken cloud dish locally without saving, resending or inherit
   );
   await press("Test shot");
   await screen.findByText("Wrong meal");
-  await press("Weight and price");
+  await press("Price");
   await type("Meal price", "4.20");
+  await press("Weigh or edit the meal");
   await type("Change dish", "laksa");
   await press("laksa");
   expect(screen.getByText("Offline estimate")).toBeTruthy();
@@ -1273,7 +1276,7 @@ async function noodleSoup() {
 test("removing the last solid preserves the amount of broth actually consumed", async () => {
   const { apply, foods } = await noodleSoup();
   await press("Half the broth");
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Inspect Noodles");
   await press("Remove Noodles");
   expect(screen.getByText("About 150 g in total")).toBeTruthy();
@@ -1379,7 +1382,7 @@ test("a satay count is optional and reversible, with the original sauce left int
   expect(screen.getByText("About 180 g in total")).toBeTruthy();
   await press(use);
   expect(screen.getByText("About 105 g in total")).toBeTruthy();
-  await press("Weight and price");
+  await press("Weigh or edit the meal");
   await press("Undo changes");
   expect(screen.getByText("About 180 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
@@ -1428,8 +1431,9 @@ test("photo review can exclude a meal from spending while preserving its food", 
   await type("Dish name (optional)", "Mee rebus");
   await press("Test shot");
   await screen.findByText(/582 g in total/);
+  await press("Price");
   await press("Price unknown");
-  expect(screen.queryByText(/estimated price/)).toBeNull();
+  expect(screen.getByText("Unknown")).toBeTruthy();
   await press("Confirm meal");
   expect(apply.mock.calls[0][1]).toBeNull();
   expect(apply.mock.calls[0][0][0].amount).toBe(582);
@@ -1729,4 +1733,71 @@ test("a scanned photo can be changed to a dish but not to one ingredient", () =>
   expect(dishChoices("char siu bao", [], true)).toContain("Char siew pau");
   expect(dishChoices("salmon", [], true)).not.toContain("Salmon");
   expect(dishChoices("salmon", [], false)).toContain("Salmon");
+});
+
+test("extra or less oil changes the totals and never adds up", async () => {
+  const apply = jest.fn();
+  const food = (name: string, amount: number, values: Food["values"]) => ({
+    name,
+    basis: 100,
+    amount,
+    values,
+  });
+  const foods = [
+    food("White rice", 200, { energy: 130, protein: 3, fat: 0.3 }),
+    food("Fried chicken", 100, { energy: 250, protein: 25, fat: 15 }),
+    food("Sambal", 40, { energy: 150, protein: 2, fat: 10, sodium: 900 }),
+  ];
+  await render(
+    <Portions
+      dish="Chicken with rice"
+      photo=""
+      foods={foods}
+      details={["Steamed", "Seasoned and fried", "Chilli paste"]}
+      apply={apply}
+      cost=""
+      price={jest.fn()}
+      cloud
+    />,
+  );
+  const saved = async () => {
+    await press("Confirm meal");
+    return apply.mock.lastCall![0] as Food[];
+  };
+  expect(await saved()).toEqual(foods);
+  await press("Oil and gravy, Less");
+  await press("Oil and gravy, Extra");
+  // 9 kcal for each of 4.5 g of fat, and 12 g more sambal.
+  expect(screen.getByText(/^Adds about 59 kcal/)).toBeTruthy();
+  let [rice, chicken, sambal] = await saved();
+  expect(rice).toEqual(foods[0]);
+  expect(chicken!.values).toMatchObject({ fat: 19.5, energy: 290.5 });
+  expect(sambal).toEqual({ ...foods[2], amount: 52 });
+  // Half of the richer plate, then back to a usual one.
+  await press("Half plate");
+  await press("Oil and gravy, Normal");
+  [rice, chicken, sambal] = await saved();
+  expect([rice, chicken, sambal].map((f) => f!.amount)).toEqual([100, 50, 20]);
+  expect(chicken!.values).toEqual(foods[1]!.values);
+});
+
+test("a plate without oil or gravy never asks about them", async () => {
+  await render(
+    <Portions
+      dish="Fruit"
+      photo=""
+      foods={[
+        { name: "Banana", basis: 100, amount: 100, values: { energy: 89 } },
+      ]}
+      details={["Peeled"]}
+      apply={jest.fn()}
+      cost=""
+      price={jest.fn()}
+      currency="MYR"
+      cloud
+    />,
+  );
+  expect(screen.queryByText("Normal")).toBeNull();
+  // A snack is not priced like a whole meal.
+  expect(screen.getByText("About RM\u00a02.50")).toBeTruthy();
 });

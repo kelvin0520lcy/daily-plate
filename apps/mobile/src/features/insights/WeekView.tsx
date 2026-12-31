@@ -475,7 +475,9 @@ export function WeekView({
             <Text style={s.heading}>Spending</Text>
             <View style={{ gap: 16 }}>
               {currencies
-                .filter((c) => c === "SGD" || data.cash[c] > 0)
+                .filter(
+                  (c) => data.cash[c] > 0 || effective.limits[c] !== undefined,
+                )
                 .map((c) => {
                   const mean = data.cash[c] / data.logged;
                   const limit = effective.limits[c];

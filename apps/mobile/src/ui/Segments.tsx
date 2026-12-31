@@ -6,10 +6,13 @@ import { useGlide } from "./useGlide";
 
 /** A few choices side by side, with a marker that slides to the chosen one. */
 export function Segments<T extends string>({
+  name,
   choices,
   value,
   change,
 }: {
+  /** What the choices are about, read out before each one. */
+  name?: string;
   choices: (readonly [value: T, label: string])[];
   value: T;
   change: (value: T) => void;
@@ -43,7 +46,7 @@ export function Segments<T extends string>({
         <Pressable
           key={k}
           accessibilityRole="button"
-          accessibilityLabel={label}
+          accessibilityLabel={(name ? name + ", " : "") + label}
           accessibilityState={{ selected: value === k }}
           onPress={() => change(k)}
           style={{

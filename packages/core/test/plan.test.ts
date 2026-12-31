@@ -8,6 +8,7 @@ import {
   week,
   remaining,
   goalsOn,
+  usualCurrency,
   type Goals,
   type Purchase,
 } from "../src";
@@ -156,4 +157,13 @@ test("targets cleared on purpose stay cleared", () => {
     from("2026-12-10", { energy: 2200 }),
   ];
   assert.deepEqual(goalsOn("2026-12-07", saved).targets, {});
+});
+
+test("a new meal starts in the currency of the budget, or the last meal", () => {
+  const here = "Asia/Kuala_Lumpur";
+  assert.equal(usualCurrency({ MYR: 2500 }, "SGD", "Asia/Singapore"), "MYR");
+  assert.equal(usualCurrency({ SGD: 1, MYR: 1 }, "SGD", here), "SGD");
+  assert.equal(usualCurrency({}, "SGD", here), "SGD");
+  assert.equal(usualCurrency({}, undefined, here), "MYR");
+  assert.equal(usualCurrency({}, undefined, "Europe/Paris"), "SGD");
 });
