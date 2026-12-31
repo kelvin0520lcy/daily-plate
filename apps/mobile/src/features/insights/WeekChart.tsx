@@ -30,6 +30,8 @@ export type Column = {
 
 const plot = 150;
 const top = 42;
+/** The height of a number over its bar, with large letters. */
+const label = 21;
 
 /** Marks a day whose foods don't all have a value. */
 export function Stripes({ round = 7 }: { round?: number }) {
@@ -120,6 +122,12 @@ export function WeekChart({
     ...columns.map((c) => Math.max(c.value ?? 0, c.target * 1.12)),
   );
   const up = (value: number) => (value / most) * plot;
+  /** Over the bar, or over the goal line if the number would sit on it. */
+  const above = ({ value, target }: Column) => {
+    const bar = up(value ?? 0) + 3;
+    const line = up(target);
+    return target > 0 && line > bar - 3 && line < bar + label ? line + 3 : bar;
+  };
   const band = useGlide(chosen * step, 200);
   function slide({ nativeEvent }: GestureResponderEvent) {
     if (!step) return;
@@ -200,7 +208,7 @@ export function WeekChart({
                     position: "absolute",
                     left: -4,
                     right: -4,
-                    bottom: up(c.value ?? 0) + 3,
+                    bottom: above(c),
                   }}
                 >
                   <Text

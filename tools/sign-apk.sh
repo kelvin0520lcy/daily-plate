@@ -77,10 +77,11 @@ if [ ! -f "$key" ]; then
   keytool -genkeypair -keystore "$work/key" -storetype PKCS12 -alias dailyplate \
     -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 18250 \
     -dname "CN=Daily Plate" -storepass:env DAILY_PLATE_PASSWORD
-  # Lets phones that have a build with the sample key accept this one.
+  # Lets phones that have a build with the sample key accept this one. Android
+  # refuses the update without the permission flag, because the app owns one.
   "$apksigner" rotate --out "$work/lineage" \
     --old-signer --ks "$sample" --ks-pass pass:android \
-    --set-installed-data true --set-shared-uid false --set-permission false \
+    --set-installed-data true --set-shared-uid false --set-permission true \
     --set-rollback false --set-auth false \
     --new-signer --ks "$work/key" --ks-pass env:DAILY_PLATE_PASSWORD
   mv "$work/lineage" "$lineage"

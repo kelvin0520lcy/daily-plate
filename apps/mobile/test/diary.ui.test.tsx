@@ -18,6 +18,8 @@ import {
   type Meal,
   StaleMeal,
 } from "../src/features/diary/model";
+import { Editor } from "../src/features/diary/Editor";
+import { startDraft } from "../src/features/diary/draft";
 import { DayView } from "../src/features/diary/DayView";
 import {
   localDay,
@@ -644,7 +646,6 @@ test("personal search results do not also report no matches", async () => {
   };
   await setup({ library });
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "Custom bun");
   expect(screen.getByText("Custom bun")).toBeTruthy();
   expect(screen.queryByText(/No match\./)).toBeNull();
@@ -984,7 +985,6 @@ test("progress uses the protein goal on the logged date and labels incomplete da
 test("manual dish search preserves precision and uses the reference for the amount eaten", async () => {
   const diary = await setup();
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "mi rebus");
   await press("Use Mee rebus (SG study)");
   expect(screen.getByLabelText("Food 1 Energy").props.value).toBe("656.56");
@@ -1002,7 +1002,6 @@ test("manual dish search preserves precision and uses the reference for the amou
 test("a known food only asks for the weight and every nutrient follows it", async () => {
   const diary = await setup();
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "chicken breast");
   await fireEvent.press(screen.getByText("Chicken breast"));
   expect(screen.getByText("In 100 g")).toBeTruthy();
@@ -1028,7 +1027,6 @@ test("a known food only asks for the weight and every nutrient follows it", asyn
 test("protein powder goes in by the scoop and its values can be replaced", async () => {
   await setup();
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "whey protein powder");
   await fireEvent.press(screen.getByText("Whey protein powder"));
   expect(screen.getByText("In 32 g")).toBeTruthy();
@@ -1043,7 +1041,6 @@ test("protein powder goes in by the scoop and its values can be replaced", async
 test("a dish is found by another spelling and counted in servings", async () => {
   await setup();
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "char siu bao");
   expect(
     screen.getByText("1 bun, 100 g has 273 kcal and 11.2 g protein"),
@@ -1233,7 +1230,6 @@ test("energy alone can block a meal until the label units are corrected", async 
 test("a preset expands in place, retains other rows and supports ingredient edits", async () => {
   const diary = await setup();
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "kaya toast");
   expect(screen.getAllByText(/Kaya \(MyFCD\)/).length).toBeGreaterThan(0);
   await press("Use Kaya toast (recipe estimate)");
@@ -1318,6 +1314,84 @@ test("cancelling an edit returns to the meal it came from", async () => {
   await press("Cancel");
   expect(screen.getByRole("button", { name: "Edit price" })).toBeTruthy();
   total("240");
+});
+
+test("the food tapped in a meal is the one brought into view", async () => {
+  const scrollTo = jest.fn();
+  await render(
+    <ScrollToContext.Provider value={scrollTo}>
+      <Editor
+        at={1}
+        draft={{
+          ...startDraft("2026-07-01", () => "1"),
+          inputs: [
+            { name: "A", amount: "10", basis: "100", values: {} },
+            { name: "B", amount: "20", basis: "100", values: {} },
+          ],
+        }}
+        personal={[]}
+        change={jest.fn()}
+        today="2026-07-01"
+      />
+    </ScrollToContext.Provider>,
+  );
+  await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
+});
+
+test("no button covers the fields of a name or a price", async () => {
+  await setup();
+  await fill();
+  await press("Back to edit");
+  await press("Add food");
+  await type("Food 2 name", "B");
+  await type("Food 2 eaten grams", "100");
+  await type("Food 2 Energy", "10");
+  await press("Review meal");
+  await press("Add to today");
+  await press("Open A, B");
+  const pinned = () => screen.queryByRole("button", { name: "Log again" });
+  for (const open of ["Name this meal", "Edit price"]) {
+    expect(pinned()).toBeTruthy();
+    await press(open);
+    expect(pinned()).toBeNull();
+    await press("Cancel");
+  }
+  expect(pinned()).toBeTruthy();
+});
+
+test("a day with unknown calories is announced as at least", async () => {
+  const strip = (extra: Food[]) => (
+    <WeekStrip
+      day="2026-07-15"
+      today="2026-07-15"
+      meals={[
+        {
+          id: "1",
+          revision: 1,
+          day: "2026-07-15",
+          createdAt: "",
+          zone: "UTC",
+          items: preview("2026-07-15", [
+            { name: "A", basis: 100, amount: 100, values: { energy: 2000 } },
+            ...extra,
+          ]),
+        },
+      ]}
+      mealsOn={() => []}
+      goalOn={() => 2000}
+      select={jest.fn()}
+    />
+  );
+  await render(strip([]));
+  expect(
+    screen.getByRole("button", { name: "Wed 15 Jul, 2,000 kcal" }),
+  ).toBeTruthy();
+  await render(
+    strip([{ name: "B", basis: 100, amount: 100, values: { protein: 1 } }]),
+  );
+  expect(
+    screen.getByRole("button", { name: "Wed 15 Jul, at least 2,000 kcal" }),
+  ).toBeTruthy();
 });
 
 test("clearing everything typed leaves no unfinished meal", async () => {
@@ -1583,7 +1657,6 @@ test.each([
 test("a recipe from the food search is found again by its dish and ingredients", async () => {
   await setup();
   await add();
-  await press("Find a food");
   await type("Search foods and dishes", "laksa");
   await press("Use Laksa (recipe estimate)");
   expect(screen.getByLabelText("Meal name").props.value).toBe("Laksa");

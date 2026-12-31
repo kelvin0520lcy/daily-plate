@@ -99,7 +99,14 @@ type Screen =
   | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
-  | { kind: "form"; draft: Draft; packaged?: boolean }
+  | {
+      kind: "form";
+      draft: Draft;
+      /** What was asked for, which decides what opens first. */
+      way?: "packaged" | "search";
+      /** The food that was tapped in the meal. */
+      at?: number;
+    }
   | {
       kind: "preview";
       draft: Draft;
@@ -230,6 +237,8 @@ export function AppShell({
       title: "Undo",
       run: () => {
         holdDraft(diary, value);
+        // Discarding erased it from the phone, so put it back there too.
+        storeDraft(diary);
         refreshDraft();
         setNotice(undefined);
       },
@@ -512,7 +521,12 @@ export function AppShell({
     setCreating(false);
     const draft = newDraft();
     if (way === "photo") navigate({ kind: "camera", draft });
-    else navigate({ kind: "form", draft, packaged: way === "packaged" });
+    else
+      navigate({
+        kind: "form",
+        draft,
+        way: way === "packaged" ? way : "search",
+      });
   }
   function repeat(o: Order) {
     setOrigin(o);
@@ -857,7 +871,13 @@ export function AppShell({
                     saveName={(caption) =>
                       amend(page.meal, { caption }, "Name saved")
                     }
-                    edit={() => form(startDraft(day, uuid, page.meal))}
+                    edit={(at) =>
+                      navigate({
+                        kind: "form",
+                        draft: startDraft(day, uuid, page.meal),
+                        at,
+                      })
+                    }
                     copy={() => {
                       setOrigin(undefined);
                       setCreating(false);
@@ -973,7 +993,7 @@ export function AppShell({
                       <>
                         {!page.draft.inputs[0]?.batch && (
                           <PackagedFood
-                            start={page.packaged}
+                            start={page.way === "packaged"}
                             login={login}
                             camera={camera}
                             personal={personal}
@@ -1007,6 +1027,8 @@ export function AppShell({
                           change={form}
                           today={today}
                           dated={!creating}
+                          at={page.at}
+                          search={page.way === "search"}
                         />
                       </>
                     )}

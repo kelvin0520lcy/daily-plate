@@ -8,7 +8,12 @@ From Build 39, builds are signed with a private key that stays on Kelvin's Mac.
 
 Android 9 and later let an app change its key if the old key signs a statement naming the new one ([APK Signature Scheme v3](https://source.android.com/docs/security/features/apksigning/v3)). `tools/sign-apk.sh` creates that statement and adds it to every build it signs. Build 39 can therefore install over Build 38, and the diary, unfinished meals, sign-in and saved barcodes stay where they are.
 
-The old key gets one permission in that statement: an app signed with it can be updated to one signed with the new key. Rollback is off, so once the new key is installed Android refuses an APK that has only the sample signature.
+The statement leaves the old key two rights:
+
+- An app signed with it can be updated to one signed with the new key.
+- It counts as the same signer for permissions the app defines. There is one, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds. Without this right Android 15 refuses the update with `INSTALL_FAILED_DUPLICATE_PERMISSION`. The cost is that another app signed with the sample key could hold that permission. It only guards broadcasts inside the app on Android 12 and earlier. It gives no access to the diary.
+
+Rollback is off, so once the new key is installed Android should refuse an APK that has only the sample signature.
 
 Limits:
 

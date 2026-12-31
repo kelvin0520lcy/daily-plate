@@ -115,7 +115,7 @@ export function PackagedFood({
     });
   return (
     <>
-      <Action title="Packaged food" onPress={() => show(true)} />
+      <Action kind="light" title="Packaged food" onPress={() => show(true)} />
       {open && (
         <Modal onRequestClose={close} animationType="slide">
           <SafeAreaView

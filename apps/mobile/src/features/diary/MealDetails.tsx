@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import {
   amount,
@@ -10,7 +10,9 @@ import {
   totals,
 } from "@diary/core";
 import { PinnedAction } from "../../ui/ActionBar";
+import { BringIntoView } from "../../ui/BringIntoView";
 import { Disclosure } from "../../ui/Disclosure";
+import { useKeyboardOpen } from "../../ui/useKeyboardOpen";
 import { Action, color, Field, styles as s } from "../../ui/controls";
 import { FoodPicture, TapedPhoto } from "../../ui/FoodPicture";
 import { Handwritten } from "../../ui/Handwritten";
@@ -25,9 +27,24 @@ import { StaleMeal, trustedLabels, type Meal } from "./model";
 import { Details, FoodTable, Summary } from "./Summary";
 
 /** The price, corrected in place without opening the foods. */
-function Price({ meal, save }: { meal: Meal; save: (cost: Cost) => void }) {
+function Price({
+  meal,
+  save,
+  busy,
+}: {
+  meal: Meal;
+  save: (cost: Cost) => void;
+  /** Told when its fields open and close. */
+  busy: (on: boolean) => void;
+}) {
   const [draft, setDraft] = useState<Draft>();
   const [error, setError] = useState("");
+  const typing = useKeyboardOpen();
+  const open = !!draft;
+  useEffect(() => {
+    busy(open);
+    return () => busy(false);
+  }, [busy, open]);
   if (!draft)
     return (
       <Action
@@ -50,37 +67,55 @@ function Price({ meal, save }: { meal: Meal; save: (cost: Cost) => void }) {
     }
   }
   return (
-    <View style={s.card}>
-      <Text style={s.heading}>Edit price</Text>
-      <BillFields draft={draft} change={setDraft} />
-      {!!error && (
-        <Text accessibilityRole="alert" style={[s.text, { color: color.red }]}>
-          {error}
-        </Text>
-      )}
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Action title="Save price" onPress={() => submit(draft)} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Action
-            title="Cancel"
-            kind="light"
-            onPress={() => {
-              setDraft(undefined);
-              setError("");
-            }}
-          />
+    <BringIntoView when={typing}>
+      <View style={s.card}>
+        <Text style={s.heading}>Edit price</Text>
+        <BillFields draft={draft} change={setDraft} />
+        {!!error && (
+          <Text
+            accessibilityRole="alert"
+            style={[s.text, { color: color.red }]}
+          >
+            {error}
+          </Text>
+        )}
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Action title="Save price" onPress={() => submit(draft)} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Action
+              title="Cancel"
+              kind="light"
+              onPress={() => {
+                setDraft(undefined);
+                setError("");
+              }}
+            />
+          </View>
         </View>
       </View>
-    </View>
+    </BringIntoView>
   );
 }
 
 /** For meals from before dishes had names, or typed in without one. */
-function NameMeal({ save }: { save: (name: string) => void }) {
+function NameMeal({
+  save,
+  busy,
+}: {
+  save: (name: string) => void;
+  /** Told when its field opens and closes. */
+  busy: (on: boolean) => void;
+}) {
   const [name, setName] = useState<string>();
   const [error, setError] = useState("");
+  const typing = useKeyboardOpen();
+  const open = name !== undefined;
+  useEffect(() => {
+    busy(open);
+    return () => busy(false);
+  }, [busy, open]);
   if (name === undefined)
     return (
       <Action title="Name this meal" kind="light" onPress={() => setName("")} />
@@ -97,45 +132,50 @@ function NameMeal({ save }: { save: (name: string) => void }) {
     }
   }
   return (
-    <View style={s.card}>
-      <View style={s.row}>
-        <Field
-          title="Meal name"
-          placeholder="Such as Laksa"
-          value={name}
-          change={setName}
-          asked={1}
-        />
-      </View>
-      <Text style={s.note}>
-        Today and Meals will show this name. The foods and numbers stay the
-        same.
-      </Text>
-      {!!error && (
-        <Text accessibilityRole="alert" style={[s.text, { color: color.red }]}>
-          {error}
+    <BringIntoView when={typing}>
+      <View style={s.card}>
+        <View style={s.row}>
+          <Field
+            title="Meal name"
+            placeholder="Such as Laksa"
+            value={name}
+            change={setName}
+            asked={1}
+          />
+        </View>
+        <Text style={s.note}>
+          Today and Meals will show this name. The foods and numbers stay the
+          same.
         </Text>
-      )}
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Action
-            title="Save name"
-            disabled={!name.trim()}
-            onPress={() => submit(name)}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Action
-            title="Cancel"
-            kind="light"
-            onPress={() => {
-              setName(undefined);
-              setError("");
-            }}
-          />
+        {!!error && (
+          <Text
+            accessibilityRole="alert"
+            style={[s.text, { color: color.red }]}
+          >
+            {error}
+          </Text>
+        )}
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Action
+              title="Save name"
+              disabled={!name.trim()}
+              onPress={() => submit(name)}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Action
+              title="Cancel"
+              kind="light"
+              onPress={() => {
+                setName(undefined);
+                setError("");
+              }}
+            />
+          </View>
         </View>
       </View>
-    </View>
+    </BringIntoView>
   );
 }
 
@@ -158,7 +198,8 @@ export function MealDetails({
   savePrice: (cost: Cost) => void;
   /** Throws when the meal could not be saved. */
   saveName: (name: string) => void;
-  edit: () => void;
+  /** Opens the form, at one food when it was tapped. */
+  edit: (food?: number) => void;
   /** Opens a copy for today. Nothing is saved yet. */
   copy: () => void;
   remove: () => void;
@@ -166,6 +207,9 @@ export function MealDetails({
   const { width, fontScale } = useWindowDimensions();
   const [large, enlarge] = useState(false);
   const [focus, inspect] = useState<number | null>(null);
+  // The button at the bottom would cover the fields and what saves them.
+  const [naming, setNaming] = useState(false);
+  const [pricing, setPricing] = useState(false);
   const labels = trustedLabels(meal);
   const marked = !!labels?.some((label) => label.point);
   const name = readable(meal.caption || "") || mealTitle(meal.items);
@@ -187,7 +231,7 @@ export function MealDetails({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Edit"
-            onPress={edit}
+            onPress={() => edit()}
             style={{
               minHeight: 48,
               paddingHorizontal: 12,
@@ -300,17 +344,19 @@ export function MealDetails({
       </Header>
       <View style={s.body}>
         {large && !!meal.photo && (
-          <MarkedPhoto
-            photo={meal.photo}
-            description="Saved meal photo, enlarged"
-            rows={meal.items.map((food, id) => ({
-              food,
-              id,
-              ...labels?.[id],
-            }))}
-            focus={focus}
-            inspect={inspect}
-          />
+          <BringIntoView when>
+            <MarkedPhoto
+              photo={meal.photo}
+              description="Saved meal photo, enlarged"
+              rows={meal.items.map((food, id) => ({
+                food,
+                id,
+                ...labels?.[id],
+              }))}
+              focus={focus}
+              inspect={inspect}
+            />
+          </BringIntoView>
         )}
         <Summary items={meal.items} headed />
         <View style={{ gap: 6 }}>
@@ -333,9 +379,9 @@ export function MealDetails({
         <View style={{ gap: 10 }}>
           {/* One food already names its meal. */}
           {!meal.caption?.trim() && meal.items.length > 1 && (
-            <NameMeal save={saveName} />
+            <NameMeal save={saveName} busy={setNaming} />
           )}
-          <Price meal={meal} save={savePrice} />
+          <Price meal={meal} save={savePrice} busy={setPricing} />
           <Action
             title="Save as favourite"
             kind="light"
@@ -353,11 +399,13 @@ export function MealDetails({
         >
           <Text style={[s.label, { color: color.red }]}>Delete this meal</Text>
         </Pressable>
-        <PinnedAction
-          title="Log again"
-          after="You check the portion and price before it is saved"
-          onPress={copy}
-        />
+        {!naming && !pricing && (
+          <PinnedAction
+            title="Log again"
+            after="You check the portion and price before it is saved"
+            onPress={copy}
+          />
+        )}
       </View>
     </>
   );

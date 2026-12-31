@@ -245,7 +245,9 @@ export function DayView({
           initial={initial}
           openSettings={openSettings}
         />
-        <View style={{ marginHorizontal: -10, marginBottom: 14 }}>
+        <View
+          style={{ marginHorizontal: -16, marginBottom: 14, paddingRight: 6 }}
+        >
           <WeekStrip
             day={day}
             today={today}
