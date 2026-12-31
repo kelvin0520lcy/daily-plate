@@ -19,8 +19,8 @@ name: Compare half of a local plate without weighing
     visible: "Retake"
     timeout: 30000
 - scrollUntilVisible:
-    element: "Change dish"
-- tapOn: "Change dish"
+    element: "Change dish|Search for the dish"
+- tapOn: "Change dish|Search for the dish"
 - inputText: "hainanese"
 - hideKeyboard
 - scrollUntilVisible:

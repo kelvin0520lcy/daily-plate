@@ -121,7 +121,7 @@ test("a scan finishes while another app is open, and its changes survive a resta
   ]);
   expect(command.purchase.cents).toBe(550);
   expect(device.stored()).toBeUndefined();
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });
 
 test("the oil and gravy choice and the currency survive a restart", async () => {
@@ -227,5 +227,5 @@ test("a typed meal survives a restart, and a discarded photo does not", async ()
   expect(device.stored()).toBeUndefined();
   await app.close();
   await device.start();
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });

@@ -47,6 +47,7 @@ import {
   holdDraft,
   isBlank,
   MealDetails,
+  type Pending,
   pendingDraft,
   reopenDraft,
   review,
@@ -224,6 +225,18 @@ export function AppShell({
         : { kind: "form", draft: saved.draft },
     );
   }
+  function discardDraft(value: Pending) {
+    forgetDraft(diary);
+    refreshDraft();
+    notify("Unfinished meal discarded", {
+      title: "Undo",
+      run: () => {
+        holdDraft(diary, value);
+        refreshDraft();
+        setNotice(undefined);
+      },
+    });
+  }
   // Written once the app is left, because Android may then close it.
   const photoWork = useRef<PhotoWork>(undefined);
   const store = useRef(() => {});
@@ -370,11 +383,12 @@ export function AppShell({
         undo(command.day, () => diary.remove(operation, command.id, 1)),
     });
   }
-  function savePrice(meal: Meal, cost: Cost) {
+  /** Saves one change to a meal without opening its foods. */
+  function amend(meal: Meal, change: Cost | { caption: string }, done: string) {
     const { items, ...metadata } = meal;
     diary.save({
       ...metadata,
-      ...cost,
+      ...change,
       operation: uuid(),
       foods: items.map(({ scaled, ...food }) => food),
     });
@@ -383,7 +397,7 @@ export function AppShell({
     const changed = next?.find((m) => m.id === meal.id);
     if (!changed) return show(meal.day);
     navigate({ kind: "details", meal: changed, operation: uuid() });
-    notify("Price saved");
+    notify(done);
   }
   function removed(meal: Meal) {
     show(meal.day);
@@ -770,17 +784,16 @@ export function AppShell({
                       open={(meal) =>
                         navigate({ kind: "details", meal, operation: uuid() })
                       }
+                      unfinished={
+                        pending && (
+                          <DraftNotice
+                            pending={pending}
+                            resume={resumeDraft}
+                            discard={() => discardDraft(pending)}
+                          />
+                        )
+                      }
                     >
-                      {pending && (
-                        <DraftNotice
-                          day={pending.draft.day}
-                          resume={resumeDraft}
-                          discard={() => {
-                            forgetDraft(diary);
-                            refreshDraft();
-                          }}
-                        />
-                      )}
                       {account?.label && (
                         <>
                           <Text style={s.kicker}>
@@ -1036,7 +1049,12 @@ export function AppShell({
                         meal={page.meal}
                         today={today}
                         saveAsFavourite={() => saveOrder(page.meal)}
-                        savePrice={(cost) => savePrice(page.meal, cost)}
+                        savePrice={(cost) =>
+                          amend(page.meal, cost, "Price saved")
+                        }
+                        saveName={(caption) =>
+                          amend(page.meal, { caption }, "Name saved")
+                        }
                         edit={() => form(startDraft(day, uuid, page.meal))}
                         copy={() =>
                           form(startDraft(today, uuid, page.meal, true))

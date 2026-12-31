@@ -19,12 +19,14 @@ export function DishSearch({
   select,
   orders,
   replaceScan,
+  title = "Change dish",
 }: {
   query: string;
   change: (v: string) => void;
   select: (dish: string) => void;
   orders: Order[];
   replaceScan: boolean;
+  title?: string;
 }) {
   // A name filled in by the scan must not move the page.
   const [typed, setTyped] = useState(false);
@@ -38,7 +40,7 @@ export function DishSearch({
     <BringIntoView when={typed && !!term}>
       <View style={s.row}>
         <Field
-          title="Change dish"
+          title={title}
           value={query}
           change={(value) => {
             setTyped(true);

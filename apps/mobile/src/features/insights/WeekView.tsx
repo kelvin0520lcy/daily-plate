@@ -144,6 +144,7 @@ function DayPanel({
     <View style={[s.card, { gap: 12, paddingBottom: 6 }]}>
       <View>
         <Text style={s.number}>
+          {day === today && "Today so far, "}
           {new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", {
             weekday: "long",
             day: "numeric",
@@ -326,6 +327,9 @@ export function WeekView({
     : 0;
   const thisWeek = today >= first && today <= last;
   const lastWeek = shift(today, -7) >= first && shift(today, -7) <= last;
+  // Beside an average, today needs its own number and its own words.
+  const running = thisWeek && !soFar;
+  const now = running ? columns.find((c) => c.day === today)! : undefined;
   const range = shortDay(first, today) + " to " + shortDay(last, today);
   return (
     <>
@@ -393,15 +397,8 @@ export function WeekView({
           change={setMetric}
         />
         {data.logged > 0 && (
-          <View
-            style={{
-              flexDirection: "row",
-              flexWrap: "wrap",
-              alignItems: "baseline",
-              justifyContent: "space-between",
-              columnGap: 12,
-            }}
-          >
+          <View style={{ gap: 2 }}>
+            {running && <Text style={s.kicker}>Past days</Text>}
             <Text style={s.label}>
               {average.value === null ? (
                 "No " + inSentence(nutrients[metric].label) + " data"
@@ -420,18 +417,7 @@ export function WeekView({
                 </>
               )}
             </Text>
-            {comparable && (
-              <Text style={s.note}>
-                {Math.abs(gap) < 1
-                  ? "Right on your " + word
-                  : amount(metric, Math.abs(gap)) +
-                    " " +
-                    unit +
-                    (gap < 0 ? " under " : " over ") +
-                    word}
-              </Text>
-            )}
-            <Text style={[s.note, { width: "100%" }]}>
+            <Text style={s.note}>
               {soFar
                 ? "Averages start once a day is over."
                 : average.value === null
@@ -439,8 +425,26 @@ export function WeekView({
                     ? "Nothing logged before today has a value."
                     : "None of the logged meals has a value."
                   : source(average, counted) +
-                    (waiting ? ". Today isn’t counted yet." : ".")}
+                    "." +
+                    (comparable
+                      ? Math.abs(gap) < 1
+                        ? " Right on your " + word + "."
+                        : " " +
+                          amount(metric, Math.abs(gap)) +
+                          " " +
+                          unit +
+                          (gap < 0 ? " under " : " over ") +
+                          "your " +
+                          word +
+                          "."
+                      : "")}
             </Text>
+            {!!now && waiting && (
+              <Text style={[s.kicker, { marginTop: 8 }]}>
+                Today so far,{" "}
+                <Text style={s.number}>{inSentence(now.bubble)}</Text>
+              </Text>
+            )}
           </View>
         )}
         <WeekChart
@@ -480,7 +484,11 @@ export function WeekView({
               </Text>
               {!soFar && (
                 <Text style={s.note}>
-                  {"From " + days(counted) + ", unless a line says otherwise."}
+                  {"From " +
+                    (running
+                      ? days(counted).replace(" ", " past ")
+                      : days(counted)) +
+                    ", unless a line says otherwise."}
                 </Text>
               )}
             </View>
@@ -548,7 +556,7 @@ export function WeekView({
                   return (
                     <Average
                       key={c}
-                      label={soFar ? "Today" : "A day"}
+                      label={soFar ? "Today" : "Daily average"}
                       text={(unpriced ? "At least " : "") + money(mean, c)}
                       goal={limit ? "budget " + money(limit, c) : undefined}
                       ratio={

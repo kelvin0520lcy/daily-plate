@@ -330,7 +330,11 @@ export function useMealAnalysis({
             list[0].name +
             "”. No offline nutrition match. Try another name.",
         );
-      } else setMessage("Unsure which dish this is. Try a name below.");
+      } else
+        setMessage(
+          "Not sure which dish this is. " +
+            (supported.length ? "Search or choose below." : "Search below."),
+        );
     } catch {
       if (!op.signal.aborted)
         setMessage("Device recognition unavailable. Choose a dish below.");
