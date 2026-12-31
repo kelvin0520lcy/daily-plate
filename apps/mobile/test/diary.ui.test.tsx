@@ -1401,11 +1401,17 @@ test("focus alone resizes the weight, so Android selects it before a digit", asy
       fallback={100}
     />,
   );
-  const field = () => screen.getByLabelText("Rice grams");
-  const { width } = StyleSheet.flatten(field().props.style);
-  await fireEvent(field(), "focus");
-  expect(field().props.value).toBe("100");
-  expect(StyleSheet.flatten(field().props.style).width).not.toBe(width);
+  // The field is as wide as a hidden copy of its text.
+  const room = () =>
+    StyleSheet.flatten(
+      screen.getByText("100", { includeHiddenElements: true }).props.style,
+    ).paddingRight;
+  const field = screen.getByLabelText("Rice grams");
+  const before = room();
+  await fireEvent(field, "focus");
+  expect(room()).toBeGreaterThan(before);
+  // Any other alignment keeps swipes on the number from scrolling the page.
+  expect(field).toHaveStyle({ textAlign: "left" });
 });
 
 test("typing in the food search brings its matches above the keyboard", async () => {
