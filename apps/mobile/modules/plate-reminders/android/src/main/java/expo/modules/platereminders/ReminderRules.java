@@ -45,8 +45,15 @@ final class ReminderRules {
     return meal <= now && now - meal < QUIET;
   }
 
-  static boolean shows(long due, long meal, long now) {
-    return missed(due, now) && !logged(meal, now);
+  /** The two hours count from when a reminder was due, however late it comes. */
+  static boolean shows(long due, long meal, long now, TimeZone zone) {
+    boolean answered = meal <= now && meal > due - QUIET;
+    return missed(due, now) && sameDay(due, now, zone) && !answered;
+  }
+
+  /** After midnight a meal would be logged for the wrong day. */
+  static boolean sameDay(long due, long now, TimeZone zone) {
+    return now < at(1, 0, due, zone);
   }
 
   /** A snooze past midnight would ask about yesterday's meal. */

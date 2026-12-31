@@ -142,7 +142,7 @@ internal class Reminders(private val context: Context) {
     setAlarms()
     val now = System.currentTimeMillis()
     if (meal !in minutes(date(0, due)) || !allowed()) return
-    if (ReminderRules.shows(due, store.getLong("meal", 0), now)) showMeal(meal, now)
+    if (ReminderRules.shows(due, store.getLong("meal", 0), now, TimeZone.getDefault())) showMeal(meal, now)
   }
 
   fun wait(meal: String, minutes: Int) {
@@ -169,7 +169,7 @@ internal class Reminders(private val context: Context) {
     val day = date(ahead, due)
     if (all.optJSONObject("days")?.has(day) == true || !allowed()) return
     // After midnight "tomorrow" would be another day.
-    if (now - due >= ReminderRules.LATE || date(0, now) != date(0, due)) return
+    if (!ReminderRules.missed(due, now) || !ReminderRules.sameDay(due, now, TimeZone.getDefault())) return
     val times = minutes(day)
     val name = if (ahead == 1) "tomorrow" else "today"
     val text = if (times.isEmpty()) "Tap to choose your reminders."
