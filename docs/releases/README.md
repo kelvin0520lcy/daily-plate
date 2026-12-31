@@ -15,7 +15,7 @@ The script regenerates the Android project, builds for ARM64, checks the bundled
 
 Test builds use the development key from Expo's Android template, so every machine produces the same signer. Anyone can sign with that key. Create a private release key before distributing the app beyond the pilot. Moving to it needs a fresh install, restored from an encrypted backup.
 
-Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
+Before sharing an APK, raise `versionCode` and sign it with `tools/sign-apk.sh`. Then compare its signer with the previous build using `apksigner verify --print-certs`. The [signing key](../decisions/signing-key.md) note covers the change from Build 38 to 39.
 
 ## Android 0.26.1 (Build 38)
 

@@ -1,0 +1,33 @@
+# Signing key
+
+Up to Build 38, test builds were signed with the sample key that ships with the Expo project template. Anyone can download that key, so anyone could sign an APK that Android accepts as an update to Daily Plate. An update like that can read the diary.
+
+From Build 39, builds are signed with a private key that stays on Kelvin's Mac.
+
+## Changing the key without uninstalling
+
+Android 9 and later let an app change its key if the old key signs a statement naming the new one ([APK Signature Scheme v3](https://source.android.com/docs/security/features/apksigning/v3)). `tools/sign-apk.sh` creates that statement and adds it to every build it signs. Build 39 can therefore install over Build 38, and the diary, unfinished meals, sign-in and saved barcodes stay where they are.
+
+The old key gets one permission in that statement: an app signed with it can be updated to one signed with the new key. Rollback is off, so once the new key is installed Android refuses an APK that has only the sample signature.
+
+Limits:
+
+- Android 7 and 8 can't read the statement and keep checking the sample signature. Updates work there, without the added protection.
+- A phone still on Build 38 or older has the old weakness until it is updated.
+- Signing protects updates. It can't stop someone installing a fake app on a phone that has no Daily Plate.
+
+`tools/signing/sample.keystore` is the public template key. It is in the repository because older Android versions and the statement need it. It protects nothing. Drop it and the statement once every phone runs Build 39 or later and support for Android 7 and 8 ends.
+
+## Signing a build
+
+`npm run build:apk` still produces an APK with the sample signature, for testing. To sign it, on the Mac that has the key:
+
+```sh
+sh tools/sign-apk.sh built.apk signed.apk
+```
+
+The first run creates the key in `~/DailyPlate-signing` and asks for a password. Later runs ask for the same password. The script doesn't store or print it, and it refuses to put the key inside a Git repository.
+
+`dailyplate.p12` is the key. `dailyplate.lineage` is the statement. Keep a copy of the folder on a second device and the password in a password manager. If either is lost, the installed app can't be updated and the diary has to move by backup, uninstall and restore. If the key leaks, someone who also has the password can sign updates.
+
+Never put the folder, the password or a screenshot of them in the repository, a chat or shared storage. For testing the script, set `DAILY_PLATE_KEYS` to a temporary folder and use a throwaway password.
