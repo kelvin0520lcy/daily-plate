@@ -5,7 +5,7 @@ import { digestStringAsync, CryptoDigestAlgorithm } from "expo-crypto";
 import { openDatabaseSync } from "expo-sqlite";
 import { type Archive } from "../../book";
 import { type Connection, migrate } from "../storage/database";
-import { csv, dumpPlain, maxBytes, prepare, restore } from "./backup";
+import { csv, dumpPlain, maxFile, prepare, restore } from "./backup";
 import { backupSchema } from "../storage/schema";
 
 const digest = (data: string) =>
@@ -21,8 +21,8 @@ export function archive(db: Connection, reset: () => Promise<void>): Archive {
         backupSchema.parse(snapshot);
         const checksum = await digest(JSON.stringify(snapshot));
         data = JSON.stringify({ checksum, snapshot });
-        if (new TextEncoder().encode(data).length > maxBytes)
-          throw Error("Backup exceeds 5 MB.");
+        if (new TextEncoder().encode(data).length > maxFile)
+          throw Error("Backup exceeds 16 MB.");
       } else data = csv(snapshot);
       const directory = await Directory.pickDirectoryAsync();
       const filename = exportName(format);
@@ -38,7 +38,7 @@ export function archive(db: Connection, reset: () => Promise<void>): Archive {
       const selected = await File.pickFileAsync({});
       if (selected.canceled) return null;
       const file = selected.result;
-      if (!file.size || file.size > maxBytes) throw Error("File size");
+      if (!file.size || file.size > maxFile) throw Error("File size");
       const envelope = JSON.parse(await file.text());
       const text = JSON.stringify(envelope.snapshot);
       if (!text || (await digest(text)) !== envelope.checksum)

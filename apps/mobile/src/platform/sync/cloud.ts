@@ -1,9 +1,9 @@
 import type { Cloud, Report } from "../../features/cloud/model";
 import { exchangeFor, wireCodec, LoginRequired, Unavailable } from "./exchange";
 import { syncEngine, InvalidKey, Stale, Oversize } from "./engine";
-import { cipher } from "../backup/secureFiles";
-import { migrate, type Connection } from "../storage/database";
-import { openDatabaseSync } from "expo-sqlite";
+import { cipher, hash } from "../backup/secureFiles";
+import type { Connection } from "../storage/database";
+import { randomUUID } from "expo-crypto";
 import type { Login } from "../../features/capture/model";
 import type { profiles } from "../account/profiles";
 
@@ -27,23 +27,15 @@ export function cloudFor(
   login: Login,
 ): Cloud | undefined {
   if (!cipher || !login.authorize || !login.expire) return;
-  const exchange = exchangeFor(key, login.authorize, login.expire);
+  const { exchange, parts } = exchangeFor(key, login.authorize, login.expire);
   const engine = syncEngine(
     db,
     vault.owner,
     exchange,
+    parts,
     wireCodec(cipher),
-    () => {
-      const scratch = openDatabaseSync(":memory:", { useNewConnection: true });
-      try {
-        scratch.execSync("PRAGMA temp_store=MEMORY");
-        migrate(scratch);
-        return scratch;
-      } catch (error) {
-        scratch.closeSync();
-        throw error;
-      }
-    },
+    hash,
+    randomUUID,
   );
   function pause() {
     vault.saveSecret("");

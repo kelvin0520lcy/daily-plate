@@ -13,7 +13,7 @@ import {
   shortName,
   weighing,
 } from "../src/features/catalogue/model";
-import { scale } from "@diary/core";
+import { scale, totals } from "@diary/core";
 
 const first = (query: string) => shortName(search(query)[0]!);
 
@@ -110,6 +110,29 @@ test("local recipes land near the published figures for the same serving", () =>
     const food = dishes.find((d) => d.name === name)!;
     const ours = scale({ ...food, amount: grams }).scaled.energy!;
     assert.ok(Math.abs(ours / kcal - 1) < 0.15, name + " " + Math.round(ours));
+  }
+});
+
+test("offline plates include their sauces and salt", async () => {
+  const { localPortion } =
+    await import("../src/features/capture/estimation/localPortion");
+  // Per 100 g. Energy is from the Singapore study, except nasi ayam and mi kari
+  // ayam, which use MyFCD. Sodium spans the study and the stalls in PMC9739403.
+  for (const [name, kcal, low, high] of [
+    ["Hainanese chicken rice", 189, 155, 299],
+    ["Nasi lemak", 188, 116, 322],
+    ["Laksa", 153, 239, 307],
+    ["Char kway teow", 230, 325, 418],
+    ["Nasi ayam", 151, 155, 299],
+    ["Mi kari ayam", 129, 200, 337],
+  ] as const) {
+    const { foods } = localPortion(name, estimate(name, []));
+    const sum = totals(foods.map(scale));
+    const grams = foods.reduce((all, food) => all + food.amount, 0);
+    const energy = (sum.energy.value! / grams) * 100;
+    const sodium = (sum.sodium.value! / grams) * 100;
+    assert.ok(Math.abs(energy / kcal - 1) < 0.2, name + " " + energy);
+    assert.ok(sodium > low * 0.95 && sodium < high * 1.05, name + " " + sodium);
   }
 });
 

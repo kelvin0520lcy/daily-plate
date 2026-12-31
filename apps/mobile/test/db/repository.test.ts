@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { migrate } from "../../src/platform/storage/database";
+import { snapshot } from "../../src/platform/backup/portable";
 import { StaleMeal } from "../../src/features/diary/model";
 
 const command = {
@@ -100,6 +101,21 @@ test("a mid-save fault rolls back parent, items, values and receipt and allows r
   assert.equal(diary.list(command.day)[0]!.items.length, 2);
   sqlite.close();
 });
+test("a meal in progress is kept apart from the diary, its backup and its sync", () => {
+  const { db, diary, sqlite } = open();
+  const empty = snapshot(db);
+  assert.equal(diary.unfinished!.read(), undefined);
+  diary.unfinished!.write("one", 5);
+  diary.unfinished!.write("two", 1798700000000);
+  assert.deepEqual(
+    { ...diary.unfinished!.read() },
+    { text: "two", until: 1798700000000 },
+  );
+  assert.equal(snapshot(db), empty);
+  diary.unfinished!.clear();
+  assert.equal(diary.unfinished!.read(), undefined);
+  sqlite.close();
+});
 test("migrations are repeatable and a newer schema is left untouched", () => {
   const { db, sqlite } = open();
   migrate(db);
@@ -120,7 +136,7 @@ test("failed bootstrap leaves no partially migrated schema", () => {
   );
   sqlite.exec("DROP TABLE meal_items");
   migrate(db);
-  assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 8);
+  assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 10);
   sqlite.close();
 });
 

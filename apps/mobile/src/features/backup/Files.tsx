@@ -37,7 +37,7 @@ export function Files({
       await action();
     } catch {
       setMessage(
-        "Couldn’t complete this action. Check the file format, 5 MB limit, available space and folder access.",
+        "Couldn’t complete this action. Check the file format, available space and folder access.",
       );
     } finally {
       working.current = false;
@@ -200,8 +200,7 @@ export function Files({
         <>
           <Text style={s.text}>
             Save meals, favourites, goals, photos and your profile to an
-            encrypted .plate file before changing phones. Up to 16 MB including
-            5 MB of records.
+            encrypted .plate file before changing phones.
           </Text>
           <Action
             title="Create encrypted backup"
@@ -225,7 +224,7 @@ export function Files({
                   if (file) protect({ file });
                 } catch {
                   setMessage(
-                    "Couldn’t open this file. Choose a Daily Plate encrypted backup up to 16 MB.",
+                    "Couldn’t open this file. Choose a Daily Plate encrypted backup.",
                   );
                 }
               })

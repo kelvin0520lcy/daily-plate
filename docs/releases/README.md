@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.26.0 (Build 37)
+
+[Release notes](build-37.md) cover backups and sync for large diaries, unfinished meals that survive leaving the app, better offline local dishes, and oil, gravy and RM prices after a scan.
+
 ## Android 0.25.1 (Build 36)
 
 [Release notes](build-36.md) cover 214 more dishes, search in different spellings and goals for earlier days.
@@ -130,7 +134,7 @@ Install over build 13. Back up first. The shared device diary still opens offlin
 1. Open **Settings → Backup & restore → Create encrypted backup**. Enter and repeat a unique passphrase of at least 12 characters. Store it separately in your password manager. Losing it makes the file unrecoverable.
 2. Select a trusted folder and wait for verification. Keep a separate copy outside the phone to protect against device loss. This is a manual backup. Signing in cannot recover your diary.
 3. Choose **Restore encrypted backup** and select the .plate file. Enter the passphrase, check dates and counts. **Keep current diary** cancels. **Replace diary** replaces all existing meals, saved versions, photos and goals. Export first if you need to keep changes.
-4. The limit is 16 MB including up to 5 MB of records. Stored images are the small meal thumbnails already kept by Daily Plate. Original full-resolution photos, session credentials and database keys are excluded. Older JSON backups remain readable and replacing from JSON removes current photos.
+4. Large diaries are saved in pieces from Build 37. Files above 16 MB, or with more than 5 MB of records, need Build 37 or later to restore. Stored images are the small meal thumbnails already kept by Daily Plate. Original full-resolution photos, session credentials and database keys are excluded. Older JSON backups remain readable and replacing from JSON removes current photos.
 
 See the [Android recovery test](../phases/phase-12.md). Install over build 12 without uninstalling. Keep the old installation if Android rejects an upgrade. Use the same signing key with a higher build number for fixes.
 
@@ -181,6 +185,8 @@ See [Phase 13 verification and recovery](../phases/phase-13.md) for two-account 
 ## Phase 14: Encrypted cloud exchange
 
 The ordered encrypted_sync migration adds one private table with row-level security and an authenticated RPC. It stores the latest encrypted account snapshot, its revision and an erasure counter. No direct client table access. The PostgreSQL race fixture covers simultaneous writers, revoked access, isolation and stale devices after deletion. Deploy only after reviewing the [sync decision](../decisions/cloud-sync.md). No automatic promotion from GitHub.
+
+The sync_parts migration adds photo bundles for diaries above 4 MB, with two authenticated RPCs. It is additive, and Build 36 keeps working after it. Apply it before releasing Build 37.
 
 Schema 6 adds a local SQLCipher sync checkpoint, excluded from backups. Sync compares each meal and photo, saved order history and dated goal against the previous shared version. Independent changes merge automatically. Conflicting edits and edit-versus-delete cases wait for a choice. Keep an encrypted backup before upgrading. Older binaries reject the new local schema.
 

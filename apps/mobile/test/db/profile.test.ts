@@ -10,11 +10,8 @@ import {
   prepare,
   restore,
 } from "../../src/platform/backup/backup";
-import {
-  parseContents,
-  previewRestore,
-  snapshot,
-} from "../../src/platform/backup/portable";
+import { previewRestore, snapshot } from "../../src/platform/backup/portable";
+import { outline } from "../../src/platform/backup/outline";
 import { reconcile, type Copy } from "../../src/platform/sync/merge";
 
 const me: Profile = {
@@ -90,7 +87,7 @@ test("restoring a file without a profile keeps the one on this phone", () => {
 });
 
 test("sync merges a profile, carries deletion and asks about two edits", () => {
-  const contents = (p?: Profile) => parseContents(snapshot(seeded(p).db));
+  const contents = (p?: Profile) => outline(seeded(p).db);
   const copy = (p?: Profile): Copy => ({ data: contents(p), removed: [] });
   const heavier = { ...me, weightKg: 70 };
   const lighter = { ...me, weightKg: 60 };

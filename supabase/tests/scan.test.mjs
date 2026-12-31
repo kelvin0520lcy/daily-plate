@@ -431,3 +431,28 @@ test("a slow model gets 25 seconds, then the scan times out unsettled", async (t
   assert.equal(reply.status, 504);
   assert.deepEqual(called, ["plate_identity", "reserve_scan", "responses"]);
 });
+
+test("a phone that hangs up mid-scan still pays only what the scan cost", async () => {
+  const { calls, send } = fixture();
+  const phone = new AbortController();
+  const reply = await handle(
+    new Request("https://test.invalid", {
+      method: "POST",
+      signal: phone.signal,
+      headers: {
+        authorization: "Bearer user",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    }),
+    config,
+    async (url, init) => {
+      if (url.endsWith("/responses")) phone.abort();
+      init.signal?.throwIfAborted();
+      return send(url, init);
+    },
+  );
+  assert.equal(reply.status, 200);
+  assert.equal(calls.at(-1).url.split("/").at(-1), "settle_scan");
+  assert.equal(calls.at(-1).payload.cost, 26);
+});

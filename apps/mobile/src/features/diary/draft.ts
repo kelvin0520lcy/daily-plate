@@ -64,6 +64,7 @@ export function startDraft(
   uuid: () => string,
   source?: Meal,
   copy = false,
+  currency: Currency = "SGD",
 ): Draft {
   const edit = copy ? undefined : source;
   return {
@@ -86,7 +87,7 @@ export function startDraft(
     currency:
       source?.purchase && source.purchase.kind !== "prepaid"
         ? source.purchase.currency
-        : "SGD",
+        : currency,
     unknownPrice: !!source && !source.purchase,
     prepaid: source?.purchase?.kind === "prepaid",
     inputs: source?.items.map(foodInput) ?? [empty()],
@@ -185,12 +186,16 @@ export function projectedPrice(draft: Draft) {
     purchase.currency === currency
   )
     return purchase;
+  const energy = inputs.map((input) => portionValues(input)?.energy);
   return estimatePrice(
     [
       unchanged ? (dish ?? draft.caption ?? "") : "",
       ...inputs.map((f) => f.name),
     ],
     currency,
+    energy.every((n) => n !== undefined)
+      ? energy.reduce((sum, n) => sum + n, 0)
+      : undefined,
   );
 }
 

@@ -49,7 +49,7 @@ export function library(db: Connection): Library {
         if (photo) {
           checkPhoto(photo);
           db.runSync(
-            "INSERT INTO order_photos VALUES(?,?,?)",
+            "INSERT INTO order_photos(id,version,jpeg) VALUES(?,?,?)",
             order.id,
             order.version,
             photo,

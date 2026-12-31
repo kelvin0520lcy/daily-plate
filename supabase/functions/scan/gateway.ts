@@ -51,7 +51,8 @@ export async function handle(
   // Plates with many ingredients can take the model over 16 seconds, and a scan
   // cut off here is lost but still counts against the budget. The phone waits
   // longer than this, so there is time to upload and settle.
-  const signal = AbortSignal.any([req.signal, AbortSignal.timeout(scanLimit)]);
+  const limit = AbortSignal.timeout(scanLimit);
+  const signal = AbortSignal.any([req.signal, limit]);
   let stage = "identity";
   try {
     const identity = await send(cfg.url + "/rest/v1/rpc/plate_identity", {
@@ -93,7 +94,9 @@ export async function handle(
               ? 503
               : 429,
       );
-    if (signal.aborted) return reject(408);
+    // From here the scan finishes and settles even if the phone hangs up. An
+    // unsettled scan holds its highest possible cost, about six normal scans.
+    if (limit.aborted) return reject(408);
     stage = "provider";
     const level = req.headers.get("x-plate-details");
     const locate = level === "2" && req.headers.get("x-plate-points") === "1";
@@ -102,7 +105,7 @@ export async function handle(
       data.mode,
       data.image,
       send,
-      signal,
+      limit,
       locate,
       data.hint,
       locate && req.headers.get("x-plate-regions") === "1",

@@ -22,7 +22,7 @@ const format = z.strictObject({
 });
 export type Contents = z.infer<typeof format>;
 
-function checkImage(value: string) {
+export function checkImage(value: string) {
   checkPhoto(value);
   const binary = atob(value);
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
@@ -154,6 +154,37 @@ export function writeContents(db: Connection, data: Contents) {
   )
     throw Error("Invalid restore");
 }
+/** What the restore screen shows before anything is replaced. */
+export function summary(
+  db: Connection,
+  {
+    records,
+    meals,
+    orders,
+  }: Pick<Contents, "records"> & {
+    meals: unknown[];
+    orders: unknown[];
+  },
+) {
+  const days = records.meals.map((m) => m.day).sort();
+  return {
+    current:
+      db.getFirstSync<{
+        count: number;
+        first: string | null;
+        last: string | null;
+      }>(
+        "SELECT count(*) AS count,min(day) AS first,max(day) AS last FROM meals",
+      ) ?? undefined,
+    count: days.length,
+    from: days[0],
+    to: days.at(-1),
+    orders: new Set(records.orders.map((o) => o.id)).size,
+    goals: records.goals.length,
+    photos: meals.length + orders.length,
+    profile: !!records.profile,
+  };
+}
 export function generation(db: Connection) {
   return (
     db.getFirstSync<{ changes: number }>("SELECT total_changes() AS changes")!
@@ -171,24 +202,9 @@ export function previewRestore(
   const data = parseContents(text);
   replace(scratch, data);
   const revision = generation(db);
-  const days = data.records.meals.map((m) => m.day).sort();
   let pending: Contents | undefined = data;
   return {
-    current:
-      db.getFirstSync<{
-        count: number;
-        first: string | null;
-        last: string | null;
-      }>(
-        "SELECT count(*) AS count,min(day) AS first,max(day) AS last FROM meals",
-      ) ?? undefined,
-    count: days.length,
-    from: days[0],
-    to: days.at(-1),
-    orders: new Set(data.records.orders.map((o) => o.id)).size,
-    goals: data.records.goals.length,
-    photos: data.meals.length + data.orders.length,
-    profile: !!data.records.profile,
+    ...summary(db, data),
     discard() {
       pending = undefined;
     },

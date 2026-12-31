@@ -5,11 +5,14 @@ import { color, styles as s } from "./controls";
 
 export function Disclosure({
   title,
+  value,
   children,
   initiallyOpen = false,
   required = false,
 }: {
   title: string;
+  /** What is set inside, shown while it is closed too. */
+  value?: string;
   children: ReactNode;
   initiallyOpen?: boolean;
   required?: boolean;
@@ -21,6 +24,7 @@ export function Disclosure({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
+        accessibilityValue={value ? { text: value } : undefined}
         accessibilityState={{ expanded, disabled: required }}
         disabled={required}
         onPress={() => setOpen(!open)}
@@ -35,6 +39,11 @@ export function Disclosure({
         ]}
       >
         <Text style={[s.label, { color: color.green, flex: 1 }]}>{title}</Text>
+        {!!value && (
+          <Text style={[s.label, { flexShrink: 1, textAlign: "right" }]}>
+            {value}
+          </Text>
+        )}
         {!required && (
           <Icon name={expanded ? "Less" : "Add"} tint={color.green} size={20} />
         )}

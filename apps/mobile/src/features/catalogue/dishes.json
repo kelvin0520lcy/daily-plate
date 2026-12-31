@@ -867,6 +867,74 @@
     }
   },
   {
+    "name": "Coconut rice",
+    "words": "nasi lemak santan plain rice only",
+    "unit": "serving",
+    "grams": 200,
+    "values": {
+      "energy": 144,
+      "protein": 2.6,
+      "fat": 3.8,
+      "carbs": 24.8,
+      "fibre": 0.7,
+      "sodium": 100,
+      "saturatedFat": 3.2,
+      "sugar": 0.5
+    },
+    "madeOf": ["rice", "coconut milk", "salt"]
+  },
+  {
+    "name": "Laksa gravy",
+    "words": "kuah laksa lemak coconut soup",
+    "unit": "serving",
+    "grams": 200,
+    "values": {
+      "energy": 170,
+      "protein": 2.7,
+      "fat": 15.7,
+      "carbs": 7.1,
+      "fibre": 3.7,
+      "sodium": 843,
+      "saturatedFat": 9.5,
+      "sugar": 2.4
+    },
+    "madeOf": ["chicken stock", "coconut milk", "onion", "oil"]
+  },
+  {
+    "name": "Curry gravy",
+    "words": "kuah kari gulai sauce 咖喱汁",
+    "unit": "serving",
+    "grams": 100,
+    "values": {
+      "energy": 127,
+      "protein": 1.2,
+      "fat": 12.4,
+      "carbs": 4.6,
+      "fibre": 3.0,
+      "sodium": 589,
+      "saturatedFat": 5.4,
+      "sugar": 1.2
+    },
+    "madeOf": ["coconut milk", "onion", "oil", "curry powder"]
+  },
+  {
+    "name": "Fried anchovies",
+    "words": "ikan bilis goreng crispy 江鱼仔",
+    "unit": "tablespoon",
+    "grams": 10,
+    "values": {
+      "energy": 244,
+      "protein": 27.4,
+      "fat": 14.2,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 3485,
+      "saturatedFat": 2.9,
+      "sugar": 0.0
+    },
+    "madeOf": ["anchovies", "oil"]
+  },
+  {
     "name": "Curry laksa",
     "words": "curry mee kari laksa lemak nyonya coconut 咖喱叻沙",
     "unit": "bowl",
