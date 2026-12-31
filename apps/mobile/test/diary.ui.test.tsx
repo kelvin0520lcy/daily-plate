@@ -1597,11 +1597,7 @@ test("Progress keeps the past days apart from today", async () => {
   };
   await render(
     <WeekView
-      goals={{
-        effective: (day) => ({ day, targets: {}, limits: {}, pins: [] }),
-        history: () => [],
-        set: jest.fn(),
-      }}
+      goals={goalStore()}
       diary={{
         list: (day) =>
           (eaten[day] ?? []).map((values, i) => ({
