@@ -19,7 +19,7 @@ name: Offline capture and preview on a test device
     visible: "Retake"
     timeout: 30000
 - extendedWaitUntil:
-    visible: "Change dish|Search for the dish"
+    visible: "Not this dish.|Search for the dish"
     timeout: 20000
 - tapOn: "Retake"
 - tapOn: "Crop .*full square"
@@ -39,7 +39,7 @@ name: Offline capture and preview on a test device
     text: "Discard meal"
     optional: true
 - tapOn: "Add meal"
-- tapOn: "Type it in"
+- tapOn: "Search or type"
 - scrollUntilVisible:
     element: "Packaged food"
 - tapOn: "Packaged food"

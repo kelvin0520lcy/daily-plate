@@ -163,7 +163,7 @@ export function PackagedFood({
                             backgroundColor: brand.green,
                             padding: 18,
                             gap: 12,
-                            borderRadius: 28,
+                            borderRadius: 14,
                           }}
                         >
                           <Text style={[s.heading, { color: brand.white }]}>

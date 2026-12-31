@@ -1,40 +1,49 @@
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { color, styles as s } from "../../../ui/controls";
+import { brand, font } from "../../../ui/theme";
 import { fraction } from "../estimation/measurement";
 
-function Dish({ amount }: { amount: number }) {
+/** A plate with as much of its yolk as was eaten. */
+function Dish({ amount, on }: { amount: number; on: boolean }) {
   return (
-    <Svg width={29} height={29} viewBox="0 0 32 32" accessible={false}>
+    <Svg width={44} height={44} viewBox="0 0 44 44" accessible={false}>
       <Circle
-        cx={16}
-        cy={16}
-        r={15}
-        fill={color.paper}
-        stroke={color.edge}
-        strokeWidth={1.5}
+        cx={22}
+        cy={22}
+        r={20.5}
+        fill={color.plate}
+        stroke={on ? color.green : color.edge}
+        strokeWidth={on ? 3 : 1.2}
       />
+      <Circle cx={22} cy={22} r={14} fill={color.rim} />
       {amount === 1 ? (
-        <Circle cx={16} cy={16} r={11} fill={color.orange} />
+        <Circle cx={22} cy={22} r={12.5} fill={brand.yolk} />
       ) : (
         <Path
           d={
             amount === 0.5
-              ? "M16 5 A11 11 0 0 1 16 27 L16 5"
-              : "M16 5 A11 11 0 1 1 5 16 L16 16 Z"
+              ? "M22 9.5a12.5 12.5 0 0 1 0 25z"
+              : "M22 9.5a12.5 12.5 0 1 1-12.5 12.5H22z"
           }
-          fill={color.orange}
+          fill={brand.yolk}
         />
       )}
     </Svg>
   );
 }
+
 export function ServingPicker({
+  title = "How much did you eat?",
+  whole = "All of it",
   pair = false,
   base,
   current,
   choose,
 }: {
+  title?: string;
+  /** Under the full plate. */
+  whole?: string;
   pair?: boolean;
   base: number[];
   current: number[];
@@ -42,12 +51,12 @@ export function ServingPicker({
 }) {
   const { width, fontScale } = useWindowDimensions();
   // Two rows of two, so that no choice is left alone on a second row.
-  const paired = pair || width < 350 * fontScale;
+  const paired = pair || width < 250 * fontScale;
   const single = base.length === 1 && !pair;
   return (
-    <View style={{ gap: 7 }}>
-      <Text style={s.kicker}>How much did you eat?</Text>
-      <View style={[s.row, { gap: 5, alignItems: "stretch" }]}>
+    <View style={{ gap: 6 }}>
+      <Text style={[s.heading, { fontSize: 17, lineHeight: 23 }]}>{title}</Text>
+      <View style={[s.row, { gap: 4, alignItems: "stretch" }]}>
         {[0.5, 0.75, 1, single ? 2 : 1.5].map((n, i) => {
           const label = (
             pair
@@ -68,13 +77,11 @@ export function ServingPicker({
               disabled={!weights}
               onPress={() => weights && choose(weights)}
               style={({ pressed }) => ({
-                backgroundColor: selected ? color.green : color.soft,
-                borderRadius: 24,
                 flexGrow: 1,
-                flexBasis: paired ? "46%" : 68,
+                flexBasis: paired ? "46%" : 60,
                 minHeight: 48,
-                paddingVertical: 10,
-                gap: 5,
+                paddingVertical: 6,
+                gap: 4,
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: !weights || pressed ? 0.55 : 1,
@@ -82,21 +89,34 @@ export function ServingPicker({
             >
               {!pair && (
                 <View style={{ flexDirection: "row" }}>
-                  <Dish amount={Math.min(n, 1)} />
-                  {n > 1 && <Dish amount={n - 1} />}
+                  <Dish amount={Math.min(n, 1)} on={selected} />
+                  {n > 1 && (
+                    <View style={{ marginLeft: -18 }}>
+                      <Dish amount={n - 1} on={selected} />
+                    </View>
+                  )}
                 </View>
               )}
-              <Text
-                style={[
-                  s.label,
-                  {
-                    textAlign: "center",
-                    color: selected ? color.paper : color.ink,
-                  },
-                ]}
+              <View
+                style={{
+                  borderBottomWidth: 3,
+                  borderColor: selected ? brand.yolk : "transparent",
+                }}
               >
-                {label}
-              </Text>
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontFamily: selected ? font.bold : font.text,
+                    fontSize: 14,
+                    lineHeight: 20,
+                    color: color.ink,
+                  }}
+                >
+                  {pair
+                    ? label
+                    : ["Half", "¾", whole, single ? "Double" : "1½"][i]}
+                </Text>
+              </View>
             </Pressable>
           );
         })}

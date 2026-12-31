@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { ActivityIndicator, Text, View, Platform } from "react-native";
 import { randomUUID } from "expo-crypto";
 import { useFonts } from "expo-font";
+import { GochiHand_400Regular } from "@expo-google-fonts/gochi-hand/400Regular";
 import { RedHatDisplay_700Bold } from "@expo-google-fonts/red-hat-display/700Bold";
 import { RedHatDisplay_800ExtraBold } from "@expo-google-fonts/red-hat-display/800ExtraBold";
 import { RedHatText_400Regular } from "@expo-google-fonts/red-hat-text/400Regular";
@@ -72,6 +73,7 @@ export function Startup() {
     [font.bold]: RedHatText_700Bold,
     [font.display]: RedHatDisplay_700Bold,
     [font.heavy]: RedHatDisplay_800ExtraBold,
+    [font.hand]: GochiHand_400Regular,
   });
   const [retry, setRetry] = useState(0);
   const [problem, setProblem] = useState<Problem>();

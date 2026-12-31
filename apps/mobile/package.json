@@ -11,6 +11,7 @@
   "dependencies": {
     "@diary/contracts": "*",
     "@diary/core": "*",
+    "@expo-google-fonts/gochi-hand": "^0.4.2",
     "@expo-google-fonts/red-hat-display": "^0.4.1",
     "@expo-google-fonts/red-hat-text": "^0.4.1",
     "base64-js": "1.5.1",

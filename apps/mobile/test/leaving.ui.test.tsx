@@ -114,7 +114,7 @@ test("a scan finishes while another app is open, and its changes survive a resta
   await press("Resume draft");
   await screen.findByText("Estimated by GPT");
   expect(scan).toHaveBeenCalledTimes(1);
-  await press("Confirm meal");
+  await press("Add to today");
   const command = device.save.mock.calls[0][0];
   expect(command.foods.map((f: { amount: number }) => f.amount)).toEqual([
     90, 50,
@@ -162,7 +162,7 @@ test("the oil and gravy choice and the currency survive a restart", async () => 
   ).toMatchObject({ selected: true });
   // Going back to less still starts from the usual food, not the extra one.
   await press("Gravy, Less");
-  await press("Confirm meal");
+  await press("Add to today");
   const command = device.save.mock.calls[0][0];
   expect(command.foods[0].values).toMatchObject({ fat: 7.5, sodium: 300 });
   expect(command.purchase).toMatchObject({ cents: 900, currency: "MYR" });
@@ -208,7 +208,7 @@ test("a typed meal survives a restart, and a discarded photo does not", async ()
   const device = phone(async () => example("plate"));
   let app = await device.start();
   await press("Add meal");
-  await press("Type it in");
+  await press("Search or type");
   await type("Food 1 name", "Kaya toast");
   await device.go("background");
   await app.close();

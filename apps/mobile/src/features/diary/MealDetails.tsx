@@ -1,14 +1,28 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
-import { dayName, listed, price, readable } from "@diary/core";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import {
+  amount,
+  dayName,
+  display,
+  listed,
+  price,
+  readable,
+  totals,
+} from "@diary/core";
+import { PinnedAction } from "../../ui/ActionBar";
 import { Disclosure } from "../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../ui/controls";
-import { PhotoReview } from "../capture";
+import { FoodPicture, TapedPhoto } from "../../ui/FoodPicture";
+import { Handwritten } from "../../ui/Handwritten";
+import { Header, onHeader, RoundButton } from "../../ui/Header";
+import { StallSign } from "../../ui/StallSign";
+import { brand, font } from "../../ui/theme";
+import { MarkedPhoto } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { bill, startDraft, type Cost, type Draft } from "./draft";
 import { BillFields } from "./Editor";
 import { StaleMeal, trustedLabels, type Meal } from "./model";
-import { Details, FoodBars, Summary } from "./Summary";
+import { Details, FoodTable, Summary } from "./Summary";
 
 /** The price, corrected in place without opening the foods. */
 function Price({ meal, save }: { meal: Meal; save: (cost: Cost) => void }) {
@@ -16,19 +30,11 @@ function Price({ meal, save }: { meal: Meal; save: (cost: Cost) => void }) {
   const [error, setError] = useState("");
   if (!draft)
     return (
-      <View
-        style={[
-          s.row,
-          { alignItems: "center", justifyContent: "space-between" },
-        ]}
-      >
-        <Text style={s.number}>{price(meal.purchase)}</Text>
-        <Action
-          title="Edit price"
-          kind="light"
-          onPress={() => setDraft(startDraft(meal.day, () => meal.id, meal))}
-        />
-      </View>
+      <Action
+        title="Edit price"
+        kind="light"
+        onPress={() => setDraft(startDraft(meal.day, () => meal.id, meal))}
+      />
     );
   function submit(edited: Draft) {
     try {
@@ -77,13 +83,7 @@ function NameMeal({ save }: { save: (name: string) => void }) {
   const [error, setError] = useState("");
   if (name === undefined)
     return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setName("")}
-        style={{ minHeight: 48, justifyContent: "center" }}
-      >
-        <Text style={[s.label, { color: color.green }]}>Name this meal</Text>
-      </Pressable>
+      <Action title="Name this meal" kind="light" onPress={() => setName("")} />
     );
   function submit(text: string) {
     try {
@@ -142,6 +142,7 @@ function NameMeal({ save }: { save: (name: string) => void }) {
 export function MealDetails({
   meal,
   today,
+  leave,
   saveAsFavourite,
   savePrice,
   saveName,
@@ -151,68 +152,213 @@ export function MealDetails({
 }: {
   meal: Meal;
   today: string;
+  leave: () => void;
   saveAsFavourite: () => void;
   /** Throws when the meal could not be saved. */
   savePrice: (cost: Cost) => void;
   /** Throws when the meal could not be saved. */
   saveName: (name: string) => void;
   edit: () => void;
+  /** Opens a copy for today. Nothing is saved yet. */
   copy: () => void;
   remove: () => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const [large, enlarge] = useState(false);
+  const [focus, inspect] = useState<number | null>(null);
   const labels = trustedLabels(meal);
-  const heading = (
-    <View style={{ gap: 2 }}>
-      <Text style={s.title}>
-        {readable(meal.caption || "") || mealTitle(meal.items)}
-      </Text>
-      <Text style={s.note}>
-        {listed(dayName(meal.day, today), meal.stall, mealSource(meal))}
-      </Text>
-      {/* One food already names its meal. */}
-      {!meal.caption?.trim() && meal.items.length > 1 && (
-        <NameMeal save={saveName} />
-      )}
-    </View>
-  );
-  const facts = (
-    <View style={{ gap: 14 }}>
-      <Price meal={meal} save={savePrice} />
-      <Summary items={meal.items} />
-    </View>
-  );
+  const marked = !!labels?.some((label) => label.point);
+  const name = readable(meal.caption || "") || mealTitle(meal.items);
+  const { energy } = totals(meal.items);
+  // Large letters go under the photo, where they have the whole width.
+  const stacked = width < 320 * fontScale;
+  const print = Math.min(180, (width - 32) * (stacked ? 0.6 : 0.46));
   return (
     <>
-      {!meal.photo && heading}
-      {!meal.photo && facts}
-      {meal.photo ? (
-        <PhotoReview
-          photo={meal.photo}
-          rows={meal.items.map((food, id) => ({ food, id, ...labels?.[id] }))}
-          summary={facts}
+      <Header>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            marginHorizontal: -10,
+          }}
         >
-          {heading}
-        </PhotoReview>
-      ) : (
-        <FoodBars items={meal.items} />
-      )}
-      <View style={{ flexDirection: "row", gap: 10 }}>
-        <View style={{ flex: 1 }}>
-          <Action title="Edit" onPress={edit} />
+          <RoundButton icon="Back" label="Back" onPress={leave} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Edit"
+            onPress={edit}
+            style={{
+              minHeight: 48,
+              paddingHorizontal: 12,
+              justifyContent: "center",
+            }}
+          >
+            <Text style={[onHeader.text, { fontFamily: font.bold }]}>Edit</Text>
+          </Pressable>
         </View>
-        <View style={{ flex: 1 }}>
-          <Action title="Log again" kind="light" onPress={copy} />
+        <View
+          style={{
+            flexDirection: stacked ? "column" : "row",
+            alignItems: stacked ? "flex-start" : "center",
+            gap: stacked ? 18 : 22,
+            paddingTop: 12,
+            paddingLeft: 4,
+            paddingBottom: 6,
+          }}
+        >
+          {meal.photo ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                large ? "Reduce meal photo" : "Enlarge meal photo"
+              }
+              accessibilityState={{ expanded: large }}
+              onPress={() => enlarge(!large)}
+            >
+              <TapedPhoto
+                photo={meal.photo}
+                width={print}
+                height={print * 1.1}
+                turn={-3}
+              />
+            </Pressable>
+          ) : (
+            <FoodPicture
+              name={name}
+              packaged={meal.items.length === 1 && !!meal.items[0]!.barcode}
+              size={print * 0.85}
+            />
+          )}
+          <View
+            style={{ flex: stacked ? undefined : 1, alignItems: "flex-start" }}
+          >
+            <Text style={onHeader.note}>
+              {listed(dayName(meal.day, today), mealSource(meal))}
+            </Text>
+            <Text
+              accessibilityRole="header"
+              style={[
+                onHeader.title,
+                { fontSize: 24, lineHeight: 28, marginVertical: 4 },
+              ]}
+            >
+              {name}
+            </Text>
+            {energy.value !== null && energy.known < energy.count && (
+              <Text style={onHeader.note}>At least</Text>
+            )}
+            <Text
+              maxFontSizeMultiplier={1.3}
+              style={{
+                fontFamily: font.heavy,
+                fontSize: energy.value === null ? 22 : 42,
+                lineHeight: energy.value === null ? 28 : 48,
+                letterSpacing: energy.value === null ? 0 : -1.4,
+                color: brand.white,
+              }}
+            >
+              {energy.value === null
+                ? "No calorie data"
+                : amount("energy", energy.value)}
+              {energy.value !== null && (
+                <Text
+                  style={{
+                    fontFamily: font.bold,
+                    fontSize: 15,
+                    letterSpacing: 0,
+                  }}
+                >
+                  {" "}
+                  kcal
+                </Text>
+              )}
+            </Text>
+            <Text style={onHeader.note}>
+              {display(meal.items.reduce((sum, food) => sum + food.amount, 0))}{" "}
+              g
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                alignItems: "center",
+                columnGap: 8,
+                rowGap: 4,
+                marginTop: 8,
+              }}
+            >
+              {!!meal.stall && <StallSign name={meal.stall} onGreen />}
+              <Text
+                style={[onHeader.text, { fontFamily: font.semi, fontSize: 14 }]}
+              >
+                {price(meal.purchase)}
+              </Text>
+            </View>
+          </View>
         </View>
+      </Header>
+      <View style={s.body}>
+        {large && !!meal.photo && (
+          <MarkedPhoto
+            photo={meal.photo}
+            description="Saved meal photo, enlarged"
+            rows={meal.items.map((food, id) => ({
+              food,
+              id,
+              ...labels?.[id],
+            }))}
+            focus={focus}
+            inspect={inspect}
+          />
+        )}
+        <Summary items={meal.items} headed />
+        <View style={{ gap: 6 }}>
+          <Handwritten size={28} aside="Tap a food to change it">
+            What was in it
+          </Handwritten>
+          <FoodTable
+            chosen={focus}
+            change={edit}
+            rows={meal.items.map((food, i) => ({
+              food,
+              note: labels?.[i]?.uncertain
+                ? "A guess"
+                : marked && !labels?.[i]?.point
+                  ? "Not marked on the photo"
+                  : undefined,
+            }))}
+          />
+        </View>
+        <View style={{ gap: 10 }}>
+          {/* One food already names its meal. */}
+          {!meal.caption?.trim() && meal.items.length > 1 && (
+            <NameMeal save={saveName} />
+          )}
+          <Price meal={meal} save={savePrice} />
+          <Action
+            title="Save as favourite"
+            kind="light"
+            onPress={saveAsFavourite}
+          />
+        </View>
+        <Disclosure title="Ingredient details">
+          <Details items={meal.items} />
+        </Disclosure>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Delete"
+          onPress={remove}
+          style={{ minHeight: 48, justifyContent: "center" }}
+        >
+          <Text style={[s.label, { color: color.red }]}>Delete this meal</Text>
+        </Pressable>
+        <PinnedAction
+          title="Log again"
+          after="You check the portion and price before it is saved"
+          onPress={copy}
+        />
       </View>
-      <Action
-        title="Save as favourite"
-        kind="light"
-        onPress={saveAsFavourite}
-      />
-      <Disclosure title="Ingredient details">
-        <Details items={meal.items} />
-      </Disclosure>
-      <Action title="Delete" kind="danger" onPress={remove} />
     </>
   );
 }

@@ -25,7 +25,7 @@ const pill = {
   minHeight: 48,
   justifyContent: "center",
   paddingHorizontal: 18,
-  borderRadius: 24,
+  borderRadius: 10,
   backgroundColor: brand.white,
 } as const;
 
@@ -316,17 +316,18 @@ export function MealCamera({
           {message}
         </Text>
       )}
-      {!!title && (
-        <View style={{ gap: 2 }}>
-          <Text style={s.title}>
-            {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
-          </Text>
-          <Text style={s.note}>
-            {cloud ? "Estimated by GPT" : "Offline estimate"}
-          </Text>
-        </View>
-      )}
     </>
+  );
+  // The review puts the name beside its totals.
+  const name = !!title && (
+    <View style={{ gap: 2 }}>
+      <Text style={s.title}>
+        {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
+      </Text>
+      <Text style={s.note}>
+        {cloud ? "Estimated by GPT" : "Offline estimate"}
+      </Text>
+    </View>
   );
   const byHand = (
     <Action
@@ -341,7 +342,7 @@ export function MealCamera({
       <Portions
         sodiumLimit={sodiumLimit}
         reviewOptions={reviewOptions}
-        changeDish={cloud ? dishSearch : undefined}
+        changeDish={dishSearch}
         history={history}
         personal={personal}
         reveal={reveal}
@@ -381,7 +382,6 @@ export function MealCamera({
         cloud={cloud}
         portion={portion}
       >
-        {!cloud && dishSearch}
         {byHand}
       </Portions>
     );
@@ -393,12 +393,13 @@ export function MealCamera({
         <View style={[s.row, { justifyContent: "space-between" }]}>
           <Image
             accessibilityLabel="Meal crop"
-            style={{ width: 112, height: 112, borderRadius: 30 }}
+            style={{ width: 112, height: 112, borderRadius: 4 }}
             source={{ uri: "data:image/jpeg;base64," + photo }}
           />
           <Action title="Retake" kind="light" onPress={startOver} />
         </View>
         {heading}
+        {name}
         {!foods.length && !!title && (
           <Text accessibilityLiveRegion="polite" style={s.text}>
             No offline nutrition match for this suggestion. Choose another dish

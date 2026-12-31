@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { color, font, themed } from "./theme";
+import { brand, color, font, themed } from "./theme";
 
 export { color };
 export const styles = themed((c) =>
@@ -20,7 +20,7 @@ export const styles = themed((c) =>
     },
     page: { flex: 1, backgroundColor: c.paper },
     body: {
-      paddingHorizontal: 20,
+      paddingHorizontal: 16,
       paddingVertical: 18,
       gap: 18,
       width: "100%",
@@ -63,22 +63,22 @@ export const styles = themed((c) =>
     },
     card: {
       backgroundColor: c.soft,
-      borderRadius: 24,
-      padding: 18,
+      borderRadius: 14,
+      padding: 16,
       gap: 14,
     },
     button: {
-      backgroundColor: c.green,
+      backgroundColor: brand.yolk,
       minHeight: 52,
-      borderRadius: 26,
+      borderRadius: 10,
       alignItems: "center",
       justifyContent: "center",
-      paddingHorizontal: 20,
+      paddingHorizontal: 16,
       paddingVertical: 12,
     },
     field: {
       backgroundColor: c.paper,
-      borderRadius: 16,
+      borderRadius: 10,
       borderColor: c.edge,
       borderWidth: 1,
       minHeight: 52,
@@ -112,7 +112,11 @@ export function Action({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        kind === "light" && { backgroundColor: color.quiet },
+        kind === "light" && {
+          backgroundColor: "transparent",
+          borderWidth: 1.5,
+          borderColor: color.edge,
+        },
         kind === "danger" && { backgroundColor: color.red },
         disabled && { opacity: 0.5 },
         pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
@@ -123,7 +127,12 @@ export function Action({
           fontFamily: font.bold,
           fontSize: 16,
           textAlign: "center",
-          color: kind === "light" ? color.green : color.paper,
+          color:
+            kind === "primary"
+              ? brand.ink
+              : kind === "light"
+                ? color.ink
+                : color.paper,
         }}
       >
         {title}

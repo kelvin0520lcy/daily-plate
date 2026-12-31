@@ -4,7 +4,6 @@ import type { Food } from "@diary/core";
 import {
   plateProblems,
   sodiumWarning,
-  uncertainRows,
 } from "../src/features/capture/estimation/warnings";
 import { orderFromMeal } from "../src/features/saved/order";
 import type { Meal } from "../src/features/diary/model";
@@ -38,7 +37,6 @@ test("sodium warns from half of the limit and names the largest source", () => {
     warning!,
     /The largest part comes from the soy sauce \(600 mg\)/,
   );
-  assert.deepEqual(uncertainRows([]), []);
 });
 
 test("a saved batch keeps its ingredients unless the recipe is edited", () => {

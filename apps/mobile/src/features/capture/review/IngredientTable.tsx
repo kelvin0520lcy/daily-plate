@@ -116,7 +116,13 @@ export function IngredientTable({
                       {name}
                     </Text>
                   </View>
-                  {uncertain && <Text style={styles.check}>Please check</Text>}
+                  {uncertain && (
+                    <Text
+                      style={[styles.check, numbered && { marginLeft: 22 }]}
+                    >
+                      Please check
+                    </Text>
+                  )}
                 </View>
                 {stacked ? (
                   <View style={[s.row, { columnGap: 12 }]}>
@@ -207,7 +213,7 @@ const styles = themed((color) =>
     },
     selected: {
       backgroundColor: color.soft,
-      borderRadius: 14,
+      borderRadius: 8,
       borderTopColor: "transparent",
     },
   }),

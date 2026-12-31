@@ -41,7 +41,12 @@ function EatenAmount({ input }: { input: Input }) {
   return (
     <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
       <Text style={s.label}>In {input.amount} g</Text>
-      <Total values={values} extra={["sodium"]} />
+      <Total values={values} />
+      {values.sodium.value !== null && (
+        <Text style={s.note}>
+          Sodium {shown("sodium", values.sodium.value)} mg
+        </Text>
+      )}
     </View>
   );
 }

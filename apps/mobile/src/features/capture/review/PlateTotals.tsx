@@ -1,10 +1,15 @@
-import type { ReactNode } from "react";
-import { Text, useWindowDimensions, View } from "react-native";
+import { type ReactNode, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 import { amount, nutrients, type totals } from "@diary/core";
-import { Donut, energySplit, MacroList } from "../../../ui/Macros";
+import { MacroBar } from "../../../ui/Macros";
 import { color, styles as s } from "../../../ui/controls";
+import { font } from "../../../ui/theme";
 
+/** What the dish is and what is in it, right under the photo. */
 export function PlateTotals({
+  title,
+  source,
+  changeDish,
   totals: t,
   count,
   valid,
@@ -12,6 +17,11 @@ export function PlateTotals({
   cloud,
   children,
 }: {
+  title: string;
+  /** Where the estimate came from. */
+  source: string;
+  /** Opens under the name, for a dish that was read wrongly. */
+  changeDish?: ReactNode;
   totals: ReturnType<typeof totals>;
   count: number;
   valid: boolean;
@@ -19,58 +29,69 @@ export function PlateTotals({
   cloud: boolean;
   children?: ReactNode;
 }) {
+  const [changing, change] = useState(false);
   const partial =
     !valid || t.energy.known !== count || t.protein.known !== count;
-  const { width, fontScale } = useWindowDimensions();
-  const size = width < 340 * fontScale ? 104 : 126;
-  const stacked = width < 290 * fontScale;
   return (
     <View style={{ gap: 10 }}>
-      {children}
       <View
         style={{
-          flexDirection: stacked ? "column" : "row",
-          alignItems: "center",
-          gap: 18,
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          columnGap: 14,
         }}
       >
-        <View style={[{ gap: 8 }, stacked ? { width: "100%" } : { flex: 1 }]}>
-          <View>
-            {t.energy.value !== null && t.energy.known < count && (
-              <Text style={s.note}>At least</Text>
-            )}
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.2}
-              style={s.big}
+        <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150 }}>
+          {!!title && (
+            <Text accessibilityRole="header" style={s.title}>
+              {title}
+            </Text>
+          )}
+          {changeDish && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: changing }}
+              onPress={() => change(!changing)}
+              style={{ minHeight: 44, justifyContent: "center" }}
             >
-              {amount("energy", t.energy.value)}
-              <Text style={[s.heading, { letterSpacing: 0 }]}> kcal</Text>
-            </Text>
-            <Text accessibilityLiveRegion="polite" style={s.note}>
-              {valid
-                ? "About " + Math.round(grams) + " g in total"
-                : "Check portions"}
-            </Text>
-          </View>
-          {valid && <MacroList values={t} />}
+              <Text
+                style={[
+                  s.label,
+                  { fontFamily: font.bold, color: color.green, fontSize: 14 },
+                ]}
+              >
+                {changing ? "Keep this dish" : "Not this dish?"}
+              </Text>
+            </Pressable>
+          )}
         </View>
-        {valid && energySplit(t) && (
-          <View style={{ alignItems: "center", gap: 4 }}>
-            <Donut values={t} size={size} />
-            <Text
-              style={[
-                s.note,
-                { fontSize: 13, textAlign: "center" },
-                !stacked && { maxWidth: size + 10 },
-              ]}
-            >
-              Where the calories come from
-            </Text>
-          </View>
-        )}
+        <View style={{ alignItems: "flex-end", marginLeft: "auto" }}>
+          {t.energy.value !== null && t.energy.known < count && (
+            <Text style={s.note}>At least</Text>
+          )}
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+            style={[s.big, { lineHeight: 42 }]}
+          >
+            {amount("energy", t.energy.value)}
+          </Text>
+          <Text style={[s.note, { fontSize: 13 }]}>kcal, estimated</Text>
+        </View>
       </View>
+      {changing && changeDish}
+      {children}
+      {valid && <MacroBar values={t} />}
+      <Text accessibilityLiveRegion="polite" style={s.note}>
+        <Text>
+          {valid
+            ? "About " + Math.round(grams) + " g in total"
+            : "Check portions"}
+        </Text>
+        . <Text>{source}</Text>.
+      </Text>
       {(partial || !cloud) && (
         <Text style={s.note}>
           {partial
@@ -104,7 +125,7 @@ export function MinorNutrients({
             flexGrow: 1,
             flexBasis: 140,
             gap: 1,
-            borderRadius: 16,
+            borderRadius: 10,
             paddingVertical: 10,
             paddingHorizontal: 14,
             backgroundColor: color.soft,

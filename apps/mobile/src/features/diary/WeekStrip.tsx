@@ -1,16 +1,38 @@
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
-import Svg, { Circle } from "react-native-svg";
-import { amount, shortDay, week } from "@diary/core";
-import { onHeader } from "../../ui/Header";
+import { amount, shift, shortDay, week } from "@diary/core";
+import { Icon } from "../../ui/art";
+import { DayPlate } from "../../ui/Plate";
 import { brand, font } from "../../ui/theme";
 import type { Meal } from "./model";
 
-const size = 38;
-const radius = 17;
-const length = 2 * Math.PI * radius;
+function Turn({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: "Back" | "Next";
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 34,
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: pressed ? 0.5 : 1,
+      })}
+    >
+      <Icon name={icon} tint={brand.soft} size={20} />
+    </Pressable>
+  );
+}
 
-/** The week around `day`. Rings fill towards a goal. A dot means logged. */
+/** The week around `day`. Each yolk grows towards that day's goal. */
 export function WeekStrip({
   day,
   today,
@@ -36,15 +58,20 @@ export function WeekStrip({
       ),
     [day, today, meals, mealsOn],
   );
+  const later = shift(day, 7);
   return (
-    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+    <View style={{ flexDirection: "row" }}>
+      <Turn
+        icon="Back"
+        label="Previous week"
+        onPress={() => select(shift(day, -7))}
+      />
       {days.map(({ day: date, meals: entries, values }, i) => {
         const selected = date === day;
         const future = date > today;
         const target = goalOn(date);
         const eaten = values.energy.value;
-        const ratio =
-          target && eaten !== null ? Math.min(1, eaten / target) : 0;
+        const share = target && eaten !== null ? eaten / target : 0;
         return (
           <Pressable
             key={date}
@@ -56,95 +83,53 @@ export function WeekStrip({
                 : "")
             }
             accessibilityState={{ selected, disabled: future }}
+            testID={date === shift(today, -1) ? "yesterday" : undefined}
             disabled={future}
             onPress={() => select(date)}
             style={({ pressed }) => ({
               flex: 1,
-              minHeight: 62,
+              minHeight: 60,
               alignItems: "center",
               justifyContent: "center",
               gap: 3,
-              opacity: future ? 0.4 : pressed ? 0.6 : 1,
+              opacity: pressed ? 0.6 : 1,
             })}
           >
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.2}
-              style={[
-                onHeader.note,
-                { fontSize: 13 },
-                selected && { color: brand.white, fontFamily: font.bold },
-              ]}
-            >
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}
-            </Text>
+            <DayPlate
+              // Logged without a goal still leaves a small yolk.
+              share={share || (entries.length ? 0.01 : 0)}
+              on={selected}
+              future={future}
+            />
             <View
-              // Android can lose the rounding when only the colour changes.
-              key={selected ? "on" : "off"}
               style={{
-                width: size,
-                height: size,
-                borderRadius: size / 2,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: selected ? brand.white : "transparent",
+                borderBottomWidth: 3,
+                borderColor: selected ? brand.yolk : "transparent",
               }}
             >
-              <Svg
-                width={size}
-                height={size}
-                style={{ position: "absolute" }}
-                accessible={false}
-              >
-                <Circle
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={radius}
-                  fill="none"
-                  strokeWidth={2.5}
-                  stroke={selected ? "#DCE4DF" : brand.veil}
-                />
-                {ratio > 0 && (
-                  <Circle
-                    cx={size / 2}
-                    cy={size / 2}
-                    r={radius}
-                    fill="none"
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    stroke={brand.yolk}
-                    rotation={-90}
-                    origin={size / 2 + "," + size / 2}
-                    strokeDasharray={[length * ratio, length]}
-                  />
-                )}
-              </Svg>
               <Text
-                maxFontSizeMultiplier={1.2}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.15}
                 style={{
-                  fontFamily: font.bold,
-                  fontSize: 14,
-                  color: selected ? brand.ink : brand.white,
+                  fontFamily: selected ? font.bold : font.text,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: future ? "#A3C2B4" : brand.white,
                 }}
               >
-                {Number(date.slice(-2))}
+                {"MTWTFSS"[i] + " " + Number(date.slice(-2))}
               </Text>
-              {entries.length > 0 && !ratio && (
-                <View
-                  style={{
-                    position: "absolute",
-                    bottom: 5,
-                    width: 5,
-                    height: 5,
-                    borderRadius: 3,
-                    backgroundColor: brand.yolk,
-                  }}
-                />
-              )}
             </View>
           </Pressable>
         );
       })}
+      {days[6]!.day < today && (
+        <Turn
+          icon="Next"
+          label="Next week"
+          onPress={() => select(later < today ? later : today)}
+        />
+      )}
     </View>
   );
 }

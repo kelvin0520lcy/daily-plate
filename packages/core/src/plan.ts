@@ -167,9 +167,9 @@ export function averageOf(days: ReturnType<typeof totals>[], key: Nutrient) {
   } satisfies Average;
 }
 /** Monday to Sunday around a date, with averages of the days that are over. */
-export function week(
+export function week<Meal extends { items: Snapshot[]; purchase?: Purchase }>(
   date: string,
-  read: (day: string) => { items: Snapshot[]; purchase?: Purchase }[],
+  read: (day: string) => Meal[],
   today: string,
 ) {
   const monday = shift(

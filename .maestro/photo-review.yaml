@@ -28,23 +28,17 @@ name: Name a local dish offline and inspect the photo
 - takeScreenshot: photo-review
 - assertNotVisible: "Move marker"
 - assertNotVisible: "Place marker"
-- scrollUntilVisible:
-    element: "Enlarge meal photo"
-    direction: UP
-- tapOn: "Enlarge meal photo"
-- tapOn: "Reduce meal photo"
-- scrollUntilVisible:
-    element: "Confirm meal"
-- tapOn: "Confirm meal"
+- tapOn: "Add to today"
 - stopApp
 - launchApp
 - scrollUntilVisible:
     element: "Open .*"
 - tapOn: "Open .*"
-- scrollUntilVisible:
-    element: "Inspect Coconut milk"
+- tapOn: "Enlarge meal photo"
 - assertNotVisible: "Approximate position of .*"
-- tapOn: "Inspect Coconut milk"
+- tapOn: "Reduce meal photo"
+- scrollUntilVisible:
+    element: "Change Coconut milk"
 - assertNotVisible: "Move marker"
 - takeScreenshot: labelled-history
 - scrollUntilVisible:

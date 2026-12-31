@@ -62,6 +62,36 @@ export function preview(day: string, foods: Food[]) {
   return foods.map(scale);
 }
 
+/** The hour on the clock where a meal was logged, if it was on its own day. */
+export function hourLogged({
+  createdAt,
+  zone,
+  day,
+}: Pick<Meal, "createdAt" | "zone" | "day">) {
+  const at = new Date(createdAt);
+  if (Number.isNaN(at.getTime())) return;
+  try {
+    const clock = Object.fromEntries(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone || undefined,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(at)
+        .map(({ type, value }) => [type, value]),
+    );
+    // Entered on another day, so the clock says nothing about the meal.
+    if (clock.year + "-" + clock.month + "-" + clock.day !== day) return;
+    return Number(clock.hour);
+  } catch {
+    // A phone without this time zone still shows the meal, just not its time.
+    return;
+  }
+}
+
 // Builds before this moment saved positions that often missed the food.
 const reliableSince = "2026-12-30T11:00:00";
 

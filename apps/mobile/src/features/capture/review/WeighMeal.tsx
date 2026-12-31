@@ -52,7 +52,7 @@ export function WeighMeal({
       />
       <PinnedAction
         title="Apply weight"
-        summary="Apply the weight to go on"
+        note="Apply the weight to go on"
         disabled={!valid}
         onPress={apply}
       />

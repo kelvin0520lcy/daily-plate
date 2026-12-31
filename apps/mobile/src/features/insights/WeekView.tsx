@@ -6,6 +6,7 @@ import {
   currencies,
   inSentence,
   keys,
+  listed,
   money,
   nutrients,
   readable,
@@ -17,14 +18,13 @@ import {
 import type { Targets } from "../../book";
 import { color, styles as s } from "../../ui/controls";
 import { Header, onHeader } from "../../ui/Header";
-import { MealPhoto } from "../../ui/MealPhoto";
+import { Handwritten } from "../../ui/Handwritten";
+import { MealRow } from "../../ui/MealRow";
 import { Arrows } from "../../ui/Navigation";
 import { brand, font } from "../../ui/theme";
-import { Segments } from "../../ui/Segments";
 import { mealTitle } from "../catalogue/model";
-import type { Diary, Meal } from "../diary/model";
+import { type Diary, hourLogged, type Meal } from "../diary/model";
 import { proteinProgress } from "./proteinProgress";
-import { ProteinRings } from "./ProteinRings";
 import { type Column, Stripes, WeekChart } from "./WeekChart";
 
 const metrics = ["energy", "protein", "sodium"] as const;
@@ -116,11 +116,28 @@ function Average({
   );
 }
 
+const times = ["Morning", "Midday", "Evening", "Added later"];
+/** When a meal was logged, as a place in `times`. */
+function timeOf(meal: Meal) {
+  const hour = hourLogged(meal);
+  return hour === undefined
+    ? 3
+    : hour < 4
+      ? 2
+      : hour < 11
+        ? 0
+        : hour < 16
+          ? 1
+          : 2;
+}
+
+/** The meals of the day chosen on the chart. */
 function DayPanel({
   day,
   today,
   meals,
   metric,
+  total,
   partial,
   open,
 }: {
@@ -128,87 +145,63 @@ function DayPanel({
   today: string;
   meals: Meal[];
   metric: Metric;
+  /** Such as "1,175 kcal". */
+  total: string;
   partial: boolean;
   open: () => void;
 }) {
-  const rows = meals
-    .map((m) => ({
-      id: m.id,
-      photo: m.photo,
-      name: readable(m.caption || "") || mealTitle(m.items),
-      value: totals(m.items)[metric].value,
-    }))
-    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
-  const top = Math.max(1, ...rows.map((r) => r.value ?? 0));
+  const weekday = new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
   return (
-    <View style={[s.card, { gap: 12, paddingBottom: 6 }]}>
-      <View>
-        <Text style={s.number}>
-          {day === today && "Today so far, "}
-          {new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            ...(day.slice(0, 4) !== today.slice(0, 4)
-              ? { year: "numeric" }
-              : {}),
-            timeZone: "UTC",
-          })}
-        </Text>
-        <Text style={s.note}>
+    <View>
+      <Handwritten size={28} aside={total}>
+        {day === today ? "What I ate today" : weekday + "’s meals"}
+      </Handwritten>
+      {meals.map((m, i) => {
+        const { value } = totals(m.items)[metric];
+        const name = readable(m.caption || "") || mealTitle(m.items);
+        const number =
+          value === null
+            ? "No data"
+            : amount(metric, value) + " " + nutrients[metric].unit;
+        return (
+          <MealRow
+            key={m.id}
+            label={listed(name, number, m.stall, times[timeOf(m)])}
+            name={name}
+            photo={m.photo}
+            packaged={m.items.length === 1 && !!m.items[0]!.barcode}
+            stall={m.stall}
+            detail={times[timeOf(m)]}
+            value={value === null ? "No data" : amount(metric, value)}
+            unit={value === null ? undefined : nutrients[metric].unit}
+            last={i === meals.length - 1}
+          />
+        );
+      })}
+      {(meals.length < 2 || partial) && (
+        <Text style={[s.note, { marginTop: 8 }]}>
           {!meals.length
             ? "No meals logged"
-            : (meals.length === 1
-                ? "1 meal"
-                : meals.length + " meals, largest first") +
-              (partial ? ". Some values are missing" : "")}
+            : partial
+              ? "Some values are missing"
+              : "Only one meal was logged this day."}
         </Text>
-      </View>
-      {rows.map((r, i) => (
-        <View
-          key={r.id}
-          accessible
-          style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
-        >
-          <View style={{ borderRadius: 15, backgroundColor: color.track }}>
-            <MealPhoto photo={r.photo} size={46} placeholder />
-          </View>
-          <View style={{ flex: 1, gap: 5 }}>
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              <Text style={[s.text, { flex: 1 }]} numberOfLines={2}>
-                {r.name}
-              </Text>
-              <Text style={[s.number, { fontSize: 16 }]}>
-                {r.value === null
-                  ? "No data"
-                  : amount(metric, r.value) + " " + nutrients[metric].unit}
-              </Text>
-            </View>
-            <View
-              style={{
-                height: 8,
-                borderRadius: 4,
-                backgroundColor: color.track,
-              }}
-            >
-              <View
-                style={{
-                  height: 8,
-                  borderRadius: 4,
-                  width: `${((r.value ?? 0) / top) * 100}%`,
-                  backgroundColor: color.meals[Math.min(3, i)],
-                }}
-              />
-            </View>
-          </View>
-        </View>
-      ))}
+      )}
       <Pressable
         accessibilityRole="button"
         onPress={open}
-        style={{ minHeight: 48, justifyContent: "center" }}
+        style={{
+          minHeight: 48,
+          justifyContent: "center",
+          alignSelf: "flex-start",
+        }}
       >
-        <Text style={[s.label, { color: color.green }]}>Open this day</Text>
+        <Text style={[s.label, { fontFamily: font.bold, color: color.green }]}>
+          Open this day
+        </Text>
       </Pressable>
     </View>
   );
@@ -289,7 +282,7 @@ export function WeekView({
             ? text + (partial ? "+" : "")
             : d.meals.length
               ? "No data"
-              : "None",
+              : "No log",
       bubble:
         value === null
           ? d.meals.length
@@ -300,11 +293,22 @@ export function WeekView({
       target: targetOn(d.day),
       future: d.day > today,
       parts: d.meals
-        .map((m) => totals(m.items)[metric].value ?? 0)
-        .sort((a, b) => b - a),
+        .map((m) => ({
+          value: totals(m.items)[metric].value ?? 0,
+          time: timeOf(m),
+        }))
+        .sort((a, b) => a.time - b.time),
     };
   });
   const partial = columns.filter((c) => c.partial);
+  // Only the times that a bar on show is made of.
+  const used = [0, 1, 2, 3].filter((time) =>
+    columns.some(
+      (c) =>
+        !c.partial &&
+        c.parts.some((part) => part.value > 0 && part.time === time),
+    ),
+  );
   const average = data.average[metric];
   const counted = data.counted.length;
   // Today joins the averages once it is over. Alone, it shows its own totals.
@@ -347,11 +351,11 @@ export function WeekView({
               {thisWeek ? "This week" : lastWeek ? "Last week" : "Progress"}
             </Text>
             <Text style={onHeader.note}>{range}</Text>
+            <Text style={onHeader.note}>{data.logged} of 7 days logged</Text>
           </View>
           <Arrows
             name="week"
             tint={brand.white}
-            fill={brand.veil}
             previous={() => {
               pick(undefined);
               setAnchor(shift(first, -7));
@@ -366,57 +370,96 @@ export function WeekView({
             }
           />
         </View>
-        <Text
+        <View
           style={{
-            marginTop: 12,
-            fontFamily: font.display,
-            fontSize: 20,
-            lineHeight: 26,
-            color: brand.white,
+            flexDirection: "row",
+            flexWrap: "wrap",
+            columnGap: 24,
+            marginTop: 6,
+            marginBottom: -18,
           }}
         >
-          {progress.tracked > 0
-            ? "Protein goal met on " +
-              progress.met +
-              "\u00a0of\u00a0" +
-              progress.tracked +
-              (progress.incomplete ? " full\u00a0" : "\u00a0") +
-              (progress.tracked === 1 ? "day" : "days")
-            : data.logged + " of 7 days logged"}
-        </Text>
-        <ProteinRings
-          days={data.days}
-          goal={(d) => goalsByDay.get(d)?.protein}
-          today={today}
-        />
+          {metrics.map((k) => (
+            <Pressable
+              key={k}
+              accessibilityRole="button"
+              accessibilityLabel={nutrients[k].label}
+              accessibilityState={{ selected: metric === k }}
+              onPress={() => setMetric(k)}
+              style={{
+                minHeight: 48,
+                justifyContent: "center",
+                borderBottomWidth: 4,
+                borderColor: metric === k ? brand.yolk : "transparent",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: font.bold,
+                  fontSize: 15,
+                  color: metric === k ? brand.white : brand.soft,
+                }}
+              >
+                {nutrients[k].label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </Header>
       <View style={s.body}>
-        <Segments
-          choices={metrics.map((k) => [k, nutrients[k].label] as const)}
-          value={metric}
-          change={setMetric}
-        />
         {data.logged > 0 && (
-          <View style={{ gap: 2 }}>
-            {running && <Text style={s.kicker}>Past days</Text>}
-            <Text style={s.label}>
-              {average.value === null ? (
-                "No " + inSentence(nutrients[metric].label) + " data"
-              ) : (
-                <>
-                  {!average.complete && "At least "}
-                  <Text style={s.big}>{amount(metric, average.value)}</Text>
-                  {" " +
-                    unit +
-                    (metric === "protein" ? " protein" : "") +
-                    (soFar
-                      ? " so far today"
-                      : average.complete || average.days > 1
-                        ? " a day"
-                        : "")}
-                </>
+          <View style={{ gap: 6 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                flexWrap: "wrap",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+                columnGap: 14,
+                rowGap: 8,
+              }}
+            >
+              <View accessible style={{ flexShrink: 1 }}>
+                <Text style={[s.note, { fontSize: 13 }]}>
+                  {soFar ? "So far today" : "Average of past days"}
+                </Text>
+                {average.value === null ? (
+                  <Text style={s.label}>
+                    {"No " + inSentence(nutrients[metric].label) + " data"}
+                  </Text>
+                ) : (
+                  <Text style={s.label}>
+                    {!average.complete && "At least "}
+                    <Text style={[s.big, { fontSize: 36, lineHeight: 40 }]}>
+                      {amount(metric, average.value)}
+                    </Text>
+                    {" " + unit + (soFar ? "" : " a day")}
+                  </Text>
+                )}
+              </View>
+              {!!now && waiting && (
+                <View
+                  accessible
+                  style={{
+                    paddingLeft: 14,
+                    borderLeftWidth: 1,
+                    borderColor: color.line,
+                  }}
+                >
+                  <Text style={[s.note, { fontSize: 13 }]}>Today so far</Text>
+                  <Text
+                    style={{
+                      fontFamily: font.heavy,
+                      fontSize: 22,
+                      lineHeight: 30,
+                      color: color.ink,
+                    }}
+                  >
+                    {now.bubble}
+                  </Text>
+                </View>
               )}
-            </Text>
+            </View>
             <Text style={s.note}>
               {soFar
                 ? "Averages start once a day is over."
@@ -439,10 +482,14 @@ export function WeekView({
                           "."
                       : "")}
             </Text>
-            {!!now && waiting && (
-              <Text style={[s.kicker, { marginTop: 8 }]}>
-                Today so far,{" "}
-                <Text style={s.number}>{inSentence(now.bubble)}</Text>
+            {metric === "protein" && progress.tracked > 0 && (
+              <Text style={s.label}>
+                {"Protein goal met on " +
+                  progress.met +
+                  "\u00a0of\u00a0" +
+                  progress.tracked +
+                  (progress.incomplete ? " full\u00a0" : "\u00a0") +
+                  (progress.tracked === 1 ? "day" : "days")}
               </Text>
             )}
           </View>
@@ -452,10 +499,38 @@ export function WeekView({
           chosen={chosen}
           choose={(i) => pick(data.days[i]!.day)}
           goal={shared ? amount(metric, shared) : undefined}
-          word={word}
+          word={metric === "sodium" ? "Limit" : "Goal"}
           // Without a goal, a small day should still look small.
           floor={columns.some((c) => c.target > 0) ? 1 : typical[metric]}
         />
+        {used.length > 0 && (
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              columnGap: 16,
+              rowGap: 4,
+              marginTop: -8,
+            }}
+          >
+            {used.map((time) => (
+              <View
+                key={time}
+                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+              >
+                <View
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: 2,
+                    backgroundColor: color.times[time],
+                  }}
+                />
+                <Text style={[s.note, { fontSize: 13 }]}>{times[time]}</Text>
+              </View>
+            ))}
+          </View>
+        )}
         {partial.length > 0 && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <View style={{ width: 18, height: 18 }}>
@@ -473,6 +548,7 @@ export function WeekView({
           today={today}
           meals={meals}
           metric={metric}
+          total={columns[chosen]!.value === null ? "" : columns[chosen]!.bubble}
           partial={columns[chosen]!.partial}
           open={() => open(day.day)}
         />
