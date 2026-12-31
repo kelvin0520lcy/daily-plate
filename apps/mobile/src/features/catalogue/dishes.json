@@ -1861,22 +1861,6 @@
     }
   },
   {
-    "name": "Fried chicken wing",
-    "words": "kepak ayam goreng",
-    "unit": "piece",
-    "grams": 55,
-    "values": {
-      "energy": 323,
-      "protein": 17.8,
-      "fat": 21.3,
-      "carbs": 15.0,
-      "fibre": 0.3,
-      "sodium": 843,
-      "saturatedFat": 5.0,
-      "sugar": 0.1
-    }
-  },
-  {
     "name": "Pork ribs",
     "words": "spare bbq",
     "unit": "piece",

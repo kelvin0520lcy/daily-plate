@@ -203,7 +203,6 @@ battered fish 150, fries 120, mayonnaise 10
 26137140 | Fried salmon | | piece | 140
 24198729 | Chicken nuggets | nugget | piece | 16
 24198739 | Chicken tenders | popcorn strips | piece | 50
-24167230 | Fried chicken wing | kepak ayam goreng | piece | 55
 22701000 | Pork ribs | spare bbq | piece | 35
 23101000 | Lamb chop | kambing | piece | 90
 27214100 | Meatloaf | meatball beef | serving | 108

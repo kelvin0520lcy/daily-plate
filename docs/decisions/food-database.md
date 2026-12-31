@@ -1,6 +1,6 @@
 # D01: Food database and weights
 
-The offline list grows from 100 to 246 USDA records, plus five typical protein powders and eleven local drinks and breads built from those records. No scan, account or network request is involved.
+The offline list grows from 100 to 246 USDA records, 214 prepared dishes five typical protein powders and eleven local drinks and breads built from those records. No scan, account or network request is involved.
 
 ## Sources
 
@@ -8,7 +8,7 @@ The offline list grows from 100 to 246 USDA records, plus five typical protein p
 | --- | --- | --- |
 | 246 foods, raw and cooked | USDA FoodData Central, SR Legacy (April 2018) | CC0 |
 | Whey, whey isolate, casein, soy and plant protein powder | USDA FoodData Central, branded foods (29 October 2026) | CC0 |
-| 124 prepared dishes, by the serving | USDA survey foods, FNDDS 2021-2023 (October 2024) | CC0 |
+| 123 prepared dishes, by the serving | USDA survey foods, FNDDS 2021-2023 (October 2024) | CC0 |
 | Weight of one roti canai, 84 g | Haron et al., Foods 2022, 11, 3791 | CC BY 4.0 |
 
 Both USDA archives are pinned by SHA-256. `tools/import-usda.py` and `tools/protein-powders.py` rebuild `usda.json` and `powders.json` from them. The first 100 records are unchanged, so existing meals keep their source.
@@ -31,9 +31,9 @@ The range leaves out the lowest and highest tenth where there are enough brands.
 
 ## Prepared dishes
 
-Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 215 more dishes. 124 are USDA survey records under the names used here. The other 91 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
+Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 214 more dishes. 123 are USDA survey records under the names used here. The other 91 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
 
-The recipes and serving weights are our estimates, not lab results. A test keeps 13 of them within 15% of the calories the Malaysian Food Composition Database gives for the same weight. We used those figures only as a check. Salt varies most between stalls. For six dishes, such as asam laksa and kolo mee, it was set near the levels Haron et al. measured. The form says when a dish is a recipe and names its main ingredients.
+The recipes and serving weights are our estimates, not lab results. A test keeps 13 of them within 15% of the calories the Malaysian Food Composition Database gives for the same weight. We used those figures only as a check. Salt varies most between stalls. For a few dishes, such as asam laksa and kolo mee, it was set near the levels Haron et al. measured. The form says when a dish is a recipe and names its main ingredients.
 
 SR Legacy has no palm sugar, belacan or dried shrimp, so brown sugar, salt and prawns stand in. Fresh rambutan and mangosteen are still missing because USDA only has them in syrup.
 
