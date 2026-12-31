@@ -40,6 +40,8 @@ export interface Diary {
   unfinished?: Unfinished;
   recentPhotos?(): Meal[];
   recentEntries?(): Meal[];
+  /** The label last logged with this barcode, and the portion eaten then. */
+  packaged?(barcode: string): Food | undefined;
   list(day: string, includePhotos?: boolean): Meal[];
   save(command: Save): void;
   remove(operation: string, id: string, revision: number): void;

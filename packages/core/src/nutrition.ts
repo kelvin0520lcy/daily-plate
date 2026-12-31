@@ -13,6 +13,12 @@ export const keys = Object.keys(nutrients) as Nutrient[];
 export type Values = Partial<Record<Nutrient, number>>;
 // Both quantities are edible grams. An absent nutrient is unknown, even when others are measured.
 export const barcodePattern = /^(?:\d{8}|\d{12,14})$/;
+/** A 12 digit UPC and the same number with a leading zero are one product. */
+export function sameBarcodes(code: string) {
+  if (code.length === 12) return [code, "0" + code];
+  if (code.length === 13 && code[0] === "0") return [code, code.slice(1)];
+  return [code];
+}
 export interface Food {
   barcode?: string;
   source?: { id: string; revision: string; license: string; dataset: string };

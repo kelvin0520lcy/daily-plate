@@ -62,6 +62,110 @@ test("barcode miss can be linked to an offline photo transcription", async () =>
     },
   ]);
 });
+const chocolate: Food = {
+  barcode: "012345678905",
+  name: "Dark chocolate",
+  basis: 100,
+  amount: 25,
+  values: { energy: 540, protein: 7 },
+};
+test("a scanned barcode that was logged before needs no label or lookup", async () => {
+  const add = jest.fn(),
+    lookUp = jest.fn();
+  await render(
+    <PackagedFood
+      start
+      camera={camera}
+      // The same label as a favourite is offered once.
+      personal={[{ ...chocolate, barcode: "0012345678905", amount: 50 }]}
+      logged={() => chocolate}
+      lookUp={lookUp}
+      add={add}
+    />,
+  );
+  await press("Scan a barcode");
+  await press("Test shot");
+  expect(screen.getByText(/^25 g portion, 540 kcal per 100 g/)).toBeTruthy();
+  await press("Use Dark chocolate");
+  expect(add).toHaveBeenCalledWith([chocolate]);
+  expect(lookUp).not.toHaveBeenCalled();
+});
+test("a new barcode is looked up once scanned, but typed digits wait for a tap", async () => {
+  const add = jest.fn(),
+    lookUp = jest.fn(async () => chocolate);
+  await render(
+    <PackagedFood
+      start
+      camera={camera}
+      personal={[]}
+      lookUp={lookUp}
+      add={add}
+    />,
+  );
+  await type("Barcode", "01234567");
+  await type("Barcode", "012345678905");
+  expect(lookUp).not.toHaveBeenCalled();
+  await press("Look up online");
+  expect(lookUp).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/Open Food Facts \(ODbL\)/)).toBeTruthy();
+  await type("Barcode", "");
+  expect(screen.queryByText("Dark chocolate")).toBeNull();
+  await press("Scan a barcode");
+  await press("Test shot");
+  expect(lookUp).toHaveBeenCalledTimes(2);
+  expect(add).not.toHaveBeenCalled();
+  await press("Use Dark chocolate");
+  expect(add).toHaveBeenCalledWith([chocolate]);
+});
+test("an unknown barcode or a failed lookup leaves the label within reach", async () => {
+  const add = jest.fn(),
+    lookUp = jest
+      .fn()
+      .mockRejectedValueOnce(Error("Offline"))
+      .mockResolvedValueOnce(undefined);
+  await render(
+    <PackagedFood
+      start
+      camera={camera}
+      personal={[]}
+      lookUp={lookUp}
+      add={add}
+    />,
+  );
+  await press("Scan a barcode");
+  // Typing stays available beside the camera, also when access is declined.
+  expect(
+    screen.getByRole("button", { name: "Type label values" }),
+  ).toBeTruthy();
+  await press("Test shot");
+  expect(screen.getByText(/Couldn’t reach Open Food Facts/)).toBeTruthy();
+  await press("Try again");
+  expect(screen.getByText(/has no label for it/)).toBeTruthy();
+  await press("Photo of label");
+  await press("Type label values");
+  expect(add).toHaveBeenCalledWith([
+    { barcode: "012345678905", name: "", basis: 100, amount: 0, values: {} },
+  ]);
+});
+test("an answer for an earlier barcode never lands on the next one", async () => {
+  let answer: (food?: Food) => void = () => {};
+  await render(
+    <PackagedFood
+      start
+      camera={camera}
+      personal={[]}
+      lookUp={() => new Promise((resolve) => (answer = resolve))}
+      add={jest.fn()}
+    />,
+  );
+  await press("Scan a barcode");
+  await press("Test shot");
+  expect(screen.getByText("Looking up this barcode…")).toBeTruthy();
+  await type("Barcode", "98765432");
+  await act(async () => answer(chocolate));
+  expect(screen.queryByText("Dark chocolate")).toBeNull();
+  expect(screen.getByText("New barcode")).toBeTruthy();
+});
 test("sign-in and retake never upload, send needs a separate tap", async () => {
   const before = AppState.currentState;
   AppState.currentState = "active";
