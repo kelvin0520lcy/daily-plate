@@ -21,7 +21,7 @@ If you sync more than one phone, update all of them. Once a diary passes about 4
 
 The `sync_parts` migration, which syncing a diary above about 4 MB needs, was applied to the testing project on 31 December 2026. Syncing from the app against it hasn't been tested yet.
 
-The scan function also has an update that settles the cost of a scan when the phone disconnects. It isn't deployed yet, and the app works without it.
+The scan function was updated the same day to version 14, which settles the cost of a scan when the phone disconnects. No signed-in scan has been checked on that version yet. Version 13 is the rollback.
 
 ## Verification
 
