@@ -167,3 +167,9 @@ test("a new meal starts in the currency of the budget, or the last meal", () => 
   assert.equal(usualCurrency({}, undefined, here), "MYR");
   assert.equal(usualCurrency({}, undefined, "Europe/Paris"), "SGD");
 });
+
+test("clearing today does not borrow a goal that starts tomorrow", () => {
+  const saved = [from("2026-12-10", {}), from("2026-12-11", { energy: 1700 })];
+  assert.deepEqual(goalsOn("2026-12-10", saved).targets, {});
+  assert.equal(goalsOn("2026-12-11", saved).targets.energy, 1700);
+});
