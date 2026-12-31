@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { WeekStrip } from "../src/features/diary/WeekStrip";
 import config from "../app.json";
 import { AccessibilityInfo, AppState, StyleSheet } from "react-native";
@@ -18,6 +19,7 @@ import {
 } from "../src/features/diary/model";
 import { DayView } from "../src/features/diary/DayView";
 import { totals, type Food, type Goals } from "@diary/core";
+import { DishSearch } from "../src/features/capture/camera/DishSearch";
 import { ScrollToContext } from "../src/ui/BringIntoView";
 import { WeightInput } from "../src/ui/WeightInput";
 import { Field } from "../src/ui/controls";
@@ -1438,6 +1440,31 @@ test("typing in the food search brings its matches above the keyboard", async ()
   await press("Find a food");
   expect(scrollTo).not.toHaveBeenCalled();
   await type("Search foods and dishes", "chicken");
+  await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
+});
+
+test("only typing a dish brings its suggestions above the keyboard", async () => {
+  const scrollTo = jest.fn();
+  function Search() {
+    const [query, setQuery] = useState("laksa");
+    return (
+      <ScrollToContext.Provider value={scrollTo}>
+        <DishSearch
+          query={query}
+          change={setQuery}
+          select={jest.fn()}
+          orders={[]}
+          replaceScan
+        />
+      </ScrollToContext.Provider>
+    );
+  }
+  await render(<Search />);
+  await act(
+    () => new Promise<void>((done) => requestAnimationFrame(() => done())),
+  );
+  expect(scrollTo).not.toHaveBeenCalled();
+  await type("Change dish", "nasi lemak");
   await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
 });
 

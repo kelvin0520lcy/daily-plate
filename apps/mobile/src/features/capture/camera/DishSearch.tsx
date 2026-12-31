@@ -1,5 +1,7 @@
 import { readable, type Order } from "@diary/core";
+import { useState } from "react";
 import { View, Text } from "react-native";
+import { BringIntoView } from "../../../ui/BringIntoView";
 import { Action, Field, styles as s } from "../../../ui/controls";
 import {
   correctQuery,
@@ -24,6 +26,8 @@ export function DishSearch({
   orders: Order[];
   replaceScan: boolean;
 }) {
+  // A name filled in by the scan must not move the page.
+  const [typed, setTyped] = useState(false);
   const term = query.trim().toLowerCase();
   const exact = term ? dishChoices(term, orders, replaceScan) : [];
   const candidates =
@@ -31,12 +35,15 @@ export function DishSearch({
       ? dishChoices(correctQuery(term), orders, replaceScan)
       : exact;
   return (
-    <>
+    <BringIntoView when={typed && !!term}>
       <View style={s.row}>
         <Field
           title="Change dish"
           value={query}
-          change={change}
+          change={(value) => {
+            setTyped(true);
+            change(value);
+          }}
           placeholder="Chicken rice, nasi lemak…"
         />
       </View>
@@ -59,7 +66,7 @@ export function DishSearch({
           ))}
         </View>
       )}
-    </>
+    </BringIntoView>
   );
 }
 
