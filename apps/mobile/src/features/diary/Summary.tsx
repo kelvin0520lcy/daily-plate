@@ -205,7 +205,7 @@ export function FoodTable({
   rows: FoodRow[];
   /** The food picked on the photo above. */
   chosen?: number | null;
-  change: () => void;
+  change: (index: number) => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const stacked = width < 320 * fontScale;
@@ -239,7 +239,7 @@ export function FoodTable({
               weight,
               kcal[i] === null ? "no calorie data" : number + " kcal",
             )}
-            onPress={change}
+            onPress={() => change(i)}
             style={({ pressed }) => ({
               flexDirection: "row",
               flexWrap: stacked ? "wrap" : "nowrap",

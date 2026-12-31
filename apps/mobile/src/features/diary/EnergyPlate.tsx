@@ -72,7 +72,10 @@ export function EnergyPlate({
         style={{ width: "100%", alignItems: "center" }}
       >
         {!!before && (
-          <Text maxFontSizeMultiplier={1.15} style={small}>
+          <Text
+            maxFontSizeMultiplier={1.15}
+            style={[small, { fontFamily: font.text, color: color.ink }]}
+          >
             {before}
           </Text>
         )}

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import { amount, shift, shortDay, week } from "@diary/core";
 import { Icon } from "../../ui/art";
 import { DayPlate } from "../../ui/Plate";
@@ -15,13 +15,14 @@ function Turn({
   label: string;
   onPress: () => void;
 }) {
+  const small = useWindowDimensions().width < 350;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        width: 34,
+        width: small ? 40 : 48,
         alignItems: "center",
         justifyContent: "center",
         opacity: pressed ? 0.5 : 1,
@@ -70,8 +71,10 @@ export function WeekStrip({
         const selected = date === day;
         const future = date > today;
         const target = goalOn(date);
-        const eaten = values.energy.value;
-        const share = target && eaten !== null ? eaten / target : 0;
+        const { value: eaten, known, count } = values.energy;
+        const complete = known === count;
+        // Like the big plate, a day with unknown calories is never filled.
+        const share = target && eaten !== null && complete ? eaten / target : 0;
         return (
           <Pressable
             key={date}
@@ -79,7 +82,9 @@ export function WeekStrip({
             accessibilityLabel={
               shortDay(date, today) +
               (entries.length && eaten !== null
-                ? ", " + amount("energy", eaten) + " kcal"
+                ? (complete ? ", " : ", at least ") +
+                  amount("energy", eaten) +
+                  " kcal"
                 : "")
             }
             accessibilityState={{ selected, disabled: future }}
@@ -96,7 +101,7 @@ export function WeekStrip({
             })}
           >
             <DayPlate
-              // Logged without a goal still leaves a small yolk.
+              // Logged without a goal or every value still leaves a small yolk.
               share={share || (entries.length ? 0.01 : 0)}
               on={selected}
               future={future}

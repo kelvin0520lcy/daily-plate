@@ -22,6 +22,7 @@ This build is signed with a [private key](../decisions/signing-key.md) instead o
 - **Older meals** without a name can be named from their details.
 - **Progress** keeps past days apart from today so far.
 - **Goals.** Cleared goals stay cleared when you keep a spending limit.
+- **Goal dates.** Picking another start date shows the goals already set for it. If you have typed something first, the screen says that saving replaces them.
 - **If the diary doesn't open**, the screen says why and what to try.
 
 The scan and sync services are unchanged.
@@ -33,3 +34,4 @@ Not checked on Android yet.
 Known faults:
 
 - On a small screen with text at 140%, the **Meal saved** message covers **Set it myself** for a few seconds.
+- At that text size, **At least** and **kcal** touch the ring in the details of a meal with a missing calorie value.
