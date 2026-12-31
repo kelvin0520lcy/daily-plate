@@ -33,6 +33,7 @@ class PlateRemindersModule : Module() {
       var chosen: Int? = null
       TimePickerDialog(
         activity,
+        R.style.PlateReminderTime,
         { _, hour, past -> chosen = hour * 60 + past },
         minute / 60, minute % 60,
         DateFormat.is24HourFormat(activity),

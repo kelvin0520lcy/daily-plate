@@ -42,15 +42,17 @@ export function RemindersScreen({ reminders }: { reminders: Reminders }) {
             ["morning", "Morning"],
           ]}
           value={ask.when}
-          change={(when) =>
+          change={(when) => {
+            // Tapping the same answer again must not reset its time.
+            if (when === ask.when) return;
             change({
               ...schedule,
               ask: {
                 when,
                 minute: when === "never" ? ask.minute : askTimes[when],
               },
-            })
-          }
+            });
+          }}
         />
         {ask.when !== "never" && (
           <TimeRow

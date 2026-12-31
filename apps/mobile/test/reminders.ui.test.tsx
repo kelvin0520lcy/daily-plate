@@ -239,6 +239,8 @@ test("asking about each day can be turned on without usual times", async () => {
   expect(reminders.allow).toHaveBeenCalled();
   await press("Ask about tomorrow time, 21:00");
   expect(saved().ask.minute).toBe(780);
+  await press("Ask me, Night before");
+  expect(saved().ask.minute).toBe(780);
   await press("Back");
   expect(screen.getByText("Planned day by day")).toBeTruthy();
 });
