@@ -10,6 +10,7 @@ import {
   exactIngredient,
   regionalNames,
   regionalSearch,
+  searchWords,
   servingGrams,
   regionalFood,
   dishKey,
@@ -18,6 +19,7 @@ import {
   search,
 } from "./ingredients";
 import { respell } from "./spelling";
+import { oneSpelling } from "./spellings";
 type Portion = [number | "kaya", number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
@@ -149,13 +151,19 @@ export const menu = [
   ]),
 ];
 const vocabulary = [
-  ...new Set(menu.flatMap((name) => name.split(/[\s-]+/))),
+  ...new Set([...menu.flatMap((name) => name.split(/[\s-]+/)), ...searchWords]),
 ].filter((word) => word.length > 3);
+/** Dishes whose name holds what was typed, in any of its usual spellings. */
+export function matchingNames(term: string) {
+  const wanted = oneSpelling(term);
+  return menu.filter(
+    (name) => name.includes(term) || oneSpelling(name).includes(wanted),
+  );
+}
 /** Corrects spelling only when the query finds nothing as typed. */
 export function correctQuery(query: string) {
   const term = query.trim().toLowerCase();
-  if (menu.some((name) => name.includes(term)) || search(term).length)
-    return query;
+  if (matchingNames(term).length || search(term).length) return query;
   return respell(term, vocabulary);
 }
 export function estimate(name: string, orders: Order[]): Food[] {
@@ -203,9 +211,9 @@ export function manualDishes(query: string): DishMatch[] {
   const term = query.trim().toLowerCase();
   if (!term) return [];
   const references = regionalSearch(term);
-  const matches = menu
-    .filter((n) => n.includes(term))
-    .sort((a, b) => Number(b === term) - Number(a === term));
+  const matches = matchingNames(term).sort(
+    (a, b) => Number(b === term) - Number(a === term),
+  );
   const seen = new Set<string>();
   const templates: DishMatch[] = [];
   for (const name of matches) {

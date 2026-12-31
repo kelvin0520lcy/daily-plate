@@ -1,6 +1,6 @@
 import { spoonGuide } from "./seasoning";
 import type { Food } from "@diary/core";
-import { scoops } from "../../catalogue/model";
+import { dish, scoops } from "../../catalogue/model";
 
 // USDA SR Legacy (April 2018), food_portion.csv. Measures apply only
 // to the specific prepared food. See docs/phases/phase-11.md for the archive.
@@ -24,7 +24,8 @@ export function cupMeasure(food: Food) {
 export function portionGuide(food: Food) {
   const spoons = spoonGuide(food);
   if (spoons) return spoons;
-  const powder = scoops(food);
+  // The guide credits USDA, which is not where the dish servings come from.
+  const powder = dish(food) ? undefined : scoops(food);
   if (powder) return powder;
   const measure = cupMeasure(food);
   if (measure)
