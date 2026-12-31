@@ -17,7 +17,7 @@
 
 <sub>Version 0.25.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.25.1 (Build 36). See the [release notes](docs/releases/build-36.md).
+**Status:** private Android pilot, version 0.26.0 (Build 37). See the [release notes](docs/releases/build-37.md).
 
 ## Contents
 
@@ -33,7 +33,7 @@
 ## Features
 
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
-- **Works offline.** The diary, 246 everyday foods, 214 prepared dishes, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
+- **Works offline.** The diary, 246 everyday foods, 218 prepared dishes, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
 - **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
 - **Names on the photo.** Each scanned food is named where it sits on the plate. Tap a name to change the weight with a ruler, rename it or move its dot.
@@ -46,7 +46,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 36 and that an older meal still opens.
+3. Check that **Settings** shows Build 37 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 

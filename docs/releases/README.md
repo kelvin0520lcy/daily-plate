@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.26.0 (Build 37)
+
+[Release notes](build-37.md) cover backups and sync for large diaries, unfinished meals that survive leaving the app, better offline local dishes, and oil, gravy and RM prices after a scan.
+
 ## Android 0.25.1 (Build 36)
 
 [Release notes](build-36.md) cover 214 more dishes, search in different spellings and goals for earlier days.
