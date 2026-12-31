@@ -49,6 +49,7 @@ CREATE TABLE order_photos(id TEXT PRIMARY KEY, version INTEGER NOT NULL, jpeg TE
   `CREATE TABLE sync_state (id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,epoch INTEGER NOT NULL,base TEXT,pending TEXT);`,
   `ALTER TABLE meal_photos ADD COLUMN labels TEXT;`,
   `CREATE TABLE profile (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL);`,
+  `CREATE TABLE unfinished_meal (id INTEGER PRIMARY KEY CHECK(id=1), until INTEGER NOT NULL, payload TEXT NOT NULL);`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.
@@ -202,6 +203,22 @@ export function repository(db: Connection): Diary {
     });
   }
   return {
+    unfinished: {
+      read: () =>
+        db.getFirstSync<{ text: string; until: number }>(
+          "SELECT payload AS text,until FROM unfinished_meal WHERE id=1",
+        ) ?? undefined,
+      write(text, until) {
+        db.runSync(
+          "INSERT INTO unfinished_meal(id,until,payload) VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET until=excluded.until,payload=excluded.payload",
+          until,
+          text,
+        );
+      },
+      clear() {
+        db.runSync("DELETE FROM unfinished_meal");
+      },
+    },
     list: (day, photos = true) => list(db, day, photos),
     // Limit meals before joining. A row limit here would truncate nutrients.
     recentEntries: () => [

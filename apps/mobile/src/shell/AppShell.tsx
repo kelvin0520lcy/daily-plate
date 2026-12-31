@@ -24,6 +24,7 @@ import {
   type Login,
   MealCamera,
   PackagedFood,
+  type PhotoWork,
   type Vision,
 } from "../features/capture";
 import { mealTitle } from "../features/catalogue/model";
@@ -42,8 +43,10 @@ import {
   isBlank,
   MealDetails,
   pendingDraft,
+  reopenDraft,
   review,
   startDraft,
+  storeDraft,
   Summary,
 } from "../features/diary";
 import {
@@ -70,7 +73,7 @@ import { PageHeader } from "../ui/Header";
 import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
 
 type Screen =
-  | { kind: "camera"; draft: Draft }
+  | { kind: "camera"; draft: Draft; restored?: PhotoWork }
   | { kind: "list" }
   | {
       kind:
@@ -193,7 +196,7 @@ export function AppShell({
     () => (page.kind === "list" && meals ? book.library.list(true, 6) : []),
     [book.library, meals, page],
   );
-  const [pending, setPending] = useState(() => pendingDraft(diary));
+  const [pending, setPending] = useState(() => reopenDraft(diary));
   function refreshDraft() {
     setPending(pendingDraft(diary));
   }
@@ -206,8 +209,35 @@ export function AppShell({
     setOrigin(saved.origin);
     setCreating(saved.creating);
     // The editable date may be incomplete. Keep the last valid diary day until confirmation.
-    navigate({ kind: "form", draft: saved.draft });
+    navigate(
+      saved.photo
+        ? { kind: "camera", draft: saved.draft, restored: saved.photo }
+        : { kind: "form", draft: saved.draft },
+    );
   }
+  // Written once the app is left, because Android may then close it.
+  const photoWork = useRef<PhotoWork>(undefined);
+  const store = useRef(() => {});
+  useEffect(() => {
+    store.current = () =>
+      storeDraft(
+        diary,
+        page.kind === "camera" && photoWork.current
+          ? { draft: page.draft, creating: false, photo: photoWork.current }
+          : undefined,
+      );
+  });
+  useEffect(() => {
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state !== "active") store.current();
+    });
+    return () => listener.remove();
+  }, []);
+  const holdPhoto = useCallback((work?: PhotoWork) => {
+    photoWork.current = work;
+    // A scan can also finish while another app is open.
+    if (work && AppState.currentState === "background") store.current();
+  }, []);
   const [busy, lock] = useState(false);
   const [adding, setAdding] = useState(false);
   const [origin, setOrigin] = useState<Order>();
@@ -241,6 +271,7 @@ export function AppShell({
     navigate({ kind: "list" });
   }
   function close() {
+    if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
       ["profile", "goals", "backup", "account", "recover", "cloud"].includes(
@@ -574,6 +605,8 @@ export function AppShell({
                     sodiumLimit={
                       book.goals.effective(page.draft.day).targets.sodium
                     }
+                    restored={page.restored}
+                    hold={holdPhoto}
                     recent={diary.recentPhotos}
                     personal={personal}
                     reveal={reveal}
@@ -600,6 +633,7 @@ export function AppShell({
                       try {
                         const { command } = review(draft, today);
                         diary.save(command);
+                        forgetDraft(diary, draft.operation);
                         saved(command);
                       } catch {
                         setError(

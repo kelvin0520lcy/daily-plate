@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { Text, View, Image, AppState } from "react-native";
+import { Text, View, Image } from "react-native";
 import { example, type Mode, type Result } from "@diary/contracts";
 import { type Food } from "@diary/core";
 import { Action, styles as s } from "../../../ui/controls";
@@ -34,24 +34,16 @@ export function PhotoScan({
   const [busy, lock] = useState(false);
   const [failed, fail] = useState(false);
   const active = useRef<AbortController | null>(null);
-  useEffect(() => {
-    const cancel = () => {
+  // A scan keeps going while another app is open. Closing the page ends it.
+  useEffect(
+    () => () => {
       active.current?.abort();
       active.current = null;
-    };
-    const listener = AppState.addEventListener("change", (state) => {
-      if (state !== "active") {
-        cancel();
-        lock(false);
-      }
-    });
-    return () => {
-      cancel();
-      listener.remove();
-    };
-  }, []);
+    },
+    [],
+  );
   async function send() {
-    if (!scan || active.current || AppState.currentState !== "active") return;
+    if (!scan || active.current) return;
     const controller = new AbortController();
     active.current = controller;
     lock(true);

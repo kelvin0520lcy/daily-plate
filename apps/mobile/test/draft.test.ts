@@ -231,10 +231,55 @@ test("draft recovery expires, stays in its session and never crosses a profile",
     pendingDraft(session, 10)?.draft.operation,
     snapshot.draft.operation,
   );
-  assert.equal(pendingDraft(session, 31 * 60 * 1000), undefined);
+  assert.equal(pendingDraft(session, 25 * 60 * 60 * 1000), undefined);
   holdDraft(session, snapshot, 0);
   forgetDraft(session);
   assert.equal(pendingDraft(session, 1), undefined);
+});
+
+test("a stored meal is read back once the app restarts, then expires", async () => {
+  const { holdDraft, pendingDraft, forgetDraft, storeDraft } =
+    await import("../src/features/diary/pending");
+  let row: { text: string; until: number } | undefined;
+  let writes = 0;
+  // Each start of the app opens the same file as a new session.
+  const start = () => ({
+    unfinished: {
+      read: () => row,
+      write(text: string, until: number) {
+        writes++;
+        row = { text, until };
+      },
+      clear() {
+        row = undefined;
+      },
+    },
+  });
+  const first = start();
+  const draft = make();
+  holdDraft(first, { draft, creating: false }, 0);
+  assert.equal(row, undefined);
+  storeDraft(first, undefined, 0);
+  storeDraft(first, undefined, 10);
+  assert.equal(writes, 1);
+  const second = start();
+  assert.deepEqual(
+    pendingDraft(second, 20)?.draft.inputs,
+    JSON.parse(JSON.stringify(draft.inputs)),
+  );
+  // A photo meal doesn't push an older draft out of a running app.
+  const photo = { draft: { ...make(), operation: "photo" }, creating: false };
+  storeDraft(second, photo, 30);
+  assert.equal(pendingDraft(second, 40)?.draft.operation, draft.operation);
+  assert.equal(pendingDraft(start(), 40)?.draft.operation, "photo");
+  forgetDraft(second, "photo");
+  assert.equal(row, undefined);
+  storeDraft(second, undefined, 50);
+  assert.equal(pendingDraft(start(), 25 * 60 * 60 * 1000), undefined);
+  assert.equal(row, undefined);
+  row = { text: "{", until: 1e15 };
+  assert.equal(pendingDraft(start(), 60), undefined);
+  assert.equal(row, undefined);
 });
 
 test("export filenames describe the file and include a sortable UTC time", async () => {

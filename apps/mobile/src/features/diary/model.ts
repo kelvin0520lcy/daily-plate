@@ -27,7 +27,14 @@ export interface Save extends Metadata {
   operation: string;
   foods: Food[];
 }
+/** The one meal in progress, kept on this phone and out of backups and sync. */
+export interface Unfinished {
+  read(): { text: string; until: number } | undefined;
+  write(text: string, until: number): void;
+  clear(): void;
+}
 export interface Diary {
+  unfinished?: Unfinished;
   recentPhotos?(): Meal[];
   recentEntries?(): Meal[];
   list(day: string, includePhotos?: boolean): Meal[];

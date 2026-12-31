@@ -1,4 +1,10 @@
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { type Food, readable, type Order } from "@diary/core";
 import { Icon } from "../../../ui/art";
@@ -6,7 +12,7 @@ import { Action, color, styles as s } from "../../../ui/controls";
 import { HeaderButton, onHeader, PageHeader } from "../../../ui/Header";
 import { brand } from "../../../ui/theme";
 import type { PreviousPlate } from "../estimation/personalAmounts";
-import type { Camera, Login } from "../model";
+import type { Camera, Edits, Login, PhotoWork } from "../model";
 import { type ApplyMeal, Portions } from "../review/Portions";
 import { DishSearch } from "./DishSearch";
 import { EstimateOptions } from "./EstimateOptions";
@@ -40,6 +46,10 @@ interface Props {
   notice?: ReactNode;
   /** An earlier day the meal is saved to, such as "yesterday". */
   day?: string;
+  /** A photo meal from before the app was closed. */
+  restored?: PhotoWork;
+  /** Reports the photo meal as it changes, or nothing once it is gone. */
+  hold?: (work?: PhotoWork) => void;
 }
 export function MealCamera({
   sodiumLimit,
@@ -56,14 +66,21 @@ export function MealCamera({
   leave,
   notice,
   day,
+  restored,
+  hold,
 }: Props) {
   const [history] = useState(
     () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
   );
-  const [keep, setKeep] = useState(true);
-  const [cost, setCost] = useState("");
+  const [keep, setKeep] = useState(restored?.keep ?? true);
+  const [cost, setCost] = useState(restored?.cost ?? "");
   const [signing, setSigning] = useState(false);
-  const analysis = useMealAnalysis({ vision, login, orders });
+  const analysis = useMealAnalysis({
+    vision,
+    login,
+    orders,
+    restored: restored?.analysis,
+  });
   const {
     analyseWith,
     busy,
@@ -81,11 +98,37 @@ export function MealCamera({
     scan,
     select,
     setQuery,
+    snapshot,
     thumb,
     title,
     uncertain,
   } = analysis;
   const thumbnail = vision?.thumbnail;
+  const work = useRef(restored);
+  useEffect(() => {
+    work.current = snapshot && {
+      analysis: snapshot,
+      cost,
+      keep,
+      edits: work.current?.edits,
+    };
+    hold?.(work.current);
+  }, [snapshot, cost, keep, hold]);
+  // Closing this screen must not report its portions as removed.
+  useEffect(
+    () => () => {
+      work.current = undefined;
+    },
+    [],
+  );
+  const holdEdits = useCallback(
+    (edits?: Edits) => {
+      if (!work.current) return;
+      work.current = { ...work.current, edits };
+      hold?.(work.current);
+    },
+    [hold],
+  );
   // Wait until the result replaces the focused search field on Android.
   useEffect(() => {
     if (!title || busy) return;
@@ -302,6 +345,8 @@ export function MealCamera({
         orders={orders}
         key={title + String(cloud) + String(!!original)}
         foods={foods}
+        start={foods === restored?.analysis.foods ? restored.edits : undefined}
+        changed={holdEdits}
         dish={title}
         details={details}
         uncertain={uncertain}
