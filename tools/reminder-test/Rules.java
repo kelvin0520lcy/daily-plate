@@ -13,7 +13,8 @@ final class Rules {
   }
 
   private static void due(int hour, int minute, String now, String expected) {
-    long next = ReminderRules.next(hour * 60 + minute, at(now), TimeZone.getTimeZone(zone));
+    int usual = hour * 60 + minute;
+    long next = ReminderRules.next(new int[] {usual, usual}, at(now), TimeZone.getTimeZone(zone));
     same(at(expected), next, "next " + hour + ":" + minute + " after " + now);
   }
 
@@ -28,6 +29,10 @@ final class Rules {
     due(12, 30, "2026-12-31T12:30", "2027-01-01T12:30");
     due(0, 0, "2026-12-31T23:59", "2027-01-01T00:00");
     TimeZone here = TimeZone.getTimeZone(zone);
+    // Skipped today, later than usual tomorrow.
+    int[] changed = {-1, 14 * 60, 750};
+    same(at("2027-01-01T14:00"), ReminderRules.next(changed, at("2026-12-31T09:00"), here), "own day");
+    same(0L, ReminderRules.next(new int[] {-1, -1, -1}, at("2026-12-31T09:00"), here), "all off");
     same(true, ReminderRules.canWait(60, at("2026-12-31T22:59"), here), "snooze before midnight");
     same(false, ReminderRules.canWait(60, at("2026-12-31T23:00"), here), "snooze to midnight");
 

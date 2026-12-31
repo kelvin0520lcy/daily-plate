@@ -11,15 +11,27 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.text.format.DateFormat
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 
-internal const val TAP = "daily-plate.reminder"
-private const val REMIND = "expo.modules.platereminders.REMIND"
-private const val WAIT = "expo.modules.platereminders.WAIT"
+internal const val TAP = "daily-plate.tap"
+internal const val PAGE = "daily-plate.page"
+private const val NAME = "expo.modules.platereminders."
+private const val REMIND = NAME + "REMIND"
+private const val WAIT = NAME + "WAIT"
+private const val ASK = NAME + "ASK"
+private const val KEEP = NAME + "KEEP"
+private const val SKIP = NAME + "SKIP"
 private const val CHANNEL = "meals"
 // One notification for every meal, so that missed ones never pile up.
-private const val SHOWN = 1
+private const val MEAL = 1
+private const val QUESTION = 2
+private const val FIXED = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 private val MEALS = listOf("breakfast", "lunch", "dinner")
 
 /** Reminder times and alarms. They stay on this phone and hold nothing from the diary but a time. */
@@ -28,86 +40,164 @@ internal class Reminders(private val context: Context) {
   private val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
   private val shade = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-  /** Written by the settings page as {"lunch":{"on":true,"minute":750}}. */
-  var plan: String?
-    get() = store.getString("plan", null)
+  /**
+   * Written by the app: the usual times, the days that differ and when to ask, as
+   * {"usual":{"lunch":{"on":true,"minute":750}},"days":{"2026-12-31":{}},"ask":{"when":"evening","minute":1260}}.
+   */
+  var schedule: String?
+    get() = store.getString("schedule", null)
     set(value) {
-      store.edit().putString("plan", value).remove("waiting").apply()
-      schedule()
-      if (MEALS.none { minute(it) != null }) shade.cancel(SHOWN)
+      val waiting = store.getString("waiting", null)
+      val before = minutes(date(0))[waiting]
+      store.edit().putString("schedule", value).apply()
+      // A new time today replaces a postponed reminder. Planning tomorrow does not.
+      if (minutes(date(0))[waiting] != before) store.edit().remove("waiting").apply()
+      setAlarms()
+      if (minutes(date(0)).isEmpty()) shade.cancel(MEAL)
     }
 
-  private fun minute(meal: String): Int? = try {
-    JSONObject(plan ?: "{}").optJSONObject(meal)
-      ?.takeIf { it.optBoolean("on") }
-      ?.optInt("minute", -1)
-      ?.takeIf { it in 0 until 24 * 60 }
+  private fun read() = try {
+    JSONObject(schedule ?: "{}")
   } catch (_: Exception) {
-    null
+    JSONObject()
   }
 
-  /** Sets the next alarm of each meal again. Safe to repeat. */
-  fun schedule() {
-    val now = System.currentTimeMillis()
-    for (meal in MEALS) {
-      val minute = minute(meal)
-      if (minute == null) alarms.cancel(alarm(meal, 0, false))
-      else set(alarm(meal, ReminderRules.next(minute, now, TimeZone.getDefault()), false))
+  private fun date(offset: Int, from: Long = System.currentTimeMillis()): String {
+    val at = Calendar.getInstance().apply {
+      timeInMillis = from
+      add(Calendar.DAY_OF_MONTH, offset)
     }
-    val due = store.getLong("due", 0)
+    return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(at.time)
+  }
+
+  /** The meals to ask about on a date. A day of its own replaces the usual times. */
+  private fun minutes(date: String): Map<String, Int> {
+    val all = read()
+    val plan = all.optJSONObject("days")?.optJSONObject(date) ?: all.optJSONObject("usual")
+    return MEALS.mapNotNull { meal ->
+      plan?.optJSONObject(meal)?.takeIf { it.optBoolean("on") }?.optInt("minute", -1)
+        ?.takeIf { it in 0 until 24 * 60 }?.let { meal to it }
+    }.toMap()
+  }
+
+  /** Sets every alarm again. Safe to repeat. */
+  fun setAlarms() {
+    val now = System.currentTimeMillis()
+    val zone = TimeZone.getDefault()
+    // Only today and tomorrow can differ, so the day after shows the usual times.
+    val days = (0..2).map { minutes(date(it)) }
+    for (meal in MEALS)
+      set(meal, REMIND, meal, ReminderRules.next(days.map { it[meal] ?: -1 }.toIntArray(), now, zone))
     val waiting = store.getString("waiting", null)
-    if (waiting == null) alarms.cancel(alarm("", 0, true))
-    else set(alarm(waiting, due, true))
+    set("waited", REMIND, waiting ?: "", if (waiting == null) 0 else store.getLong("due", 0))
+    val ask = read().optJSONObject("ask")
+    val at = if (asks(ask) == null) -1 else ask!!.optInt("minute", -1)
+    set("ask", ASK, "", ReminderRules.next(intArrayOf(at, at), now, zone))
+  }
+
+  /** How many days ahead the question is about, or null when it is off. */
+  private fun asks(ask: JSONObject?) = when (ask?.optString("when")) {
+    "evening" -> 1
+    "morning" -> 0
+    else -> null
   }
 
   // Inexact on purpose: exact alarms need a permission meant for alarm clocks.
-  private fun set(alarm: Pair<PendingIntent, Long>) =
-    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, alarm.second, alarm.first)
-
-  private fun AlarmManager.cancel(alarm: Pair<PendingIntent, Long>) = cancel(alarm.first)
-
-  private fun alarm(meal: String, due: Long, waited: Boolean) = Pair(
-    PendingIntent.getBroadcast(
-      context, 0,
-      own(REMIND, if (waited) "waited" else meal)
-        .putExtra("meal", meal).putExtra("due", due).putExtra("waited", waited),
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    ),
-    due,
-  )
+  private fun set(name: String, action: String, meal: String, due: Long) {
+    val alarm = own(name, action) { putExtra("meal", meal).putExtra("due", due).putExtra("waited", name == "waited") }
+    if (due == 0L) alarms.cancel(alarm)
+    else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, alarm)
+  }
 
   // The address tells the pending intents apart. Extras alone would not.
-  private fun own(action: String, name: String) =
+  private fun own(name: String, action: String, fill: Intent.() -> Unit) = PendingIntent.getBroadcast(
+    context, 0,
     Intent(context, ReminderReceiver::class.java).setAction(action)
-      .setData(Uri.parse("plate-reminder:$name"))
+      .setData(Uri.parse("plate-reminder:$name")).apply(fill),
+    FIXED,
+  )
 
   fun remind(meal: String, due: Long, waited: Boolean) {
     if (waited && store.getString("waiting", null) == null) return
     store.edit().remove("waiting").apply()
-    schedule()
+    setAlarms()
     val now = System.currentTimeMillis()
-    if (minute(meal) == null || !allowed()) return
-    if (ReminderRules.shows(due, store.getLong("meal", 0), now)) show(meal, now)
+    if (meal !in minutes(date(0, due)) || !allowed()) return
+    if (ReminderRules.shows(due, store.getLong("meal", 0), now)) showMeal(meal, now)
   }
 
   fun wait(meal: String, minutes: Int) {
-    shade.cancel(SHOWN)
+    shade.cancel(MEAL)
     store.edit().putString("waiting", meal)
       .putLong("due", System.currentTimeMillis() + minutes * ReminderRules.MINUTE).apply()
-    schedule()
+    setAlarms()
+  }
+
+  /** A postponed reminder, as its meal and minute of the day. */
+  fun waiting(): Map<String, Any>? {
+    val meal = store.getString("waiting", null) ?: return null
+    val at = Calendar.getInstance().apply { timeInMillis = store.getLong("due", 0) }
+    return mapOf("meal" to meal, "minute" to at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE))
+  }
+
+  /** Asks about the coming day, unless that day has been planned already. */
+  fun ask(due: Long) {
+    setAlarms()
+    val now = System.currentTimeMillis()
+    val all = read()
+    val ahead = asks(all.optJSONObject("ask")) ?: return
+    val day = date(ahead, due)
+    if (all.optJSONObject("days")?.has(day) == true || !allowed()) return
+    // After midnight "tomorrow" would be another day.
+    if (now - due >= ReminderRules.LATE || date(0, now) != date(0, due)) return
+    val times = minutes(day)
+    val name = if (ahead == 1) "tomorrow" else "today"
+    val text = if (times.isEmpty()) "Tap to choose your reminders."
+    else times.entries.joinToString(", ") {
+      it.key.replaceFirstChar(Char::uppercase) + " " + clock(it.value)
+    } + ". Tap to change."
+    val builder = notification()
+      .setContentTitle("When will you eat $name?")
+      .setContentText(text)
+      // Three times don't fit on one line.
+      .setStyle(Notification.BigTextStyle().bigText(text))
+      .setContentIntent(open(QUESTION, day, now))
+    if (times.isNotEmpty()) {
+      builder.addAction(button("Same as usual", own("keep", KEEP) {}))
+      builder.addAction(button("None $name", own("skip", SKIP) { putExtra("day", day) }))
+    }
+    shade.notify(QUESTION, builder.build())
+  }
+
+  fun keep() = shade.cancel(QUESTION)
+
+  fun skip(day: String) {
+    shade.cancel(QUESTION)
+    val all = read()
+    val usual = all.optJSONObject("usual") ?: return
+    val off = JSONObject(usual.toString())
+    for (meal in MEALS) off.optJSONObject(meal)?.put("on", false)
+    val days = all.optJSONObject("days") ?: JSONObject().also { all.put("days", it) }
+    days.put(day, off)
+    schedule = all.toString()
   }
 
   /** The app reports when the last meal of today was logged, or 0 without one. */
   fun logged(meal: Long) {
     store.edit().putLong("meal", meal).apply()
-    if (ReminderRules.logged(meal, System.currentTimeMillis())) shade.cancel(SHOWN)
+    if (ReminderRules.logged(meal, System.currentTimeMillis())) shade.cancel(MEAL)
   }
 
   /** Whether this tap is new. Android can deliver an old one again after closing the app. */
-  fun take(tap: Long): Boolean {
-    if (tap <= store.getLong("tap", 0)) return false
-    store.edit().putLong("tap", tap).apply()
-    return true
+  fun take(tap: Intent?): String? {
+    val page = tap?.getStringExtra(PAGE) ?: return null
+    val source = if (page == "log") "log" else "plan"
+    val at = tap.getLongExtra(TAP, 0)
+    if (at <= store.getLong("tap-$source", 0)) return null
+    store.edit().putLong("tap-$source", at).apply()
+    // A button that opens the app leaves its notification behind.
+    shade.cancel(tap.getIntExtra("shown", MEAL))
+    return page
   }
 
   fun allowed(): Boolean {
@@ -117,7 +207,30 @@ internal class Reminders(private val context: Context) {
     return channel.importance != NotificationManager.IMPORTANCE_NONE
   }
 
-  private fun show(meal: String, now: Long) {
+  fun clock(minute: Int): String {
+    val at = Calendar.getInstance().apply {
+      set(Calendar.HOUR_OF_DAY, minute / 60)
+      set(Calendar.MINUTE, minute % 60)
+    }
+    return DateFormat.getTimeFormat(context).format(Date(at.timeInMillis))
+  }
+
+  private fun showMeal(meal: String, now: Long) {
+    val builder = notification()
+      .setContentTitle("Log $meal?")
+      .setContentText("Tap to add it. Not eaten yet? Ask again later.")
+      .setContentIntent(open(MEAL, "log", now))
+    for ((minutes, title) in listOf(30 to "In 30 min", 60 to "In 1 hour")) {
+      if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
+      builder.addAction(
+        button(title, own("$minutes", WAIT) { putExtra("meal", meal).putExtra("minutes", minutes) }),
+      )
+    }
+    open(MEAL, date(0, now), now)?.let { builder.addAction(button("Pick a time", it)) }
+    shade.notify(MEAL, builder.build())
+  }
+
+  private fun notification(): Notification.Builder {
     val builder = if (Build.VERSION.SDK_INT >= 26) {
       shade.createNotificationChannel(
         NotificationChannel(CHANNEL, "Meal reminders", NotificationManager.IMPORTANCE_DEFAULT),
@@ -127,47 +240,40 @@ internal class Reminders(private val context: Context) {
       @Suppress("DEPRECATION")
       Notification.Builder(context).setDefaults(Notification.DEFAULT_ALL)
     }
-    builder.setSmallIcon(R.drawable.plate_reminder)
+    return builder.setSmallIcon(R.drawable.plate_reminder)
       .setColor(0xFF0C3B2E.toInt())
-      .setContentTitle("Log $meal?")
-      .setContentText("Tap to add what you ate.")
       .setCategory(Notification.CATEGORY_REMINDER)
       .setAutoCancel(true)
-    open(now)?.let { builder.setContentIntent(it) }
-    for ((minutes, title) in listOf(30 to "In 30 minutes", 60 to "In 1 hour")) {
-      if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
-      val later = PendingIntent.getBroadcast(
-        context, 0,
-        own(WAIT, "$minutes").putExtra("meal", meal).putExtra("minutes", minutes),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-      )
-      builder.addAction(Notification.Action.Builder(null as Icon?, title, later).build())
-    }
-    shade.notify(SHOWN, builder.build())
   }
 
-  private fun open(tap: Long): PendingIntent? {
+  private fun button(title: String, tap: PendingIntent) =
+    Notification.Action.Builder(null as Icon?, title, tap).build()
+
+  /** Opens the app on "log", or on the plan of a date. */
+  private fun open(shown: Int, page: String, now: Long): PendingIntent? {
     val main = context.packageManager.getLaunchIntentForPackage(context.packageName)?.component
       ?: return null
-    val intent = Intent().setComponent(main).putExtra(TAP, tap)
-      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    return PendingIntent.getActivity(
-      context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
+    val intent = Intent().setComponent(main).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      .putExtra(TAP, now).putExtra(PAGE, page).putExtra("shown", shown)
+    // The number tells them apart. An address would look like a link to the app.
+    val request = shown * 2 + if (page == "log") 1 else 0
+    return PendingIntent.getActivity(context, request, intent, FIXED)
   }
 }
 
 class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val reminders = Reminders(context.applicationContext)
-    val meal = intent.getStringExtra("meal")
+    val meal = intent.getStringExtra("meal") ?: ""
+    val due = intent.getLongExtra("due", 0)
     when (intent.action) {
-      REMIND -> meal?.let {
-        reminders.remind(it, intent.getLongExtra("due", 0), intent.getBooleanExtra("waited", false))
-      }
-      WAIT -> meal?.let { reminders.wait(it, intent.getIntExtra("minutes", 30)) }
+      REMIND -> reminders.remind(meal, due, intent.getBooleanExtra("waited", false))
+      WAIT -> reminders.wait(meal, intent.getIntExtra("minutes", 30))
+      ASK -> reminders.ask(due)
+      KEEP -> reminders.keep()
+      SKIP -> intent.getStringExtra("day")?.let { reminders.skip(it) }
       // After a restart, an update or a changed clock, alarms are gone or wrong.
-      else -> reminders.schedule()
+      else -> reminders.setAlarms()
     }
   }
 }

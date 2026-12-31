@@ -13,21 +13,27 @@ final class ReminderRules {
 
   private ReminderRules() {}
 
-  /** The next moment after now when the clock shows this minute of the day. */
-  static long next(int minute, long now, TimeZone zone) {
+  /** The moment when the clock shows this minute, a number of days from now. */
+  static long at(int day, int minute, long now, TimeZone zone) {
     Calendar at = Calendar.getInstance(zone);
     at.setTimeInMillis(now);
+    at.add(Calendar.DAY_OF_MONTH, day);
+    // Set after the day, because the clocks can change in between.
     at.set(Calendar.HOUR_OF_DAY, minute / 60);
     at.set(Calendar.MINUTE, minute % 60);
     at.set(Calendar.SECOND, 0);
     at.set(Calendar.MILLISECOND, 0);
-    if (at.getTimeInMillis() <= now) {
-      at.add(Calendar.DAY_OF_MONTH, 1);
-      // Adding a day can move the time when the clocks change that night.
-      at.set(Calendar.HOUR_OF_DAY, minute / 60);
-      at.set(Calendar.MINUTE, minute % 60);
-    }
     return at.getTimeInMillis();
+  }
+
+  /** The first moment still to come, from one minute for each day from today. Negative is off. */
+  static long next(int[] days, long now, TimeZone zone) {
+    for (int day = 0; day < days.length; day++) {
+      if (days[day] < 0) continue;
+      long at = at(day, days[day], now, zone);
+      if (at > now) return at;
+    }
+    return 0;
   }
 
   static boolean logged(long meal, long now) {
@@ -40,6 +46,6 @@ final class ReminderRules {
 
   /** A snooze past midnight would ask about yesterday's meal. */
   static boolean canWait(int minutes, long now, TimeZone zone) {
-    return now + minutes * MINUTE < next(0, now, zone);
+    return now + minutes * MINUTE < at(1, 0, now, zone);
   }
 }

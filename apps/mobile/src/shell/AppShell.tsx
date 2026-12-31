@@ -65,8 +65,8 @@ import {
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
-import { planInWords, type Reminders } from "../features/reminders/model";
-import { RemindersScreen } from "../features/reminders";
+import { scheduleInWords, type Reminders } from "../features/reminders/model";
+import { DayPlan, NextReminder, RemindersScreen } from "../features/reminders";
 import { ProfileFacts, ProfileScreen } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
@@ -100,6 +100,7 @@ type Screen =
     }
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
+  | { kind: "dayPlan"; day: string }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | { kind: "form"; draft: Draft; packaged?: boolean }
@@ -116,6 +117,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   profile: "Profile",
   goals: "Daily goals",
   reminders: "Meal reminders",
+  dayPlan: "Reminders",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -126,6 +128,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 const plain = [
   "More",
   "reminders",
+  "dayPlan",
   "cloud",
   "account",
   "recover",
@@ -387,19 +390,35 @@ export function AppShell({
     };
   }, [today, day, diary, page.kind]);
   // A logged meal quiets the next reminder. Undo and sync count as well.
-  useEffect(() => {
-    reminders?.logged(
-      Math.max(0, ...mealsOn(today).map((m) => Date.parse(m.createdAt) || 0)),
-    );
-  }, [reminders, meals, mealsOn, today]);
+  const lastLogged = useMemo(
+    () =>
+      Math.max(
+        0,
+        ...(reminders
+          ? day === today
+            ? (meals ?? [])
+            : mealsOn(today)
+          : []
+        ).map((m) => Date.parse(m.createdAt) || 0),
+      ),
+    [reminders, meals, mealsOn, day, today],
+  );
+  useEffect(() => reminders?.logged(lastLogged), [reminders, lastLogged]);
+  function planDay(date: string) {
+    setParent("list");
+    navigate({ kind: "dayPlan", day: date });
+  }
   const answer = useRef(() => {});
   useEffect(() => {
     answer.current = () => {
-      if (!reminders?.takeTap()) return;
+      const tapped = reminders?.takeTap();
+      if (!tapped) return;
       if (busy || unsaved || task || entering.includes(page.kind)) return;
       const now = localDay(new Date());
       setToday(now);
       show(now);
+      // An old question can still be on the phone after its day is over.
+      if (tapped !== "log") return planDay(tapped < now ? now : tapped);
       // An unfinished meal may be the one to log, so it stays in sight.
       setAdding(!pendingDraft(diary));
     };
@@ -842,6 +861,14 @@ export function AppShell({
                         )
                       }
                     >
+                      {reminders && day === today && (
+                        <NextReminder
+                          reminders={reminders}
+                          today={today}
+                          logged={lastLogged}
+                          open={planDay}
+                        />
+                      )}
                       {account?.label && (
                         <>
                           <Text style={s.kicker}>
@@ -941,7 +968,7 @@ export function AppShell({
                         syncMessage={sync.message}
                         reminders={
                           reminders &&
-                          planInWords(reminders.read(), reminders.clock)
+                          scheduleInWords(reminders.read(), reminders.clock)
                         }
                         open={(kind) => {
                           setParent("More");
@@ -951,6 +978,15 @@ export function AppShell({
                     )}
                     {page.kind === "reminders" && reminders && (
                       <RemindersScreen reminders={reminders} />
+                    )}
+                    {page.kind === "dayPlan" && reminders && (
+                      <DayPlan
+                        reminders={reminders}
+                        today={today}
+                        start={page.day}
+                        done={close}
+                        openUsual={() => navigate({ kind: "reminders" })}
+                      />
                     )}
                     {page.kind === "goals" && (
                       <GoalEditor

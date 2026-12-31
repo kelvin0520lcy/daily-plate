@@ -1,13 +1,18 @@
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { Linking, PermissionsAndroid, Platform } from "react-native";
-import { readPlan, type Reminders } from "../features/reminders/model";
+import {
+  type MealTime,
+  readSchedule,
+  type Reminders,
+} from "../features/reminders/model";
 
 const engine = requireOptionalNativeModule<{
   read(): string | null;
-  save(plan: string): void;
+  save(schedule: string): void;
   allowed(): boolean;
   logged(at: number): void;
-  takeTap(): boolean;
+  waiting(): { meal: MealTime; minute: number } | null;
+  takeTap(): string | null;
   clock(minute: number): string;
   pickTime(minute: number): Promise<number | null>;
   addListener(event: "onTap", answer: () => void): { remove(): void };
@@ -16,8 +21,8 @@ const engine = requireOptionalNativeModule<{
 /** Missing on phones without the Android module, where Settings hides them. */
 export const reminders: Reminders | undefined = engine
   ? {
-      read: () => readPlan(engine.read()),
-      save: (plan) => engine.save(JSON.stringify(plan)),
+      read: () => readSchedule(engine.read()),
+      save: (schedule) => engine.save(JSON.stringify(schedule)),
       allowed: () => engine.allowed(),
       async allow() {
         if (Platform.OS === "android" && Number(Platform.Version) >= 33)
@@ -30,6 +35,7 @@ export const reminders: Reminders | undefined = engine
       pickTime: (minute) => engine.pickTime(minute),
       clock: (minute) => engine.clock(minute),
       logged: (at) => engine.logged(at),
+      waiting: () => engine.waiting(),
       takeTap: () => engine.takeTap(),
       onTap(answer) {
         const listener = engine.addListener("onTap", answer);
