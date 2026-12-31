@@ -10,6 +10,8 @@ const reply = (product: object) => ({
     product_name: " Milk  chocolate ",
     brands: "Sample, Other",
     serving_quantity: "25",
+    serving_quantity_unit: "g",
+    product_quantity_unit: "g",
     nutriments: {
       "energy-kcal_100g": 530,
       proteins_100g: 7.4999999999,
@@ -45,6 +47,27 @@ test("a product becomes an editable label with sodium in mg and unknowns left ou
   );
   assert.deepEqual(kj?.values, { energy: 530 });
   assert.equal(kj?.amount, 0);
+});
+
+test("a drink keeps mL, and a portion in another or unknown unit is left blank", () => {
+  const read = (serving?: string, pack?: string) => {
+    const food = readProduct(
+      code,
+      reply({
+        serving_quantity: 330,
+        serving_quantity_unit: serving,
+        product_quantity_unit: pack,
+      }),
+    )!;
+    return [food.amount, food.volume];
+  };
+  assert.deepEqual(read("ml", "ml"), [330, true]);
+  assert.deepEqual(read(undefined, "ml"), [330, true]);
+  assert.deepEqual(read("ml", undefined), [330, true]);
+  assert.deepEqual(read("g", "g"), [330, undefined]);
+  assert.deepEqual(read("g", "ml"), [0, true]);
+  assert.deepEqual(read("ml", "g"), [0, undefined]);
+  assert.deepEqual(read(), [0, undefined]);
 });
 
 test("missing, mismatched or impossible records count as no label", () => {

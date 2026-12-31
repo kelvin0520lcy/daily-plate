@@ -20,9 +20,9 @@ import { brand, color } from "../../ui/theme";
 
 import { PhotoScan } from "./camera/PhotoScan";
 import type { Mode } from "@diary/contracts";
-import type { Camera, Login, ProductLookup } from "./model";
+import type { Camera, Login, Product, ProductLookup } from "./model";
 
-type Online = { state: "busy" | "missing" | "failed" } | { food: Food };
+type Online = { state: "busy" | "missing" | "failed" } | { food: Product };
 
 /** Two numbers for the amount the values stand for. */
 const numbers = ({ energy, protein }: Values) =>
@@ -71,7 +71,7 @@ export function PackagedFood({
     select(undefined);
     show(false);
   }
-  function chooseFood(food: Food) {
+  function chooseFood({ volume: _volume, ...food }: Product) {
     add([food]);
     close();
   }
@@ -104,6 +104,7 @@ export function PackagedFood({
   const matches = known(code);
   const state = online && "state" in online ? online.state : undefined;
   const found = online && "food" in online ? online.food : undefined;
+  const unit = (food: Food) => (food === found && found.volume ? " mL" : " g");
   const typeLabel = () =>
     chooseFood({
       ...(valid && { barcode: code }),
@@ -224,7 +225,7 @@ export function PackagedFood({
                                     ? "Serving on the label, "
                                     : "Your portion, ") +
                                     display(food.amount) +
-                                    " g"}
+                                    unit(food)}
                                 </Text>
                                 <Text style={s.number}>
                                   {numbers(scale(food).scaled)}
@@ -234,11 +235,18 @@ export function PackagedFood({
                             <Text style={s.note}>
                               {"Label per " +
                                 food.basis +
-                                " g: " +
+                                unit(food) +
+                                ": " +
                                 inSentence(numbers(food.values))}
                             </Text>
                             {food === found && (
                               <>
+                                {found.volume && (
+                                  <Text style={s.note}>
+                                    On the next screen, enter the mL you drank
+                                    where it asks for grams.
+                                  </Text>
+                                )}
                                 <Text style={s.note}>
                                   Anyone can edit these values, so check them
                                   against the pack.

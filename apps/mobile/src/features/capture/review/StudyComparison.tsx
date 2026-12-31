@@ -57,7 +57,9 @@ export function StudyComparison({
       )}
       <Text style={s.note}>
         Confirm to keep the ingredients, or switch to this whole dish. Switching
-        replaces the ingredients and omits fibre, sugar and saturated fat.
+        replaces the ingredients and omits fibre, sugar and saturated fat. The
+        study tested one sample from one food court, and other sources often
+        list more sodium.
       </Text>
       <Action
         title="Use study estimate"

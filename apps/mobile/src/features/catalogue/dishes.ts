@@ -1,5 +1,6 @@
 import type { Food } from "@diary/core";
 import data from "./dishes.json";
+import { sameValues } from "./sameValues";
 
 type Dish = {
   name: string;
@@ -10,6 +11,8 @@ type Dish = {
   values: Food["values"];
   /** Main ingredients of a recipe. Survey dishes have none. */
   madeOf?: string[];
+  /** What USDA's survey calls the food that stands in for this dish. */
+  survey?: string;
 };
 const list: Dish[] = data;
 
@@ -30,13 +33,7 @@ export const dishWords = (food: Food) => byName.get(food.name)?.words ?? "";
 /** The entry behind a food, unless its values have been edited. */
 export function dish(food: Pick<Food, "name" | "basis" | "values">) {
   const entry = byName.get(food.name);
-  if (
-    entry &&
-    food.basis === 100 &&
-    entry.values.energy === food.values.energy &&
-    entry.values.protein === food.values.protein &&
-    entry.values.sodium === food.values.sodium
-  )
+  if (entry && sameValues({ basis: 100, values: entry.values }, food))
     return entry;
 }
 

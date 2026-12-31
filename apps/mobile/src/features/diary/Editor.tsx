@@ -27,7 +27,7 @@ import { Action, Field, styles as s } from "../../ui/controls";
 import { DayPicker } from "../../ui/DayPicker";
 import { WeightInput } from "../../ui/WeightInput";
 import { SearchFoods, WeighedAs } from "../catalogue";
-import { isReference, scoops, shortName } from "../catalogue/model";
+import { isReference, origin, scoops, shortName } from "../catalogue/model";
 import { shift } from "./model";
 import { Total } from "./Summary";
 
@@ -105,7 +105,7 @@ function KnownFood({
               (key === "energy" ? "" : " " + inSentence(nutrients[key].label)),
           )
           .join(", ")}
-        . From USDA FoodData Central.
+        . {origin(food)}.
       </Text>
       <Action
         kind="light"
@@ -233,7 +233,8 @@ function ItemEditor({
                 />
               </View>
               <Text style={s.note}>
-                Enter the label values. Leave unknown nutrients blank.
+                Enter the label values. Leave unknown nutrients blank. For a
+                drink labelled in mL, use mL in both boxes instead of grams.
               </Text>
               <View style={s.row}>
                 {keys.slice(0, more ? keys.length : 2).map((key) => (

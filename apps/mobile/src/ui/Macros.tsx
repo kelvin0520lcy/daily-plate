@@ -329,11 +329,18 @@ export function MacroList({
         .filter((k) => k === "protein" || values[k].known > 0)
         .map((k) => {
           const { value, known, count } = values[k];
+          const partial = value !== null && known < count;
           return (
             <View
               key={k}
               accessible
-              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+              style={{
+                flexDirection: "row",
+                // "At least" can take the room of the name on a small phone.
+                flexWrap: partial ? "wrap" : "nowrap",
+                alignItems: "center",
+                columnGap: 8,
+              }}
             >
               <Dot
                 ink={
@@ -347,20 +354,28 @@ export function MacroList({
                 adjustsFontSizeToFit
                 minimumFontScale={0.7}
                 maxFontSizeMultiplier={1.15}
-                style={[s.text, { flex: 1, color: color.muted }]}
+                style={[
+                  s.text,
+                  partial ? { flexGrow: 1 } : { flex: 1 },
+                  { color: color.muted },
+                ]}
               >
                 {short(k)}
               </Text>
               <Text
                 maxFontSizeMultiplier={1.15}
-                style={[s.number, { fontSize: 16 }]}
+                style={[
+                  s.number,
+                  { fontSize: 16 },
+                  partial && { marginLeft: "auto" },
+                ]}
               >
                 {value === null
                   ? "No data"
-                  : amount(k, value) +
+                  : (partial ? "At least " : "") +
+                    amount(k, value) +
                     " " +
-                    nutrients[k].unit +
-                    (known < count ? " or more" : "")}
+                    nutrients[k].unit}
               </Text>
             </View>
           );

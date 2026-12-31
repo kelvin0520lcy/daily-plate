@@ -9,11 +9,13 @@ import type { Food, Values } from "@diary/core";
 import type { Share } from "./estimation/broth";
 import type { Richness } from "./estimation/richness";
 
+/** A label found online. Drinks are often printed per 100 mL. */
+export type Product = Food & { volume?: true };
 /** Finds a barcode online. Undefined when it has no usable label there. */
 export type ProductLookup = (
   barcode: string,
   signal: AbortSignal,
-) => Promise<Food | undefined>;
+) => Promise<Product | undefined>;
 export type Position = { x: number; y: number } | null;
 export type Guess = { name: string; score: number };
 /** Changes made to the portions of a photo estimate. */

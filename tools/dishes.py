@@ -62,7 +62,9 @@ ingredients = {
 }
 
 foods = {}
+descriptions = {}
 for food in json.loads(survey.read("surveyDownload.json"))["SurveyFoods"]:
+    descriptions[food["foodCode"]] = food["description"]
     foods[food["foodCode"]] = {
         survey_numbers[n["nutrient"]["number"]]: n["amount"]
         for n in food["foodNutrients"]
@@ -121,7 +123,8 @@ for i, line in enumerate(lines):
     if "energy" not in values or "sodium" not in values:
         raise ValueError("Incomplete record for " + name)
     dish = dict(name=name, words=words.lower(), unit=unit, grams=int(grams), values=tidy(values))
-    dishes.append(dish | (dict(madeOf=main) if main else {}))
+    # The survey's own name shows how close the match is.
+    dishes.append(dish | (dict(madeOf=main) if main else dict(survey=descriptions[first])))
 if len({dish["name"].lower() for dish in dishes}) != len(dishes):
     raise ValueError("Two dishes share a name")
 Path("apps/mobile/src/features/catalogue/dishes.json").write_text(

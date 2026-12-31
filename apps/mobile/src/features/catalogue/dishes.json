@@ -13,7 +13,8 @@
       "sodium": 354,
       "saturatedFat": 2.3,
       "sugar": 5.9
-    }
+    },
+    "survey": "Bao bun"
   },
   {
     "name": "Red bean pau",
@@ -29,7 +30,8 @@
       "sodium": 268,
       "saturatedFat": 0.9,
       "sugar": 22.3
-    }
+    },
+    "survey": "Bao bun, no meat"
   },
   {
     "name": "Chicken pau",
@@ -189,7 +191,8 @@
       "sodium": 368,
       "saturatedFat": 1.4,
       "sugar": 2.3
-    }
+    },
+    "survey": "Wonton, dumpling or pot sticker, steamed"
   },
   {
     "name": "Fried dumpling",
@@ -205,7 +208,8 @@
       "sodium": 467,
       "saturatedFat": 2.5,
       "sugar": 2.9
-    }
+    },
+    "survey": "Wonton, dumpling or pot sticker, fried"
   },
   {
     "name": "Wonton soup",
@@ -221,7 +225,8 @@
       "sodium": 370,
       "saturatedFat": 0.4,
       "sugar": 0.7
-    }
+    },
+    "survey": "Soup, wonton"
   },
   {
     "name": "Youtiao",
@@ -304,7 +309,8 @@
       "sodium": 388,
       "saturatedFat": 4.4,
       "sugar": 1.3
-    }
+    },
+    "survey": "Samosa"
   },
   {
     "name": "Vadai",
@@ -320,7 +326,8 @@
       "sodium": 315,
       "saturatedFat": 1.3,
       "sugar": 1.3
-    }
+    },
+    "survey": "Vada"
   },
   {
     "name": "Popiah",
@@ -350,7 +357,8 @@
       "sodium": 447,
       "saturatedFat": 2.4,
       "sugar": 5.1
-    }
+    },
+    "survey": "Egg roll, with beef and/or pork"
   },
   {
     "name": "Vietnamese spring roll",
@@ -366,7 +374,8 @@
       "sodium": 395,
       "saturatedFat": 0.5,
       "sugar": 3.9
-    }
+    },
+    "survey": "Roll with meat and/or shrimp, vegetables and rice paper, not fried"
   },
   {
     "name": "Apam balik",
@@ -617,7 +626,8 @@
       "sodium": 840,
       "saturatedFat": 7.2,
       "sugar": 3.5
-    }
+    },
+    "survey": "Puffs, fried, crab meat and cream cheese filled"
   },
   {
     "name": "Beef or mutton biryani",
@@ -625,15 +635,16 @@
     "unit": "plate",
     "grams": 392,
     "values": {
-      "energy": 145,
-      "protein": 8.5,
-      "fat": 6.8,
-      "carbs": 12.2,
-      "fibre": 1.0,
-      "sodium": 98,
-      "saturatedFat": 3.0,
-      "sugar": 1.7
-    }
+      "energy": 182,
+      "protein": 9.5,
+      "fat": 7.2,
+      "carbs": 18.9,
+      "fibre": 0.7,
+      "sodium": 218,
+      "saturatedFat": 3.5,
+      "sugar": 0.4
+    },
+    "madeOf": ["rice", "braised beef", "onion", "ghee"]
   },
   {
     "name": "Chicken biryani",
@@ -796,7 +807,7 @@
       "fat": 1.2,
       "carbs": 7.5,
       "fibre": 0.1,
-      "sodium": 142,
+      "sodium": 203,
       "saturatedFat": 0.2,
       "sugar": 0.1
     },
@@ -816,7 +827,8 @@
       "sodium": 234,
       "saturatedFat": 0.0,
       "sugar": 0.0
-    }
+    },
+    "survey": "Congee"
   },
   {
     "name": "Bibimbap",
@@ -832,7 +844,8 @@
       "sodium": 435,
       "saturatedFat": 0.5,
       "sugar": 1.5
-    }
+    },
+    "survey": "Bibimbap, Korean"
   },
   {
     "name": "Chicken curry rice",
@@ -848,7 +861,8 @@
       "sodium": 324,
       "saturatedFat": 1.0,
       "sugar": 1.6
-    }
+    },
+    "survey": "Chicken curry with rice"
   },
   {
     "name": "Sweet and sour pork rice",
@@ -864,7 +878,8 @@
       "sodium": 261,
       "saturatedFat": 2.4,
       "sugar": 7.2
-    }
+    },
+    "survey": "Sweet and sour pork with rice"
   },
   {
     "name": "Coconut rice",
@@ -1073,7 +1088,7 @@
       "fat": 3.5,
       "carbs": 13.1,
       "fibre": 0.5,
-      "sodium": 272,
+      "sodium": 401,
       "saturatedFat": 0.9,
       "sugar": 1.1
     },
@@ -1122,7 +1137,7 @@
       "fat": 2.0,
       "carbs": 11.3,
       "fibre": 0.4,
-      "sodium": 273,
+      "sodium": 347,
       "saturatedFat": 0.4,
       "sugar": 0.5
     },
@@ -1139,7 +1154,7 @@
       "fat": 1.7,
       "carbs": 9.1,
       "fibre": 0.4,
-      "sodium": 246,
+      "sodium": 336,
       "saturatedFat": 0.4,
       "sugar": 0.6
     },
@@ -1169,11 +1184,11 @@
     "grams": 335,
     "values": {
       "energy": 169,
-      "protein": 5.9,
+      "protein": 5.8,
       "fat": 7.8,
       "carbs": 19.4,
       "fibre": 1.1,
-      "sodium": 435,
+      "sodium": 562,
       "saturatedFat": 1.4,
       "sugar": 2.3
     },
@@ -1242,7 +1257,8 @@
       "sodium": 333,
       "saturatedFat": 1.1,
       "sugar": 0.4
-    }
+    },
+    "survey": "Ramen bowl with meat and egg"
   },
   {
     "name": "Chicken ramen",
@@ -1258,7 +1274,8 @@
       "sodium": 354,
       "saturatedFat": 0.7,
       "sugar": 0.4
-    }
+    },
+    "survey": "Ramen bowl with chicken"
   },
   {
     "name": "Pho with meat",
@@ -1274,7 +1291,8 @@
       "sodium": 365,
       "saturatedFat": 1.3,
       "sugar": 0.5
-    }
+    },
+    "survey": "Soup, pho, with meat"
   },
   {
     "name": "Chicken pad thai",
@@ -1290,7 +1308,8 @@
       "sodium": 384,
       "saturatedFat": 1.3,
       "sugar": 4.1
-    }
+    },
+    "survey": "Pad Thai with chicken"
   },
   {
     "name": "Seafood pad thai",
@@ -1306,7 +1325,8 @@
       "sodium": 349,
       "saturatedFat": 1.1,
       "sugar": 4.2
-    }
+    },
+    "survey": "Pad Thai with seafood"
   },
   {
     "name": "Chicken lo mein",
@@ -1322,7 +1342,8 @@
       "sodium": 413,
       "saturatedFat": 0.7,
       "sugar": 2.1
-    }
+    },
+    "survey": "Lo mein, with chicken"
   },
   {
     "name": "Rice noodles with meat and vegetables",
@@ -1338,7 +1359,8 @@
       "sodium": 162,
       "saturatedFat": 0.8,
       "sugar": 1.1
-    }
+    },
+    "survey": "Chow fun noodles with meat and vegetables"
   },
   {
     "name": "Tteokbokki",
@@ -1425,7 +1447,8 @@
       "sodium": 376,
       "saturatedFat": 0.2,
       "sugar": 0.4
-    }
+    },
+    "survey": "Soup, hot and sour"
   },
   {
     "name": "Miso soup",
@@ -1441,7 +1464,8 @@
       "sodium": 467,
       "saturatedFat": 0.2,
       "sugar": 0.8
-    }
+    },
+    "survey": "Soup, miso or tofu"
   },
   {
     "name": "Chicken soup",
@@ -1457,7 +1481,8 @@
       "sodium": 249,
       "saturatedFat": 0.3,
       "sugar": 1.1
-    }
+    },
+    "survey": "Soup, chicken"
   },
   {
     "name": "Vegetable soup",
@@ -1473,7 +1498,8 @@
       "sodium": 243,
       "saturatedFat": 0.1,
       "sugar": 1.3
-    }
+    },
+    "survey": "Soup, vegetable"
   },
   {
     "name": "Tomato soup",
@@ -1489,7 +1515,8 @@
       "sodium": 244,
       "saturatedFat": 0.1,
       "sugar": 2.0
-    }
+    },
+    "survey": "Soup, tomato"
   },
   {
     "name": "Beef rendang",
@@ -1569,7 +1596,8 @@
       "sodium": 359,
       "saturatedFat": 1.8,
       "sugar": 2.6
-    }
+    },
+    "survey": "Beef curry"
   },
   {
     "name": "Dhal curry",
@@ -1585,7 +1613,8 @@
       "sodium": 383,
       "saturatedFat": 1.3,
       "sugar": 3.2
-    }
+    },
+    "survey": "Lentil curry"
   },
   {
     "name": "Palak paneer",
@@ -1601,7 +1630,8 @@
       "sodium": 242,
       "saturatedFat": 1.8,
       "sugar": 1.9
-    }
+    },
+    "survey": "Palak Paneer"
   },
   {
     "name": "Tandoori chicken",
@@ -1733,7 +1763,8 @@
       "sodium": 304,
       "saturatedFat": 2.7,
       "sugar": 10.3
-    }
+    },
+    "survey": "Sweet and sour pork"
   },
   {
     "name": "Sweet and sour chicken",
@@ -1749,7 +1780,8 @@
       "sodium": 246,
       "saturatedFat": 1.9,
       "sugar": 11.5
-    }
+    },
+    "survey": "Sweet and sour chicken or turkey"
   },
   {
     "name": "Kung pao chicken",
@@ -1765,7 +1797,8 @@
       "sodium": 402,
       "saturatedFat": 1.4,
       "sugar": 3.0
-    }
+    },
+    "survey": "Kung pao chicken"
   },
   {
     "name": "Sesame chicken",
@@ -1781,7 +1814,8 @@
       "sodium": 482,
       "saturatedFat": 2.4,
       "sugar": 16.0
-    }
+    },
+    "survey": "Sesame chicken"
   },
   {
     "name": "Teriyaki chicken",
@@ -1797,7 +1831,8 @@
       "sodium": 723,
       "saturatedFat": 1.5,
       "sugar": 1.5
-    }
+    },
+    "survey": "Chicken or turkey with teriyaki"
   },
   {
     "name": "Beef stir fry",
@@ -1813,7 +1848,8 @@
       "sodium": 338,
       "saturatedFat": 1.8,
       "sugar": 2.6
-    }
+    },
+    "survey": "Stir fried beef and vegetables in soy sauce"
   },
   {
     "name": "Beef and broccoli",
@@ -1829,7 +1865,8 @@
       "sodium": 440,
       "saturatedFat": 1.9,
       "sugar": 1.2
-    }
+    },
+    "survey": "Beef and broccoli"
   },
   {
     "name": "Tempura",
@@ -1845,7 +1882,8 @@
       "sodium": 22,
       "saturatedFat": 2.4,
       "sugar": 1.6
-    }
+    },
+    "survey": "Fish, tofu, and vegetables, tempura"
   },
   {
     "name": "Chicken chop",
@@ -1894,7 +1932,8 @@
       "sodium": 391,
       "saturatedFat": 3.6,
       "sugar": 0.2
-    }
+    },
+    "survey": "Fish, salmon, fried"
   },
   {
     "name": "Chicken nuggets",
@@ -1910,7 +1949,8 @@
       "sodium": 594,
       "saturatedFat": 3.6,
       "sugar": 0.1
-    }
+    },
+    "survey": "Chicken nuggets, NFS"
   },
   {
     "name": "Chicken tenders",
@@ -1926,7 +1966,8 @@
       "sodium": 769,
       "saturatedFat": 2.5,
       "sugar": 0.4
-    }
+    },
+    "survey": "Chicken tenders or strips, NFS"
   },
   {
     "name": "Pork ribs",
@@ -1942,7 +1983,8 @@
       "sodium": 678,
       "saturatedFat": 5.4,
       "sugar": 9.9
-    }
+    },
+    "survey": "Pork, ribs"
   },
   {
     "name": "Lamb chop",
@@ -1958,7 +2000,8 @@
       "sodium": 387,
       "saturatedFat": 6.6,
       "sugar": 0.0
-    }
+    },
+    "survey": "Lamb, chop"
   },
   {
     "name": "Meatloaf",
@@ -1974,7 +2017,8 @@
       "sodium": 416,
       "saturatedFat": 4.0,
       "sugar": 1.8
-    }
+    },
+    "survey": "Meat loaf made with beef"
   },
   {
     "name": "Chicken sausage",
@@ -1990,7 +2034,8 @@
       "sodium": 705,
       "saturatedFat": 3.0,
       "sugar": 0.0
-    }
+    },
+    "survey": "Turkey or chicken sausage"
   },
   {
     "name": "Pork sausage",
@@ -2006,7 +2051,8 @@
       "sodium": 814,
       "saturatedFat": 8.8,
       "sugar": 1.1
-    }
+    },
+    "survey": "Pork sausage"
   },
   {
     "name": "Hot dog sausage",
@@ -2022,7 +2068,8 @@
       "sodium": 828,
       "saturatedFat": 11.4,
       "sugar": 1.3
-    }
+    },
+    "survey": "Hot dog, NFS"
   },
   {
     "name": "Fried squid",
@@ -2038,7 +2085,8 @@
       "sodium": 377,
       "saturatedFat": 1.9,
       "sugar": 0.2
-    }
+    },
+    "survey": "Calamari, fried"
   },
   {
     "name": "Oyster omelette",
@@ -2188,7 +2236,8 @@
       "sodium": 498,
       "saturatedFat": 0.1,
       "sugar": 1.1
-    }
+    },
+    "survey": "Kimchi"
   },
   {
     "name": "Egg foo yong",
@@ -2204,7 +2253,8 @@
       "sodium": 340,
       "saturatedFat": 1.7,
       "sugar": 3.1
-    }
+    },
+    "survey": "Egg foo yung, NFS"
   },
   {
     "name": "Sambal",
@@ -2265,7 +2315,8 @@
       "sodium": 540,
       "saturatedFat": 4.5,
       "sugar": 3.6
-    }
+    },
+    "survey": "Pizza, cheese, from restaurant or fast food, medium crust"
   },
   {
     "name": "Pepperoni pizza",
@@ -2281,7 +2332,8 @@
       "sodium": 620,
       "saturatedFat": 5.1,
       "sugar": 3.3
-    }
+    },
+    "survey": "Pizza with pepperoni, from restaurant or fast food,  medium crust"
   },
   {
     "name": "Meat pizza",
@@ -2297,7 +2349,8 @@
       "sodium": 570,
       "saturatedFat": 5.0,
       "sugar": 3.3
-    }
+    },
+    "survey": "Pizza with meat other than pepperoni, from restaurant or fast food, medium crust"
   },
   {
     "name": "Vegetable pizza",
@@ -2313,7 +2366,8 @@
       "sodium": 463,
       "saturatedFat": 3.6,
       "sugar": 3.4
-    }
+    },
+    "survey": "Pizza with cheese and extra vegetables, medium crust"
   },
   {
     "name": "Hamburger",
@@ -2329,7 +2383,8 @@
       "sodium": 396,
       "saturatedFat": 4.3,
       "sugar": 4.1
-    }
+    },
+    "survey": "Hamburger, from fast food, 1 small patty"
   },
   {
     "name": "Cheeseburger",
@@ -2345,7 +2400,8 @@
       "sodium": 438,
       "saturatedFat": 6.9,
       "sugar": 3.0
-    }
+    },
+    "survey": "Cheeseburger, NFS"
   },
   {
     "name": "Fried chicken burger",
@@ -2361,7 +2417,8 @@
       "sodium": 571,
       "saturatedFat": 3.1,
       "sugar": 3.1
-    }
+    },
+    "survey": "Chicken fillet sandwich, fried, from fast food"
   },
   {
     "name": "Grilled chicken burger",
@@ -2377,7 +2434,8 @@
       "sodium": 430,
       "saturatedFat": 1.4,
       "sugar": 2.8
-    }
+    },
+    "survey": "Chicken fillet sandwich, grilled, from fast food"
   },
   {
     "name": "Fish burger",
@@ -2393,7 +2451,8 @@
       "sodium": 462,
       "saturatedFat": 2.4,
       "sugar": 3.1
-    }
+    },
+    "survey": "Fish sandwich, fried, from fast food"
   },
   {
     "name": "Hot dog in a bun",
@@ -2409,7 +2468,8 @@
       "sodium": 681,
       "saturatedFat": 6.7,
       "sugar": 3.9
-    }
+    },
+    "survey": "Hot dog sandwich, NFS, on white bun"
   },
   {
     "name": "Tuna sandwich",
@@ -2425,7 +2485,8 @@
       "sodium": 429,
       "saturatedFat": 1.9,
       "sugar": 3.2
-    }
+    },
+    "survey": "Tuna salad sandwich on white"
   },
   {
     "name": "Egg mayo sandwich",
@@ -2441,7 +2502,8 @@
       "sodium": 402,
       "saturatedFat": 3.5,
       "sugar": 2.5
-    }
+    },
+    "survey": "Egg salad sandwich on white"
   },
   {
     "name": "Fried egg sandwich",
@@ -2457,7 +2519,8 @@
       "sodium": 353,
       "saturatedFat": 2.6,
       "sugar": 2.9
-    }
+    },
+    "survey": "Egg sandwich on white bread"
   },
   {
     "name": "Ham and cheese sandwich",
@@ -2473,7 +2536,8 @@
       "sodium": 716,
       "saturatedFat": 3.3,
       "sugar": 2.8
-    }
+    },
+    "survey": "Ham sandwich on white, with cheese"
   },
   {
     "name": "Grilled cheese sandwich",
@@ -2489,7 +2553,8 @@
       "sodium": 822,
       "saturatedFat": 10.0,
       "sugar": 4.5
-    }
+    },
+    "survey": "Grilled cheese sandwich, NFS"
   },
   {
     "name": "Club sandwich",
@@ -2505,7 +2570,8 @@
       "sodium": 769,
       "saturatedFat": 2.2,
       "sugar": 2.6
-    }
+    },
+    "survey": "Club sandwich on white"
   },
   {
     "name": "Grilled chicken wrap",
@@ -2521,7 +2587,8 @@
       "sodium": 574,
       "saturatedFat": 4.0,
       "sugar": 1.6
-    }
+    },
+    "survey": "Chicken fillet wrap sandwich, grilled, from fast food"
   },
   {
     "name": "Kebab",
@@ -2537,7 +2604,8 @@
       "sodium": 323,
       "saturatedFat": 2.5,
       "sugar": 1.7
-    }
+    },
+    "survey": "Gyro sandwich"
   },
   {
     "name": "Spaghetti bolognese",
@@ -2553,7 +2621,8 @@
       "sodium": 325,
       "saturatedFat": 2.7,
       "sugar": 1.3
-    }
+    },
+    "survey": "Pasta with tomato-based sauce, cheese and meat"
   },
   {
     "name": "Carbonara",
@@ -2569,7 +2638,8 @@
       "sodium": 562,
       "saturatedFat": 4.6,
       "sugar": 0.6
-    }
+    },
+    "survey": "Pasta with cream sauce and meat, restaurant"
   },
   {
     "name": "Pasta with tomato sauce",
@@ -2585,7 +2655,8 @@
       "sodium": 387,
       "saturatedFat": 1.1,
       "sugar": 2.7
-    }
+    },
+    "survey": "Pasta with tomato-based sauce, restaurant"
   },
   {
     "name": "Lasagne",
@@ -2601,7 +2672,8 @@
       "sodium": 390,
       "saturatedFat": 2.3,
       "sugar": 3.3
-    }
+    },
+    "survey": "Lasagna with meat"
   },
   {
     "name": "Beef burrito",
@@ -2617,7 +2689,8 @@
       "sodium": 454,
       "saturatedFat": 4.3,
       "sugar": 2.2
-    }
+    },
+    "survey": "Burrito, beef, cheese"
   },
   {
     "name": "Chicken taco",
@@ -2633,7 +2706,8 @@
       "sodium": 378,
       "saturatedFat": 2.5,
       "sugar": 0.3
-    }
+    },
+    "survey": "Taco, corn tortilla, chicken, cheese"
   },
   {
     "name": "Chicken quesadilla",
@@ -2649,7 +2723,8 @@
       "sodium": 601,
       "saturatedFat": 5.1,
       "sugar": 2.1
-    }
+    },
+    "survey": "Quesadilla, chicken"
   },
   {
     "name": "Salmon sushi",
@@ -2665,7 +2740,8 @@
       "sodium": 317,
       "saturatedFat": 0.3,
       "sugar": 0.8
-    }
+    },
+    "survey": "Sushi, topped with salmon"
   },
   {
     "name": "Tuna sushi",
@@ -2681,7 +2757,8 @@
       "sodium": 306,
       "saturatedFat": 0.1,
       "sugar": 0.8
-    }
+    },
+    "survey": "Sushi, topped with tuna"
   },
   {
     "name": "Prawn sushi",
@@ -2697,7 +2774,8 @@
       "sodium": 329,
       "saturatedFat": 0.2,
       "sugar": 0.8
-    }
+    },
+    "survey": "Sushi, topped with shrimp"
   },
   {
     "name": "Eel sushi",
@@ -2713,7 +2791,8 @@
       "sodium": 308,
       "saturatedFat": 0.8,
       "sugar": 0.8
-    }
+    },
+    "survey": "Sushi, topped with eel"
   },
   {
     "name": "Egg sushi",
@@ -2729,7 +2808,8 @@
       "sodium": 338,
       "saturatedFat": 1.7,
       "sugar": 0.7
-    }
+    },
+    "survey": "Sushi, topped with egg"
   },
   {
     "name": "California roll",
@@ -2745,7 +2825,8 @@
       "sodium": 428,
       "saturatedFat": 0.1,
       "sugar": 2.1
-    }
+    },
+    "survey": "Sushi roll, California"
   },
   {
     "name": "Salmon sushi roll",
@@ -2761,7 +2842,8 @@
       "sodium": 350,
       "saturatedFat": 0.2,
       "sugar": 0.9
-    }
+    },
+    "survey": "Sushi roll, salmon"
   },
   {
     "name": "Vegetable sushi roll",
@@ -2777,7 +2859,8 @@
       "sodium": 361,
       "saturatedFat": 0.2,
       "sugar": 1.2
-    }
+    },
+    "survey": "Sushi roll, vegetable"
   },
   {
     "name": "Hash brown",
@@ -2793,7 +2876,8 @@
       "sodium": 566,
       "saturatedFat": 2.5,
       "sugar": 0.6
-    }
+    },
+    "survey": "Potato, hash brown, from fast food"
   },
   {
     "name": "Onion rings",
@@ -2809,7 +2893,8 @@
       "sodium": 575,
       "saturatedFat": 3.2,
       "sugar": 5.0
-    }
+    },
+    "survey": "Fried onion rings"
   },
   {
     "name": "Potato salad",
@@ -2825,7 +2910,8 @@
       "sodium": 329,
       "saturatedFat": 1.4,
       "sugar": 5.0
-    }
+    },
+    "survey": "Potato salad with egg, made with mayonnaise"
   },
   {
     "name": "Chicken caesar salad",
@@ -2841,7 +2927,8 @@
       "sodium": 265,
       "saturatedFat": 0.8,
       "sugar": 1.0
-    }
+    },
+    "survey": "Chicken or turkey caesar garden salad, chicken and/or turkey, lettuce, tomato, cheese, no dressing"
   },
   {
     "name": "Tuna mayo",
@@ -2857,7 +2944,8 @@
       "sodium": 418,
       "saturatedFat": 2.5,
       "sugar": 2.1
-    }
+    },
+    "survey": "Tuna salad, made with mayonnaise"
   },
   {
     "name": "Garlic bread",
@@ -2873,7 +2961,8 @@
       "sodium": 620,
       "saturatedFat": 5.3,
       "sugar": 3.7
-    }
+    },
+    "survey": "Garlic bread, NFS"
   },
   {
     "name": "Hummus",
@@ -2889,7 +2978,8 @@
       "sodium": 438,
       "saturatedFat": 2.2,
       "sugar": 0.3
-    }
+    },
+    "survey": "Hummus, plain"
   },
   {
     "name": "Falafel",
@@ -2905,7 +2995,8 @@
       "sodium": 499,
       "saturatedFat": 5.4,
       "sugar": 4.5
-    }
+    },
+    "survey": "Falafel"
   },
   {
     "name": "Corn flakes",
@@ -2921,7 +3012,8 @@
       "sodium": 703,
       "saturatedFat": 0.2,
       "sugar": 9.4
-    }
+    },
+    "survey": "Cereal, corn flakes, plain"
   },
   {
     "name": "Pancake",
@@ -2937,7 +3029,8 @@
       "sodium": 508,
       "saturatedFat": 3.0,
       "sugar": 7.0
-    }
+    },
+    "survey": "Pancakes, plain"
   },
   {
     "name": "Waffle",
@@ -2953,7 +3046,8 @@
       "sodium": 597,
       "saturatedFat": 4.2,
       "sugar": 8.3
-    }
+    },
+    "survey": "Waffle, plain"
   },
   {
     "name": "Doughnut",
@@ -2969,7 +3063,8 @@
       "sodium": 316,
       "saturatedFat": 9.4,
       "sugar": 22.8
-    }
+    },
+    "survey": "Doughnut, yeast type"
   },
   {
     "name": "Cinnamon roll",
@@ -2985,7 +3080,8 @@
       "sodium": 304,
       "saturatedFat": 3.1,
       "sugar": 31.7
-    }
+    },
+    "survey": "Roll, sweet, cinnamon bun, no frosting"
   },
   {
     "name": "Fruit danish",
@@ -3001,7 +3097,8 @@
       "sodium": 445,
       "saturatedFat": 4.9,
       "sugar": 27.5
-    }
+    },
+    "survey": "Danish pastry, with fruit"
   },
   {
     "name": "Chocolate chip muffin",
@@ -3017,7 +3114,8 @@
       "sodium": 306,
       "saturatedFat": 5.4,
       "sugar": 32.9
-    }
+    },
+    "survey": "Muffin, chocolate chip"
   },
   {
     "name": "Bagel",
@@ -3033,7 +3131,8 @@
       "sodium": 422,
       "saturatedFat": 0.4,
       "sugar": 8.4
-    }
+    },
+    "survey": "Bagel"
   },
   {
     "name": "Sponge cake",
@@ -3049,7 +3148,8 @@
       "sodium": 623,
       "saturatedFat": 0.8,
       "sugar": 36.7
-    }
+    },
+    "survey": "Cake, sponge"
   },
   {
     "name": "Chocolate cake",
@@ -3065,7 +3165,8 @@
       "sodium": 295,
       "saturatedFat": 4.1,
       "sugar": 37.8
-    }
+    },
+    "survey": "Cake or cupcake, chocolate with chocolate icing, bakery"
   },
   {
     "name": "Cheesecake",
@@ -3081,7 +3182,8 @@
       "sodium": 277,
       "saturatedFat": 14.4,
       "sugar": 26.6
-    }
+    },
+    "survey": "Cheesecake, plain"
   },
   {
     "name": "Brownie",
@@ -3097,7 +3199,8 @@
       "sodium": 286,
       "saturatedFat": 4.2,
       "sugar": 36.6
-    }
+    },
+    "survey": "Cookie, brownie, NS as to icing"
   },
   {
     "name": "Chocolate chip cookie",
@@ -3113,7 +3216,8 @@
       "sodium": 311,
       "saturatedFat": 8.1,
       "sugar": 32.9
-    }
+    },
+    "survey": "Cookie, chocolate chip"
   },
   {
     "name": "Butter cookie",
@@ -3129,7 +3233,8 @@
       "sodium": 353,
       "saturatedFat": 8.1,
       "sugar": 21.6
-    }
+    },
+    "survey": "Cookie, shortbread"
   },
   {
     "name": "Cream cracker",
@@ -3145,7 +3250,8 @@
       "sodium": 687,
       "saturatedFat": 2.9,
       "sugar": 10.3
-    }
+    },
+    "survey": "Crackers, milk"
   },
   {
     "name": "Oat cookie",
@@ -3161,7 +3267,8 @@
       "sodium": 520,
       "saturatedFat": 4.5,
       "sugar": 24.7
-    }
+    },
+    "survey": "Cookie, oatmeal"
   },
   {
     "name": "Granola bar",
@@ -3177,7 +3284,8 @@
       "sodium": 237,
       "saturatedFat": 3.4,
       "sugar": 25.0
-    }
+    },
+    "survey": "Cereal or granola bar (General Mills Fiber One Chewy Bar)"
   },
   {
     "name": "Popcorn",
@@ -3193,7 +3301,8 @@
       "sodium": 157,
       "saturatedFat": 5.0,
       "sugar": 0.5
-    }
+    },
+    "survey": "Popcorn, popped in oil, no butter added"
   },
   {
     "name": "Custard",
@@ -3209,7 +3318,8 @@
       "sodium": 84,
       "saturatedFat": 1.6,
       "sugar": 10.9
-    }
+    },
+    "survey": "Custard"
   },
   {
     "name": "Chocolate ice cream bar",
@@ -3225,7 +3335,8 @@
       "sodium": 68,
       "saturatedFat": 13.2,
       "sugar": 18.3
-    }
+    },
+    "survey": "Ice cream bar, vanilla, chocolate coated"
   },
   {
     "name": "Ice cream cone",
@@ -3241,7 +3352,8 @@
       "sodium": 87,
       "saturatedFat": 6.6,
       "sugar": 20.6
-    }
+    },
+    "survey": "Ice cream cone, scooped, vanilla"
   },
   {
     "name": "Frozen yogurt",
@@ -3257,7 +3369,8 @@
       "sodium": 63,
       "saturatedFat": 2.3,
       "sugar": 19.9
-    }
+    },
+    "survey": "Frozen yogurt, NFS"
   },
   {
     "name": "Cendol",
@@ -3322,7 +3435,8 @@
       "sodium": 9,
       "saturatedFat": 0.8,
       "sugar": 3.5
-    }
+    },
+    "survey": "Tea, bubble"
   },
   {
     "name": "Latte",
@@ -3338,7 +3452,8 @@
       "sodium": 35,
       "saturatedFat": 0.9,
       "sugar": 4.1
-    }
+    },
+    "survey": "Coffee, Latte"
   },
   {
     "name": "Energy drink",
@@ -3354,7 +3469,8 @@
       "sodium": 39,
       "saturatedFat": 0.0,
       "sugar": 10.2
-    }
+    },
+    "survey": "Energy drink (Red Bull)"
   },
   {
     "name": "Sports drink",
@@ -3370,7 +3486,8 @@
       "sodium": 39,
       "saturatedFat": 0.0,
       "sugar": 5.2
-    }
+    },
+    "survey": "Sports drink, NFS"
   },
   {
     "name": "Sweet iced tea",
@@ -3386,7 +3503,8 @@
       "sodium": 4,
       "saturatedFat": 0.0,
       "sugar": 7.1
-    }
+    },
+    "survey": "Tea, iced, instant, black, pre-sweetened with sugar"
   },
   {
     "name": "Chocolate milkshake",
@@ -3402,7 +3520,8 @@
       "sodium": 80,
       "saturatedFat": 4.0,
       "sugar": 13.4
-    }
+    },
+    "survey": "Milk shake, fast food, chocolate"
   },
   {
     "name": "Fruit smoothie",
@@ -3418,7 +3537,8 @@
       "sodium": 28,
       "saturatedFat": 0.6,
       "sugar": 8.9
-    }
+    },
+    "survey": "Fruit smoothie, with whole fruit and dairy"
   },
   {
     "name": "Hot chocolate",
@@ -3434,7 +3554,8 @@
       "sodium": 66,
       "saturatedFat": 0.6,
       "sugar": 12.0
-    }
+    },
+    "survey": "Hot chocolate / cocoa, NFS"
   },
   {
     "name": "Beer",
@@ -3450,7 +3571,8 @@
       "sodium": 4,
       "saturatedFat": 0.0,
       "sugar": 0.0
-    }
+    },
+    "survey": "Beer"
   },
   {
     "name": "Red wine",
@@ -3466,7 +3588,8 @@
       "sodium": 4,
       "saturatedFat": 0.0,
       "sugar": 0.6
-    }
+    },
+    "survey": "Wine, red"
   },
   {
     "name": "Milo with milk",
