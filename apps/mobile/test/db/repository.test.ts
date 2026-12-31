@@ -171,3 +171,34 @@ test("recent diary entries include complete non-photo servings, isolated by diar
     ["meal"],
   );
 });
+
+test("a logged barcode brings back its newest label, whole or as a UPC, until the meal is deleted", () => {
+  const { diary } = open();
+  const bar = {
+    name: "Dark chocolate",
+    barcode: "0012345678905",
+    basis: 100,
+    amount: 25,
+    values: { energy: 540, sodium: 0 },
+  };
+  diary.save({ ...command, foods: [...command.foods, bar] });
+  diary.save({
+    ...command,
+    id: "newer",
+    operation: "newer",
+    // Logged later, for an earlier day.
+    day: "2026-12-20",
+    createdAt: "2026-12-26T05:00:00Z",
+    foods: [{ ...bar, amount: 40, values: { energy: 560, protein: 7 } }],
+  });
+  const newest = { ...bar, amount: 40, values: { energy: 560, protein: 7 } };
+  assert.deepEqual(diary.packaged?.(bar.barcode), newest);
+  assert.deepEqual(diary.packaged?.("012345678905"), {
+    ...newest,
+    barcode: "012345678905",
+  });
+  assert.equal(diary.packaged?.("12345678"), undefined);
+  diary.remove("undo", "newer", 1);
+  assert.deepEqual(diary.packaged?.(bar.barcode), bar);
+  assert.equal(open().diary.packaged?.(bar.barcode), undefined);
+});

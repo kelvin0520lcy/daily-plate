@@ -16,6 +16,7 @@ export function PhotoScan({
   accept,
   login,
   sample,
+  typeInstead,
 }: {
   mode: Mode;
   lens?: Camera;
@@ -23,6 +24,8 @@ export function PhotoScan({
   accept: (foods: Food[]) => void;
   login?: Login;
   sample: boolean;
+  /** The way on without a camera. */
+  typeInstead?: () => void;
 }) {
   const [scan, setScan] = useState<Scanner | undefined>(() =>
     login?.resume?.(),
@@ -129,18 +132,29 @@ export function PhotoScan({
             </>
           )}
         </>
-      ) : Lens ? (
-        <View
-          style={{
-            backgroundColor: brand.green,
-            borderRadius: 28,
-            padding: 12,
-            gap: 12,
-          }}
-        >
-          <Lens photo={setImage} />
-        </View>
-      ) : null}
+      ) : (
+        <>
+          {Lens && (
+            <View
+              style={{
+                backgroundColor: brand.green,
+                borderRadius: 28,
+                padding: 12,
+                gap: 12,
+              }}
+            >
+              <Lens photo={setImage} />
+            </View>
+          )}
+          {typeInstead && (
+            <Action
+              kind="light"
+              title="Type label values"
+              onPress={typeInstead}
+            />
+          )}
+        </>
+      )}
     </>
   );
 }

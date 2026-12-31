@@ -1,5 +1,12 @@
 import { mealSchema, photoLabels } from "./schema";
-import { type Purchase, type Nutrient, type Snapshot, keys } from "@diary/core";
+import {
+  type Purchase,
+  type Nutrient,
+  type Snapshot,
+  type Values,
+  keys,
+  sameBarcodes,
+} from "@diary/core";
 import {
   type Diary,
   type Meal,
@@ -248,6 +255,32 @@ export function repository(db: Connection): Diary {
       readMeals(db, true, recentWithPhotos, [])
         .filter((m, i, all) => all.findIndex((a) => a.photo === m.photo) === i)
         .slice(0, 12),
+    packaged(barcode) {
+      const codes = sameBarcodes(barcode);
+      const item = db.getFirstSync<{
+        meal: string;
+        position: number;
+        name: string;
+        basis: number;
+        amount: number;
+      }>(
+        `SELECT i.meal,i.position,i.name,i.basis,i.amount
+         FROM meal_items i JOIN meals m ON m.id=i.meal
+         WHERE ${codes.map(() => "instr(i.provenance,?)").join(" OR ")}
+         ORDER BY m.createdAt DESC,m.id,i.position LIMIT 1`,
+        ...codes.map((code) => '"barcode":' + JSON.stringify(code)),
+      );
+      if (!item) return undefined;
+      const values: Values = {};
+      for (const row of db.getAllSync<{ nutrient: Nutrient; original: number }>(
+        "SELECT nutrient,original FROM nutrient_snapshots WHERE meal=? AND position=?",
+        item.meal,
+        item.position,
+      ))
+        values[row.nutrient] = row.original;
+      const { name, basis, amount } = item;
+      return { barcode, name, basis, amount, values };
+    },
     save({
       operation,
       id,

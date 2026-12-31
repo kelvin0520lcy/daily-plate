@@ -27,6 +27,7 @@ import {
   type Login,
   MealCamera,
   PackagedFood,
+  type ProductLookup,
   type PhotoWork,
   type Vision,
 } from "../features/capture";
@@ -138,6 +139,7 @@ export function AppShell({
   login,
   vision,
   camera,
+  lookUp,
   version,
   account,
   cloud,
@@ -149,6 +151,7 @@ export function AppShell({
   login?: Login;
   vision?: Vision;
   camera?: Camera;
+  lookUp?: ProductLookup;
   version: string;
   account?: Accounts;
   cloud?: Cloud;
@@ -918,6 +921,14 @@ export function AppShell({
                             login={login}
                             camera={camera}
                             personal={personal}
+                            logged={(code) => {
+                              try {
+                                return diary.packaged?.(code);
+                              } catch {
+                                // The label can still be added by hand.
+                              }
+                            }}
+                            lookUp={lookUp}
                             add={(foods) => {
                               const inputs = page.draft.inputs.filter(
                                 (i) =>

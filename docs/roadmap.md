@@ -75,7 +75,7 @@ Use up to two contingency weeks for native setup, failed gates, sampling delays 
 | 9–10, engineering and delivery | F01, all review gates, P02 |
 | 11–12, references | Recheck source terms at import, platform and provider requirements at build and release |
 
-Keep regional databases and campus menus as references until reuse is cleared. Online barcode lookup is optional and deferred pending attribution, identification, licensing and data separation review. A barcode miss always allows a typed or photographed label.
+Keep regional databases and campus menus as references until reuse is cleared. Online barcode lookup [uses Open Food Facts](decisions/packaged-foods.md) and copies nothing into the repository. A barcode miss always allows a typed or photographed label.
 
 ### S03 infrastructure checkpoint
 
