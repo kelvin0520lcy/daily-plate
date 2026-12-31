@@ -1530,3 +1530,50 @@ test("a new meal is priced in the currency of the budget", async () => {
   await add();
   expect(screen.getByLabelText("Meal price in MYR")).toBeTruthy();
 });
+
+test("a recipe from the food search is found again by its dish and ingredients", async () => {
+  await setup();
+  await add();
+  await press("Find a food");
+  await type("Search foods and dishes", "laksa");
+  await press("Use Laksa (recipe estimate)");
+  expect(screen.getByLabelText("Meal name").props.value).toBe("Laksa");
+  await press("Review meal");
+  expect(screen.getByText("Laksa")).toBeTruthy();
+  expect(screen.getByText(/recipe estimate$/)).toBeTruthy();
+  await press("Confirm meal");
+  await press("Meals");
+  for (const word of ["laksa", "prawns"]) {
+    await type("Find a saved meal", word);
+    expect(screen.getByText("Laksa")).toBeTruthy();
+    expect(screen.getByText(/recipe estimate, 577 g/)).toBeTruthy();
+  }
+  await press("Repeat recent Laksa");
+  await press("Confirm meal");
+  await press("Meals");
+  await type("Find a saved meal", "laksa");
+  expect(screen.getByText("Laksa")).toBeTruthy();
+});
+
+test("a price is corrected from the meal without opening its foods", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Open A");
+  await press("Edit price");
+  await type("Meal price in SGD", "6.8x");
+  await press("Save price");
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(diary.save).toHaveBeenCalledTimes(1);
+  await type("Meal price in SGD", "6.80");
+  await press("Save price");
+  expect(screen.getByText("S$6.80")).toBeTruthy();
+  expect(screen.getByText("Meal details")).toBeTruthy();
+  const [first, second] = (diary.save as jest.Mock).mock.calls.map(([c]) => c);
+  expect(second.foods).toEqual(first.foods);
+  expect(second).toMatchObject({
+    id: first.id,
+    revision: 1,
+    purchase: { kind: "paid", cents: 680, currency: "SGD" },
+  });
+});

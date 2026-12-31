@@ -44,6 +44,8 @@ export type Order = {
   id: string;
   version: number;
   title: string;
+  /** The foods started as a recipe estimate, not as separate entries. */
+  recipe?: true;
   foods: Food[];
   purchase?: Purchase;
   stall?: string;

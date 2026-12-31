@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { review, startDraft } from "../src/features/diary/draft";
+import {
+  addRecipe,
+  bill,
+  empty,
+  rename,
+  review,
+  startDraft,
+  titleText,
+} from "../src/features/diary/draft";
+import { mealSource } from "../src/features/catalogue/model";
 import { averageSodium, type Meal } from "../src/features/diary/model";
 
 const day = "2026-12-25";
@@ -332,4 +341,80 @@ test("the sodium average keeps days with missing values as a minimum", () => {
     days: 2,
     complete: false,
   });
+});
+
+const laksa = ["Rice noodles", "Coconut milk", "Prawns", "Boiled egg"].map(
+  (name) => ({ name, basis: 100, amount: 90, values: { energy: 100 } }),
+);
+test("a recipe keeps its dish name and source through small edits", () => {
+  const draft = addRecipe(
+    startDraft(day, () => "id"),
+    0,
+    laksa,
+    "Laksa",
+  );
+  const { command, items } = review(draft, day);
+  assert.equal(command.caption, "Laksa");
+  assert.equal(command.recipe, true);
+  assert.equal(command.foods.length, 4);
+  assert.equal(mealSource({ ...command, items }), "recipe estimate");
+  const saved: Meal = { ...command, revision: 1, items };
+  const edit = startDraft(day, () => "op", saved);
+  edit.inputs = edit.inputs.filter((v) => v.name !== "Prawns");
+  edit.inputs[0]!.amount = "150";
+  assert.equal(review(edit, day).command.caption, "Laksa");
+  // Nothing of the laksa is left, so its name would be wrong.
+  edit.inputs = [{ ...edit.inputs[0]!, name: "Toast" }];
+  const other = review(edit, day).command;
+  assert.equal(other.caption, undefined);
+  assert.equal(other.recipe, undefined);
+});
+test("a recipe added to other food names both", () => {
+  const draft = make();
+  draft.inputs = [{ ...draft.inputs[0]!, name: "Iced tea" }, empty()];
+  const both = addRecipe(draft, 1, laksa, "Laksa");
+  assert.equal(both.inputs.length, 5);
+  const { command } = review(both, day);
+  assert.equal(command.caption, "Iced tea + Laksa");
+  assert.equal(command.recipe, undefined);
+});
+test("a typed meal name can be changed, cleared and typed with spaces", () => {
+  const draft = addRecipe(
+    startDraft(day, () => "id"),
+    0,
+    laksa,
+    "Laksa",
+  );
+  assert.equal(titleText(rename(draft, "Katong ")), "Katong ");
+  assert.equal(review(rename(draft, " "), day).command.caption, undefined);
+  const early = rename({ ...draft, inputs: [empty(), empty()] }, "Lunch");
+  assert.equal(titleText(early), "Lunch");
+  early.inputs = draft.inputs;
+  assert.equal(titleText(early), "Lunch");
+});
+test("renaming a meal after its foods changed drops the old photo labels", () => {
+  const draft = {
+    ...addRecipe(
+      startDraft(day, () => "id"),
+      0,
+      laksa,
+      "Laksa",
+    ),
+    photo: "/9j/AAAA",
+    labels: laksa.map(() => ({ point: null, uncertain: false })),
+  };
+  assert.equal(rename(draft, "Curry laksa").labels, draft.labels);
+  const fewer = { ...draft, inputs: draft.inputs.slice(1) };
+  assert.equal(rename(fewer, "Curry laksa").labels, undefined);
+});
+test("a price can be corrected without the foods being valid", () => {
+  const draft = { ...make(), revision: 1, stall: " Pine Market " };
+  draft.inputs[0]!.amount = "";
+  assert.deepEqual(bill({ ...draft, cost: "6.80" }), {
+    stall: "Pine Market",
+    purchase: { kind: "paid", currency: "SGD", cents: 680, date: day },
+  });
+  const unknown = bill({ ...draft, unknownPrice: true });
+  assert.ok("purchase" in unknown && unknown.purchase === undefined);
+  assert.throws(() => bill({ ...draft, cost: "abc" }));
 });
