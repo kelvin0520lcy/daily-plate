@@ -48,6 +48,20 @@ export function mealTitle(items: Pick<Food, "name" | "source">[]) {
     ? names.slice(0, 2).join(", ") + " + " + (names.length - 2) + " more"
     : names.join(", ");
 }
+/** Where the numbers of a whole dish come from, for telling two apart. */
+export function mealSource({
+  recipe,
+  items,
+}: {
+  recipe?: true;
+  items: Pick<Food, "name" | "source">[];
+}) {
+  if (recipe) return "recipe estimate";
+  if (items.length !== 1) return undefined;
+  const name = shortName(items[0]!);
+  if (name.endsWith(" (SG study)")) return "Singapore study";
+  if (name.endsWith(" (MyFCD)")) return "Malaysian food data";
+}
 export function ingredient(id: number): Food {
   const food = foods.find((f) => f.source.id === String(id));
   if (!food) throw Error("Missing ingredient");

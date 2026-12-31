@@ -10,7 +10,7 @@ import {
   totals,
 } from "@diary/core";
 import type { Meal } from "../diary/model";
-import { mealTitle } from "../catalogue/model";
+import { mealSource, mealTitle, shortName } from "../catalogue/model";
 import { color, styles as s } from "../../ui/controls";
 import { SplitBar } from "../../ui/Macros";
 import { MealPhoto } from "../../ui/MealPhoto";
@@ -86,15 +86,21 @@ export function RecentMeals({
               <Text style={[s.number, { fontSize: 16 }]} numberOfLines={2}>
                 {title}
               </Text>
-              <Text style={s.note} numberOfLines={2}>
+              <Text style={s.note} numberOfLines={3}>
                 {listed(
                   dayName(m.day, today),
                   m.stall,
+                  mealSource(m),
                   display(m.items.reduce((sum, food) => sum + food.amount, 0)) +
                     " g",
                   price(m.purchase),
                 )}
               </Text>
+              {!m.photo && !!m.caption && m.items.length > 1 && (
+                <Text style={s.note} numberOfLines={1}>
+                  {m.items.map(shortName).join(", ")}
+                </Text>
+              )}
               {!!summary && <Text style={s.label}>{summary}</Text>}
               {partial && <Text style={s.note}>Some values are missing</Text>}
               <View style={{ marginTop: 5 }}>
