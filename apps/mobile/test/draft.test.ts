@@ -324,10 +324,12 @@ test("the sodium average keeps days with missing values as a minimum", () => {
   assert.equal(averageSodium([meals(2600)]), undefined);
   assert.deepEqual(averageSodium([meals(2600), [], meals(), meals(1400)]), {
     value: 2000,
+    days: 2,
     complete: true,
   });
   assert.deepEqual(averageSodium([meals(2600), [...meals(1400), ...meals()]]), {
     value: 2000,
+    days: 2,
     complete: false,
   });
 });

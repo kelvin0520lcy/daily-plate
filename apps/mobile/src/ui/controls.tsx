@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { color, font, themed } from "./theme";
 
@@ -141,7 +141,10 @@ export function Field({
   digits = false,
   placeholder,
   error,
+  asked = 0,
 }: {
+  /** Grows each time something else on the page asks to type here. */
+  asked?: number;
   error?: string;
   title: string;
   label?: string;
@@ -153,10 +156,15 @@ export function Field({
   placeholder?: string;
 }) {
   const [focused, setFocused] = useState(false);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  useEffect(() => {
+    if (asked) input.current?.focus();
+  }, [asked]);
   return (
     <View style={{ gap: 6, flexGrow: 1, flexBasis: 125 }}>
       <Text style={styles.label}>{title}</Text>
       <TextInput
+        ref={input}
         style={[
           styles.field,
           !!error && { borderColor: color.red },

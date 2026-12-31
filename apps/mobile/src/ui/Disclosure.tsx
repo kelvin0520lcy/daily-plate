@@ -8,6 +8,7 @@ export function Disclosure({
   value,
   children,
   initiallyOpen = false,
+  asked = 0,
   required = false,
 }: {
   title: string;
@@ -15,9 +16,16 @@ export function Disclosure({
   value?: string;
   children: ReactNode;
   initiallyOpen?: boolean;
+  /** Grows each time something else on the page asks to open it. */
+  asked?: number;
   required?: boolean;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
+  const [answered, setAnswered] = useState(asked);
+  if (asked !== answered) {
+    setAnswered(asked);
+    if (asked) setOpen(true);
+  }
   const expanded = open || required;
   return (
     <View style={{ gap: expanded ? 12 : 0 }}>

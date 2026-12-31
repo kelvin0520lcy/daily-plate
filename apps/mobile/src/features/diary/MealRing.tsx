@@ -95,29 +95,40 @@ function Bubble({
 /** What to say about calories. An incomplete total never claims what is left. */
 function energyText(
   { value, known, count }: ReturnType<typeof totals>["energy"],
-  target?: number,
+  target: number | undefined,
+  day: string,
 ) {
   if (!count)
     return target
       ? {
           number: amount("energy", target),
+          before: day,
           unit: "kcal left",
           note: "Nothing logged yet",
         }
       : undefined;
   if (value === null)
     return { number: "No data", unit: "", note: "Add it from the food label" };
-  if (known < count)
+  if (known < count) {
+    // What is known can already be more than the goal.
+    const over = !!target && value > target;
     return {
-      before: "At least",
-      number: amount("energy", value),
-      unit: "kcal",
+      before: day + ", at least",
+      number: amount("energy", over ? value - target : value),
+      unit: over ? "kcal over" : "kcal eaten",
       note: known + " of " + count + " foods known",
     };
+  }
   if (!target)
-    return { number: amount("energy", value), unit: "kcal eaten", note: "" };
+    return {
+      before: day,
+      number: amount("energy", value),
+      unit: "kcal eaten",
+      note: "",
+    };
   const left = target - value;
   return {
+    before: day,
     number: amount("energy", Math.abs(left)),
     unit: left < 0 ? "kcal over" : "kcal left",
     note: "of " + amount("energy", target),
@@ -134,7 +145,10 @@ export function MealRing({
   target,
   selected,
   select,
+  title,
 }: {
+  /** What the day is called above its number, such as "Today". */
+  title: string;
   meals: Meal[];
   names: Map<string, string>;
   target?: number;
@@ -142,8 +156,12 @@ export function MealRing({
   select: (id: string | undefined) => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
-  const size = width < 350 || width < 330 * fontScale ? 204 : 228;
+  const small = width < 350 || width < 330 * fontScale;
+  // Without a goal there is nothing to fill, so the goal buttons and the first
+  // meal move up instead.
+  const size = target ? (small ? 204 : 228) : meals.length ? 148 : 112;
   const scale = size / 240;
+  const digits = Math.min(1, size / 204);
   const day = totals(meals.flatMap((m) => m.items)).energy;
   const eaten =
     day.known === day.count && day.value !== null && target
@@ -168,12 +186,12 @@ export function MealRing({
   const meal = focus >= 0 ? meals[focus]! : undefined;
   const text = meal
     ? {
-        before: undefined,
+        before: "This meal",
         number: amount("energy", totals(meal.items).energy.value),
         unit: "kcal",
         note: names.get(meal.id) ?? "",
       }
-    : energyText(day, target);
+    : energyText(day, target, title);
   const over = eaten !== undefined && eaten > target!;
   const percent = eaten === undefined ? 0 : percentOf(eaten, target!);
   return (
@@ -229,7 +247,9 @@ export function MealRing({
             : "Energy, " +
               percent +
               "% of goal, " +
-              [text?.number, text?.unit, text?.note].join(" ")
+              [text?.before + ":", text?.number, text?.unit, text?.note].join(
+                " ",
+              )
         }
         style={{
           position: "absolute",
@@ -255,8 +275,8 @@ export function MealRing({
               style={{
                 color: brand.white,
                 fontFamily: font.heavy,
-                fontSize: text.unit ? 46 : 30,
-                lineHeight: text.unit ? 52 : 36,
+                fontSize: (text.unit ? 46 : 30) * digits,
+                lineHeight: (text.unit ? 52 : 36) * digits,
                 letterSpacing: -1.2,
                 fontVariant: ["tabular-nums"],
               }}
