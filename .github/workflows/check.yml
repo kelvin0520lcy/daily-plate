@@ -30,6 +30,7 @@ jobs:
           TZ: Asia/Kuala_Lumpur
       - run: npm run test:cipher
       - run: sh tools/test-portable.sh
+      - run: sh tools/test-reminders.sh
       - run: npx expo export --platform android --platform ios
         working-directory: apps/mobile
         env:

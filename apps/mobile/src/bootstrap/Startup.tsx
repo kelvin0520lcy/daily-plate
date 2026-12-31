@@ -20,9 +20,11 @@ import {
 } from "../platform/camera/photo";
 import { NativeCamera } from "../platform/camera/NativeCamera";
 import { openFoodFacts } from "../platform/openFoodFacts";
+import { reminders } from "../platform/reminders";
 import { openDiary, accounts } from "../platform/session";
 import { type Problem, problemOf, problems } from "./problems";
 import { AppShell } from "../shell/AppShell";
+import { noReminders } from "../features/reminders/model";
 import { Action, styles } from "../ui/controls";
 import { font } from "../ui/theme";
 
@@ -157,6 +159,7 @@ export function Startup() {
         }}
         camera={NativeCamera}
         lookUp={openFoodFacts(fetch)}
+        reminders={reminders}
         diary={diary.diary}
         book={diary}
         uuid={randomUUID}
@@ -166,6 +169,8 @@ export function Startup() {
           } catch {
             completed = false;
           }
+          // Nothing is left to add to, so nothing should ask.
+          if (completed) reminders?.save(noReminders);
           setProblem(completed ? undefined : "reset");
           opening = undefined;
           setDiary(undefined);

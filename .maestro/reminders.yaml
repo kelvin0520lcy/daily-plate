@@ -1,0 +1,20 @@
+appId: com.kelvinlee10.dailyplate.dev
+name: Turn a meal reminder on and off
+---
+# clearState erases the diary. Use an emulator with synthetic data only.
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- tapOn: "Settings"
+- assertVisible: "Off"
+- tapOn: "Meal reminders"
+- tapOn: "Lunch reminder"
+- assertNotVisible: "Notifications are off for Daily Plate.*"
+- takeScreenshot: reminders
+- tapOn: "Back"
+- assertVisible: "Lunch 12:30.*"
+- tapOn: "Meal reminders"
+- tapOn: "Lunch reminder"
+- tapOn: "Back"
+- assertVisible: "Off"

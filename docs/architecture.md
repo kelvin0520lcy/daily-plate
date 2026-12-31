@@ -56,6 +56,7 @@ Two areas are large enough to need their own folders.
 | `sync/` | Merge rules, the sync engine and the cloud exchange |
 | `account/` | Profiles, sessions and the scan client |
 | `camera/` | Camera view, photo files, thumbnails and the offline classifier |
+| `reminders.ts` | [Meal reminders](decisions/meal-reminders.md), kept by Android outside the diary |
 
 `npm run lint` enforces these boundaries and rejects import cycles. To add a feature, create the folder with an `index.ts`, render it from the shell and put any native access behind an interface that bootstrap supplies.
 

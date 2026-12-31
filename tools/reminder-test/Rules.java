@@ -1,0 +1,54 @@
+package expo.modules.platereminders;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.TimeZone;
+
+/** Checks the reminder rules on fixed dates, without Android. */
+final class Rules {
+  private static String zone;
+
+  private static long at(String local) {
+    return LocalDateTime.parse(local).atZone(ZoneId.of(zone)).toInstant().toEpochMilli();
+  }
+
+  private static void due(int hour, int minute, String now, String expected) {
+    long next = ReminderRules.next(hour * 60 + minute, at(now), TimeZone.getTimeZone(zone));
+    same(at(expected), next, "next " + hour + ":" + minute + " after " + now);
+  }
+
+  private static void same(Object expected, Object actual, String what) {
+    if (!expected.equals(actual))
+      throw new AssertionError(what + ": expected " + expected + ", got " + actual);
+  }
+
+  public static void main(String[] args) {
+    zone = "Asia/Kuala_Lumpur";
+    due(12, 30, "2026-12-31T09:00", "2026-12-31T12:30");
+    due(12, 30, "2026-12-31T12:30", "2027-01-01T12:30");
+    due(0, 0, "2026-12-31T23:59", "2027-01-01T00:00");
+    TimeZone here = TimeZone.getTimeZone(zone);
+    same(true, ReminderRules.canWait(60, at("2026-12-31T22:59"), here), "snooze before midnight");
+    same(false, ReminderRules.canWait(60, at("2026-12-31T23:00"), here), "snooze to midnight");
+
+    long lunch = at("2026-12-31T12:30");
+    same(true, ReminderRules.shows(lunch, 0, lunch), "nothing logged");
+    same(false, ReminderRules.shows(lunch, at("2026-12-31T10:31"), lunch), "logged before lunch");
+    same(true, ReminderRules.shows(lunch, at("2026-12-31T10:30"), lunch), "breakfast long ago");
+    // Android was late, and lunch was logged while it waited.
+    long late = at("2026-12-31T13:10");
+    same(false, ReminderRules.shows(lunch, at("2026-12-31T12:45"), late), "logged while late");
+    same(true, ReminderRules.shows(lunch, 0, late), "40 minutes late");
+    same(false, ReminderRules.shows(lunch, 0, at("2026-12-31T14:00")), "90 minutes late");
+    // The clock was moved back after logging.
+    same(true, ReminderRules.shows(lunch, at("2026-12-31T18:00"), lunch), "meal in the future");
+
+    // Clocks change on these days. The reminder keeps its time on the clock.
+    zone = "Europe/London";
+    due(8, 0, "2026-03-28T09:00", "2026-03-29T08:00");
+    due(8, 0, "2026-10-24T09:00", "2026-10-25T08:00");
+    // 1:30 does not exist here, so it moves on to 2:30.
+    due(1, 30, "2026-03-28T09:00", "2026-03-29T02:30");
+    System.out.println("Reminder rules checked.");
+  }
+}

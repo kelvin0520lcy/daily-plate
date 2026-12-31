@@ -65,6 +65,8 @@ import {
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
+import { planInWords, type Reminders } from "../features/reminders/model";
+import { RemindersScreen } from "../features/reminders";
 import { ProfileFacts, ProfileScreen } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
@@ -90,6 +92,7 @@ type Screen =
         | "Week"
         | "More"
         | "profile"
+        | "reminders"
         | "backup"
         | "account"
         | "recover"
@@ -112,6 +115,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
   profile: "Profile",
   goals: "Daily goals",
+  reminders: "Meal reminders",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -119,7 +123,16 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   delete: "Delete meal?",
 };
 // Nothing is lost by leaving these, so the arrow says Back.
-const plain = ["More", "cloud", "account", "recover", "backup"] as string[];
+const plain = [
+  "More",
+  "reminders",
+  "cloud",
+  "account",
+  "recover",
+  "backup",
+] as string[];
+// A tapped reminder must not close a meal that is being entered.
+const entering = ["camera", "form", "preview", "saveOrder", "delete"];
 
 function read(diary: Diary, day: string, photos?: boolean) {
   try {
@@ -140,6 +153,7 @@ export function AppShell({
   version,
   account,
   cloud,
+  reminders,
   onReset,
 }: {
   diary: Diary;
@@ -152,6 +166,7 @@ export function AppShell({
   version: string;
   account?: Accounts;
   cloud?: Cloud;
+  reminders?: Reminders;
   onReset: (completed: boolean) => void;
 }) {
   // Redraws every screen when the phone switches between light and dark.
@@ -294,9 +309,15 @@ export function AppShell({
     if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
-      ["profile", "goals", "backup", "account", "recover", "cloud"].includes(
-        page.kind,
-      )
+      [
+        "profile",
+        "goals",
+        "reminders",
+        "backup",
+        "account",
+        "recover",
+        "cloud",
+      ].includes(page.kind)
     ) {
       refreshDraft();
       navigate({ kind: "More" });
@@ -365,6 +386,28 @@ export function AppShell({
       listener.remove();
     };
   }, [today, day, diary, page.kind]);
+  // A logged meal quiets the next reminder. Undo and sync count as well.
+  useEffect(() => {
+    reminders?.logged(
+      Math.max(0, ...mealsOn(today).map((m) => Date.parse(m.createdAt) || 0)),
+    );
+  }, [reminders, meals, mealsOn, today]);
+  const answer = useRef(() => {});
+  useEffect(() => {
+    answer.current = () => {
+      if (!reminders?.takeTap()) return;
+      if (busy || unsaved || task || entering.includes(page.kind)) return;
+      const now = localDay(new Date());
+      setToday(now);
+      show(now);
+      // An unfinished meal may be the one to log, so it stays in sight.
+      setAdding(!pendingDraft(diary));
+    };
+  });
+  useEffect(() => {
+    answer.current();
+    return reminders?.onTap(() => answer.current());
+  }, [reminders]);
 
   function saved(command: Save) {
     show(command.day);
@@ -896,11 +939,18 @@ export function AppShell({
                         cloud={cloud}
                         login={login}
                         syncMessage={sync.message}
+                        reminders={
+                          reminders &&
+                          planInWords(reminders.read(), reminders.clock)
+                        }
                         open={(kind) => {
                           setParent("More");
                           navigate({ kind });
                         }}
                       />
+                    )}
+                    {page.kind === "reminders" && reminders && (
+                      <RemindersScreen reminders={reminders} />
                     )}
                     {page.kind === "goals" && (
                       <GoalEditor
