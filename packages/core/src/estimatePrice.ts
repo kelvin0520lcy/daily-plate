@@ -16,12 +16,19 @@ const categories: [RegExp, number, number][] = [
   [/sandwich|toast|oats|bread/i, 250, 500],
   [/kopi|coffee|tea\b|drink/i, 160, 300],
 ];
+// For anything without its own line above.
+const meal = [null, 500, 900] as const;
+const snack = [null, 150, 250] as const;
 export function estimatePrice(
   names: string[],
   currency: Currency = "SGD",
+  /** Calories in the order, when known. Tells a snack from a meal. */
+  kcal?: number,
 ): Extract<Purchase, { kind: "estimated" }> {
   const description = names.join(" ");
   const match = categories.find(([pattern]) => pattern.test(description));
-  const amount = currency === "SGD" ? (match?.[1] ?? 500) : (match?.[2] ?? 900);
+  const [, sgd, myr] =
+    match ?? (kcal !== undefined && kcal < 250 ? snack : meal);
+  const amount = currency === "SGD" ? sgd : myr;
   return { kind: "estimated", currency, cents: amount };
 }

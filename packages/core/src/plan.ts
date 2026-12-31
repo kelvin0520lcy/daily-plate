@@ -55,6 +55,20 @@ export function cents(text: string) {
   const [whole, fraction = ""] = v.split(".");
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 }
+export const currencySigns = { SGD: "S$", MYR: "RM" } as const;
+/**
+ * The currency a new meal starts with: that of the only budget, then of the
+ * last priced meal, then the one used where the phone is.
+ */
+export function usualCurrency(
+  limits: Goals["limits"],
+  last: Currency | undefined,
+  zone: string,
+): Currency {
+  const budgets = currencies.filter((c) => limits[c] !== undefined);
+  if (budgets.length === 1) return budgets[0]!;
+  return last ?? (/^Asia\/(Kuala_Lumpur|Kuching)$/.test(zone) ? "MYR" : "SGD");
+}
 export function money(n: number, c: Currency) {
   return (c === "SGD" ? "S$" : "RM\u00a0") + (n / 100).toFixed(2);
 }

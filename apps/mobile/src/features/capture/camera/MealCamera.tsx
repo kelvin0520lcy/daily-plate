@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
-import { type Food, readable, type Order } from "@diary/core";
+import { type Currency, type Food, readable, type Order } from "@diary/core";
 import { Icon } from "../../../ui/art";
 import { Action, color, styles as s } from "../../../ui/controls";
 import { HeaderButton, onHeader, PageHeader } from "../../../ui/Header";
@@ -40,6 +40,8 @@ interface Props {
   notice?: ReactNode;
   /** An earlier day the meal is saved to, such as "yesterday". */
   day?: string;
+  currency?: Currency;
+  changeCurrency?: (currency: Currency) => void;
 }
 export function MealCamera({
   sodiumLimit,
@@ -56,6 +58,8 @@ export function MealCamera({
   leave,
   notice,
   day,
+  currency,
+  changeCurrency,
 }: Props) {
   const [history] = useState(
     () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
@@ -309,6 +313,8 @@ export function MealCamera({
         photoBar={photoBar}
         notice={notice}
         day={day}
+        currency={currency}
+        changeCurrency={changeCurrency}
         header={header}
         cost={cost}
         price={setCost}
