@@ -71,7 +71,12 @@ test("versions, private orders and goal history stay independent of logged food"
   assert.equal(lib.list().length, 1);
   assert.equal(diary.list(day)[0]!.items[0]!.amount, 60);
   assert.deepEqual(goals.effective("2026-12-26"), goal);
-  assert.deepEqual(goals.effective("2026-12-24").targets, {});
+  assert.deepEqual(goals.effective("2026-12-24"), goal);
+  goals.set({ ...goal, day: "2026-12-28", targets: { energy: 1800 } });
+  assert.equal(goals.effective("2026-12-24").targets.energy, 2200);
+  assert.equal(goals.effective("2026-12-27").targets.energy, 2200);
+  assert.equal(goals.effective("2026-12-28").targets.energy, 1800);
+  assert.equal(goals.history().length, 2);
   lib.remove(order.id, 2);
   assert.equal(lib.list().length, 0);
   assert.deepEqual(

@@ -21,6 +21,22 @@ export type Goals = {
   pins: Nutrient[];
   limits: Partial<Record<Currency, number>>;
 };
+export const hasTargets = (g: Goals) => Object.keys(g.targets).length > 0;
+/**
+ * The goals for one day: those in force then, so a change never rewrites
+ * earlier days. Days from before the first targets borrow those targets.
+ */
+export function goalsOn(day: string, saved: Goals[]): Goals {
+  const all = [...saved].sort((a, b) => a.day.localeCompare(b.day));
+  const past = all.filter((g) => g.day <= day);
+  const current = past.at(-1);
+  // Targets that were cleared on purpose stay cleared.
+  const first = past.some(hasTargets) ? undefined : all.find(hasTargets);
+  const base = current ??
+    all[0] ?? { day, targets: {}, limits: {}, pins: ["sodium"] };
+  if (!first) return base;
+  return { ...base, targets: first.targets, pins: (current ?? first).pins };
+}
 export type Order = {
   photo?: string;
   id: string;

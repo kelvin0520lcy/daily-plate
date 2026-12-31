@@ -2,6 +2,7 @@ import {
   readDecimal,
   cents,
   fitAround,
+  hasTargets,
   keys,
   currencies,
   nutrients,
@@ -138,8 +139,8 @@ export function GoalEditor({
   return (
     <>
       <Text style={s.note}>
-        These settings apply from the date below until the next change. Leave a
-        target blank to clear it.
+        These settings apply from the date below until the next change. Days
+        before your first goals use them too. Leave a target blank to clear it.
       </Text>
       {estimate && !applied && (
         <Disclosure
@@ -180,7 +181,7 @@ export function GoalEditor({
           touched?.();
         }}
       />
-      {day > today && (
+      {day > today && history.some((g) => g.day <= today && hasTargets(g)) && (
         <Text style={s.note}>
           Home keeps your current goals until {shortDay(day, today)}.
         </Text>
