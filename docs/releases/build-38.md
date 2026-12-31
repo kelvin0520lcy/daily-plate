@@ -30,7 +30,7 @@ The APK has the SHA-256 `7e696c430eed252b4f4c6af626a89454828724ae3bb4012eae19c1f
 - Typed barcodes: one found on Open Food Facts and found again offline after logging, one that isn't there, and one logged in Build 37. Airplane mode and declined camera access keep both ways to add a label.
 - The weight and price buttons, goal buttons, search and passed limits, on a 360 × 640 dp screen with text at 100% and 140%.
 
-Not tested on this file: a real phone, barcodes or labels through the camera, live scans, sign-in and cloud sync. The Maestro flows were not run.
+The emulator check didn't cover a real phone, barcodes or labels through the camera, live scans, sign-in and cloud sync. The camera was later tried on a phone and reported working, without saying whether that included a barcode. The Maestro flows were not run.
 
 Known faults:
 
