@@ -1,6 +1,7 @@
 package expo.modules.platereminders
 
 import android.app.Activity
+import android.app.ActivityOptions
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -14,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.window.SplashScreen
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -86,13 +88,27 @@ internal class Reminders(private val context: Context) {
     val zone = TimeZone.getDefault()
     // Only today and tomorrow can differ, so the day after shows the usual times.
     val days = (0..2).map { minutes(date(it)) }
-    for (meal in MEALS)
-      set(meal, REMIND, meal, ReminderRules.next(days.map { it[meal] ?: -1 }.toIntArray(), now, zone))
+    for (meal in MEALS) {
+      val next = ReminderRules.next(days.map { it[meal] ?: -1 }.toIntArray(), now, zone)
+      set(meal, REMIND, meal, missed(meal, now) { minutes(date(0, it))[meal] } ?: next)
+    }
     val waiting = store.getString("waiting", null)
     set("waited", REMIND, waiting ?: "", if (waiting == null) 0 else store.getLong("due", 0))
     val ask = read().optJSONObject("ask")
     val at = if (asks(ask) == null) -1 else ask!!.optInt("minute", -1)
-    set("ask", ASK, "", ReminderRules.next(intArrayOf(at, at), now, zone))
+    set("ask", ASK, "", missed("ask", now) { at } ?: ReminderRules.next(intArrayOf(at, at), now, zone))
+  }
+
+  /**
+   * An alarm that was set but has not gone off, such as while the phone was off. It still
+   * counts if the plan has that time. Setting it again makes it go off at once.
+   */
+  private fun missed(name: String, now: Long, planned: (Long) -> Int?): Long? {
+    val due = store.getLong("due-$name", 0)
+    if (!ReminderRules.missed(due, now)) return null
+    val at = Calendar.getInstance().apply { timeInMillis = due }
+    val minute = at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE)
+    return due.takeIf { planned(due) == minute }
   }
 
   /** How many days ahead the question is about, or null when it is off. */
@@ -105,6 +121,7 @@ internal class Reminders(private val context: Context) {
   // Inexact on purpose: exact alarms need a permission meant for alarm clocks.
   private fun set(name: String, action: String, meal: String, due: Long) {
     val alarm = own(name, action) { putExtra("meal", meal).putExtra("due", due).putExtra("waited", name == "waited") }
+    store.edit().putLong("due-$name", due).apply()
     if (due == 0L) alarms.cancel(alarm)
     else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, alarm)
   }
@@ -119,7 +136,9 @@ internal class Reminders(private val context: Context) {
 
   fun remind(meal: String, due: Long, waited: Boolean) {
     if (waited && store.getString("waiting", null) == null) return
-    store.edit().remove("waiting").apply()
+    val done = store.edit().remove("waiting")
+    if (!waited) done.remove("due-$meal")
+    done.apply()
     setAlarms()
     val now = System.currentTimeMillis()
     if (meal !in minutes(date(0, due)) || !allowed()) return
@@ -142,6 +161,7 @@ internal class Reminders(private val context: Context) {
 
   /** Asks about the coming day, unless that day has been planned already. */
   fun ask(due: Long) {
+    store.edit().remove("due-ask").apply()
     setAlarms()
     val now = System.currentTimeMillis()
     val all = read()
@@ -272,7 +292,11 @@ class TapActivity : Activity() {
     intent.getStringExtra("page")?.let {
       Reminders(applicationContext).tapped(it, intent.getIntExtra("shown", MEAL))
     }
-    packageManager.getLaunchIntentForPackage(packageName)?.let(::startActivity)
+    // Android shows an empty screen instead of the logo unless asked.
+    val look = if (Build.VERSION.SDK_INT < 33) null
+    else ActivityOptions.makeBasic()
+      .setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_ICON).toBundle()
+    packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it, look) }
     finish()
   }
 }

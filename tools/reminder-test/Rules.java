@@ -45,6 +45,9 @@ final class Rules {
     same(false, ReminderRules.shows(lunch, at("2026-12-31T12:45"), late), "logged while late");
     same(true, ReminderRules.shows(lunch, 0, late), "40 minutes late");
     same(false, ReminderRules.shows(lunch, 0, at("2026-12-31T14:00")), "90 minutes late");
+    same(true, ReminderRules.missed(lunch, late), "phone started 40 minutes later");
+    same(false, ReminderRules.missed(lunch, at("2026-12-31T12:29")), "not due yet");
+    same(false, ReminderRules.missed(0, 1000), "never set");
     // The clock was moved back after logging.
     same(true, ReminderRules.shows(lunch, at("2026-12-31T18:00"), lunch), "meal in the future");
 

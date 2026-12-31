@@ -36,12 +36,17 @@ final class ReminderRules {
     return 0;
   }
 
+  /** Whether an alarm should have gone off by now, for example with the phone off, and still helps. */
+  static boolean missed(long due, long now) {
+    return due > 0 && due <= now && now - due < LATE;
+  }
+
   static boolean logged(long meal, long now) {
     return meal <= now && now - meal < QUIET;
   }
 
   static boolean shows(long due, long meal, long now) {
-    return now - due < LATE && !logged(meal, now);
+    return missed(due, now) && !logged(meal, now);
   }
 
   /** A snooze past midnight would ask about yesterday's meal. */
