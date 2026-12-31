@@ -30,13 +30,14 @@ import {
   type PhotoWork,
   type Vision,
 } from "../features/capture";
-import { mealTitle } from "../features/catalogue/model";
+import { mealSource, mealTitle } from "../features/catalogue/model";
 import { CloudScreen, useAutomatic } from "../features/cloud";
 import type { Cloud } from "../features/cloud/model";
 import {
   Bill,
   DayView,
   Details,
+  type Cost,
   type Draft,
   DraftNotice,
   Editor,
@@ -364,6 +365,21 @@ export function AppShell({
         undo(command.day, () => diary.remove(operation, command.id, 1)),
     });
   }
+  function savePrice(meal: Meal, cost: Cost) {
+    const { items, ...metadata } = meal;
+    diary.save({
+      ...metadata,
+      ...cost,
+      operation: uuid(),
+      foods: items.map(({ scaled, ...food }) => food),
+    });
+    const next = read(diary, meal.day);
+    setMeals(next);
+    const changed = next?.find((m) => m.id === meal.id);
+    if (!changed) return show(meal.day);
+    navigate({ kind: "details", meal: changed, operation: uuid() });
+    notify("Price saved");
+  }
   function removed(meal: Meal) {
     show(meal.day);
     const { items, id: _, revision: __, ...metadata } = meal;
@@ -485,7 +501,7 @@ export function AppShell({
       uuid,
       {
         ...o,
-        caption: o.photo ? readable(o.title) : undefined,
+        caption: readable(o.title),
         id: o.id,
         revision: 0,
         day: logTo,
@@ -961,7 +977,13 @@ export function AppShell({
                               {readable(page.result.command.caption || "") ||
                                 mealTitle(page.result.items)}
                             </Text>
-                            <Bill {...page.result.command} />
+                            <Bill
+                              {...page.result.command}
+                              source={mealSource({
+                                ...page.result.command,
+                                items: page.result.items,
+                              })}
+                            />
                           </View>
                         </View>
                         <Summary items={page.result.items} />
@@ -1000,6 +1022,7 @@ export function AppShell({
                         meal={page.meal}
                         today={today}
                         saveAsFavourite={() => saveOrder(page.meal)}
+                        savePrice={(cost) => savePrice(page.meal, cost)}
                         edit={() => form(startDraft(day, uuid, page.meal))}
                         copy={() =>
                           form(startDraft(today, uuid, page.meal, true))
@@ -1039,19 +1062,20 @@ export function AppShell({
                   drop={close}
                 />
               )}
-              {notice && (tab || page.kind === "More") && (
-                <View
-                  pointerEvents="box-none"
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    bottom: tab ? barSpace - 18 : 8,
-                  }}
-                >
-                  <Toast key={notice.id} notice={notice} dismiss={dismiss} />
-                </View>
-              )}
+              {notice &&
+                (tab || page.kind === "More" || page.kind === "details") && (
+                  <View
+                    pointerEvents="box-none"
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: tab ? barSpace - 18 : 8,
+                    }}
+                  >
+                    <Toast key={notice.id} notice={notice} dismiss={dismiss} />
+                  </View>
+                )}
               {tab ? (
                 <Navigation
                   active={tab}

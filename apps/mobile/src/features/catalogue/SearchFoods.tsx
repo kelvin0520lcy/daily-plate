@@ -36,7 +36,7 @@ export function FoodMatches({
   personal: Food[];
   choose: (food: Food) => void;
   /** Without it a dish is used whole. */
-  expand?: (foods: Food[]) => void;
+  expand?: (foods: Food[], name: string) => void;
   none: string;
 }) {
   const term = correctQuery(query);
@@ -79,7 +79,11 @@ export function FoodMatches({
             accessibilityLabel={"Use " + food.name}
             style={s.rule}
             onPress={() => {
-              if (food.ingredients && expand) expand(food.ingredients);
+              if (food.ingredients && expand)
+                expand(
+                  food.ingredients,
+                  food.name.replace(/ \(recipe estimate\)$/, ""),
+                );
               else choose(food);
             }}
           >
@@ -142,7 +146,7 @@ export function SearchFoods({
 }: {
   personal: Food[];
   choose: (food: Food) => void;
-  expand: (foods: Food[]) => void;
+  expand: (foods: Food[], name: string) => void;
 }) {
   const [query, setQuery] = useState<string>();
   if (query === undefined)
@@ -167,8 +171,8 @@ export function SearchFoods({
           choose(food);
           setQuery(undefined);
         }}
-        expand={(foods) => {
-          expand(foods);
+        expand={(foods, name) => {
+          expand(foods, name);
           setQuery(undefined);
         }}
       />

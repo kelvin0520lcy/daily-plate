@@ -4,6 +4,7 @@ import { open } from "./fixture";
 import { migrate } from "../../src/platform/storage/database";
 import { library, targets } from "../../src/platform/storage/records";
 import { dump, prepare, restore, csv } from "../../src/platform/backup/backup";
+import { reviewDevice } from "../../src/platform/backup/recovery";
 import { type Order, type Goals, scale } from "@diary/core";
 const day = "2026-12-25";
 const order: Order = {
@@ -256,4 +257,26 @@ test("recent photos are batched, in newest order, with no duplicate crops", () =
   } finally {
     sqlite.close();
   }
+});
+
+test("a typed meal keeps its name and source through edits, backups and copies", () => {
+  const { db, diary } = open();
+  diary.save({ ...command, caption: "Laksa", recipe: true });
+  const read = () => diary.list(day)[0]!;
+  assert.equal(read().caption, "Laksa");
+  assert.equal(diary.recentEntries?.()[0]?.caption, "Laksa");
+  diary.save({
+    ...command,
+    ...read(),
+    operation: "edit",
+    foods: command.foods,
+  });
+  assert.equal(read().revision, 2);
+  assert.equal(read().recipe, true);
+  const other = open();
+  restore(other.db, prepare(JSON.stringify(dump(db)), open().db));
+  assert.deepEqual(other.diary.list(day), diary.list(day));
+  const copy = open();
+  reviewDevice(db, copy.db).apply(db);
+  assert.deepEqual(copy.diary.list(day), diary.list(day));
 });

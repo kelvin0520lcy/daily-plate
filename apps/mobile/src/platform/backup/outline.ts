@@ -195,7 +195,7 @@ export function applyOutline(db: Connection, target: Outline) {
           m.createdAt,
           m.zone,
         );
-        writeDetails(db, m.id, m.items, m.purchase, m.stall);
+        writeDetails(db, m);
         if (
           image &&
           !db.runSync(

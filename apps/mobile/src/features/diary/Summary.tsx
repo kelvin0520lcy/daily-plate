@@ -203,7 +203,9 @@ export function Summary({ items }: { items: Snapshot[] }) {
 export function Bill({
   purchase,
   stall,
+  source,
 }: {
+  source?: string;
   purchase?: Purchase;
   stall?: string;
 }) {
@@ -213,6 +215,7 @@ export function Bill({
         stall,
         price(purchase),
         purchase?.kind === "paid" && shortDay(purchase.date),
+        source,
       )}
     </Text>
   );

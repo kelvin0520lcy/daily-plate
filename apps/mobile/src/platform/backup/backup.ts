@@ -99,7 +99,7 @@ export function replaceRecords(db: Connection, backup: Backup) {
       m.createdAt,
       m.zone,
     );
-    writeDetails(db, m.id, m.items, m.purchase, m.stall);
+    writeDetails(db, m);
   }
   const revisions = new Map<string, number>();
   for (const o of backup.orders) {
