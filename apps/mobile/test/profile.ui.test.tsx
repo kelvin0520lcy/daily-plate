@@ -23,7 +23,13 @@ async function setup(current: Values = {}, profile?: Profile) {
   const book: Book = {
     diary,
     library: { list: () => [], save: jest.fn(), remove: jest.fn() },
-    goals: goalStore(() => ({ targets: current }), set),
+    goals: {
+      ...goalStore(() => ({ targets: current }), set),
+      history: () =>
+        Object.keys(current).length
+          ? [{ day: "2026-01-01", pins: [], limits: {}, targets: current }]
+          : [],
+    },
     profile: {
       read: () => stored,
       save,
@@ -147,4 +153,18 @@ test("details can be deleted and unsaved edits ask first", async () => {
   await press("Delete profile");
   expect(stored()).toBeUndefined();
   expect(screen.getByRole("header", { name: "Settings" })).toBeTruthy();
+});
+
+test("removing every goal is saved as a clear, even with a cash limit", async () => {
+  const { set } = await setup({ energy: 2100 });
+  await press("Settings");
+  await press("Daily goals");
+  await type("SGD limit", "18.00");
+  await press("Save goals");
+  expect(set.mock.calls[0]![0].cleared).toBeUndefined();
+  await press("Daily goals");
+  await type("SGD limit", "18.00");
+  await type("Energy (kcal)", "");
+  await press("Save goals");
+  expect(set.mock.calls[1]![0]).toMatchObject({ targets: {}, cleared: true });
 });

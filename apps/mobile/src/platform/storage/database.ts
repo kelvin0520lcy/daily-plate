@@ -67,6 +67,8 @@ CREATE TABLE photo_inbox (digest TEXT PRIMARY KEY NOT NULL, jpeg TEXT NOT NULL);
 ALTER TABLE sync_state ADD COLUMN parts TEXT;`,
   `-- Version 11 guards older clients from meal names and recipe marks in details JSON.
 SELECT 1;`,
+  `-- Version 12 guards older clients from the mark on cleared goals.
+SELECT 1;`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.

@@ -18,7 +18,7 @@ import { GoalBars } from "../../ui/Macros";
 import { MealPhoto } from "../../ui/MealPhoto";
 import { type AddWay, addWays, Arrows } from "../../ui/Navigation";
 import { brand, font } from "../../ui/theme";
-import { mealTitle } from "../catalogue/model";
+import { mealSource, mealTitle } from "../catalogue/model";
 import { MealRing } from "./MealRing";
 import { averageSodium, type Meal, shift } from "./model";
 import { Spending } from "./Spending";
@@ -87,7 +87,7 @@ function MealRow({
           {name}
         </Text>
         <Text style={s.note} numberOfLines={2}>
-          {listed(meal.stall, price(meal.purchase))}
+          {listed(meal.stall, price(meal.purchase), mealSource(meal))}
         </Text>
         {partial && <Text style={s.note}>Some values are missing</Text>}
       </View>

@@ -223,3 +223,16 @@ test("clearing today does not borrow a goal that starts tomorrow", () => {
   assert.deepEqual(goalsOn("2026-12-10", saved).targets, {});
   assert.equal(goalsOn("2026-12-11", saved).targets.energy, 1700);
 });
+
+test("cleared targets stay cleared with a cash limit, and earlier days too", () => {
+  const cleared = { ...from("2026-12-10", {}, 1800), cleared: true as const };
+  const saved = [cleared, from("2026-12-11", { energy: 2100 })];
+  assert.deepEqual(goalsOn("2026-12-10", saved).targets, {});
+  assert.equal(goalsOn("2026-12-10", saved).limits.SGD, 1800);
+  assert.deepEqual(goalsOn("2026-12-09", saved).targets, {});
+  assert.equal(goalsOn("2026-12-11", saved).targets.energy, 2100);
+  // A cash limit changed after the clear doesn't bring the targets back.
+  const later = from("2026-12-10", {}, 2000);
+  const history = [{ ...cleared, day: "2026-12-08" }, later, saved[1]!];
+  assert.deepEqual(goalsOn("2026-12-10", history).targets, {});
+});
