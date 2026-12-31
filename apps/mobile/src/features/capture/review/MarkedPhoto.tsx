@@ -20,6 +20,14 @@ const target = 48;
 const glass = 124;
 const zoom = 2.4;
 
+/** Where the button for the names may lie. The top right has other buttons. */
+type Corner = { right: boolean; top: boolean };
+const corners: [Corner, ...Corner[]] = [
+  { right: false, top: false },
+  { right: true, top: false },
+  { right: false, top: true },
+];
+
 /** An enlarged round view of the spot under the finger, kept clear of it. */
 function Magnifier({
   photo,
@@ -193,20 +201,37 @@ export function MarkedPhoto({
     [rows],
   );
   const selected = marked.findIndex(({ row }) => row.id === focus);
-  const { dots, tags } = useMemo(() => {
-    if (!side) return { dots: [], tags: [] };
-    const blocked: Box[] = [
-      ...(children ? [{ x: side - 172, y: 0, w: 172, h: 64 }] : []),
-      { x: 0, y: side - 54, w: 128, h: 54 },
-    ];
+  const { dots, tags, corner } = useMemo(() => {
+    if (!side) return { dots: [], tags: [], corner: corners[0] };
     const dots = spread(
       marked.map(({ point }) => place(point, side, dot / 2)),
       dot,
       side,
       dot / 2,
     );
+    // The button for the names goes where it covers no dot.
+    const box = (c: Corner): Box => ({
+      x: c.right ? side - 134 : 0,
+      y: c.top ? 0 : side - 54,
+      w: 134,
+      h: 54,
+    });
+    const clear = (c: Corner) =>
+      dots.every(
+        (d) =>
+          d.x < box(c).x - dot / 2 ||
+          d.x > box(c).x + box(c).w + dot / 2 ||
+          d.y < box(c).y - dot / 2 ||
+          d.y > box(c).y + box(c).h + dot / 2,
+      );
+    const corner = corners.find(clear) ?? corners[0];
+    const blocked: Box[] = [
+      ...(children ? [{ x: side - 172, y: 0, w: 172, h: 64 }] : []),
+      box(corner),
+    ];
     return {
       dots,
+      corner,
       tags: arrange(
         dots,
         marked.map(({ row }) => shortName(row.food)),
@@ -277,7 +302,7 @@ export function MarkedPhoto({
     },
     onResponderTerminate: () => setDrag(undefined),
   });
-  const corner = bare ? 0 : 24;
+  const rounding = bare ? 0 : 24;
   const tight = side < 340 * fontScale;
   const link = (title: string, onPress: () => void) => (
     <Pressable
@@ -309,7 +334,7 @@ export function MarkedPhoto({
           accessibilityLabel={description}
           source={{ uri: "data:image/jpeg;base64," + photo }}
           resizeMode="contain"
-          style={{ width: "100%", height: "100%", borderRadius: corner }}
+          style={{ width: "100%", height: "100%", borderRadius: rounding }}
         />
       </Pressable>
       {bare && (
@@ -427,8 +452,8 @@ export function MarkedPhoto({
           onPress={() => showNames(!names)}
           style={{
             position: "absolute",
-            left: 8,
-            bottom: 4,
+            ...(corner.right ? { right: 8 } : { left: 8 }),
+            ...(corner.top ? { top: 4 } : { bottom: 4 }),
             minHeight: 48,
             justifyContent: "center",
             zIndex: 3,

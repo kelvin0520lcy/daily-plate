@@ -1,11 +1,12 @@
 import { Portions } from "../src/features/capture/review/Portions";
 import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { AppState } from "react-native";
+import { AppState, StyleSheet } from "react-native";
 import { example } from "@diary/contracts";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
 import { PageTaskContext } from "../src/ui/PageTask";
+import { MarkedPhoto } from "../src/features/capture/review/MarkedPhoto";
 import { GramRuler } from "../src/features/capture/review/GramRuler";
 import { Correction } from "../src/features/capture/camera/Correction";
 import {
@@ -1689,4 +1690,35 @@ test("the page stays still while a dot is being moved", async () => {
   await press("Move dot");
   await view.unmount();
   expect(tell).toHaveBeenLastCalledWith(undefined);
+});
+
+test("the button for the names stays off the dots", async () => {
+  const at = async (points: { x: number; y: number }[]) => {
+    const view = await render(
+      <MarkedPhoto
+        photo="sample"
+        description="Meal"
+        rows={points.map((point, id) => ({
+          id,
+          point,
+          food: { name: "Egg", amount: 50, basis: 100, values: {} },
+        }))}
+        focus={null}
+        inspect={jest.fn()}
+      />,
+    );
+    await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+      nativeEvent: { layout: { width: 360 } },
+    });
+    const { left, right, top, bottom } = StyleSheet.flatten(
+      screen.getByRole("button", { name: "Hide names" }).props.style,
+    );
+    await view.unmount();
+    return { left, right, top, bottom };
+  };
+  const left = { x: 10, y: 95 };
+  const right = { x: 90, y: 95 };
+  expect(await at([{ x: 50, y: 50 }])).toMatchObject({ left: 8, bottom: 4 });
+  expect(await at([left])).toMatchObject({ right: 8, bottom: 4 });
+  expect(await at([left, right])).toMatchObject({ left: 8, top: 4 });
 });

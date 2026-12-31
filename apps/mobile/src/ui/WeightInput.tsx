@@ -1,15 +1,15 @@
 import { useState } from "react";
-import {
-  Pressable,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { display, readDecimal } from "@diary/core";
 import { type IconName, Icon } from "./art";
 import { color, styles as s } from "./controls";
 import { font } from "./theme";
+
+const digits = {
+  fontFamily: font.heavy,
+  fontSize: 40,
+  letterSpacing: -1,
+} as const;
 
 function Step({
   icon,
@@ -59,7 +59,6 @@ export function WeightInput({
   fallback: number;
   note?: string;
 }) {
-  const { fontScale } = useWindowDimensions();
   // Typing shows every digit. Otherwise one decimal says enough.
   const [typing, setTyping] = useState(false);
   const grams = readDecimal(value);
@@ -79,37 +78,53 @@ export function WeightInput({
     >
       <Step icon="Less" label={"Less " + name} onPress={() => step(-tick)} />
       <View style={{ flex: 1, alignItems: "center" }}>
-        <View style={{ flexDirection: "row", alignItems: "baseline" }}>
-          <TextInput
-            accessibilityLabel={name + " grams"}
-            value={shown}
-            onFocus={() => setTyping(true)}
-            onBlur={() => setTyping(false)}
-            onChangeText={change}
-            keyboardType="decimal-pad"
-            selectTextOnFocus
-            maxLength={7}
-            maxFontSizeMultiplier={1.15}
-            style={{
-              // Android selects the old number at the first layout after
-              // focus. The extra point makes that happen before the first
-              // digit, which the second one would otherwise replace.
-              width:
-                (Math.max(2, shown.length) * 23 + 10) *
-                  Math.min(1.15, fontScale) +
-                (typing ? 1 : 0),
-              // Any lower and the field scrolls its own text, not the page.
-              minHeight: 64,
-              marginVertical: -4,
-              padding: 0,
-              textAlign: "right",
-              fontFamily: font.heavy,
-              fontSize: 40,
-              letterSpacing: -1,
-              color: valid ? color.ink : color.red,
-            }}
-          />
-          <Text style={[s.heading, { marginLeft: 4 }]}>g</Text>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "baseline",
+            marginVertical: -4,
+          }}
+        >
+          <View style={{ minHeight: 64, justifyContent: "center" }}>
+            <Text
+              // Gives the field its width. The extra room while typing also
+              // makes Android select the old number at once, and not after
+              // the first new digit, which the second one would replace.
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+              style={[
+                digits,
+                { minWidth: 34, paddingRight: typing ? 14 : 8, opacity: 0 },
+              ]}
+            >
+              {shown}
+            </Text>
+            <TextInput
+              accessibilityLabel={name + " grams"}
+              value={shown}
+              onFocus={() => setTyping(true)}
+              onBlur={() => setTyping(false)}
+              onChangeText={change}
+              keyboardType="decimal-pad"
+              selectTextOnFocus
+              maxLength={7}
+              maxFontSizeMultiplier={1.15}
+              // Aligned to the left: Android treats any other single line as
+              // very long, and then a swipe on it never scrolls the page.
+              style={[
+                StyleSheet.absoluteFill,
+                digits,
+                {
+                  padding: 0,
+                  textAlign: "left",
+                  color: valid ? color.ink : color.red,
+                },
+              ]}
+            />
+          </View>
+          <Text style={s.heading}>g</Text>
         </View>
         {(!valid || !!note) && (
           <Text style={[s.note, { textAlign: "center" }]}>
