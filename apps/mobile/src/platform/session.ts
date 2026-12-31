@@ -7,6 +7,7 @@ import * as SecureStore from "expo-secure-store";
 import { getRandomBytesAsync } from "expo-crypto";
 import { getKey, unlock } from "./storage/encryption";
 import { migrate, repository } from "./storage/database";
+import { step } from "./storage/failure";
 
 import { library, profileStore, targets } from "./storage/records";
 import { archive } from "./backup/files";
@@ -50,10 +51,12 @@ export async function openDiary(profile?: Profile, entering = false) {
         keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
       }),
   });
-  const db = SQLite.openDatabaseSync(name, { useNewConnection: true });
+  const db = step("unreadable", () =>
+    SQLite.openDatabaseSync(name, { useNewConnection: true }),
+  );
   try {
-    unlock(db, key);
-    migrate(db);
+    step("unreadable", () => unlock(db, key));
+    step("update", () => migrate(db));
     return {
       label: profile?.label,
       cloudFor: (key: string, login: Login) =>

@@ -28,6 +28,12 @@ export type Backup = {
 export const maxBytes = 5_000_000;
 /** A plain JSON file. Build 36 and earlier only read up to 5 MB. */
 export const maxFile = 16_000_000;
+/** Past what one message or file can hold. Callers may offer another way. */
+export class TooLarge extends Error {
+  constructor() {
+    super("Backup too large");
+  }
+}
 export function dump(db: Connection): Backup {
   const days = db.getAllSync<{ day: string }>(
     "SELECT DISTINCT day FROM meals ORDER BY day",

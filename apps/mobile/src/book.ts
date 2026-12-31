@@ -8,6 +8,8 @@ export interface Library {
 }
 export interface Targets {
   effective(day: string): Goals;
+  /** Reads the saved goals once, to look up several days. */
+  lookup(): (day: string) => Goals;
   set(goals: Goals): void;
   history(): Goals[];
 }

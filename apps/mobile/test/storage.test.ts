@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { OpenFailure } from "../src/platform/storage/failure";
 import { getKey, unlock } from "../src/platform/storage/encryption";
 import {
   validDay,
@@ -7,6 +8,8 @@ import {
   localDay,
   preview,
 } from "../src/features/diary/model";
+const because = (reason: string) => (error: unknown) =>
+  error instanceof OpenFailure && error.reason === reason;
 test("create once, never replace the key of an existing diary", async () => {
   const existing = "aa".repeat(32),
     fresh = "ab".repeat(32);
@@ -19,7 +22,10 @@ test("create once, never replace the key of an existing diary", async () => {
     },
   };
   assert.equal(await getKey(true, vault), existing);
-  await assert.rejects(getKey(true, { ...vault, read: async () => null }));
+  await assert.rejects(
+    getKey(true, { ...vault, read: async () => null }),
+    because("key-missing"),
+  );
   await assert.rejects(
     getKey(true, {
       ...vault,
@@ -27,6 +33,7 @@ test("create once, never replace the key of an existing diary", async () => {
         throw Error();
       },
     }),
+    because("key-unreadable"),
   );
   assert.equal(saved, "");
   assert.equal(await getKey(false, vault), fresh);
@@ -44,7 +51,7 @@ test("refuse unencrypted SQLite, invalid key material or failed decryption befor
     },
   };
   const key = "ca".repeat(32);
-  assert.throws(() => unlock(db, key));
+  assert.throws(() => unlock(db, key), because("unsupported"));
   assert.deepEqual(calls, ["PRAGMA cipher_version"]);
   assert.throws(() => unlock(db, "invalid"));
   assert.throws(

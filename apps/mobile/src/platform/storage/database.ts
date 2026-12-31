@@ -1,3 +1,4 @@
+import { OpenFailure } from "./failure";
 import { mealSchema, photoLabels } from "./schema";
 import {
   type Nutrient,
@@ -86,7 +87,7 @@ export function migrate(db: Connection, target = migrations.length) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > target) throw new Error("Newer diary format");
+  if (version > target) throw new OpenFailure("newer");
   if (version === target) return;
   transaction(db, () => {
     for (let i = version; i < target; i++) {

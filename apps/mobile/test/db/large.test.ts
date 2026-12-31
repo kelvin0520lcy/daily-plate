@@ -12,6 +12,7 @@ import {
   type Codec,
   type Reader,
 } from "../../src/platform/backup/large";
+import { TooLarge } from "../../src/platform/backup/backup";
 import { snapshot } from "../../src/platform/backup/portable";
 
 const day = "2026-12-25",
@@ -108,7 +109,7 @@ const state = (db: ReturnType<typeof open>["db"]) =>
 
 test("a diary past 16 MB is saved in pieces and restored exactly", async () => {
   const a = seed(420);
-  assert.throws(() => snapshot(a.db), /Backup too large/);
+  assert.throws(() => snapshot(a.db), TooLarge);
   const pieces = await save(a.db);
   const file = Buffer.concat(pieces);
   assert.ok(file.length > 16_000_052);

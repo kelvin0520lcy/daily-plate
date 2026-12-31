@@ -590,6 +590,8 @@ export function AppShell({
             ? "Replace saved meal?"
             : "Save this meal"
           : titles[page.kind];
+  // Today shows a whole week of goals, so the history is read once for it.
+  const goalsOn = page.kind === "list" ? book.goals.lookup() : undefined;
   const initial = account?.label?.trim().slice(0, 1).toUpperCase();
   return (
     <ScrollToContext.Provider value={scrollTo}>
@@ -742,18 +744,16 @@ export function AppShell({
                     open={show}
                   />
                 )}
-                {page.kind === "list" &&
+                {goalsOn &&
                   (meals ? (
                     <DayView
                       day={day}
                       today={today}
                       meals={meals}
-                      goals={book.goals.effective(day)}
+                      goals={goalsOn(day)}
                       orders={favourites}
                       mealsOn={mealsOn}
-                      goalOn={(date) =>
-                        book.goals.effective(date).targets.energy
-                      }
+                      goalOn={(date) => goalsOn(date).targets.energy}
                       repeat={repeat}
                       add={add}
                       initial={initial}
