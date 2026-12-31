@@ -3,6 +3,8 @@ import { AppState, Text, TextInput, View } from "react-native";
 import { Action, styles as s } from "../../ui/controls";
 import type { Cloud, Report, Resolution } from "./model";
 
+/** A first sync of a large diary takes many requests, each with its own limit. */
+const longest = 600000;
 const feedback: Record<Report["kind"], string> = {
   ok: "Synced",
   offline:
@@ -13,7 +15,8 @@ const feedback: Record<Report["kind"], string> = {
   conflict: "Changes need your review.",
   unavailable:
     "Cloud sync is unavailable on this server. Your diary still works offline.",
-  large: "The diary exceeds the sync size limit. Keep your local installation.",
+  large:
+    "Cloud sync is full. Your diary stays on this phone. Keep an encrypted backup.",
   erased:
     "Cloud data was deleted on another device. Sync stopped. Your local diary is unchanged.",
   deleted: "Cloud copy deleted. Local diaries and exported backups remain.",
@@ -48,7 +51,7 @@ export function useAutomatic(
         return;
       const job = new AbortController();
       active = job;
-      const timeout = setTimeout(() => job.abort(), 45000);
+      const timeout = setTimeout(() => job.abort(), longest);
       try {
         const result = await cloud.run(job.signal);
         if (active === job) {
@@ -129,7 +132,7 @@ export function CloudScreen({
     active.current = job;
     working(true);
     lock(true);
-    const timeout = setTimeout(() => job.abort(), 45000);
+    const timeout = setTimeout(() => job.abort(), longest);
     if (!enabled && !choice && !confirm) secret.current = password;
     set("");
     repeat("");

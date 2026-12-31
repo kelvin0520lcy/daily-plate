@@ -1,12 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { open } from "./fixture";
+import { hash, open, picture } from "./fixture";
 import {
   library,
   profileStore,
   targets,
 } from "../../src/platform/storage/records";
-import { syncEngine, type Exchange } from "../../src/platform/sync/engine";
+import {
+  syncEngine,
+  type Exchange,
+  type Parts,
+} from "../../src/platform/sync/engine";
 import { snapshot } from "../../src/platform/backup/portable";
 import { encode } from "jpeg-js";
 const day = "2026-12-01",
@@ -49,12 +53,39 @@ function setup() {
     server.payload = body;
     return { ...server, payload: null };
   };
-  const device = (owner = "a", rpc = exchange) => {
+  const held = new Map<string, string>();
+  const traffic = { sent: 0, received: 0, writes: 0 };
+  const parts: Parts = {
+    list: async () => [...held.keys()],
+    read: async (id) => {
+      const body = held.get(id);
+      if (!body) throw Error("stale");
+      traffic.received += body.length;
+      return body;
+    },
+    write: async (id, expected, body) => {
+      if (expected !== server.revision) throw Error("stale");
+      traffic.sent += body.length;
+      traffic.writes++;
+      held.set(id, body);
+    },
+    commit: async (expected, body, ids) => {
+      if (expected !== server.revision || !ids.every((id) => held.has(id)))
+        throw Error("stale");
+      traffic.sent += body.length;
+      for (const id of [...held.keys()]) if (!ids.includes(id)) held.delete(id);
+      server.revision++;
+      server.payload = body;
+      return { ...server, payload: null };
+    },
+  };
+  const device = (owner = "a", rpc = exchange, store = parts) => {
     const local = open();
     const engine = syncEngine(
       local.db,
       owner,
       rpc,
+      store,
       {
         seal: async (text, password) => JSON.stringify([password, text]),
         open: async (cipher, password) => {
@@ -63,7 +94,8 @@ function setup() {
           return text;
         },
       },
-      () => open().db,
+      hash,
+      () => crypto.randomUUID(),
     );
     return {
       ...local,
@@ -72,7 +104,7 @@ function setup() {
         engine.run(password, new AbortController().signal),
     };
   };
-  return { server, exchange, device };
+  return { server, exchange, device, parts, held, traffic };
 }
 test("two offline diaries converge with photos, orders, prices, goals and per-record deletes", async () => {
   const { device, server } = setup(),
@@ -332,4 +364,151 @@ test("a profile saved on one phone reaches the account's other phone, both ways"
   await a.run();
   await b.run();
   assert.equal(profileStore(b.db).read(), undefined);
+});
+
+const photos = Array.from({ length: 150 }, (_, i) => picture(i));
+function fill(store: ReturnType<typeof open>, from: number, to: number) {
+  for (let i = from; i < to; i++)
+    store.diary.save({
+      id: "p" + i,
+      revision: 0,
+      day,
+      createdAt: "2026-12-01T03:00:00Z",
+      operation: crypto.randomUUID(),
+      zone: "Asia/Singapore",
+      foods,
+      photo: photos[i]!,
+    });
+}
+const same = async (a: ReturnType<typeof open>, b: ReturnType<typeof open>) => {
+  const read = (s: typeof a) =>
+    JSON.stringify([
+      s.db.getAllSync("SELECT * FROM meal_photos ORDER BY meal"),
+      s.diary.list(day, false),
+    ]);
+  assert.equal(await hash(read(a)), await hash(read(b)));
+};
+test("a diary past one message syncs in bundles and an edit doesn't resend them", async () => {
+  const { device, held, traffic, server } = setup(),
+    a = device(),
+    b = device();
+  fill(a, 0, 20);
+  await a.run();
+  assert.equal(held.size, 0, "a small diary stays readable by Build 36");
+  fill(a, 20, 149);
+  await a.run();
+  const total = traffic.sent;
+  assert.ok(total > 4_000_000 && held.size > 2);
+  await b.run();
+  await same(a, b);
+  // A weight change sends records only, and the other phone keeps its photos.
+  traffic.sent = traffic.received = 0;
+  b.diary.save({
+    id: "p3",
+    revision: 1,
+    day,
+    createdAt: "2026-12-01T03:00:00Z",
+    operation: "edit",
+    zone: "Asia/Singapore",
+    foods: [{ ...foods[0]!, amount: 250 }],
+    photo: photos[3]!,
+  });
+  await b.run();
+  await a.run();
+  assert.ok(traffic.sent < 200_000);
+  assert.equal(traffic.received, 0);
+  await same(a, b);
+  // A new photo sends at most one bundle.
+  traffic.writes = 0;
+  fill(a, 149, 150);
+  await a.run();
+  await b.run();
+  assert.equal(traffic.writes, 1);
+  await same(a, b);
+  // A deleted photo leaves the cloud.
+  a.diary.remove("gone", "p0", 1);
+  await a.run();
+  assert.ok(![...held.values()].some((v) => v.includes(photos[0]!)));
+  await b.run();
+  await same(a, b);
+  const { revision } = server;
+  await a.run();
+  assert.equal(server.revision, revision);
+  assert.deepEqual(a.db.getAllSync("SELECT digest FROM photo_inbox"), []);
+});
+test("an interrupted large upload and download carry on where they stopped", async () => {
+  const { device, parts, exchange, traffic } = setup();
+  let allowed = 1;
+  const flaky: Parts = {
+    ...parts,
+    write: async (...args) => {
+      if (!allowed--) throw Error("offline");
+      return parts.write(...args);
+    },
+    read: async (...args) => {
+      if (!allowed--) throw Error("offline");
+      return parts.read(...args);
+    },
+  };
+  const a = device("a", exchange, flaky),
+    b = device("a", exchange, flaky);
+  fill(a, 0, 150);
+  await assert.rejects(a.run(), /offline/);
+  allowed = 99;
+  await a.run();
+  const sent = traffic.writes;
+  assert.ok(sent > 2);
+  allowed = 1;
+  await assert.rejects(b.run(), /offline/);
+  assert.equal(b.diary.list(day).length, 0, "nothing is half restored");
+  allowed = sent - 1;
+  await b.run();
+  assert.equal(allowed, 0);
+  await same(a, b);
+});
+test("altered or swapped bundles never reach the diary", async () => {
+  const { device, held } = setup(),
+    a = device();
+  fill(a, 0, 150);
+  await a.run();
+  const [first, second] = [...held.keys()];
+  const original = held.get(first!)!;
+  for (const bad of [
+    held.get(second!)!,
+    original.replace(photos[0]!, photos[1]!),
+  ]) {
+    assert.notEqual(bad, original);
+    held.set(first!, bad);
+    const b = device();
+    await assert.rejects(b.run());
+    assert.equal(b.diary.list(day).length, 0);
+  }
+});
+test("a phone that last synced with Build 36 continues without conflicts", async () => {
+  const { device, server } = setup(),
+    a = device(),
+    b = device();
+  meal(a, "a");
+  meal(a, "b");
+  // Build 36 stored and sent the complete snapshot, photos included.
+  const copy = { data: JSON.parse(snapshot(a.db)), removed: [] };
+  server.revision = 1;
+  server.payload = JSON.stringify([
+    "testing only",
+    JSON.stringify({ format: 1, owner: "a", revision: 1, epoch: 0, ...copy }),
+  ]);
+  a.db.runSync(
+    "INSERT INTO sync_state(id,revision,epoch,base) VALUES(1,1,0,?)",
+    JSON.stringify(copy),
+  );
+  assert.deepEqual(await a.run(), { kind: "ok", changed: false });
+  assert.equal(server.revision, 1);
+  await b.run();
+  a.diary.remove("x", "a", 1);
+  await a.run();
+  assert.equal((await b.run()).kind, "ok");
+  assert.deepEqual(
+    b.diary.list(day).map((m) => m.id),
+    ["b"],
+  );
 });

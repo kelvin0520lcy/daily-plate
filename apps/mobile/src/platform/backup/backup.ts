@@ -24,7 +24,10 @@ export type Backup = {
   receipts: string[];
   profile?: Profile;
 };
-export const maxBytes = 5000000;
+/** Records inside a single-message backup, so Build 36 and earlier can read it. */
+export const maxBytes = 5_000_000;
+/** A plain JSON file. Build 36 and earlier only read up to 5 MB. */
+export const maxFile = 16_000_000;
 export function dump(db: Connection): Backup {
   const days = db.getAllSync<{ day: string }>(
     "SELECT DISTINCT day FROM meals ORDER BY day",
@@ -124,10 +127,7 @@ export function replaceRecords(db: Connection, backup: Backup) {
     throw Error("Restore verification failed");
 }
 export function prepare(text: string, scratch: Connection): Backup {
-  if (
-    text.length > maxBytes ||
-    new TextEncoder().encode(text).length > maxBytes
-  )
+  if (text.length > maxFile || new TextEncoder().encode(text).length > maxFile)
     throw Error("File too large");
   const backup = backupSchema.parse(JSON.parse(text));
   restore(scratch, backup);

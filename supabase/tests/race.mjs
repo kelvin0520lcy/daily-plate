@@ -69,6 +69,12 @@ try {
       "utf8",
     ),
   );
+  await admin.query(
+    await readFile(
+      new URL("../migrations/20261231060000_sync_parts.sql", import.meta.url),
+      "utf8",
+    ),
+  );
   const sessions = [randomUUID(), randomUUID()];
   await admin.query(
     "insert into auth.sessions(id,user_id) values ($1,$2),($3,$4)",
@@ -136,12 +142,76 @@ try {
   assert.equal((await cloud(b, "write", 2, blob)).status, "stale");
   assert.equal((await cloud(b)).payload, null);
   assert.equal((await cloud(b, "write", 3, blob)).epoch, 1);
+  // Photo bundles, starting from revision 4 with two connections on one account.
+  const part = (client, action, expected = null, id = null, body = null) =>
+    client
+      .query("select public.plate_part($1,$2,$3,$4) as result", [
+        action,
+        expected,
+        id,
+        body,
+      ])
+      .then((r) => r.rows[0].result);
+  const commit = (client, expected, ids, body = blob) =>
+    client
+      .query("select public.plate_commit($1,$2,$3) as result", [
+        expected,
+        body,
+        ids,
+      ])
+      .then((r) => r.rows[0].result);
+  const large = Buffer.concat([
+    Buffer.from("DPLATE02"),
+    Buffer.alloc(2_100_000, 7),
+  ]).toString("base64");
+  const [x, y, z] = [randomUUID(), randomUUID(), randomUUID()];
+  await assert.rejects(a.query("select * from plate_private.diary_parts"), {
+    code: "42501",
+  });
+  for (const body of ["plaintext", large + large, null])
+    await assert.rejects(part(a, "write", 4, x, body), { code: "22023" });
+  assert.equal((await part(a, "write", 3, x, large)).status, "stale");
+  for (const id of [x, y])
+    assert.equal((await part(a, "write", 4, id, large)).status, "ok");
+  assert.equal((await part(b, "read", null, x)).payload, large);
+  assert.deepEqual((await part(b, "list")).parts.sort(), [x, y].sort());
+  assert.equal((await commit(a, 4, [x, z])).status, "stale");
+  assert.equal((await part(a, "list")).parts.length, 2);
+  const commits = await Promise.all([commit(a, 4, [x]), commit(b, 4, [x, y])]);
+  assert.equal(commits.filter((r) => r.status === "stale").length, 1);
+  assert.equal((await commit(a, 5, [x])).revision, 6);
+  assert.deepEqual((await part(a, "list")).parts, [x]);
+  // Another account sees nothing and can't name this account's bundle.
+  await bind(b, two, sessions[1]);
+  assert.deepEqual((await part(b, "list")).parts, []);
+  assert.equal((await part(b, "read", null, x)).status, "stale");
+  assert.equal((await commit(b, 0, [x])).status, "stale");
+  await admin.query(
+    "insert into plate_private.diary_parts select $1,gen_random_uuid(),convert_to(repeat('x',2900000),'UTF8') from generate_series(1,69)",
+    [two],
+  );
+  assert.equal((await part(b, "write", 0, z, large)).status, "full");
+  await admin.query("delete from plate_private.diary_parts where owner=$1", [
+    two,
+  ]);
+  await bind(b, one, sessions[0]);
+  const [erased, late] = await Promise.all([
+    cloud(a, "erase", 6),
+    part(b, "write", 6, y, large),
+  ]);
+  assert.equal(erased.epoch, 2);
+  assert.ok(["ok", "stale"].includes(late.status));
+  assert.deepEqual((await part(a, "list")).parts, []);
+  assert.equal((await part(b, "write", 6, z, large)).status, "stale");
+  console.log("Passed photo bundle isolation, limits, commits and erasure");
   await bind(b, two, sessions[1]);
   assert.equal((await cloud(b)).revision, 0);
   await admin.query("delete from auth.sessions where user_id=$1", [one]);
   assert.deepEqual(await both(), [null, two]);
   assert.equal(await quota(a), null);
   await assert.rejects(cloud(a), { code: "42501" });
+  await assert.rejects(part(a, "list"), { code: "42501" });
+  await assert.rejects(commit(a, 7, []), { code: "42501" });
   await bind(a, one, sessions[1]);
   assert.deepEqual(await both(), [null, two]);
   await assert.rejects(a.query("select * from plate_private.scan_access"), {

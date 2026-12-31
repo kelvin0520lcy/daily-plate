@@ -1,40 +1,8 @@
-import { readable, type Profile } from "@diary/core";
-import type { Contents } from "../backup/portable";
+import { readable } from "@diary/core";
+import { entries, type Entry, type Outline } from "../backup/outline";
 
-export type Copy = { data: Contents; removed: string[] };
+export type Copy = { data: Outline; removed: string[] };
 export type Choice = "phone" | "cloud";
-type Meal = Contents["records"]["meals"][number];
-type Order = Contents["records"]["orders"][number];
-type Goal = Contents["records"]["goals"][number];
-type Entry =
-  | { kind: "meal"; meal: Meal; image?: Contents["meals"][number] }
-  | { kind: "order"; versions: Order[]; image?: Contents["orders"][number] }
-  | { kind: "goal"; goal: Goal }
-  | { kind: "profile"; profile: Profile };
-function index(copy?: Copy) {
-  const rows = new Map<string, Entry>();
-  if (!copy) return rows;
-  const meals = new Map(copy.data.meals.map((m) => [m.meal, m])),
-    orders = new Map(copy.data.orders.map((o) => [o.id, o]));
-  for (const meal of copy.data.records.meals)
-    rows.set("meal:" + meal.id, {
-      kind: "meal",
-      meal,
-      image: meals.get(meal.id),
-    });
-  for (const o of copy.data.records.orders) {
-    const key = "order:" + o.id;
-    const found = rows.get(key);
-    if (found?.kind === "order") found.versions.push(o);
-    else
-      rows.set(key, { kind: "order", versions: [o], image: orders.get(o.id) });
-  }
-  for (const goal of copy.data.records.goals)
-    rows.set("goal:" + goal.day, { kind: "goal", goal });
-  const { profile } = copy.data.records;
-  if (profile) rows.set("profile:me", { kind: "profile", profile });
-  return rows;
-}
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 function describe(row?: Entry) {
   if (!row) return "deleted";
@@ -62,17 +30,17 @@ function describe(row?: Entry) {
 }
 export function reconcile(
   base: Copy | undefined,
-  phone: Contents,
+  phone: Outline,
   cloud: Copy | undefined,
   choice?: Choice,
 ) {
-  const prior = index(base),
-    local = index({ data: phone, removed: [] }),
-    remote = index(cloud);
+  const prior = entries(base?.data),
+    local = entries(phone),
+    remote = entries(cloud?.data);
   const removed = new Set(cloud?.removed);
   const conflicts: string[] = [];
-  const data: Contents = {
-    format: 2,
+  const data: Outline = {
+    format: 3,
     records: {
       version: 1,
       meals: [],
