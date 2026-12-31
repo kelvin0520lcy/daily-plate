@@ -1,28 +1,47 @@
-import { useState } from "react";
-import { View, Text, Modal, ScrollView } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Linking, View, Text, Modal, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardSpace } from "../../ui/KeyboardSpace";
-import { readable, barcodePattern, type Food } from "@diary/core";
+import {
+  amount,
+  readable,
+  barcodePattern,
+  keys,
+  sameBarcodes,
+  type Food,
+} from "@diary/core";
 import { Action, styles as s, Field } from "../../ui/controls";
 import { HeaderButton, PageHeader } from "../../ui/Header";
 import { brand, color } from "../../ui/theme";
 
 import { PhotoScan } from "./camera/PhotoScan";
 import type { Mode } from "@diary/contracts";
-import type { Camera, Login } from "./model";
-function canonical(code: string) {
-  return code.length === 12 ? "0" + code : code;
+import type { Camera, Login, ProductLookup } from "./model";
+
+type Online = { state: "busy" | "missing" | "failed" } | { food: Food };
+
+function sameLabel(a: Food, b: Food) {
+  return (
+    readable(a.name) === readable(b.name) &&
+    a.basis === b.basis &&
+    keys.every((key) => a.values[key] === b.values[key])
+  );
 }
 export function PackagedFood({
   login,
   camera: Lens,
   personal,
+  logged,
+  lookUp,
   add,
   start = false,
 }: {
   login?: Login;
   camera?: Camera;
   personal: Food[];
+  /** The label last logged with a barcode. */
+  logged?: (code: string) => Food | undefined;
+  lookUp?: ProductLookup;
   add: (foods: Food[]) => void;
   /** Opens at once, when that is what was asked for. */
   start?: boolean;
@@ -31,22 +50,61 @@ export function PackagedFood({
   const [open, show] = useState(start);
   const [code, setCode] = useState("");
   const [camera, shoot] = useState(false);
+  const [online, setOnline] = useState<Online>();
+  const job = useRef<AbortController>(undefined);
+  useEffect(() => () => job.current?.abort(), []);
+  function enter(value: string) {
+    job.current?.abort();
+    setOnline(undefined);
+    shoot(false);
+    setCode(value);
+  }
   function close() {
+    enter("");
     select(undefined);
     show(false);
-    shoot(false);
-    setCode("");
   }
   function chooseFood(food: Food) {
     add([food]);
     close();
   }
+  /** Labels on this phone, the last one logged first. */
+  function known(barcode: string) {
+    if (!barcodePattern.test(barcode)) return [];
+    const codes = sameBarcodes(barcode);
+    const last = logged?.(barcode);
+    return [
+      ...(last ? [last] : []),
+      ...personal.filter((f) => f.barcode && codes.includes(f.barcode)),
+    ].filter((f, i, all) => all.findIndex((o) => sameLabel(o, f)) === i);
+  }
+  async function find(barcode: string) {
+    if (!lookUp) return;
+    job.current?.abort();
+    const current = new AbortController();
+    job.current = current;
+    setOnline({ state: "busy" });
+    let result: Online;
+    try {
+      const food = await lookUp(barcode, current.signal);
+      result = food ? { food } : { state: "missing" };
+    } catch {
+      result = { state: "failed" };
+    }
+    if (!current.signal.aborted) setOnline(result);
+  }
   const valid = barcodePattern.test(code);
-  const matches = valid
-    ? personal.filter(
-        (f) => f.barcode && canonical(f.barcode) === canonical(code),
-      )
-    : [];
+  const matches = known(code);
+  const state = online && "state" in online ? online.state : undefined;
+  const found = online && "food" in online ? online.food : undefined;
+  const typeLabel = () =>
+    chooseFood({
+      ...(valid && { barcode: code }),
+      name: "",
+      basis: 100,
+      amount: 0,
+      values: {},
+    });
   return (
     <>
       <Action title="Packaged food" onPress={() => show(true)} />
@@ -78,6 +136,7 @@ export function PackagedFood({
                         login={login}
                         lens={Lens}
                         personal={personal}
+                        typeInstead={typeLabel}
                         accept={(foods) => {
                           add(
                             foods.map((food) =>
@@ -105,8 +164,14 @@ export function PackagedFood({
                           {camera && Lens ? (
                             <Lens
                               read={(value) => {
-                                setCode(value);
-                                shoot(false);
+                                enter(value);
+                                // Typed digits wait for a tap, because the
+                                // start of a long code can look complete.
+                                if (
+                                  barcodePattern.test(value) &&
+                                  !known(value).length
+                                )
+                                  void find(value);
                               }}
                             />
                           ) : (
@@ -124,69 +189,124 @@ export function PackagedFood({
                             digits
                             placeholder="Or type the digits"
                             value={code}
-                            change={(v) => {
-                              shoot(false);
-                              setCode(v.trim());
-                            }}
+                            change={(v) => enter(v.trim())}
                           />
                         </View>
-                        <Text style={s.note}>
-                          Search your favourites on this device. Save a new
-                          label as a favourite to recognise it next time.
-                        </Text>
+                        {!code && (
+                          <Text style={s.note}>
+                            Products you have logged come back with their label.
+                            {lookUp &&
+                              " New ones are looked up on Open Food Facts, which only gets the barcode number."}
+                          </Text>
+                        )}
                         {!!code && !valid && (
                           <Text style={s.note}>
                             Use 8, 12, 13 or 14 digits.
                           </Text>
                         )}
-                        {matches.map((food, i) => (
-                          <View style={s.card} key={i}>
+                        {[...matches, ...(found ? [found] : [])].map((food) => (
+                          <View
+                            style={s.card}
+                            key={JSON.stringify([food.name, food.values])}
+                          >
                             <Text style={s.heading}>{readable(food.name)}</Text>
                             <Text style={s.text}>
-                              {food.amount} g portion
-                              {food.values.energy != null &&
-                                ", " +
-                                  food.values.energy +
-                                  " kcal per " +
-                                  food.basis +
-                                  " g"}
+                              {[
+                                food.amount > 0 && food.amount + " g portion",
+                                food.values.energy != null &&
+                                  amount("energy", food.values.energy) +
+                                    " kcal per " +
+                                    food.basis +
+                                    " g",
+                                food.values.protein != null &&
+                                  amount("protein", food.values.protein) +
+                                    " g protein",
+                              ]
+                                .filter(Boolean)
+                                .join(", ")}
                             </Text>
+                            {food === found && (
+                              <>
+                                <Text style={s.note}>
+                                  Anyone can edit these values, so check them
+                                  against the pack.
+                                </Text>
+                                <Text
+                                  accessibilityRole="link"
+                                  style={[
+                                    s.note,
+                                    { textDecorationLine: "underline" },
+                                  ]}
+                                  onPress={() =>
+                                    void Linking.openURL(
+                                      "https://world.openfoodfacts.org/product/" +
+                                        code,
+                                    ).catch(() => {})
+                                  }
+                                >
+                                  From Open Food Facts (ODbL)
+                                </Text>
+                              </>
+                            )}
                             <Action
                               title={"Use " + readable(food.name)}
                               onPress={() => chooseFood(food)}
                             />
                           </View>
                         ))}
-                        {valid && !matches.length && (
-                          <>
-                            <Text style={s.heading}>No saved label yet</Text>
-                            <Action
-                              title="Enter label"
-                              onPress={() =>
-                                chooseFood({
-                                  barcode: code,
-                                  name: "",
-                                  basis: 100,
-                                  amount: 0,
-                                  values: {},
-                                })
-                              }
-                            />
-                          </>
-                        )}
-                        {!camera && (
-                          <>
-                            <View style={s.card}>
+                        {valid && !matches.length && !found && (
+                          <View
+                            accessibilityLiveRegion="polite"
+                            style={{ gap: 10 }}
+                          >
+                            <Text style={s.heading}>
+                              {state === "busy"
+                                ? "Looking up this barcode…"
+                                : "New barcode"}
+                            </Text>
+                            {state !== "busy" && (
+                              <Text style={s.note}>
+                                {state === "missing"
+                                  ? "Open Food Facts has no label for it. "
+                                  : state === "failed"
+                                    ? "Couldn’t reach Open Food Facts. "
+                                    : ""}
+                                Add the label once. After you save the meal,
+                                this barcode brings it back.
+                              </Text>
+                            )}
+                            {lookUp && (!state || state === "failed") && (
                               <Action
-                                title="Photo of label"
-                                disabled={!Lens}
-                                onPress={() =>
-                                  select({ mode: "label", sample: false })
+                                title={
+                                  state === "failed"
+                                    ? "Try again"
+                                    : "Look up online"
                                 }
+                                onPress={() => void find(code)}
                               />
-                            </View>
-                          </>
+                            )}
+                          </View>
                         )}
+                        <View style={s.row}>
+                          <View style={{ flexGrow: 1 }}>
+                            <Action
+                              kind="light"
+                              title="Photo of label"
+                              disabled={!Lens}
+                              onPress={() => {
+                                shoot(false);
+                                select({ mode: "label", sample: false });
+                              }}
+                            />
+                          </View>
+                          <View style={{ flexGrow: 1 }}>
+                            <Action
+                              kind="light"
+                              title="Type label values"
+                              onPress={typeLabel}
+                            />
+                          </View>
+                        </View>
                       </>
                     )}
                   </View>

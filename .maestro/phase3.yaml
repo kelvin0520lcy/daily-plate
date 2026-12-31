@@ -46,6 +46,6 @@ name: Offline capture and preview on a test device
 - tapOn: "Barcode"
 - inputText: "001234567890"
 - hideKeyboard
-- tapOn: "Enter label"
+- tapOn: "Type label values"
 - assertVisible: "001234567890"
 - tapOn: "Cancel"

@@ -80,6 +80,11 @@ async function setup(extra: Partial<Book> = {}) {
   let n = 0;
   const diary: Diary = {
     recentEntries: () => [...rows.values()].filter((m) => !m.photo),
+    packaged: (code) =>
+      [...rows.values()]
+        .flatMap((m) => m.items)
+        .map(({ scaled, ...food }) => food)
+        .findLast((f) => f.barcode === code),
     list: (day) => [...rows.values()].filter((m) => m.day === day),
     save: jest.fn(({ operation, foods, ...metadata }) => {
       rows.set(metadata.id, {
@@ -1036,12 +1041,30 @@ test("a dish is found by another spelling and counted in servings", async () => 
   expect(screen.getByText("In 200 g")).toBeTruthy();
   total("546");
 });
+test("a packaged food logged once comes back from its barcode without being a favourite", async () => {
+  await setup();
+  await add();
+  await press("Packaged food");
+  await type("Barcode", "001234567890");
+  await press("Type label values");
+  await type("Food 1 name", "Dark chocolate");
+  await type("Food 1 eaten grams", "25");
+  await type("Food 1 Energy", "540");
+  await press("Review meal");
+  await press("Confirm meal");
+  await add();
+  await press("Packaged food");
+  await type("Barcode", "001234567890");
+  await press("Use Dark chocolate");
+  expect(screen.getByLabelText("Food 1 Energy").props.value).toBe("540");
+  expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("25");
+});
 test("replacing a packaged item does not attach its barcode to another food", async () => {
   const diary = await setup();
   await add();
   await press("Packaged food");
   await type("Barcode", "001234567890");
-  await press("Enter label");
+  await press("Type label values");
   await type("Food 1 name", "Breakfast oats");
   await press("Find a food");
   await type("Search foods and dishes", "rice white");
