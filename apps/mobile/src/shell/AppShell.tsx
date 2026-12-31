@@ -73,6 +73,7 @@ import { ScrollToContext } from "../ui/BringIntoView";
 import { PageTaskContext, type PageTask } from "../ui/PageTask";
 import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
+import { useKeyboardOpen } from "../ui/useKeyboardOpen";
 import { MealPhoto } from "../ui/MealPhoto";
 import { PageHeader } from "../ui/Header";
 import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
@@ -177,6 +178,7 @@ export function AppShell({
     );
   }, []);
   const [task, setTask] = useState<PageTask>();
+  const typing = useKeyboardOpen();
   const [page, setPage] = useState<Screen>({ kind: "list" });
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
@@ -606,7 +608,8 @@ export function AppShell({
                 key={page.kind + day}
                 contentContainerStyle={{
                   flexGrow: 1,
-                  paddingBottom: tab ? barSpace : 0,
+                  // A message covers what is behind it until it goes away.
+                  paddingBottom: (tab ? barSpace : 0) + (notice ? 60 : 0),
                 }}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
@@ -1088,13 +1091,16 @@ export function AppShell({
                   </View>
                 )}
               {tab ? (
-                <Navigation
-                  active={tab}
-                  select={select}
-                  open={adding}
-                  toggle={setAdding}
-                  add={add}
-                />
+                // The tabs would cover what a search finds.
+                !typing && (
+                  <Navigation
+                    active={tab}
+                    select={select}
+                    open={adding}
+                    toggle={setAdding}
+                    add={add}
+                  />
+                )
               ) : page.kind === "camera" ? (
                 <>
                   {error && (

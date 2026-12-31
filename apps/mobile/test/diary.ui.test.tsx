@@ -374,10 +374,12 @@ test("goals, budget, weekly screen and manual prepaid entry", async () => {
   expect(screen.getByText(/1 meal prepaid/)).toBeTruthy();
   await press("Progress");
   expect(screen.getByText("1 of 7 days logged")).toBeTruthy();
-  expect(screen.getByText(/daily averages/i)).toBeTruthy();
+  // Today alone is no average.
+  expect(screen.getByText("240 kcal so far today")).toBeTruthy();
+  expect(screen.getByText("Other totals today")).toBeTruthy();
   await press("Previous week");
   expect(screen.getByText("0 of 7 days logged")).toBeTruthy();
-  expect(screen.queryByText(/daily averages/i)).toBeNull();
+  expect(screen.queryByText("Other totals today")).toBeNull();
   expect(screen.getByText("No meals logged")).toBeTruthy();
 });
 test("backup preview must be confirmed and reset needs an exact phrase", async () => {
@@ -826,11 +828,34 @@ test("the ring never claims what is left when a food has no numbers", async () =
     ],
     { targets: { energy: 2000, sodium: 1800 }, pins: ["sodium"] },
   );
-  expect(screen.getByText("At least")).toBeTruthy();
+  expect(screen.getByText("Today, at least")).toBeTruthy();
   expect(screen.getByText("1 of 2 foods known")).toBeTruthy();
   expect(screen.queryByText("kcal left")).toBeNull();
   expect(screen.queryByLabelText(/Energy, .*%/)).toBeNull();
   expect(screen.queryByLabelText(/Sodium, .*%/)).toBeNull();
+});
+
+test("a known amount past its limit shows even when other foods lack data", async () => {
+  await today(
+    [
+      {
+        name: "Laksa",
+        amount: 100,
+        basis: 100,
+        values: { energy: 881, sodium: 1380 },
+      },
+      { name: "Fruit", amount: 100, basis: 100, values: { protein: 1 } },
+    ],
+    { targets: { energy: 800, sodium: 1200 }, pins: ["sodium"] },
+  );
+  expect(screen.getByText("At least 180 mg over")).toBeTruthy();
+  expect(
+    screen.getByLabelText(
+      "Sodium 1,380 mg, limit 1,200 mg, at least 180 mg over",
+    ),
+  ).toBeTruthy();
+  expect(screen.getByText("81")).toBeTruthy();
+  expect(screen.getByText("kcal over")).toBeTruthy();
 });
 
 test("the ring opens a meal's share and the week switches name the active series", async () => {
@@ -846,7 +871,7 @@ test("the ring opens a meal's share and the week switches name the active series
     { targets: { energy: 2000, protein: 60 } },
   );
   expect(
-    screen.getByLabelText("Energy, 60% of goal, 800 kcal left of 2,000"),
+    screen.getByLabelText("Energy, 60% of goal, Today: 800 kcal left of 2,000"),
   ).toBeTruthy();
   expect(screen.getByText("Goal met")).toBeTruthy();
   expect(screen.getByText("800")).toBeTruthy();
@@ -856,6 +881,7 @@ test("the ring opens a meal's share and the week switches name the active series
     screen.getByRole("button", { name: "Sample, 1,200 kcal", selected: true }),
   ).toBeTruthy();
   expect(screen.queryByText("kcal left")).toBeNull();
+  expect(screen.getByText("This meal")).toBeTruthy();
   await press("Sample, 1,200 kcal");
   expect(screen.getByText("kcal left")).toBeTruthy();
   await page.unmount();
@@ -1111,6 +1137,7 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     return [{ id: day, day, zone: "UTC", createdAt: "", revision: 1, items }];
   });
   await press("Progress");
+  await press("Previous week");
   const goalReads = effective.mock.calls.length;
   const calls = list.mock.calls.length;
   await press("Protein");
@@ -1121,7 +1148,9 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     screen.getByText("Protein goal met on 1\u00a0of\u00a02 full\u00a0days"),
   ).toBeTruthy();
   expect(screen.getByLabelText(/partial, known amounts only/)).toBeTruthy();
-  expect(screen.getByText(/The average uses the 2 full days/)).toBeTruthy();
+  expect(
+    screen.getByText("From the 2 of 3 days with every value known."),
+  ).toBeTruthy();
   expect(screen.getByText(/^45.* protein a day$/)).toBeTruthy();
 });
 
@@ -1398,7 +1427,7 @@ test("a day opened on Home still takes its own meals", async () => {
 
 test("without a calorie goal the ring invites one", async () => {
   await setup();
-  expect(screen.getByText(/this ring fills as you eat/)).toBeTruthy();
+  expect(screen.getByText(/to fill this ring/)).toBeTruthy();
   await press("Estimate it for me");
   expect(screen.getByRole("header", { name: "Profile" })).toBeTruthy();
   await press("Cancel");

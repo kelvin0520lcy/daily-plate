@@ -63,8 +63,8 @@ export function NutrientRows({
   shown: Nutrient[];
   values: Totals;
   goals?: Goals;
-  /** Daily sodium averaged over the last seven days. */
-  sodiumWeek?: { value: number; complete: boolean };
+  /** Daily sodium averaged over the last seven days that are over. */
+  sodiumWeek?: { value: number; days: number; complete: boolean };
 }) {
   return (
     <View style={{ gap: 14 }}>
@@ -98,8 +98,9 @@ export function NutrientRows({
             )}
             {k === "sodium" && sodiumWeek !== undefined && (
               <Text style={s.note}>
-                7-day average{sodiumWeek.complete ? " " : " at least "}
-                {amount("sodium", sodiumWeek.value)} mg
+                {sodiumWeek.complete ? "" : "At least "}
+                {amount("sodium", sodiumWeek.value)} mg a day on average over
+                the last week, from {sodiumWeek.days} days
               </Text>
             )}
             {known < count && (

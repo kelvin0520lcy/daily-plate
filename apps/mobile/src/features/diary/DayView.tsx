@@ -148,10 +148,11 @@ export function DayView({
   const sodiumWeek = useMemo(
     () =>
       averageSodium([
-        meals,
+        // Today isn't over, so it would pull the average down.
+        day === today ? mealsOn(shift(day, -7)) : meals,
         ...[1, 2, 3, 4, 5, 6].map((back) => mealsOn(shift(day, -back))),
       ]),
-    [day, meals, mealsOn],
+    [day, today, meals, mealsOn],
   );
   const values = useMemo(() => totals(meals.flatMap((m) => m.items)), [meals]);
   const names = useMemo(
@@ -215,6 +216,13 @@ export function DayView({
           meals={meals}
           names={names}
           target={target}
+          title={
+            day === today
+              ? "Today"
+              : day === shift(today, -1)
+                ? "Yesterday"
+                : "This day"
+          }
           selected={chosen}
           select={choose}
         />
@@ -226,7 +234,7 @@ export function DayView({
                 { textAlign: "center", fontFamily: font.semi, lineHeight: 23 },
               ]}
             >
-              Set a daily goal and this ring fills as you eat
+              Set a daily goal to fill this ring
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               <View style={{ flexGrow: 1 }}>

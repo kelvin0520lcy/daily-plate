@@ -99,7 +99,17 @@ export function GoalBars({
         const { value, known, count } = values[k];
         const limit = k === "sodium";
         const target = goals.targets[k] ?? (limit ? 2000 : undefined);
+        const partial = known < count && value !== null;
         const over = !!target && value !== null && value > target;
+        // Missing values can only add to an amount that is already over.
+        const passed = over && k !== "protein";
+        const excess = passed
+          ? (partial ? "At least " : "") +
+            amount(k, value - target) +
+            " " +
+            nutrients[k].unit +
+            " over"
+          : "";
         const ink = limit
           ? brand.yolk
           : brand[k as Exclude<typeof k, "sodium">];
@@ -136,7 +146,7 @@ export function GoalBars({
               />
             )}
             <Text
-              numberOfLines={known < count ? 2 : 1}
+              numberOfLines={partial ? 2 : 1}
               adjustsFontSizeToFit={known === count}
               style={[
                 s.note,
@@ -147,15 +157,12 @@ export function GoalBars({
                 },
               ]}
             >
-              {known < count && value !== null
-                ? known + " of " + count + " known"
+              {partial
+                ? excess || known + " of " + count + " known"
                 : !target
                   ? ""
-                  : over && k !== "protein"
-                    ? amount(k, value! - target) +
-                      " " +
-                      nutrients[k].unit +
-                      " over"
+                  : passed
+                    ? excess
                     : value !== null && value >= target && k === "protein"
                       ? "Goal met"
                       : "of " + amount(k, target) + " " + nutrients[k].unit}
@@ -171,7 +178,8 @@ export function GoalBars({
               amount(k, value) +
               " mg, limit " +
               amount(k, target ?? null) +
-              " mg"
+              " mg" +
+              (excess && ", " + excess.toLowerCase())
             }
             accessibilityHint="Shows the other nutrients."
             onPress={openSodium}

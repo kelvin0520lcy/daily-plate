@@ -5,6 +5,7 @@ import type { week } from "@diary/core";
 export function proteinProgress(
   days: ReturnType<typeof week>["days"],
   goal: (date: string) => number | undefined,
+  today: string,
 ) {
   let tracked = 0,
     met = 0,
@@ -14,6 +15,8 @@ export function proteinProgress(
     const target = goal(d.day);
     if (!target || target <= 0) continue;
     const { value, known, count } = d.values.protein;
+    // Today can still reach its goal, so it only counts once it has.
+    if (d.day >= today && !(value !== null && value >= target)) continue;
     if (value === null || known !== count) {
       incomplete++;
       continue;

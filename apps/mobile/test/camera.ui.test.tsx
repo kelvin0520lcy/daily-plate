@@ -5,6 +5,7 @@ import { AppState, StyleSheet } from "react-native";
 import { example } from "@diary/contracts";
 import type { Food } from "@diary/core";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
+import { ActionBarHost } from "../src/ui/ActionBar";
 import { Action } from "../src/ui/controls";
 import { PageTaskContext } from "../src/ui/PageTask";
 import { MarkedPhoto } from "../src/features/capture/review/MarkedPhoto";
@@ -30,9 +31,9 @@ const camera: Camera = ({ read, photo }) => (
     onPress={() => (read ? read("012345678905") : photo?.("AAAA"))}
   />
 );
-const press = (name: string) =>
+const press = (name: string | RegExp) =>
   fireEvent.press(screen.getByRole("button", { name }));
-const type = (name: string, value: string) =>
+const type = (name: string | RegExp, value: string) =>
   fireEvent.changeText(screen.getByLabelText(name), value);
 test("barcode miss can be linked to an offline photo transcription", async () => {
   const add = jest.fn();
@@ -453,6 +454,34 @@ test("correcting an unsure dish refocuses the result and removes discarded guess
   expect(reveal).toHaveBeenCalled();
   expect(screen.queryByText("Ramen")).toBeNull();
   expect(screen.getByText("Confirm meal")).toBeTruthy();
+});
+
+test("the weight and price beside Confirm open their own fields", async () => {
+  const classify = async () => [{ name: "Empanada", score: 0.2 }];
+  const host = (bar: React.ReactNode) => (
+    <>
+      <MealCamera
+        leave={jest.fn()}
+        camera={camera}
+        vision={{ classify }}
+        orders={[]}
+        manual={jest.fn()}
+        apply={jest.fn()}
+      />
+      {bar}
+    </>
+  );
+  await render(<ActionBarHost>{host}</ActionBarHost>);
+  await press("Test shot");
+  await screen.findByText(/Unsure/);
+  await type("Change dish", "pisang goreng");
+  await press("pisang goreng");
+  expect(screen.getByLabelText(/^Typical weight, About \d+ g$/)).toBeTruthy();
+  await press(/^Estimated price, About S\$/);
+  await type("Meal price", "2.40");
+  expect(screen.getByLabelText("Price, S$2.40")).toBeTruthy();
+  await type(/grams$/, "60");
+  expect(screen.getByLabelText("Weight, 60 g")).toBeTruthy();
 });
 
 test("net food weight anchors serving controls and never saves on its own", async () => {

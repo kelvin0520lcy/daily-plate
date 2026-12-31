@@ -86,6 +86,7 @@ export function averageSodium(days: Meal[][]) {
   if (known.length < 2) return undefined;
   return {
     value: known.reduce((sum, day) => sum + day.value!, 0) / known.length,
+    days: known.length,
     complete: known.every((day) => day.known === day.count),
   };
 }

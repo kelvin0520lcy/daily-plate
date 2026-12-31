@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
   amount,
+  type Average as Mean,
   currencies,
+  inSentence,
   keys,
   money,
   nutrients,
@@ -31,6 +33,21 @@ type Metric = (typeof metrics)[number];
 const typical = { energy: 2000, protein: 60, sodium: 2000 };
 const limits: string[] = ["sodium", "fat", "saturatedFat", "sugar"];
 const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const days = (n: number) => n + (n === 1 ? " day" : " days");
+
+/** Which of the logged days an average comes from. */
+function source(mean: Mean, logged: number) {
+  const of = " of " + days(logged);
+  if (!mean.complete)
+    return (
+      "Known amounts only, from " +
+      (mean.days < logged ? mean.days + of : days(logged))
+    );
+  if (mean.days < logged)
+    return "From the " + mean.days + of + " with every value known";
+  return "From " + days(logged);
+}
 
 /** An average with a mark where its goal or limit sits. */
 function Average({
@@ -213,8 +230,8 @@ export function WeekView({
   const [picked, pick] = useState<string>();
   const [metric, setMetric] = useState<Metric>("energy");
   const data = useMemo(
-    () => week(anchor, (d) => diary.list(d, false)),
-    [diary, anchor],
+    () => week(anchor, (d) => diary.list(d, false), today),
+    [diary, anchor, today],
   );
   const goalsByDay = useMemo(
     () =>
@@ -228,8 +245,9 @@ export function WeekView({
     [last, goals, today],
   );
   const progress = useMemo(
-    () => proteinProgress(data.days, (day) => goalsByDay.get(day)?.protein),
-    [data.days, goalsByDay],
+    () =>
+      proteinProgress(data.days, (day) => goalsByDay.get(day)?.protein, today),
+    [data.days, goalsByDay, today],
   );
   // The day opened in the diary, or the latest one with something to show.
   const chosen = useMemo(() => {
@@ -285,13 +303,20 @@ export function WeekView({
         .sort((a, b) => b - a),
     };
   });
-  // Partial days would pull the average down, so it uses full days if any.
-  const full = columns.filter((c) => c.value !== null && !c.partial);
   const partial = columns.filter((c) => c.partial);
-  const average = full.length
-    ? full.reduce((sum, c) => sum + c.value!, 0) / full.length
-    : data.average[metric];
-  const comparable = full.length > 0 && full.every((c) => c.target > 0);
+  const average = data.average[metric];
+  const counted = data.counted.length;
+  // Today joins the averages once it is over. Alone, it shows its own totals.
+  const soFar = counted > 0 && data.counted[0]!.day === today;
+  const waiting = !soFar && data.logged > counted;
+  const full = columns.filter(
+    (c) =>
+      c.value !== null &&
+      !c.partial &&
+      data.counted.some(({ day }) => day === c.day),
+  );
+  const comparable =
+    !soFar && full.length > 0 && full.every((c) => c.target > 0);
   const gap = comparable
     ? full.reduce((sum, c) => sum + c.value! - c.target, 0) / full.length
     : 0;
@@ -378,8 +403,22 @@ export function WeekView({
             }}
           >
             <Text style={s.label}>
-              <Text style={s.big}>{amount(metric, average)}</Text>
-              {" " + unit + (metric === "protein" ? " protein" : "") + " a day"}
+              {average.value === null ? (
+                "No " + inSentence(nutrients[metric].label) + " data"
+              ) : (
+                <>
+                  {!average.complete && "At least "}
+                  <Text style={s.big}>{amount(metric, average.value)}</Text>
+                  {" " +
+                    unit +
+                    (metric === "protein" ? " protein" : "") +
+                    (soFar
+                      ? " so far today"
+                      : average.complete || average.days > 1
+                        ? " a day"
+                        : "")}
+                </>
+              )}
             </Text>
             {comparable && (
               <Text style={s.note}>
@@ -392,6 +431,16 @@ export function WeekView({
                     word}
               </Text>
             )}
+            <Text style={[s.note, { width: "100%" }]}>
+              {soFar
+                ? "Averages start once a day is over."
+                : average.value === null
+                  ? waiting
+                    ? "Nothing logged before today has a value."
+                    : "None of the logged meals has a value."
+                  : source(average, counted) +
+                    (waiting ? ". Today isn’t counted yet." : ".")}
+            </Text>
           </View>
         )}
         <WeekChart
@@ -409,13 +458,9 @@ export function WeekView({
               <Stripes round={5} />
             </View>
             <Text style={[s.note, { flex: 1 }]}>
-              {partial.length === 1 ? "Partial day. " : "Partial days. "}
-              {full.length
-                ? "The average uses the " +
-                  (full.length === 1
-                    ? "1 full day."
-                    : full.length + " full days.")
-                : "The average uses the amounts known so far."}
+              {partial.length === 1
+                ? "Some values are missing on this day."
+                : "Some values are missing on these days."}
             </Text>
           </View>
         )}
@@ -429,14 +474,23 @@ export function WeekView({
         />
         {data.logged > 0 && (
           <>
-            <Text style={s.heading}>Other daily averages</Text>
+            <View>
+              <Text style={s.heading}>
+                {soFar ? "Other totals today" : "Other daily averages"}
+              </Text>
+              {!soFar && (
+                <Text style={s.note}>
+                  {"From " + days(counted) + ", unless a line says otherwise."}
+                </Text>
+              )}
+            </View>
             <View style={{ gap: 16 }}>
               {keys
                 .filter((k) => k !== metric)
                 .map((k) => {
-                  const { known, count } = data.total[k];
                   const target = effective.targets[k];
-                  const mean = data.average[k];
+                  const { value: mean, complete } = data.average[k];
+                  const every = complete && data.average[k].days === counted;
                   const limit = limits.includes(k);
                   const written = " " + nutrients[k].unit;
                   return (
@@ -444,7 +498,11 @@ export function WeekView({
                       key={k}
                       label={nutrients[k].label}
                       text={
-                        mean === null ? "No data" : amount(k, mean) + written
+                        mean === null
+                          ? "No data"
+                          : (complete ? "" : "At least ") +
+                            amount(k, mean) +
+                            written
                       }
                       goal={
                         target
@@ -454,7 +512,7 @@ export function WeekView({
                           : undefined
                       }
                       ratio={
-                        target && mean !== null && known === count
+                        target && mean !== null && (complete || mean >= target)
                           ? mean / target
                           : undefined
                       }
@@ -464,9 +522,11 @@ export function WeekView({
                           : color.bar
                       }
                       note={
-                        known < count && mean !== null
-                          ? "Known for " + known + " of " + count + " foods."
-                          : undefined
+                        mean === null || every
+                          ? undefined
+                          : soFar
+                            ? "Some values are missing"
+                            : source(data.average[k], counted)
                       }
                     />
                   );
@@ -479,19 +539,29 @@ export function WeekView({
                   (c) => data.cash[c] > 0 || effective.limits[c] !== undefined,
                 )
                 .map((c) => {
-                  const mean = data.cash[c] / data.logged;
+                  const mean =
+                    data.counted.reduce((sum, d) => sum + d.cash[c], 0) /
+                    counted;
+                  // A meal without a price means more was spent than this.
+                  const unpriced = data.counted.some((d) => d.cash.missing > 0);
                   const limit = effective.limits[c];
                   return (
                     <Average
                       key={c}
-                      label="A day"
-                      text={money(mean, c)}
+                      label={soFar ? "Today" : "A day"}
+                      text={(unpriced ? "At least " : "") + money(mean, c)}
                       goal={limit ? "budget " + money(limit, c) : undefined}
-                      ratio={limit ? mean / limit : undefined}
+                      ratio={
+                        limit && (!unpriced || mean >= limit)
+                          ? mean / limit
+                          : undefined
+                      }
                       ink={color.bar}
                       note={
+                        (soFar ? "" : "From " + days(counted) + ". ") +
                         money(data.cash[c], c) +
                         " this week" +
+                        (waiting ? " with today" : "") +
                         (data.cash.estimated[c] > 0
                           ? ", including " +
                             money(data.cash.estimated[c], c) +
