@@ -50,6 +50,14 @@ CREATE TABLE order_photos(id TEXT PRIMARY KEY, version INTEGER NOT NULL, jpeg TE
   `ALTER TABLE meal_photos ADD COLUMN labels TEXT;`,
   `CREATE TABLE profile (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL);`,
   `CREATE TABLE unfinished_meal (id INTEGER PRIMARY KEY CHECK(id=1), until INTEGER NOT NULL, payload TEXT NOT NULL);`,
+  `-- Digests name a photo so sync and large backups can handle records without photo bytes.
+ALTER TABLE meal_photos ADD COLUMN digest TEXT;
+ALTER TABLE order_photos ADD COLUMN digest TEXT;
+CREATE INDEX meal_photos_digest ON meal_photos(digest);
+CREATE INDEX order_photos_digest ON order_photos(digest);
+-- Holds received photos until one transaction moves them into the diary.
+CREATE TABLE photo_inbox (digest TEXT PRIMARY KEY NOT NULL, jpeg TEXT NOT NULL);
+ALTER TABLE sync_state ADD COLUMN parts TEXT;`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.
