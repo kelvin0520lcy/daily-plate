@@ -63,7 +63,11 @@ const fields = {
   batch: z.boolean().optional(),
 };
 const item = z.strictObject(fields).refine((f) => !f.source || approved(f));
-const details = { purchase: purchase.optional(), stall: name.optional() };
+const details = {
+  purchase: purchase.optional(),
+  stall: name.optional(),
+  recipe: z.literal(true).optional(),
+};
 const positive = z.int().positive();
 export const orderSchema = z
   .strictObject({
@@ -108,6 +112,8 @@ export const mealSchema = z
     createdAt: z.iso.datetime(),
     zone: id,
     ...details,
+    // Photo captions stay with the photo, outside the records.
+    caption: name.optional(),
     items: z.array(snapshot).min(1).max(100),
   })
   .refine((m) => m.items.length === 1 || !m.items.some((i) => i.batch));

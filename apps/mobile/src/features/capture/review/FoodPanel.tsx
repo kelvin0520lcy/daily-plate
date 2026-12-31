@@ -17,6 +17,7 @@ import {
   type Food,
 } from "@diary/core";
 import { type IconName, Icon } from "../../../ui/art";
+import { BringIntoView } from "../../../ui/BringIntoView";
 import { color, styles as s } from "../../../ui/controls";
 import { brand, font } from "../../../ui/theme";
 import { useGlide } from "../../../ui/useGlide";
@@ -277,7 +278,10 @@ export function FoodPanel({
   replace,
   remove,
   mark,
+  asked,
 }: {
+  /** Grows each time the button bar asks for the weight. */
+  asked: number;
   photo: string;
   rows: Row[];
   /** The chosen food, if any. */
@@ -331,18 +335,21 @@ export function FoodPanel({
       {row && (
         <>
           <View style={{ paddingHorizontal: 20 }}>
-            <WeightInput
-              name={name}
-              value={grams}
-              change={change}
-              tick={rulerSteps(whole).tick}
-              fallback={whole}
-              note={
-                Math.abs(eaten - whole) < 0.05
-                  ? "All " + display(whole) + " g served"
-                  : "of " + display(whole) + " g served"
-              }
-            />
+            <BringIntoView when={asked}>
+              <WeightInput
+                asked={asked}
+                name={name}
+                value={grams}
+                change={change}
+                tick={rulerSteps(whole).tick}
+                fallback={whole}
+                note={
+                  Math.abs(eaten - whole) < 0.05
+                    ? "All " + display(whole) + " g served"
+                    : "of " + display(whole) + " g served"
+                }
+              />
+            </BringIntoView>
           </View>
           <GramRuler
             key={row.id + ":" + whole}

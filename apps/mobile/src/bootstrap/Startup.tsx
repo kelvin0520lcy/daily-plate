@@ -18,6 +18,7 @@ import {
   discardPhotos,
 } from "../platform/camera/photo";
 import { NativeCamera } from "../platform/camera/NativeCamera";
+import { openFoodFacts } from "../platform/openFoodFacts";
 import { openDiary, accounts } from "../platform/session";
 import { AppShell } from "../shell/AppShell";
 import { Action, styles } from "../ui/controls";
@@ -155,6 +156,7 @@ export function Startup() {
           thumbnail,
         }}
         camera={NativeCamera}
+        lookUp={openFoodFacts(fetch)}
         diary={diary.diary}
         book={diary}
         uuid={randomUUID}

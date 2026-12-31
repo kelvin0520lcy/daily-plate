@@ -10,7 +10,10 @@ import {
 interface Metadata {
   photo?: string;
   labels?: { point: { x: number; y: number } | null; uncertain: boolean }[];
+  /** What the meal is called. Without one, its foods name it. */
   caption?: string;
+  /** The foods started as a recipe estimate, not as separate entries. */
+  recipe?: true;
   purchase?: Purchase;
   stall?: string;
 
@@ -37,6 +40,8 @@ export interface Diary {
   unfinished?: Unfinished;
   recentPhotos?(): Meal[];
   recentEntries?(): Meal[];
+  /** The label last logged with this barcode, and the portion eaten then. */
+  packaged?(barcode: string): Food | undefined;
   list(day: string, includePhotos?: boolean): Meal[];
   save(command: Save): void;
   remove(operation: string, id: string, revision: number): void;
@@ -81,6 +86,7 @@ export function averageSodium(days: Meal[][]) {
   if (known.length < 2) return undefined;
   return {
     value: known.reduce((sum, day) => sum + day.value!, 0) / known.length,
+    days: known.length,
     complete: known.every((day) => day.known === day.count),
   };
 }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { WeekStrip } from "../src/features/diary/WeekStrip";
 import config from "../app.json";
 import { AccessibilityInfo, AppState, StyleSheet } from "react-native";
@@ -18,6 +19,7 @@ import {
 } from "../src/features/diary/model";
 import { DayView } from "../src/features/diary/DayView";
 import { totals, type Food, type Goals } from "@diary/core";
+import { DishSearch } from "../src/features/capture/camera/DishSearch";
 import { ScrollToContext } from "../src/ui/BringIntoView";
 import { WeightInput } from "../src/ui/WeightInput";
 import { Field } from "../src/ui/controls";
@@ -78,6 +80,11 @@ async function setup(extra: Partial<Book> = {}) {
   let n = 0;
   const diary: Diary = {
     recentEntries: () => [...rows.values()].filter((m) => !m.photo),
+    packaged: (code) =>
+      [...rows.values()]
+        .flatMap((m) => m.items)
+        .map(({ scaled, ...food }) => food)
+        .findLast((f) => f.barcode === code),
     list: (day) => [...rows.values()].filter((m) => m.day === day),
     save: jest.fn(({ operation, foods, ...metadata }) => {
       rows.set(metadata.id, {
@@ -367,10 +374,12 @@ test("goals, budget, weekly screen and manual prepaid entry", async () => {
   expect(screen.getByText(/1 meal prepaid/)).toBeTruthy();
   await press("Progress");
   expect(screen.getByText("1 of 7 days logged")).toBeTruthy();
-  expect(screen.getByText(/daily averages/i)).toBeTruthy();
+  // Today alone is no average.
+  expect(screen.getByText("240 kcal so far today")).toBeTruthy();
+  expect(screen.getByText("Other totals today")).toBeTruthy();
   await press("Previous week");
   expect(screen.getByText("0 of 7 days logged")).toBeTruthy();
-  expect(screen.queryByText(/daily averages/i)).toBeNull();
+  expect(screen.queryByText("Other totals today")).toBeNull();
   expect(screen.getByText("No meals logged")).toBeTruthy();
 });
 test("backup preview must be confirmed and reset needs an exact phrase", async () => {
@@ -819,11 +828,34 @@ test("the ring never claims what is left when a food has no numbers", async () =
     ],
     { targets: { energy: 2000, sodium: 1800 }, pins: ["sodium"] },
   );
-  expect(screen.getByText("At least")).toBeTruthy();
+  expect(screen.getByText("Today, at least")).toBeTruthy();
   expect(screen.getByText("1 of 2 foods known")).toBeTruthy();
   expect(screen.queryByText("kcal left")).toBeNull();
   expect(screen.queryByLabelText(/Energy, .*%/)).toBeNull();
   expect(screen.queryByLabelText(/Sodium, .*%/)).toBeNull();
+});
+
+test("a known amount past its limit shows even when other foods lack data", async () => {
+  await today(
+    [
+      {
+        name: "Laksa",
+        amount: 100,
+        basis: 100,
+        values: { energy: 881, sodium: 1380 },
+      },
+      { name: "Fruit", amount: 100, basis: 100, values: { protein: 1 } },
+    ],
+    { targets: { energy: 800, sodium: 1200 }, pins: ["sodium"] },
+  );
+  expect(screen.getByText("At least 180 mg over")).toBeTruthy();
+  expect(
+    screen.getByLabelText(
+      "Sodium 1,380 mg, limit 1,200 mg, at least 180 mg over",
+    ),
+  ).toBeTruthy();
+  expect(screen.getByText("81")).toBeTruthy();
+  expect(screen.getByText("kcal over")).toBeTruthy();
 });
 
 test("the ring opens a meal's share and the week switches name the active series", async () => {
@@ -839,7 +871,7 @@ test("the ring opens a meal's share and the week switches name the active series
     { targets: { energy: 2000, protein: 60 } },
   );
   expect(
-    screen.getByLabelText("Energy, 60% of goal, 800 kcal left of 2,000"),
+    screen.getByLabelText("Energy, 60% of goal, Today: 800 kcal left of 2,000"),
   ).toBeTruthy();
   expect(screen.getByText("Goal met")).toBeTruthy();
   expect(screen.getByText("800")).toBeTruthy();
@@ -849,6 +881,7 @@ test("the ring opens a meal's share and the week switches name the active series
     screen.getByRole("button", { name: "Sample, 1,200 kcal", selected: true }),
   ).toBeTruthy();
   expect(screen.queryByText("kcal left")).toBeNull();
+  expect(screen.getByText("This meal")).toBeTruthy();
   await press("Sample, 1,200 kcal");
   expect(screen.getByText("kcal left")).toBeTruthy();
   await page.unmount();
@@ -1008,12 +1041,30 @@ test("a dish is found by another spelling and counted in servings", async () => 
   expect(screen.getByText("In 200 g")).toBeTruthy();
   total("546");
 });
+test("a packaged food logged once comes back from its barcode without being a favourite", async () => {
+  await setup();
+  await add();
+  await press("Packaged food");
+  await type("Barcode", "001234567890");
+  await press("Type label values");
+  await type("Food 1 name", "Dark chocolate");
+  await type("Food 1 eaten grams", "25");
+  await type("Food 1 Energy", "540");
+  await press("Review meal");
+  await press("Confirm meal");
+  await add();
+  await press("Packaged food");
+  await type("Barcode", "001234567890");
+  await press("Use Dark chocolate");
+  expect(screen.getByLabelText("Food 1 Energy").props.value).toBe("540");
+  expect(screen.getByLabelText("Food 1 eaten grams").props.value).toBe("25");
+});
 test("replacing a packaged item does not attach its barcode to another food", async () => {
   const diary = await setup();
   await add();
   await press("Packaged food");
   await type("Barcode", "001234567890");
-  await press("Enter label");
+  await press("Type label values");
   await type("Food 1 name", "Breakfast oats");
   await press("Find a food");
   await type("Search foods and dishes", "rice white");
@@ -1086,6 +1137,7 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     return [{ id: day, day, zone: "UTC", createdAt: "", revision: 1, items }];
   });
   await press("Progress");
+  await press("Previous week");
   const goalReads = effective.mock.calls.length;
   const calls = list.mock.calls.length;
   await press("Protein");
@@ -1096,7 +1148,9 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     screen.getByText("Protein goal met on 1\u00a0of\u00a02 full\u00a0days"),
   ).toBeTruthy();
   expect(screen.getByLabelText(/partial, known amounts only/)).toBeTruthy();
-  expect(screen.getByText(/The average uses the 2 full days/)).toBeTruthy();
+  expect(
+    screen.getByText("From the 2 of 3 days with every value known."),
+  ).toBeTruthy();
   expect(screen.getByText(/^45.* protein a day$/)).toBeTruthy();
 });
 
@@ -1373,7 +1427,7 @@ test("a day opened on Home still takes its own meals", async () => {
 
 test("without a calorie goal the ring invites one", async () => {
   await setup();
-  expect(screen.getByText(/this ring fills as you eat/)).toBeTruthy();
+  expect(screen.getByText(/to fill this ring/)).toBeTruthy();
   await press("Estimate it for me");
   expect(screen.getByRole("header", { name: "Profile" })).toBeTruthy();
   await press("Cancel");
@@ -1441,6 +1495,31 @@ test("typing in the food search brings its matches above the keyboard", async ()
   await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
 });
 
+test("only typing a dish brings its suggestions above the keyboard", async () => {
+  const scrollTo = jest.fn();
+  function Search() {
+    const [query, setQuery] = useState("laksa");
+    return (
+      <ScrollToContext.Provider value={scrollTo}>
+        <DishSearch
+          query={query}
+          change={setQuery}
+          select={jest.fn()}
+          orders={[]}
+          replaceScan
+        />
+      </ScrollToContext.Provider>
+    );
+  }
+  await render(<Search />);
+  await act(
+    () => new Promise<void>((done) => requestAnimationFrame(() => done())),
+  );
+  expect(scrollTo).not.toHaveBeenCalled();
+  await type("Change dish", "nasi lemak");
+  await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(1));
+});
+
 test("focus alone resizes a number field, but not a text field", async () => {
   await render(
     <>
@@ -1473,4 +1552,51 @@ test("a new meal is priced in the currency of the budget", async () => {
   });
   await add();
   expect(screen.getByLabelText("Meal price in MYR")).toBeTruthy();
+});
+
+test("a recipe from the food search is found again by its dish and ingredients", async () => {
+  await setup();
+  await add();
+  await press("Find a food");
+  await type("Search foods and dishes", "laksa");
+  await press("Use Laksa (recipe estimate)");
+  expect(screen.getByLabelText("Meal name").props.value).toBe("Laksa");
+  await press("Review meal");
+  expect(screen.getByText("Laksa")).toBeTruthy();
+  expect(screen.getByText(/recipe estimate$/)).toBeTruthy();
+  await press("Confirm meal");
+  await press("Meals");
+  for (const word of ["laksa", "prawns"]) {
+    await type("Find a saved meal", word);
+    expect(screen.getByText("Laksa")).toBeTruthy();
+    expect(screen.getByText(/recipe estimate, 577 g/)).toBeTruthy();
+  }
+  await press("Repeat recent Laksa");
+  await press("Confirm meal");
+  await press("Meals");
+  await type("Find a saved meal", "laksa");
+  expect(screen.getByText("Laksa")).toBeTruthy();
+});
+
+test("a price is corrected from the meal without opening its foods", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Confirm meal");
+  await press("Open A");
+  await press("Edit price");
+  await type("Meal price in SGD", "6.8x");
+  await press("Save price");
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(diary.save).toHaveBeenCalledTimes(1);
+  await type("Meal price in SGD", "6.80");
+  await press("Save price");
+  expect(screen.getByText("S$6.80")).toBeTruthy();
+  expect(screen.getByText("Meal details")).toBeTruthy();
+  const [first, second] = (diary.save as jest.Mock).mock.calls.map(([c]) => c);
+  expect(second.foods).toEqual(first.foods);
+  expect(second).toMatchObject({
+    id: first.id,
+    revision: 1,
+    purchase: { kind: "paid", cents: 680, currency: "SGD" },
+  });
 });

@@ -19,6 +19,7 @@ import {
   totals,
 } from "@diary/core";
 import { PinnedAction } from "../../../ui/ActionBar";
+import { BringIntoView } from "../../../ui/BringIntoView";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
 import { Segments } from "../../../ui/Segments";
@@ -163,7 +164,11 @@ export function Portions({
   const [renaming, rename] = useState(false);
   const [moving, setMoving] = useState<{ from: Point | null }>();
   const [adding, setAdding] = useState<"table" | "box">();
+  // Grow each time the weight or the price is tapped beside Confirm.
+  const [asked, ask] = useState({ weight: 0, price: 0 });
   const inspect = (id: number | null) => {
+    // The next food shown must not open the keyboard by itself.
+    ask({ weight: 0, price: 0 });
     setFocus(id);
     rename(false);
     setMoving(undefined);
@@ -235,11 +240,11 @@ export function Portions({
   const impossible = list.some((item) => massError(item.basis, item.values));
   const usingStudy =
     !!study && rows.length === 1 && rows[0]?.food.name === study.name;
-  const localRecipe =
-    !cloud &&
-    !usingStudy &&
-    foods.length > 1 &&
-    !orders.some((o) => o.title.toLowerCase() === dish.trim().toLowerCase());
+  const fromOrder = orders.some(
+    (o) => o.title.toLowerCase() === dish.trim().toLowerCase(),
+  );
+  const localRecipe = !cloud && !usingStudy && foods.length > 1 && !fromOrder;
+  const edited = current !== total(foods.map((f) => f.amount));
   // Uncertain rows and high sodium are shown, but never block a portion offer.
   const problems = plateProblems(list, dish, { valid: !invalid, localRecipe });
   // Only offer a replacement for one unambiguous chicken entry. Keep
@@ -343,6 +348,13 @@ export function Portions({
     currency,
     complete ? (t.energy.value ?? undefined) : undefined,
   );
+  const priceText = unknownPrice
+    ? "Unknown"
+    : !validPrice
+      ? undefined
+      : cost.trim()
+        ? money(cents(cost), currency)
+        : "About " + money(guess.cents, currency);
   const submit = (edit: boolean) =>
     apply(
       list,
@@ -490,6 +502,7 @@ export function Portions({
             renaming={renaming}
             rename={rename}
             inspect={inspect}
+            asked={rows.length === 1 ? asked.weight : 0}
             change={(grams) => chosen && changeGrams(chosen.id, grams)}
             replace={(food) => {
               if (!chosen) return;
@@ -723,44 +736,40 @@ export function Portions({
         )}
         <Disclosure
           title="Price"
-          value={
-            unknownPrice
-              ? "Unknown"
-              : !validPrice
-                ? undefined
-                : cost.trim()
-                  ? money(cents(cost), currency)
-                  : "About " + money(guess.cents, currency)
-          }
+          value={priceText}
           required={!validPrice}
+          asked={asked.price}
         >
-          <Segments
-            choices={currencies.map((c) => [c, currencySigns[c]] as const)}
-            value={currency}
-            change={(c) => {
-              excludePrice(false);
-              changeCurrency?.(c);
-            }}
-          />
-          <View style={s.row}>
-            <Field
-              title={"Price in " + currencySigns[currency] + " (0 if free)"}
-              label="Meal price"
-              numeric
-              value={unknownPrice ? "" : cost}
-              placeholder={(guess.cents / 100).toFixed(2)}
-              error={validPrice ? undefined : "Use a price like 5.50."}
-              change={(v) => {
+          <BringIntoView when={asked.price}>
+            <Segments
+              choices={currencies.map((c) => [c, currencySigns[c]] as const)}
+              value={currency}
+              change={(c) => {
                 excludePrice(false);
-                price(v);
+                changeCurrency?.(c);
               }}
             />
-          </View>
-          <Action
-            title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
-            kind="light"
-            onPress={() => excludePrice(!unknownPrice)}
-          />
+            <View style={s.row}>
+              <Field
+                title={"Price in " + currencySigns[currency] + " (0 if free)"}
+                label="Meal price"
+                numeric
+                value={unknownPrice ? "" : cost}
+                placeholder={(guess.cents / 100).toFixed(2)}
+                asked={asked.price}
+                error={validPrice ? undefined : "Use a price like 5.50."}
+                change={(v) => {
+                  excludePrice(false);
+                  price(v);
+                }}
+              />
+            </View>
+            <Action
+              title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
+              kind="light"
+              onPress={() => excludePrice(!unknownPrice)}
+            />
+          </BringIntoView>
         </Disclosure>
         <Disclosure
           title="Weigh or edit the meal"
@@ -773,6 +782,8 @@ export function Portions({
           ) : (
             <WeighMeal
               weight={weight}
+              current={current}
+              asked={asked.weight}
               valid={!!weights}
               change={weigh}
               cancel={() => weigh(null)}
@@ -831,6 +842,26 @@ export function Portions({
                   " g protein" +
                   (day ? ", saving to " + day : "")
             }
+            assumed={[
+              {
+                title:
+                  !edited && !cloud && !fromOrder ? "Typical weight" : "Weight",
+                value: invalid
+                  ? "Check it"
+                  : (edited ? "" : "About ") + display(current) + " g",
+                change: () => {
+                  if (rows.length > 1 || !photo) weigh("");
+                  else setFocus(rows[0]!.id);
+                  ask({ weight: asked.weight + 1, price: 0 });
+                },
+              },
+              {
+                title:
+                  unknownPrice || cost.trim() ? "Price" : "Estimated price",
+                value: priceText ?? "Check it",
+                change: () => ask({ weight: 0, price: asked.price + 1 }),
+              },
+            ]}
             disabled={impossible || !complete || !validPrice}
             onPress={() => submit(false)}
           />

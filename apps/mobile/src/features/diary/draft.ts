@@ -12,6 +12,7 @@ import {
   type Values,
   type Nutrient,
 } from "@diary/core";
+import { mealTitle } from "../catalogue/model";
 import { preview, trustedLabels, type Meal, type Save } from "./model";
 
 export interface Input {
@@ -78,6 +79,7 @@ export function startDraft(
     photo: source?.photo,
     labels: source && trustedLabels(source),
     caption: source?.caption,
+    recipe: source?.recipe,
     stall: source?.stall,
     purchase: source?.purchase,
     cost:
@@ -100,6 +102,7 @@ export function isBlank(draft: Draft) {
     !draft.photo &&
     !draft.cost?.trim() &&
     !draft.stall?.trim() &&
+    !draft.caption?.trim() &&
     draft.inputs.every(
       (input) =>
         !input.name.trim() &&
@@ -177,8 +180,53 @@ function sameFoods({ originalNames, inputs }: Draft) {
     inputs.every((v, i) => v.name.trim() === originalNames[i])
   );
 }
+/**
+ * The name being edited. It goes once most of the foods it named are gone, so
+ * a renamed or replaced dish never keeps the old one.
+ */
+export function titleText({ dish, caption, originalNames, inputs }: Draft) {
+  const names = new Set(inputs.map((input) => input.name.trim()));
+  const named = originalNames ?? [];
+  const kept = named.filter((name) => names.has(name)).length;
+  const holds = !named.length || kept * 2 > named.length;
+  return holds ? dish || caption || "" : "";
+}
+export function rename(draft: Draft, caption: string): Draft {
+  // Labels and an estimated price belong to the foods they were made for.
+  const { purchase } = draft;
+  const changed = !sameFoods(draft) && {
+    labels: undefined,
+    purchase: purchase?.kind === "estimated" ? undefined : purchase,
+  };
+  return {
+    ...draft,
+    ...changed,
+    caption,
+    dish: undefined,
+    originalNames: draft.inputs.map((v) => v.name.trim()).filter(Boolean),
+  };
+}
+/** Puts the ingredients of a recipe in place of one food, under its name. */
+export function addRecipe(
+  draft: Draft,
+  index: number,
+  foods: Food[],
+  name: string,
+): Draft {
+  const others = draft.inputs.filter((v, i) => i !== index && v.name.trim());
+  const inputs = draft.inputs.flatMap((v, i) =>
+    i === index ? foods.map(foodInput) : [v],
+  );
+  const title = others.length
+    ? (titleText(draft).trim() || mealTitle(others)) + " + " + name
+    : name;
+  return {
+    ...rename({ ...draft, inputs }, title.slice(0, 100)),
+    recipe: others.length ? undefined : true,
+  };
+}
 export function projectedPrice(draft: Draft) {
-  const { purchase, inputs, currency, dish } = draft;
+  const { purchase, inputs, currency } = draft;
   const unchanged = sameFoods(draft);
   if (
     unchanged &&
@@ -188,15 +236,42 @@ export function projectedPrice(draft: Draft) {
     return purchase;
   const energy = inputs.map((input) => portionValues(input)?.energy);
   return estimatePrice(
-    [
-      unchanged ? (dish ?? draft.caption ?? "") : "",
-      ...inputs.map((f) => f.name),
-    ],
+    [titleText(draft), ...inputs.map((f) => f.name)],
     currency,
     energy.every((n) => n !== undefined)
       ? energy.reduce((sum, n) => sum + n, 0)
       : undefined,
   );
+}
+
+export type Cost = {
+  purchase: Save["purchase"];
+  stall: Save["stall"];
+};
+/** The price and place as entered. A paid price keeps its date if unchanged. */
+export function bill(draft: Draft): Cost {
+  const { cost, currency = "SGD", purchase: old } = draft;
+  const stall = draft.stall?.trim() || undefined;
+  if (stall && stall.length > 100)
+    throw Error("Keep the stall name within 100 characters.");
+  if (draft.unknownPrice) return { stall, purchase: undefined };
+  if (draft.prepaid) return { stall, purchase: { kind: "prepaid" } };
+  if (!cost?.trim()) return { stall, purchase: projectedPrice(draft) };
+  const paid = cents(cost);
+  const same =
+    draft.revision > 0 &&
+    old?.kind === "paid" &&
+    old.cents === paid &&
+    old.currency === currency;
+  return {
+    stall,
+    purchase: {
+      kind: "paid",
+      currency,
+      cents: paid,
+      date: same ? old.date : draft.day,
+    },
+  };
 }
 
 export function review(draft: Draft, today: string) {
@@ -210,8 +285,7 @@ export function review(draft: Draft, today: string) {
     originalNames,
     ...metadata
   } = draft;
-  if ((metadata.stall?.trim().length ?? 0) > 100)
-    throw Error("Keep the stall name within 100 characters.");
+  const costs = bill(draft);
   if (inputs.length > 100) throw Error("Use at most 100 foods per meal.");
   const foods = inputs.map((input, i) => {
     try {
@@ -222,36 +296,15 @@ export function review(draft: Draft, today: string) {
   });
   const items = preview(metadata.day, foods);
   if (metadata.day > today) throw Error("Choose today or an earlier date.");
-  const old = metadata.purchase;
-  const purchase: Save["purchase"] = unknownPrice
-    ? undefined
-    : prepaid
-      ? { kind: "prepaid" }
-      : cost?.trim()
-        ? {
-            kind: "paid",
-            currency: currency ?? "SGD",
-            cents: cents(cost),
-            date:
-              metadata.revision > 0 &&
-              old?.kind === "paid" &&
-              old.cents === cents(cost) &&
-              old.currency === currency
-                ? old.date
-                : metadata.day,
-          }
-        : projectedPrice(draft);
+  const caption = titleText(draft).trim().slice(0, 100) || undefined;
   return {
     command: {
       ...metadata,
+      ...costs,
       labels: metadata.photo && sameFoods(draft) ? metadata.labels : undefined,
-      caption:
-        metadata.photo && sameFoods(draft)
-          ? (dish || metadata.caption)?.trim().slice(0, 100)
-          : undefined,
+      caption,
+      recipe: caption ? metadata.recipe : undefined,
       foods,
-      purchase,
-      stall: metadata.stall?.trim() || undefined,
     },
     items,
   };

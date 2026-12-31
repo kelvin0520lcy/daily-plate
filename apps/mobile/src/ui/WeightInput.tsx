@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { display, readDecimal } from "@diary/core";
 import { type IconName, Icon } from "./art";
@@ -48,7 +48,10 @@ export function WeightInput({
   tick,
   fallback,
   note,
+  asked = 0,
 }: {
+  /** Grows each time something else on the page asks to type here. */
+  asked?: number;
   /** The food, as in "Rice grams", "Less Rice" and "More Rice". */
   name: string;
   value: string;
@@ -61,6 +64,10 @@ export function WeightInput({
 }) {
   // Typing shows every digit. Otherwise one decimal says enough.
   const [typing, setTyping] = useState(false);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  useEffect(() => {
+    if (asked) input.current?.focus();
+  }, [asked]);
   const grams = readDecimal(value);
   const valid = grams > 0 && grams <= 10000;
   const shown = valid && !typing ? display(grams) : value;
@@ -102,6 +109,7 @@ export function WeightInput({
               {shown}
             </Text>
             <TextInput
+              ref={input}
               accessibilityLabel={name + " grams"}
               value={shown}
               onFocus={() => setTyping(true)}

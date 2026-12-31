@@ -27,6 +27,7 @@ export function orderFromMeal(
       items.map(shortName).join(" + ").slice(0, 100),
     stall,
     purchase,
+    recipe: meal.recipe,
     foods: recipe && !editing ? previous.foods : foods,
     yieldGrams: previous?.yieldGrams,
     portion: recipe

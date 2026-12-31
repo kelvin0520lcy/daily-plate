@@ -58,58 +58,108 @@ test("cook once, scale to a serving and keep incomplete nutrients unknown", () =
   assert.throws(() => recipe("Bad", [dish, ingredient], 50, 25));
 });
 test("Monday weeks count only logged days and keep nutrient coverage", () => {
-  const summary = week("2027-01-01", (day) =>
-    day === "2026-12-28" || day === "2027-01-01"
-      ? [
-          {
-            items: [
-              scale({
-                ...ingredient,
-                basis: 1,
-                amount: 1,
-                values: { energy: day.endsWith("28") ? 100 : 300 },
-              }),
-            ],
-            purchase: paid(200),
-          },
-        ]
-      : [],
+  const summary = week(
+    "2027-01-01",
+    (day) =>
+      day === "2026-12-28" || day === "2027-01-01"
+        ? [
+            {
+              items: [
+                scale({
+                  ...ingredient,
+                  basis: 1,
+                  amount: 1,
+                  values: { energy: day.endsWith("28") ? 100 : 300 },
+                }),
+              ],
+              purchase: paid(200),
+            },
+          ]
+        : [],
+    "2027-01-04",
   );
   assert.equal(summary.days[0]!.day, "2026-12-28");
   assert.equal(summary.logged, 2);
-  assert.equal(summary.average.energy, 200);
-  assert.equal(summary.average.sodium, null);
+  assert.deepEqual(summary.average.energy, {
+    value: 200,
+    days: 2,
+    complete: true,
+  });
+  assert.equal(summary.average.sodium.value, null);
   assert.equal(summary.total.energy.value, 400);
   assert.equal(summary.cash.SGD, 400);
   assert.equal(summary.days[1]!.values.energy.value, null);
-  assert.equal(week("2026-01-01", () => []).average.protein, null);
+  assert.equal(
+    week("2026-01-01", () => [], "2026-01-01").average.protein.value,
+    null,
+  );
 });
 
 test("unknown days never depress the weekly mean, measured zero still counts", () => {
-  const summary = week("2026-12-22", (day) =>
-    day > "2026-12-23"
-      ? []
-      : [
-          {
-            items: [
-              scale({
-                ...ingredient,
-                basis: 100,
-                amount: 100,
-                values:
-                  day === "2026-12-21"
-                    ? { energy: 123 }
-                    : { protein: day === "2026-12-22" ? 40 : 0 },
-              }),
-            ],
-          },
-        ],
+  const summary = week(
+    "2026-12-22",
+    (day) =>
+      day > "2026-12-23"
+        ? []
+        : [
+            {
+              items: [
+                scale({
+                  ...ingredient,
+                  basis: 100,
+                  amount: 100,
+                  values:
+                    day === "2026-12-21"
+                      ? { energy: 123 }
+                      : { protein: day === "2026-12-22" ? 40 : 0 },
+                }),
+              ],
+            },
+          ],
+    "2026-12-28",
   );
-  assert.equal(summary.average.energy, 123);
-  assert.equal(summary.average.protein, 20);
-  assert.equal(summary.available.protein, 2);
-  assert.equal(summary.available.sodium, 0);
+  assert.equal(summary.average.energy.value, 123);
+  assert.equal(summary.average.protein.value, 20);
+  assert.equal(summary.average.protein.days, 2);
+  assert.equal(summary.average.sodium.days, 0);
   assert.equal(summary.logged, 3);
+});
+
+test("averages leave out today and prefer days with every value known", () => {
+  const food = (values: Goals["targets"]) =>
+    scale({ ...ingredient, basis: 100, amount: 100, values });
+  const read = (day: string) =>
+    day === "2026-12-21"
+      ? [{ items: [food({ energy: 1000, protein: 40 })] }]
+      : day === "2026-12-22"
+        ? [{ items: [food({ energy: 500, protein: 10 }), food({ energy: 1 })] }]
+        : day === "2026-12-23"
+          ? [{ items: [food({ energy: 80 })] }]
+          : [];
+  const on = (today: string) => week("2026-12-21", read, today);
+  const { average, logged, counted } = on("2026-12-23");
+  assert.equal(logged, 3);
+  assert.equal(counted.length, 2);
+  assert.equal(average.energy.value, 750.5);
+  assert.deepEqual(average.protein, { value: 40, days: 1, complete: true });
+  // Only partly known days: the least the average can be.
+  const short = week(
+    "2026-12-22",
+    (d) => (d > "2026-12-21" ? read(d) : []),
+    "2026-12-23",
+  );
+  assert.deepEqual(short.average.protein, {
+    value: 10,
+    days: 1,
+    complete: false,
+  });
+  // Today alone shows what it holds so far.
+  const first = week(
+    "2026-12-21",
+    (d) => (d === "2026-12-21" ? read(d) : []),
+    "2026-12-21",
+  );
+  assert.equal(first.average.energy.value, 1000);
 });
 
 const from = (day: string, targets: Goals["targets"], sgd?: number): Goals => ({
@@ -166,4 +216,10 @@ test("a new meal starts in the currency of the budget, or the last meal", () => 
   assert.equal(usualCurrency({}, "SGD", here), "SGD");
   assert.equal(usualCurrency({}, undefined, here), "MYR");
   assert.equal(usualCurrency({}, undefined, "Europe/Paris"), "SGD");
+});
+
+test("clearing today does not borrow a goal that starts tomorrow", () => {
+  const saved = [from("2026-12-10", {}), from("2026-12-11", { energy: 1700 })];
+  assert.deepEqual(goalsOn("2026-12-10", saved).targets, {});
+  assert.equal(goalsOn("2026-12-11", saved).targets.energy, 1700);
 });

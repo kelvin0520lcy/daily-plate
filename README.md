@@ -13,11 +13,11 @@
 
 | Today | Photo estimate | Food by weight | Progress | Meals |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Calories left in a ring, with two meals and spending](docs/screenshots/home.png) | ![Chicken rice photo with food names and a weight ruler](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
+| ![Calories left in a ring, with two meals and spending](docs/screenshots/home.png) | ![Chicken rice photo with food names, a weight ruler, and the total weight and price above the confirm button](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
 
-<sub>Version 0.25.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.26.1 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.26.0 (Build 37). See the [release notes](docs/releases/build-37.md).
+**Status:** private Android pilot, version 0.26.1 (Build 38). See the [release notes](docs/releases/build-38.md).
 
 ## Contents
 
@@ -36,6 +36,7 @@
 - **Works offline.** The diary, 246 everyday foods, 218 prepared dishes, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
 - **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
+- **Barcodes.** Scan a packaged food you have logged before and its label comes back. New barcodes are looked up on Open Food Facts for you to check, and if it has no label you add it once.
 - **Names on the photo.** Each scanned food is named where it sits on the plate. Tap a name to change the weight with a ruler, rename it or move its dot.
 - **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
@@ -46,7 +47,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 37 and that an older meal still opens.
+3. Check that **Settings** shows Build 38 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 
@@ -62,6 +63,7 @@ The [photo benchmark](eval/README.md#photo-benchmark) compares estimates with pu
 | --- | --- |
 | Offline diary and profile | Nothing |
 | [Photo analysis](docs/decisions/automatic-analysis.md) | The cropped photo and optional dish name go through Supabase to OpenAI. Off until you sign in for it |
+| [Barcode lookup](docs/decisions/packaged-foods.md) | The number of a barcode this phone does not know goes to Open Food Facts. Happens when you scan one, or tap to look up typed digits |
 | [Cloud sync](docs/decisions/cloud-sync.md) | An encrypted copy of the diary and profile that only your passphrase can open |
 | [Encrypted backup](docs/decisions/encrypted-backups.md) | A `.plate` file, saved where you choose |
 
@@ -125,5 +127,6 @@ Features cannot import each other's internals or the platform layer. `npm run li
 
 - [USDA FoodData Central](https://fdc.nal.usda.gov/), SR Legacy 2018, branded foods and the survey foods (FNDDS 2021-2023), CC0.
 - 37 Singapore dishes adapted from [Yeo et al., *Foods* (2021)](https://www.mdpi.com/2304-8158/10/7/1659), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names, units and serving sizes were changed for the diary.
+- Barcode lookups use [Open Food Facts](https://openfoodfacts.org), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Nothing from it is bundled with the app.
 - Malaysian servings from MyFCD 1997.
 - The offline classifier is Google's AIY food model. See its [notice](apps/mobile/modules/plate-vision/NOTICE.md).

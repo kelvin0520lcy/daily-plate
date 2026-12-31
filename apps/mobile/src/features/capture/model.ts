@@ -9,6 +9,11 @@ import type { Food, Values } from "@diary/core";
 import type { Share } from "./estimation/broth";
 import type { Richness } from "./estimation/richness";
 
+/** Finds a barcode online. Undefined when it has no usable label there. */
+export type ProductLookup = (
+  barcode: string,
+  signal: AbortSignal,
+) => Promise<Food | undefined>;
 export type Position = { x: number; y: number } | null;
 export type Guess = { name: string; score: number };
 /** Changes made to the portions of a photo estimate. */

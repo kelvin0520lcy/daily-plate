@@ -28,7 +28,12 @@ export function WeekStrip({
   select: (day: string) => void;
 }) {
   const { days } = useMemo(
-    () => week(day, (d) => (d === day ? meals : d > today ? [] : mealsOn(d))),
+    () =>
+      week(
+        day,
+        (d) => (d === day ? meals : d > today ? [] : mealsOn(d)),
+        today,
+      ),
     [day, today, meals, mealsOn],
   );
   return (

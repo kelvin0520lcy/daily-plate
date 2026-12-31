@@ -27,16 +27,18 @@ import {
   type Login,
   MealCamera,
   PackagedFood,
+  type ProductLookup,
   type PhotoWork,
   type Vision,
 } from "../features/capture";
-import { mealTitle } from "../features/catalogue/model";
+import { mealSource, mealTitle } from "../features/catalogue/model";
 import { CloudScreen, useAutomatic } from "../features/cloud";
 import type { Cloud } from "../features/cloud/model";
 import {
   Bill,
   DayView,
   Details,
+  type Cost,
   type Draft,
   DraftNotice,
   Editor,
@@ -71,6 +73,7 @@ import { ScrollToContext } from "../ui/BringIntoView";
 import { PageTaskContext, type PageTask } from "../ui/PageTask";
 import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
+import { useKeyboardOpen } from "../ui/useKeyboardOpen";
 import { MealPhoto } from "../ui/MealPhoto";
 import { PageHeader } from "../ui/Header";
 import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
@@ -138,6 +141,7 @@ export function AppShell({
   login,
   vision,
   camera,
+  lookUp,
   version,
   account,
   cloud,
@@ -149,6 +153,7 @@ export function AppShell({
   login?: Login;
   vision?: Vision;
   camera?: Camera;
+  lookUp?: ProductLookup;
   version: string;
   account?: Accounts;
   cloud?: Cloud;
@@ -173,6 +178,7 @@ export function AppShell({
     );
   }, []);
   const [task, setTask] = useState<PageTask>();
+  const typing = useKeyboardOpen();
   const [page, setPage] = useState<Screen>({ kind: "list" });
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
@@ -364,6 +370,21 @@ export function AppShell({
         undo(command.day, () => diary.remove(operation, command.id, 1)),
     });
   }
+  function savePrice(meal: Meal, cost: Cost) {
+    const { items, ...metadata } = meal;
+    diary.save({
+      ...metadata,
+      ...cost,
+      operation: uuid(),
+      foods: items.map(({ scaled, ...food }) => food),
+    });
+    const next = read(diary, meal.day);
+    setMeals(next);
+    const changed = next?.find((m) => m.id === meal.id);
+    if (!changed) return show(meal.day);
+    navigate({ kind: "details", meal: changed, operation: uuid() });
+    notify("Price saved");
+  }
   function removed(meal: Meal) {
     show(meal.day);
     const { items, id: _, revision: __, ...metadata } = meal;
@@ -485,7 +506,7 @@ export function AppShell({
       uuid,
       {
         ...o,
-        caption: o.photo ? readable(o.title) : undefined,
+        caption: readable(o.title),
         id: o.id,
         revision: 0,
         day: logTo,
@@ -587,7 +608,8 @@ export function AppShell({
                 key={page.kind + day}
                 contentContainerStyle={{
                   flexGrow: 1,
-                  paddingBottom: tab ? barSpace : 0,
+                  // A message covers what is behind it until it goes away.
+                  paddingBottom: (tab ? barSpace : 0) + (notice ? 60 : 0),
                 }}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode="on-drag"
@@ -918,6 +940,14 @@ export function AppShell({
                             login={login}
                             camera={camera}
                             personal={personal}
+                            logged={(code) => {
+                              try {
+                                return diary.packaged?.(code);
+                              } catch {
+                                // The label can still be added by hand.
+                              }
+                            }}
+                            lookUp={lookUp}
                             add={(foods) => {
                               const inputs = page.draft.inputs.filter(
                                 (i) =>
@@ -961,7 +991,13 @@ export function AppShell({
                               {readable(page.result.command.caption || "") ||
                                 mealTitle(page.result.items)}
                             </Text>
-                            <Bill {...page.result.command} />
+                            <Bill
+                              {...page.result.command}
+                              source={mealSource({
+                                ...page.result.command,
+                                items: page.result.items,
+                              })}
+                            />
                           </View>
                         </View>
                         <Summary items={page.result.items} />
@@ -1000,6 +1036,7 @@ export function AppShell({
                         meal={page.meal}
                         today={today}
                         saveAsFavourite={() => saveOrder(page.meal)}
+                        savePrice={(cost) => savePrice(page.meal, cost)}
                         edit={() => form(startDraft(day, uuid, page.meal))}
                         copy={() =>
                           form(startDraft(today, uuid, page.meal, true))
@@ -1039,27 +1076,31 @@ export function AppShell({
                   drop={close}
                 />
               )}
-              {notice && (tab || page.kind === "More") && (
-                <View
-                  pointerEvents="box-none"
-                  style={{
-                    position: "absolute",
-                    left: 0,
-                    right: 0,
-                    bottom: tab ? barSpace - 18 : 8,
-                  }}
-                >
-                  <Toast key={notice.id} notice={notice} dismiss={dismiss} />
-                </View>
-              )}
+              {notice &&
+                (tab || page.kind === "More" || page.kind === "details") && (
+                  <View
+                    pointerEvents="box-none"
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: tab ? barSpace - 18 : 8,
+                    }}
+                  >
+                    <Toast key={notice.id} notice={notice} dismiss={dismiss} />
+                  </View>
+                )}
               {tab ? (
-                <Navigation
-                  active={tab}
-                  select={select}
-                  open={adding}
-                  toggle={setAdding}
-                  add={add}
-                />
+                // The tabs would cover what a search finds.
+                !typing && (
+                  <Navigation
+                    active={tab}
+                    select={select}
+                    open={adding}
+                    toggle={setAdding}
+                    add={add}
+                  />
+                )
               ) : page.kind === "camera" ? (
                 <>
                   {error && (

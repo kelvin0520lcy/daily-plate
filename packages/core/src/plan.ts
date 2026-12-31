@@ -30,8 +30,10 @@ export function goalsOn(day: string, saved: Goals[]): Goals {
   const all = [...saved].sort((a, b) => a.day.localeCompare(b.day));
   const past = all.filter((g) => g.day <= day);
   const current = past.at(-1);
-  // Targets that were cleared on purpose stay cleared.
-  const first = past.some(hasTargets) ? undefined : all.find(hasTargets);
+  // Targets cleared on purpose stay cleared. A cash limit alone isn't that.
+  const cleared = current && !Object.keys(current.limits ?? {}).length;
+  const first =
+    cleared || past.some(hasTargets) ? undefined : all.find(hasTargets);
   const base = current ??
     all[0] ?? { day, targets: {}, limits: {}, pins: ["sodium"] };
   if (!first) return base;
@@ -42,6 +44,8 @@ export type Order = {
   id: string;
   version: number;
   title: string;
+  /** The foods started as a recipe estimate, not as separate entries. */
+  recipe?: true;
   foods: Food[];
   purchase?: Purchase;
   stall?: string;
@@ -135,9 +139,33 @@ export function servings(order: Order) {
     ? order.foods
     : [recipe(order.title, order.foods, order.yieldGrams, order.portion!)];
 }
+export type Average = {
+  value: number | null;
+  /** How many days it uses. */
+  days: number;
+  /** False when some values are missing, so the real one is higher. */
+  complete: boolean;
+};
+/**
+ * A daily average. Days with every value known are enough by themselves,
+ * because a partly known day would pull it down.
+ */
+export function averageOf(days: ReturnType<typeof totals>[], key: Nutrient) {
+  const known = days.map((d) => d[key]).filter((n) => n.value !== null);
+  const full = known.filter((n) => n.known === n.count);
+  const used = full.length ? full : known;
+  const sum = used.reduce((total, n) => total + n.value!, 0);
+  return {
+    value: used.length ? sum / used.length : null,
+    days: used.length,
+    complete: full.length > 0,
+  } satisfies Average;
+}
+/** Monday to Sunday around a date, with averages of the days that are over. */
 export function week(
   date: string,
   read: (day: string) => { items: Snapshot[]; purchase?: Purchase }[],
+  today: string,
 ) {
   const monday = shift(
     date,
@@ -155,20 +183,22 @@ export function week(
   });
   const meals = days.flatMap((d) => d.meals);
   const total = totals(meals.flatMap((m) => m.items));
-  const logged = days.filter((d) => d.meals.length).length;
-  const average = {} as Record<Nutrient, number | null>;
-  const available = {} as Record<Nutrient, number>;
-  for (const key of keys) {
-    const n = total[key].value;
-    available[key] = days.filter((d) => d.values[key].known > 0).length;
-    average[key] = n === null ? null : n / available[key];
-  }
+  const logged = days.filter((d) => d.meals.length);
+  const past = logged.filter((d) => d.day < today);
+  // With nothing else logged, today shows what it holds so far.
+  const counted = past.length ? past : logged;
+  const average = {} as Record<Nutrient, Average>;
+  for (const key of keys)
+    average[key] = averageOf(
+      counted.map((d) => d.values),
+      key,
+    );
   return {
     days,
     total,
     average,
-    available,
-    logged,
+    logged: logged.length,
+    counted,
     cash: spending(meals.map((m) => m.purchase)),
   };
 }
