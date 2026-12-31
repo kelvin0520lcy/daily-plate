@@ -3,12 +3,16 @@ import { Linking, View, Text, Modal, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardSpace } from "../../ui/KeyboardSpace";
 import {
-  amount,
+  display,
   readable,
   barcodePattern,
   keys,
   sameBarcodes,
+  inSentence,
+  mealNumbers,
+  scale,
   type Food,
+  type Values,
 } from "@diary/core";
 import { Action, styles as s, Field } from "../../ui/controls";
 import { HeaderButton, PageHeader } from "../../ui/Header";
@@ -20,6 +24,9 @@ import type { Camera, Login, ProductLookup } from "./model";
 
 type Online = { state: "busy" | "missing" | "failed" } | { food: Food };
 
+/** Two numbers for the amount the values stand for. */
+const numbers = ({ energy, protein }: Values) =>
+  mealNumbers(energy ?? null, protein ?? null);
 function sameLabel(a: Food, b: Food) {
   return (
     readable(a.name) === readable(b.name) &&
@@ -210,20 +217,25 @@ export function PackagedFood({
                             key={JSON.stringify([food.name, food.values])}
                           >
                             <Text style={s.heading}>{readable(food.name)}</Text>
-                            <Text style={s.text}>
-                              {[
-                                food.amount > 0 && food.amount + " g portion",
-                                food.values.energy != null &&
-                                  amount("energy", food.values.energy) +
-                                    " kcal per " +
-                                    food.basis +
-                                    " g",
-                                food.values.protein != null &&
-                                  amount("protein", food.values.protein) +
-                                    " g protein",
-                              ]
-                                .filter(Boolean)
-                                .join(", ")}
+                            {food.amount > 0 && (
+                              <View>
+                                <Text style={s.label}>
+                                  {(food === found
+                                    ? "Serving on the label, "
+                                    : "Your portion, ") +
+                                    display(food.amount) +
+                                    " g"}
+                                </Text>
+                                <Text style={s.number}>
+                                  {numbers(scale(food).scaled)}
+                                </Text>
+                              </View>
+                            )}
+                            <Text style={s.note}>
+                              {"Label per " +
+                                food.basis +
+                                " g: " +
+                                inSentence(numbers(food.values))}
                             </Text>
                             {food === found && (
                               <>

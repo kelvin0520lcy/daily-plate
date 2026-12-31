@@ -26,6 +26,7 @@ import { Field } from "../src/ui/controls";
 import { SearchFoods } from "../src/features/catalogue";
 import { GoalBars } from "../src/ui/Macros";
 import { Files } from "../src/features/backup";
+import { WeekView } from "../src/features/insights";
 import { Saved } from "../src/features/saved";
 
 const press = async (name: string) =>
@@ -738,7 +739,7 @@ test("portable backup requires matching secrets and replaces photos only after e
   await press("Unlock backup");
   await press("Replace diary");
   expect(apply).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });
 
 test("backgrounding expires decrypted previews and clears backup secrets", async () => {
@@ -1101,8 +1102,14 @@ test("cancelling an edited draft offers resume and discard without confirming", 
   await press("Resume draft");
   expect(screen.getByLabelText("Food 1 name").props.value).toBe("A");
   await press("Cancel");
+  expect(screen.getByText("A, 60 g")).toBeTruthy();
   await press("Discard draft");
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
+  await press("Undo");
+  await press("Resume draft");
+  expect(screen.getByLabelText("Food 1 name").props.value).toBe("A");
+  await press("Cancel");
+  await press("Discard draft");
   expect(diary.save).not.toHaveBeenCalled();
 });
 
@@ -1149,7 +1156,9 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
   ).toBeTruthy();
   expect(screen.getByLabelText(/partial, known amounts only/)).toBeTruthy();
   expect(
-    screen.getByText("From the 2 of 3 days with every value known."),
+    screen.getByText(
+      "From the 2 of 3 days with every value known. 15 g over your goal.",
+    ),
   ).toBeTruthy();
   expect(screen.getByText(/^45.* protein a day$/)).toBeTruthy();
 });
@@ -1191,7 +1200,7 @@ test("only successful replacement clears a pending edit", async () => {
   expect(screen.getByText(/unfinished meal will be discarded/)).toBeTruthy();
   await press("Replace diary");
   expect(apply).toHaveBeenCalledTimes(2);
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });
 test("energy alone can block a meal until the label units are corrected", async () => {
   await setup();
@@ -1308,7 +1317,7 @@ test("clearing everything typed leaves no unfinished meal", async () => {
   await type("Food 1 name", "R");
   await type("Food 1 name", "");
   await press("Cancel");
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });
 
 test("the camera names an earlier day and can switch back to today", async () => {
@@ -1599,4 +1608,71 @@ test("a price is corrected from the meal without opening its foods", async () =>
     revision: 1,
     purchase: { kind: "paid", cents: 680, currency: "SGD" },
   });
+});
+
+test("Progress keeps the past days apart from today", async () => {
+  const eaten: Record<string, Food["values"][]> = {
+    "2026-12-30": [{ protein: 10 }, { energy: 200 }],
+    "2026-12-31": [{ protein: 95.8 }],
+  };
+  await render(
+    <WeekView
+      goals={{
+        effective: (day) => ({ day, targets: {}, limits: {}, pins: [] }),
+        history: () => [],
+        set: jest.fn(),
+      }}
+      diary={{
+        list: (day) =>
+          (eaten[day] ?? []).map((values, i) => ({
+            id: day + i,
+            day,
+            zone: "UTC",
+            createdAt: "",
+            revision: 1,
+            items: preview(day, [
+              { name: "Food", basis: 100, amount: 100, values },
+            ]),
+          })),
+        save: jest.fn(),
+        remove: jest.fn(),
+      }}
+      date="2026-12-31"
+      today="2026-12-31"
+      open={jest.fn()}
+    />,
+  );
+  await press("Protein");
+  expect(screen.getByText("Past days")).toBeTruthy();
+  expect(screen.getByText("At least 10 g protein")).toBeTruthy();
+  expect(screen.getByText("Today so far, 95.8 g")).toBeTruthy();
+  expect(screen.getByText("Today so far, Thursday 31 December")).toBeTruthy();
+  await press("Previous week");
+  expect(screen.queryByText("Past days")).toBeNull();
+});
+
+test("an older meal gets a name without a change to its foods", async () => {
+  const diary = await setup();
+  await add();
+  await type("Food 1 name", "Rice noodles");
+  await type("Food 1 eaten grams", "200");
+  await type("Food 1 Energy", "110");
+  await press("Add food");
+  await type("Food 2 name", "Coconut milk");
+  await type("Food 2 eaten grams", "80");
+  await type("Food 2 Energy", "200");
+  await press("Review meal");
+  await press("Confirm meal");
+  await press("Open Rice noodles, Coconut milk");
+  await press("Name this meal");
+  expect(screen.getByRole("button", { name: "Save name" })).toBeDisabled();
+  await type("Meal name", " Laksa ");
+  await press("Save name");
+  expect(screen.getByText("Laksa")).toBeTruthy();
+  expect(screen.queryByText("Name this meal")).toBeNull();
+  const [first, second] = (diary.save as jest.Mock).mock.calls.map(([c]) => c);
+  expect(second.foods).toEqual(first.foods);
+  expect(second).toMatchObject({ id: first.id, caption: "Laksa" });
+  await press("Back");
+  expect(screen.getByRole("button", { name: "Open Laksa" })).toBeTruthy();
 });

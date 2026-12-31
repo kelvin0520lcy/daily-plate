@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { dayName, listed, price, readable } from "@diary/core";
 import { Disclosure } from "../../ui/Disclosure";
-import { Action, color, styles as s } from "../../ui/controls";
+import { Action, color, Field, styles as s } from "../../ui/controls";
 import { PhotoReview } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { bill, startDraft, type Cost, type Draft } from "./draft";
@@ -71,11 +71,80 @@ function Price({ meal, save }: { meal: Meal; save: (cost: Cost) => void }) {
   );
 }
 
+/** For meals from before dishes had names, or typed in without one. */
+function NameMeal({ save }: { save: (name: string) => void }) {
+  const [name, setName] = useState<string>();
+  const [error, setError] = useState("");
+  if (name === undefined)
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setName("")}
+        style={{ minHeight: 48, justifyContent: "center" }}
+      >
+        <Text style={[s.label, { color: color.green }]}>Name this meal</Text>
+      </Pressable>
+    );
+  function submit(text: string) {
+    try {
+      save(text.trim());
+    } catch (e) {
+      setError(
+        e instanceof StaleMeal
+          ? e.message
+          : "Couldn’t save the name. Try again.",
+      );
+    }
+  }
+  return (
+    <View style={s.card}>
+      <View style={s.row}>
+        <Field
+          title="Meal name"
+          placeholder="Such as Laksa"
+          value={name}
+          change={setName}
+          asked={1}
+        />
+      </View>
+      <Text style={s.note}>
+        Today and Meals will show this name. The foods and numbers stay the
+        same.
+      </Text>
+      {!!error && (
+        <Text accessibilityRole="alert" style={[s.text, { color: color.red }]}>
+          {error}
+        </Text>
+      )}
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <Action
+            title="Save name"
+            disabled={!name.trim()}
+            onPress={() => submit(name)}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Action
+            title="Cancel"
+            kind="light"
+            onPress={() => {
+              setName(undefined);
+              setError("");
+            }}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export function MealDetails({
   meal,
   today,
   saveAsFavourite,
   savePrice,
+  saveName,
   edit,
   copy,
   remove,
@@ -85,6 +154,8 @@ export function MealDetails({
   saveAsFavourite: () => void;
   /** Throws when the meal could not be saved. */
   savePrice: (cost: Cost) => void;
+  /** Throws when the meal could not be saved. */
+  saveName: (name: string) => void;
   edit: () => void;
   copy: () => void;
   remove: () => void;
@@ -98,6 +169,10 @@ export function MealDetails({
       <Text style={s.note}>
         {listed(dayName(meal.day, today), meal.stall, mealSource(meal))}
       </Text>
+      {/* One food already names its meal. */}
+      {!meal.caption?.trim() && meal.items.length > 1 && (
+        <NameMeal save={saveName} />
+      )}
     </View>
   );
   const facts = (

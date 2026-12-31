@@ -122,6 +122,7 @@ export function DayView({
   initial,
   mealsOn,
   goalOn,
+  unfinished,
   children,
 }: {
   day: string;
@@ -140,7 +141,9 @@ export function DayView({
   initial?: string;
   mealsOn: (day: string) => Meal[];
   goalOn: (day: string) => number | undefined;
-  /** Notices about the diary itself, such as an unfinished meal. */
+  /** A meal to go on with. It comes before the day's numbers. */
+  unfinished?: ReactNode;
+  /** Notices about the diary itself, such as a sync that needs a look. */
   children?: ReactNode;
 }) {
   const [chosen, choose] = useState<string>();
@@ -212,6 +215,7 @@ export function DayView({
             select={select}
           />
         </View>
+        {!!unfinished && <View style={{ marginBottom: 14 }}>{unfinished}</View>}
         <MealRing
           meals={meals}
           names={names}
@@ -239,7 +243,7 @@ export function DayView({
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
               <View style={{ flexGrow: 1 }}>
                 <HeaderButton
-                  bright
+                  bright={!unfinished}
                   title="Estimate it for me"
                   onPress={estimateGoals}
                 />

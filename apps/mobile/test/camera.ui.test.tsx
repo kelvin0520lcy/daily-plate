@@ -86,7 +86,11 @@ test("a scanned barcode that was logged before needs no label or lookup", async 
   );
   await press("Scan a barcode");
   await press("Test shot");
-  expect(screen.getByText(/^25 g portion, 540 kcal per 100 g/)).toBeTruthy();
+  expect(screen.getByText("Your portion, 25 g")).toBeTruthy();
+  expect(screen.getByText("135 kcal, 1.8 g protein")).toBeTruthy();
+  expect(
+    screen.getByText("Label per 100 g: 540 kcal, 7 g protein"),
+  ).toBeTruthy();
   await press("Use Dark chocolate");
   expect(add).toHaveBeenCalledWith([chocolate]);
   expect(lookUp).not.toHaveBeenCalled();
@@ -424,7 +428,7 @@ test("weak offline noodle guess is offered without preselecting a meal", async (
     />,
   );
   await press("Test shot");
-  await screen.findByText(/Unsure/);
+  await screen.findByText(/Not sure which dish/);
   expect(screen.queryByText("Confirm meal")).toBeNull();
   await press("Char kway teow");
   expect(screen.getByText("Confirm meal")).toBeTruthy();
@@ -447,9 +451,9 @@ test("correcting an unsure dish refocuses the result and removes discarded guess
     />,
   );
   await press("Test shot");
-  await screen.findByText(/Unsure/);
+  await screen.findByText(/Not sure which dish/);
   reveal.mockClear();
-  await type("Change dish", "laksa");
+  await type("Search for the dish", "laksa");
   await press("laksa");
   expect(reveal).toHaveBeenCalled();
   expect(screen.queryByText("Ramen")).toBeNull();
@@ -473,8 +477,8 @@ test("the weight and price beside Confirm open their own fields", async () => {
   );
   await render(<ActionBarHost>{host}</ActionBarHost>);
   await press("Test shot");
-  await screen.findByText(/Unsure/);
-  await type("Change dish", "pisang goreng");
+  await screen.findByText(/Not sure which dish/);
+  await type("Search for the dish", "pisang goreng");
   await press("pisang goreng");
   expect(screen.getByLabelText(/^Typical weight, About \d+ g$/)).toBeTruthy();
   await press(/^Estimated price, About S\$/);
@@ -1326,7 +1330,7 @@ test("unsupported high score keeps other usable suggestions", async () => {
     />,
   );
   await press("Test shot");
-  await screen.findByText(/Unsure/);
+  await screen.findByText(/Not sure which dish/);
   expect(screen.queryByText("Confirm meal")).toBeNull();
   await press("Char kway teow");
   expect(screen.getByText("Confirm meal")).toBeTruthy();
