@@ -1,8 +1,8 @@
 # Daily Plate brand assets
 
-Accepted for the 0.9.0 pilot.
+Accepted for the 0.9.0 pilot. The mark changed with the [new design](design-system.md).
 
-The application needs an identifiable launcher icon and a matching in-app mark. The source is the small, editable SVG function in [tools/brand.mjs](../../tools/brand.mjs). A camera frame surrounds a plate and egg. Keep the adaptive foreground inside the circular mask and use the cobalt background from the Android configuration.
+The application needs an identifiable launcher icon and a matching in-app mark. The source is the small, editable SVG function in [tools/brand.mjs](../../tools/brand.mjs). A white letter D holds a yolk. Keep the adaptive foreground inside the circular mask and use the deep green background from the Android configuration. Inside the app, `Logo` in [art.tsx](../../apps/mobile/src/ui/art.tsx) draws the same shape, so change both together.
 
 [tools/icons.mjs](../../tools/icons.mjs) renders two 1,024-pixel PNG files for Expo and React Native. The PNGs are generated outputs, ignored by Git. A normal root `npm ci` runs the generator. When installation scripts are disabled, run `npm run postinstall` before starting Metro, linting or prebuilding. The brand test compares the output with fresh renders. Rebuild the native project to see launcher changes.
 

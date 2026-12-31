@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Text, useWindowDimensions, View } from "react-native";
 import { amount, nutrients, type totals } from "@diary/core";
-import { Macros } from "../../../ui/Macros";
+import { Donut, energySplit, MacroList } from "../../../ui/Macros";
 import { color, styles as s } from "../../../ui/controls";
 
 export function PlateTotals({
@@ -21,41 +21,55 @@ export function PlateTotals({
 }) {
   const partial =
     !valid || t.energy.known !== count || t.protein.known !== count;
+  const { width, fontScale } = useWindowDimensions();
+  const size = width < 340 * fontScale ? 104 : 126;
+  const stacked = width < 290 * fontScale;
   return (
-    <View
-      style={{
-        gap: 14,
-        backgroundColor: color.green,
-        padding: 18,
-        borderRadius: 24,
-        borderBottomLeftRadius: 5,
-      }}
-    >
+    <View style={{ gap: 10 }}>
       {children}
-      <View style={{ gap: 2 }}>
-        <Text
-          style={{
-            color: color.paper,
-            fontFamily: "Condensed",
-            fontSize: 40,
-            lineHeight: 46,
-            fontVariant: ["tabular-nums"],
-          }}
-        >
-          {amount("energy", t.energy.value)} kcal
-        </Text>
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[s.note, { color: "#F1F5FF" }]}
-        >
-          {valid
-            ? "About " + Math.round(grams) + " g in total"
-            : "Check portions"}
-        </Text>
+      <View
+        style={{
+          flexDirection: stacked ? "column" : "row",
+          alignItems: "center",
+          gap: 18,
+        }}
+      >
+        <View style={[{ gap: 8 }, stacked ? { width: "100%" } : { flex: 1 }]}>
+          <View>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.2}
+              style={s.big}
+            >
+              {amount("energy", t.energy.value)}
+              <Text style={[s.heading, { letterSpacing: 0 }]}> kcal</Text>
+            </Text>
+            <Text accessibilityLiveRegion="polite" style={s.note}>
+              {valid
+                ? "About " + Math.round(grams) + " g in total"
+                : "Check portions"}
+            </Text>
+          </View>
+          {valid && <MacroList values={t} />}
+        </View>
+        {valid && energySplit(t) && (
+          <View style={{ alignItems: "center", gap: 4 }}>
+            <Donut values={t} size={size} />
+            <Text
+              style={[
+                s.note,
+                { fontSize: 13, textAlign: "center" },
+                !stacked && { maxWidth: size + 10 },
+              ]}
+            >
+              Where the calories come from
+            </Text>
+          </View>
+        )}
       </View>
-      {valid && <Macros values={t} />}
       {(partial || !cloud) && (
-        <Text style={[s.note, { color: "#F1F5FF" }]}>
+        <Text style={s.note}>
           {partial
             ? "These totals are incomplete. Check the missing values."
             : "Based on typical portions, not measured from the photo."}
@@ -90,7 +104,7 @@ export function MinorNutrients({
             borderRadius: 16,
             paddingVertical: 10,
             paddingHorizontal: 14,
-            backgroundColor: "#F7EFD9",
+            backgroundColor: color.soft,
           }}
         >
           <Text style={s.note}>{nutrients[k].label}</Text>

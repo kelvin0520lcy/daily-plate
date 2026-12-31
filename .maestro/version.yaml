@@ -3,5 +3,5 @@ name: Check Android test release
 ---
 - launchApp
 - tapOn: "Settings"
-- assertVisible: "Version 0.24.0 (Build 34)"
-- tapOn: "Home"
+- assertVisible: "Version 0.25.0 (Build 35)"
+- tapOn: "Back"

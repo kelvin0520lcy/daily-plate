@@ -77,7 +77,6 @@ export function Recovery({
   }
   return (
     <>
-      <Text style={s.title}>Device meals</Text>
       {!!message && (
         <Text style={s.text} accessibilityLiveRegion="polite">
           {message}

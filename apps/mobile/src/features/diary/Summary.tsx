@@ -1,154 +1,205 @@
-import { GoalTrack } from "../../ui/GoalTrack";
 import { useState } from "react";
-import { shortName } from "../catalogue/model";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, useWindowDimensions, View } from "react-native";
 import {
-  guide,
-  totals,
-  keys,
-  nutrients,
   amount,
-  shortDay,
-  price,
+  display,
   type Goals,
-  type Snapshot,
-  type Purchase,
+  guide,
+  keys,
   listed,
+  type Nutrient,
+  nutrients,
+  price,
+  type Purchase,
+  scale,
+  shortDay,
+  type Snapshot,
+  totals,
 } from "@diary/core";
-import { color, styles as s, Action } from "../../ui/controls";
-import { PlateMeter } from "./PlateMeter";
+import { Icon } from "../../ui/art";
+import { color, styles as s } from "../../ui/controls";
+import { GoalTrack } from "../../ui/GoalTrack";
+import { Donut, MacroList } from "../../ui/Macros";
+import { font } from "../../ui/theme";
+import { shortName } from "../catalogue/model";
 
-export function Summary({
-  items,
+type Totals = ReturnType<typeof totals>;
+const limited: Nutrient[] = ["sodium", "fat", "saturatedFat", "sugar"];
+
+export function MoreNutrients({
+  open,
+  toggle,
+}: {
+  open: boolean;
+  toggle: () => void;
+}) {
+  const title = open ? "Hide nutrients" : "More nutrients";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ expanded: open }}
+      onPress={toggle}
+      style={{
+        minHeight: 48,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+      }}
+    >
+      <Text style={[s.label, { color: color.green }]}>{title}</Text>
+      <Icon name={open ? "Less" : "Add"} tint={color.green} size={20} />
+    </Pressable>
+  );
+}
+
+/** One line for each nutrient, with its goal or the daily guide. */
+export function NutrientRows({
+  shown,
+  values,
   goals,
-  setGoal,
-  estimate,
   sodiumWeek,
 }: {
-  items: Snapshot[];
+  shown: Nutrient[];
+  values: Totals;
   goals?: Goals;
-  setGoal?: () => void;
-  estimate?: () => void;
   /** Daily sodium averaged over the last seven days. */
   sodiumWeek?: { value: number; complete: boolean };
 }) {
-  const [expanded, toggle] = useState(false);
-  const values = totals(items);
-  const shown = keys.filter(
-    (k, i) =>
-      i < 2 ||
-      (!!items.length &&
-        (goals
-          ? (goals.pins.includes(k) && values[k].known > 0) || expanded
-          : (i === 2 &&
-              values[k].known > 0 &&
-              values[k].known < values[k].count) ||
-            (expanded && values[k].known))),
-  );
   return (
-    <View style={{ gap: 9 }}>
-      <PlateMeter
-        values={values}
-        goals={goals}
-        setGoal={setGoal}
-        estimate={estimate}
-      />
-      {!goals && (
-        <Action
-          title={expanded ? "Hide nutrients" : "More nutrients"}
-          kind="light"
-          onPress={() => toggle(!expanded)}
-        />
-      )}
-      {shown.length > 2 && (
-        <View style={[s.row, { gap: 6, alignItems: "stretch" }]}>
-          {shown.slice(2).map((k) => {
-            const { value, known, count } = values[k];
-            return (
-              <View
-                key={k}
-                style={{
-                  flexGrow: 1,
-                  flexBasis: 155,
-                  backgroundColor: "#F7EFD9",
-                  borderRadius: 18,
-                  padding: 14,
-                  gap: 3,
-                }}
-              >
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text style={s.label}>{nutrients[k].label}</Text>
-                  <Text style={s.number}>
-                    {amount(k, value) + " " + nutrients[k].unit}
-                  </Text>
-                </View>
-                {goals && value !== null && known === count && (
-                  <GoalTrack
-                    label={nutrients[k].label}
-                    value={value}
-                    target={goals.targets[k] ?? (k === "sodium" ? 2000 : 0)}
-                    gentle={k === "sodium"}
-                    limit={["sodium", "fat", "saturatedFat", "sugar"].includes(
-                      k,
-                    )}
-                  />
-                )}
-                {goals && value !== null && (
-                  <Text style={[s.note, { color: color.ink }]}>
-                    {guide(k, value, known === count, goals.targets)}
-                  </Text>
-                )}
-                {k === "sodium" && sodiumWeek !== undefined && (
-                  <Text style={s.label}>
-                    7-day average{sodiumWeek.complete ? " " : " at least "}
-                    {amount("sodium", sodiumWeek.value)} mg
-                  </Text>
-                )}
-                {known < count && (
-                  <Text style={s.note}>
-                    {known} of {count} known
-                  </Text>
-                )}
-              </View>
-            );
-          })}
-        </View>
-      )}
-      {goals && !!items.length && (
-        <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={expanded ? "Hide nutrients" : "More nutrients"}
-            accessibilityState={{ expanded }}
-            onPress={() => toggle(!expanded)}
-            style={[
-              s.row,
-              {
-                minHeight: 48,
-                justifyContent: "space-between",
-                paddingHorizontal: 6,
-              },
-            ]}
-          >
-            <Text style={[s.label, { color: color.green }]}>
-              {expanded ? "Hide nutrients" : "More nutrients"}
-            </Text>
-            <Text style={{ fontSize: 23, color: color.green }}>
-              {expanded ? "−" : "+"}
-            </Text>
-          </Pressable>
-          {expanded && (
-            <Text style={s.note}>
-              Daily adult guides from HealthHub Singapore and WHO. Limits are
-              ceilings. A dash means no data. Your goals take priority. Set
-              personal targets in Edit goals.
-            </Text>
-          )}
-        </>
-      )}
+    <View style={{ gap: 14 }}>
+      {shown.map((k) => {
+        const { value, known, count } = values[k];
+        const target =
+          goals && (goals.targets[k] ?? (k === "sodium" ? 2000 : 0));
+        return (
+          <View key={k} style={{ gap: 1 }}>
+            <View style={[s.row, { justifyContent: "space-between" }]}>
+              <Text style={s.text}>{nutrients[k].label}</Text>
+              <Text style={s.number}>
+                {amount(k, value) + " " + nutrients[k].unit}
+              </Text>
+            </View>
+            {!!target &&
+              value !== null &&
+              (known === count || value >= target) && (
+                <GoalTrack
+                  label={nutrients[k].label}
+                  value={value}
+                  target={target}
+                  gentle={k === "sodium"}
+                  limit={limited.includes(k)}
+                />
+              )}
+            {goals && value !== null && (
+              <Text style={s.note}>
+                {guide(k, value, known === count, goals.targets)}
+              </Text>
+            )}
+            {k === "sodium" && sodiumWeek !== undefined && (
+              <Text style={s.note}>
+                7-day average{sodiumWeek.complete ? " " : " at least "}
+                {amount("sodium", sodiumWeek.value)} mg
+              </Text>
+            )}
+            {known < count && (
+              <Text style={s.note}>
+                {known} of {count} known
+              </Text>
+            )}
+          </View>
+        );
+      })}
     </View>
   );
 }
+
+/** Calories inside a ring of where they come from, and the macros beside it. */
+export function Total({
+  values,
+  extra,
+}: {
+  values: ReturnType<typeof totals>;
+  extra?: "sodium"[];
+}) {
+  const { width, fontScale } = useWindowDimensions();
+  const { value, known, count } = values.energy;
+  const partial = value !== null && known < count;
+  // A card inside the page leaves less room than the page itself.
+  const size = width < 340 * fontScale ? 104 : 136;
+  const stacked = width < 290 * fontScale;
+  return (
+    <View
+      style={{
+        flexDirection: stacked ? "column" : "row",
+        alignItems: "center",
+        gap: stacked ? 14 : 20,
+      }}
+    >
+      <Donut values={values} size={size}>
+        <View
+          accessible
+          accessibilityLabel={
+            (partial ? "At least " : "") + amount("energy", value) + " kcal"
+          }
+          style={{ width: size * 0.58, alignItems: "center" }}
+        >
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={1.1}
+            style={{
+              fontFamily: font.heavy,
+              fontSize: 26,
+              lineHeight: 31,
+              color: color.ink,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            {amount("energy", value)}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={1.1}
+            style={[s.note, { lineHeight: 17 }]}
+          >
+            kcal
+          </Text>
+        </View>
+      </Donut>
+      <View style={stacked ? { width: "100%" } : { flex: 1 }}>
+        <MacroList values={values} extra={extra} />
+      </View>
+    </View>
+  );
+}
+
+/** The totals of one meal. */
+export function Summary({ items }: { items: Snapshot[] }) {
+  const [expanded, toggle] = useState(false);
+  const values = totals(items);
+  const { value, known, count } = values.energy;
+  const partial = value !== null && known < count;
+  const rest = keys
+    .slice(2)
+    .filter(
+      (k, i) =>
+        (!i && values[k].known > 0 && values[k].known < values[k].count) ||
+        (expanded && values[k].known > 0),
+    );
+  return (
+    <View style={{ gap: 8 }}>
+      <Total values={values} />
+      {partial && (
+        <Text style={s.note}>
+          Calories known for {known} of {count} foods
+        </Text>
+      )}
+      <MoreNutrients open={expanded} toggle={() => toggle(!expanded)} />
+      {rest.length > 0 && <NutrientRows shown={rest} values={values} />}
+    </View>
+  );
+}
+
 export function Bill({
   purchase,
   stall,
@@ -166,6 +217,57 @@ export function Bill({
     </Text>
   );
 }
+
+/** Each food with its share of the calories, largest bar for the largest. */
+export function FoodBars({ items }: { items: Snapshot[] }) {
+  const kcal = items.map((item) => scale(item).scaled.energy ?? null);
+  const top = Math.max(1, ...kcal.map((n) => n ?? 0));
+  return (
+    <View>
+      {items.map((item, i) => (
+        <View
+          key={i}
+          accessible
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            columnGap: 12,
+            paddingVertical: 11,
+            borderTopWidth: i ? 1 : 0,
+            borderColor: color.line,
+          }}
+        >
+          <View style={{ flex: 1, gap: 6 }}>
+            <Text style={s.text}>{shortName(item)}</Text>
+            <View
+              style={{
+                height: 5,
+                borderRadius: 3,
+                backgroundColor: color.soft,
+              }}
+            >
+              <View
+                style={{
+                  height: 5,
+                  borderRadius: 3,
+                  width: `${((kcal[i] ?? 0) / top) * 100}%`,
+                  backgroundColor: color.orange,
+                }}
+              />
+            </View>
+          </View>
+          <Text style={[s.text, { color: color.muted }]}>
+            {display(item.amount)} g
+          </Text>
+          <Text style={[s.number, { minWidth: 76, textAlign: "right" }]}>
+            {amount("energy", kcal[i]!)} kcal
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function Details({ items }: { items: Snapshot[] }) {
   return (
     <View style={s.card}>

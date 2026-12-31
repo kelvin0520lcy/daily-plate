@@ -1,10 +1,11 @@
 import { Text, View } from "react-native";
-import { dayName, readable } from "@diary/core";
+import { dayName, listed, price, readable } from "@diary/core";
 import { Disclosure } from "../../ui/Disclosure";
 import { Action, styles as s } from "../../ui/controls";
 import { PhotoReview } from "../capture";
+import { mealTitle } from "../catalogue/model";
 import { trustedLabels, type Meal } from "./model";
-import { Bill, Details, Summary } from "./Summary";
+import { Details, FoodBars, Summary } from "./Summary";
 
 export function MealDetails({
   meal,
@@ -22,44 +23,37 @@ export function MealDetails({
   remove: () => void;
 }) {
   const labels = trustedLabels(meal);
+  const heading = (
+    <View style={{ gap: 2 }}>
+      <Text style={s.title}>
+        {readable(meal.caption || "") || mealTitle(meal.items)}
+      </Text>
+      <Text style={s.note}>
+        {listed(dayName(meal.day, today), meal.stall, price(meal.purchase))}
+      </Text>
+    </View>
+  );
   return (
     <>
-      <Text style={s.title}>Meal details</Text>
-      <Text style={s.note}>{dayName(meal.day, today)}</Text>
+      {!meal.photo && heading}
+      {!meal.photo && <Summary items={meal.items} />}
       {meal.photo ? (
         <PhotoReview
           photo={meal.photo}
-          rows={meal.items.map((food, id) => ({
-            food,
-            id,
-            ...labels?.[id],
-          }))}
+          rows={meal.items.map((food, id) => ({ food, id, ...labels?.[id] }))}
+          summary={<Summary items={meal.items} />}
         >
-          <Text style={s.heading}>
-            {readable(meal.caption || "Saved meal")}
-          </Text>
-          <Text style={s.note}>
-            {meal.items.length === 1
-              ? "1 ingredient"
-              : meal.items.length + " ingredients"}
-          </Text>
+          {heading}
         </PhotoReview>
-      ) : null}
-      <Summary items={meal.items} />
-      <Bill {...meal} />
-      {meal.photo ? (
-        <Disclosure title="Ingredient details">
-          <Details items={meal.items} />
-        </Disclosure>
       ) : (
-        <Details items={meal.items} />
+        <FoodBars items={meal.items} />
       )}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <View style={{ flex: 1 }}>
           <Action title="Edit" onPress={edit} />
         </View>
         <View style={{ flex: 1 }}>
-          <Action title="Copy" kind="light" onPress={copy} />
+          <Action title="Log again" kind="light" onPress={copy} />
         </View>
       </View>
       <Action
@@ -67,6 +61,9 @@ export function MealDetails({
         kind="light"
         onPress={saveAsFavourite}
       />
+      <Disclosure title="Ingredient details">
+        <Details items={meal.items} />
+      </Disclosure>
       <Action title="Delete" kind="danger" onPress={remove} />
     </>
   );

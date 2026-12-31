@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="apps/mobile/assets/daily-plate.png" width="72" alt=""><br>
+  <img src="docs/screenshots/icon.png" width="72" alt=""><br>
   Daily Plate
 </h1>
 
@@ -11,13 +11,13 @@
   <a href="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml"><img src="https://github.com/kelvin0520lcy/daily-plate/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
 </p>
 
-| Today | Meal estimate | Progress | Meals | Profile |
+| Today | Photo estimate | Food by weight | Progress | Meals |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Today with a week strip, calories left and protein, carbs and fat](docs/screenshots/home.png) | ![Chicken rice photo with numbered ingredients and total calories](docs/screenshots/estimate.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![Recent meals with photos and a favourite](docs/screenshots/meals.png) | ![Estimated daily energy, protein and other needs](docs/screenshots/profile.png) |
+| ![Calories left in a ring, with two meals and spending](docs/screenshots/home.png) | ![Chicken rice photo with food names and a weight ruler](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart and goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
 
-<sub>Version 0.24.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the numbered dots were placed by hand. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.25.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.24.0 (Build 34). See the [release notes](docs/releases/build-34.md).
+**Status:** private Android pilot, version 0.25.0 (Build 35). See the [release notes](docs/releases/build-35.md).
 
 ## Contents
 
@@ -33,9 +33,10 @@
 ## Features
 
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
-- **Works offline.** The diary, search, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
+- **Works offline.** The diary, 246 everyday foods, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
+- **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
 - **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
-- **Numbered ingredients.** Dots on the photo match the rows of the ingredient table. Drag one that is in the wrong place.
+- **Names on the photo.** Each scanned food is named where it sits on the plate. Tap a name to change the weight with a ruler, rename it or move its dot.
 - **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
 - **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
@@ -45,7 +46,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 34 and that an older meal still opens.
+3. Check that **Settings** shows Build 35 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 

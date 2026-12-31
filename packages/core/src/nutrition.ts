@@ -47,7 +47,7 @@ export function scale(food: Food): Snapshot {
   return { ...food, name, scaled };
 }
 type Coverage = { known: number; count: number; value: number | null };
-export function totals(items: readonly Snapshot[]) {
+export function totals(items: readonly Pick<Snapshot, "scaled">[]) {
   const result = {} as Record<Nutrient, Coverage>;
   for (const key of keys) {
     let known = 0,

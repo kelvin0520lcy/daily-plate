@@ -4,7 +4,8 @@ name: Manual entry and photo import remain available without camera access
 - launchApp:
     permissions:
       camera: deny
-- tapOn: "Photograph meal"
+- tapOn: "Add meal"
+- tapOn: "Take a photo"
 - assertNotVisible: "Take photo"
 - assertVisible: "Choose meal photo"
 - assertVisible: "Browse files"
@@ -18,4 +19,4 @@ name: Manual entry and photo import remain available without camera access
 - assertNotVisible: "Reset local data"
 - takeScreenshot: private-backup
 - tapOn: "Back"
-- tapOn: "Home"
+- tapOn: "Back"

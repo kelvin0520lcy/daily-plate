@@ -137,7 +137,6 @@ export function GoalEditor({
   }
   return (
     <>
-      <Text style={s.title}>Daily goals</Text>
       <Text style={s.note}>
         These settings apply from the date below until the next change. Leave a
         target blank to clear it.
@@ -230,7 +229,7 @@ export function GoalEditor({
             accessibilityLabel={nutrients[k].label}
             style={[
               s.button,
-              { backgroundColor: pins.includes(k) ? color.green : "#F1E7D2" },
+              { backgroundColor: pins.includes(k) ? color.green : color.soft },
             ]}
             onPress={() => {
               setPins(
@@ -242,7 +241,7 @@ export function GoalEditor({
             <Text
               style={[
                 s.label,
-                { color: pins.includes(k) ? "white" : color.ink },
+                { color: pins.includes(k) ? color.paper : color.green },
               ]}
             >
               {nutrients[k].label}

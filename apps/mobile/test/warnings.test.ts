@@ -34,7 +34,10 @@ test("sodium warns from half of the limit and names the largest source", () => {
   assert.deepEqual(sodiumWarning(plate, 2100, false), []);
   const [warning] = sodiumWarning(plate, undefined, false);
   assert.match(warning!, /50% of the adult daily limit/);
-  assert.match(warning!, /Most of it comes from the soy sauce \(600 mg\)/);
+  assert.match(
+    warning!,
+    /The largest part comes from the soy sauce \(600 mg\)/,
+  );
   assert.deepEqual(uncertainRows([]), []);
 });
 

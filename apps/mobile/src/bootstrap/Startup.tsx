@@ -1,11 +1,14 @@
-import { BrandMark } from "../ui/Navigation";
+import { AppIcon } from "../ui/AppIcon";
 import Constants from "expo-constants";
 import { useState, useEffect } from "react";
 import { ActivityIndicator, Text, View, Platform } from "react-native";
 import { randomUUID } from "expo-crypto";
 import { useFonts } from "expo-font";
-import { Fraunces_800ExtraBold } from "@expo-google-fonts/fraunces/800ExtraBold";
-import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
+import { RedHatDisplay_700Bold } from "@expo-google-fonts/red-hat-display/700Bold";
+import { RedHatDisplay_800ExtraBold } from "@expo-google-fonts/red-hat-display/800ExtraBold";
+import { RedHatText_400Regular } from "@expo-google-fonts/red-hat-text/400Regular";
+import { RedHatText_600SemiBold } from "@expo-google-fonts/red-hat-text/600SemiBold";
+import { RedHatText_700Bold } from "@expo-google-fonts/red-hat-text/700Bold";
 import { scanClient } from "../platform/account/scanClient";
 import { recognise } from "../platform/camera/vision";
 import {
@@ -18,6 +21,7 @@ import { NativeCamera } from "../platform/camera/NativeCamera";
 import { openDiary, accounts } from "../platform/session";
 import { AppShell } from "../shell/AppShell";
 import { Action, styles } from "../ui/controls";
+import { font } from "../ui/theme";
 
 import {
   registerProfile,
@@ -52,8 +56,11 @@ function connect() {
 }
 export function Startup() {
   const [loaded, fontError] = useFonts({
-    Fraunces: Fraunces_800ExtraBold,
-    Condensed: BarlowCondensed_700Bold,
+    [font.text]: RedHatText_400Regular,
+    [font.semi]: RedHatText_600SemiBold,
+    [font.bold]: RedHatText_700Bold,
+    [font.display]: RedHatDisplay_700Bold,
+    [font.heavy]: RedHatDisplay_800ExtraBold,
   });
   const [retry, setRetry] = useState(0);
   const [resetFailed, markResetFailed] = useState(false);
@@ -168,7 +175,7 @@ export function Startup() {
   return (
     <View style={[styles.page, styles.body, { justifyContent: "center" }]}>
       <View style={{ alignSelf: "center" }}>
-        <BrandMark size={80} />
+        <AppIcon size={88} />
       </View>
       {failed ? (
         <>

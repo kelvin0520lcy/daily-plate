@@ -1,110 +1,332 @@
-import logo from "../../assets/daily-plate.png";
-import { Image, Pressable, Text, View } from "react-native";
-import { styles as s, color } from "./controls";
-import { Icon } from "./art";
-export type Tab = "Diary" | "Saved" | "Add" | "Week" | "More";
-const tabNames = {
-  Diary: "Home",
-  Saved: "Meals",
-  Add: "Photograph meal",
-  Week: "Progress",
-  More: "Settings",
-};
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { Icon, type IconName } from "./art";
+import { brand, color, font } from "./theme";
+import { useGlide } from "./useGlide";
+
+export type Tab = "Diary" | "Saved" | "Week";
+const tabNames = { Diary: "Today", Saved: "Meals", Week: "Progress" };
+export type AddWay = "photo" | "packaged" | "type";
+export const addWays: { way: AddWay; title: string; icon: IconName }[] = [
+  { way: "photo", title: "Take a photo", icon: "Camera" },
+  { way: "packaged", title: "Add packaged food", icon: "Barcode" },
+  { way: "type", title: "Type it in", icon: "Pen" },
+];
+/** Room to leave under a page so the floating bar never covers its end. */
+export const barSpace = 104;
+
+const floating = {
+  shadowColor: "#0C3B2E",
+  shadowOpacity: 0.18,
+  shadowRadius: 14,
+  shadowOffset: { width: 0, height: 5 },
+  elevation: 8,
+} as const;
+
+function Way({
+  title,
+  icon,
+  order,
+  open,
+  first,
+  onPress,
+}: {
+  title: string;
+  icon: IconName;
+  order: number;
+  open: boolean;
+  first: boolean;
+  onPress: () => void;
+}) {
+  // The choice nearest the thumb arrives first.
+  const shown = useGlide(open ? 1 : 0, 170 + order * 50, true);
+  return (
+    <Animated.View
+      style={{
+        opacity: shown,
+        transform: [
+          {
+            translateY: shown.interpolate({
+              inputRange: [0, 1],
+              outputRange: [34, 0],
+            }),
+          },
+          {
+            scale: shown.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.85, 1],
+            }),
+          },
+        ],
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        onPress={onPress}
+        style={({ pressed }) => ({
+          minHeight: 60,
+          borderRadius: 30,
+          paddingLeft: 8,
+          paddingRight: 24,
+          paddingVertical: 8,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          backgroundColor: pressed ? color.pressed : color.float,
+        })}
+      >
+        <View
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: first ? brand.yolk : color.soft,
+          }}
+        >
+          <Icon name={icon} tint={first ? brand.ink : color.green} />
+        </View>
+        <Text
+          style={{
+            fontFamily: font.bold,
+            fontSize: 16,
+            color: color.ink,
+            flexShrink: 1,
+          }}
+        >
+          {title}
+        </Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** The floating tabs, and an Add button that opens into three choices. */
 export function Navigation({
   active,
   select,
+  open,
+  toggle,
+  add,
 }: {
   active: Tab;
   select: (tab: Tab) => void;
+  open: boolean;
+  toggle: (open: boolean) => void;
+  add: (way: AddWay) => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const tight = width < 350 * Math.max(1, fontScale);
+  const wide = tight ? 64 : 66 + 36 * Math.min(1.3, fontScale);
+  const turned = useGlide(open ? 1 : 0, 240);
+  const between = (from: number | string, to: number | string) =>
+    turned.interpolate({
+      inputRange: [0, 1],
+      outputRange: [from, to] as number[],
+    });
   return (
-    <View
-      style={{
-        borderTopWidth: 1,
-        borderTopColor: color.line,
-        flexDirection: "row",
-        backgroundColor: color.paper,
-        paddingVertical: 6,
-      }}
-    >
-      {(["Diary", "Saved", "Add", "Week", "More"] as const).map((tab) => {
-        const add = tab === "Add",
-          tint = active === tab ? color.green : color.muted;
-        return (
-          <Pressable
-            key={tab}
-            testID={"tab-" + tabNames[tab].toLowerCase().replaceAll(" ", "-")}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active === tab }}
-            accessibilityLabel={tabNames[tab]}
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 2,
-              minHeight: 56,
-            }}
-            onPress={() => select(tab)}
+    <>
+      {open && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close the menu"
+          onPress={() => toggle(false)}
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: "rgba(6,22,16,0.6)" },
+          ]}
+        />
+      )}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          paddingHorizontal: 16,
+          paddingBottom: 14,
+          gap: 16,
+          alignItems: "center",
+        }}
+      >
+        <View
+          pointerEvents={open ? "box-none" : "none"}
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? "yes" : "no-hide-descendants"}
+          style={{
+            width: "100%",
+            maxWidth: 608,
+            alignItems: "flex-end",
+            gap: 10,
+          }}
+        >
+          {addWays.map(({ way, title, icon }, i) => (
+            <Way
+              key={way}
+              title={title}
+              icon={icon}
+              first={!i}
+              order={addWays.length - 1 - i}
+              open={open}
+              onPress={() => add(way)}
+            />
+          ))}
+        </View>
+        <View
+          style={{
+            width: "100%",
+            maxWidth: 608,
+            flexDirection: "row",
+            gap: 8,
+          }}
+        >
+          <View
+            accessibilityElementsHidden={open}
+            importantForAccessibility={open ? "no-hide-descendants" : "auto"}
+            pointerEvents={open ? "none" : "auto"}
+            style={[
+              {
+                flex: 1,
+                flexDirection: "row",
+                padding: 6,
+                minHeight: 64,
+                borderRadius: 32,
+                borderWidth: StyleSheet.hairlineWidth,
+                borderColor: color.line,
+                backgroundColor: color.paper,
+              },
+              floating,
+            ]}
           >
-            {add ? (
-              <View
+            {(["Diary", "Saved", "Week"] as const).map((tab) => {
+              const on = active === tab;
+              const tint = on ? color.green : color.muted;
+              return (
+                <Pressable
+                  key={tab}
+                  testID={"tab-" + tabNames[tab].toLowerCase()}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={tabNames[tab]}
+                  onPress={() => select(tab)}
+                  // The bar itself stays solid over the page.
+                  style={{ flex: 1, opacity: open ? 0.35 : 1 }}
+                >
+                  <View
+                    // Android can lose the rounding when only the colour changes.
+                    key={on ? "on" : "off"}
+                    style={{
+                      flex: 1,
+                      minHeight: 52,
+                      borderRadius: 26,
+                      paddingHorizontal: 1,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 1,
+                      backgroundColor: on ? color.soft : "transparent",
+                    }}
+                  >
+                    <Icon name={tab} tint={tint} size={22} />
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.7}
+                      maxFontSizeMultiplier={1.12}
+                      style={{
+                        fontFamily: on ? font.bold : font.text,
+                        fontSize: 13,
+                        color: tint,
+                      }}
+                    >
+                      {tabNames[tab]}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Animated.View
+            style={[
+              {
+                width: between(wide, 64),
+                minHeight: 64,
+                borderRadius: between(24, 32),
+                backgroundColor: open ? brand.yolk : color.green,
+              },
+              floating,
+            ]}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={open ? "Close" : "Add meal"}
+              accessibilityState={{ expanded: open }}
+              onPress={() => toggle(!open)}
+              style={{
+                flex: 1,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+                overflow: "hidden",
+              }}
+            >
+              <Animated.View
                 style={{
-                  backgroundColor: color.red,
-                  width: 58,
-                  borderWidth: 3,
-                  borderColor: "#F9D399",
-                  height: 58,
-                  borderRadius: 29,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  transform: [{ rotate: between("0deg", "45deg") as never }],
                 }}
               >
-                <Icon name={tab} tint="white" size={30} />
-              </View>
-            ) : (
-              <>
-                <View
-                  // Android can lose the rounding when only the colour changes.
-                  key={active === tab ? "on" : "off"}
-                  style={{
-                    borderRadius: 18,
-                    paddingVertical: 3,
-                    paddingHorizontal: 13,
-                    backgroundColor: active === tab ? "#F9E4B5" : "transparent",
-                  }}
-                >
-                  <Icon name={tab} tint={tint} />
-                </View>
+                <Icon
+                  name="Add"
+                  size={26}
+                  weight={2.3}
+                  tint={open ? brand.ink : color.paper}
+                />
+              </Animated.View>
+              {!tight && !open && (
                 <Text
                   numberOfLines={1}
-                  adjustsFontSizeToFit
+                  maxFontSizeMultiplier={1.3}
                   style={{
-                    color: tint,
-                    fontSize: 13,
-                    fontWeight: active === tab ? "800" : "500",
+                    fontFamily: font.bold,
+                    fontSize: 16,
+                    color: color.paper,
                   }}
                 >
-                  {tabNames[tab]}
+                  Add
                 </Text>
-              </>
-            )}
-          </Pressable>
-        );
-      })}
-    </View>
+              )}
+            </Pressable>
+          </Animated.View>
+        </View>
+      </View>
+    </>
   );
 }
+
 export function Arrows({
   name,
   previous,
   next,
+  tint = color.ink,
+  fill = color.soft,
 }: {
   name: string;
   previous: () => void;
   next?: () => void;
+  tint?: string;
+  fill?: string;
 }) {
   return (
-    <View style={{ flexDirection: "row" }}>
+    <View style={{ flexDirection: "row", gap: 6 }}>
       {(["Back", "Next"] as const).map((dir, i) => (
         <Pressable
           accessibilityRole="button"
@@ -113,60 +335,19 @@ export function Arrows({
           disabled={!!i && !next}
           key={dir}
           onPress={i ? next : previous}
-          style={{
+          style={({ pressed }) => ({
             width: 48,
-            borderRadius: 24,
-            backgroundColor: color.paper,
             height: 48,
+            borderRadius: 24,
+            backgroundColor: fill,
             alignItems: "center",
             justifyContent: "center",
-            borderWidth: 1,
-            borderColor: color.line,
-            marginLeft: 5,
-          }}
+            opacity: i && !next ? 0.4 : pressed ? 0.6 : 1,
+          })}
         >
-          <Icon name={dir} tint={i && !next ? color.line : color.ink} />
+          <Icon name={dir} tint={tint} size={22} />
         </Pressable>
       ))}
     </View>
-  );
-}
-export function Masthead() {
-  return (
-    <View
-      style={[
-        s.row,
-        {
-          justifyContent: "space-between",
-          borderBottomColor: color.line,
-          borderBottomWidth: 1,
-          paddingBottom: 10,
-        },
-      ]}
-    >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
-        <BrandMark />
-        <Text
-          style={{
-            fontFamily: "Fraunces",
-            letterSpacing: -1.5,
-            fontSize: 28,
-            color: color.green,
-          }}
-        >
-          Daily Plate<Text style={{ color: color.red }}>.</Text>
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-export function BrandMark({ size = 36 }: { size?: number }) {
-  return (
-    <Image
-      accessible={false}
-      source={logo}
-      style={{ width: size, height: size, borderRadius: size * 0.24 }}
-    />
   );
 }

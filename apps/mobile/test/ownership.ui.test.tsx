@@ -92,7 +92,7 @@ async function leave() {
   await press("Settings");
   await press("Account & privacy");
   await press("Sign out on this device");
-  await screen.findByText("No meals yet");
+  await screen.findByText("Add your first meal today");
 }
 test("real screens keep meals private across A, device, B, A and reset", async () => {
   const original = global.fetch;
@@ -120,6 +120,7 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     await render(<Startup />);
     await signIn("a@example.invalid");
     await press("Add meal");
+    await press("Type it in");
     await type("Food 1 name", "Private toast");
     await type("Food 1 label grams", "100");
     await type("Food 1 eaten grams", "100");
@@ -145,7 +146,7 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     await press("Reset local data");
     await type("Type ERASE to confirm", "ERASE");
     await press("Erase current diary");
-    await screen.findByText("No meals yet");
+    await screen.findByText("Add your first meal today");
     expect(mockFiles.has(locationFor(ids[0]).name)).toBe(false);
     expect(mockStore.has(locationFor(ids[0]).slot)).toBe(false);
     expect(mockFiles.has(locationFor(ids[1]).name)).toBe(true);
@@ -153,6 +154,7 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     expect(mockClose).toHaveBeenCalledTimes(6);
     expect(global.fetch).toHaveBeenCalledTimes(3);
     await press("Add meal");
+    await press("Type it in");
     await type("Food 1 name", "Device rice");
     await type("Food 1 label grams", "100");
     await type("Food 1 eaten grams", "100");
@@ -224,7 +226,6 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     expect(payload).toBeTruthy();
     expect(accounts.current()?.token).toBe("");
     await press("Back");
-    await press("Settings");
     await press("Backup & restore");
     await press("Reset local data");
     await type("Type ERASE to confirm", "ERASE");
@@ -242,7 +243,7 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     expect(payload).toBeNull();
     expect(epoch).toBe(1);
     await press("Back");
-    await press("Home");
+    await press("Back");
     await screen.findByText("222 kcal");
   } finally {
     global.fetch = original;

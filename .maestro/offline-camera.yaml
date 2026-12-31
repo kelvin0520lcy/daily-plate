@@ -8,7 +8,8 @@ name: Five cold launches and five warm retakes offline
       - launchApp:
           permissions:
             camera: allow
-      - tapOn: "Photograph meal"
+      - tapOn: "Add meal"
+      - tapOn: "Take a photo"
       - repeat:
           times: 2
           commands:

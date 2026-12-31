@@ -240,3 +240,25 @@ test("sign-out during token decoding cannot revive a scan session", async () => 
   );
   assert.equal(login.resume!(), undefined);
 });
+
+test("preparing a scan renews the session once and sends no photo", async () => {
+  const urls: string[] = [];
+  const login = scanClient(
+    "sb_publishable_test",
+    () => crypto.randomUUID(),
+    async (url) => {
+      urls.push(String(url));
+      return String(url).includes("auth/v1/token")
+        ? Response.json({ access_token: "a", refresh_token: "two" })
+        : Response.json(example("plate"));
+    },
+    { read: () => "one", write: () => {} },
+  )!;
+  const { signal } = new AbortController();
+  const scan = login.resume!()!;
+  await scan.prepare!(signal);
+  assert.equal(urls.length, 1);
+  await scan("plate", "AAAA", signal);
+  assert.equal(urls.length, 2);
+  assert.match(urls[1]!, /functions.v1.scan/);
+});

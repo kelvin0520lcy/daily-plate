@@ -35,7 +35,7 @@ export function GoalTrack({
       style={{
         height: 8,
         borderRadius: 4,
-        backgroundColor: "#E7DDC8",
+        backgroundColor: color.track,
         marginVertical: 6,
         overflow: "hidden",
       }}
@@ -51,9 +51,9 @@ export function GoalTrack({
           backgroundColor:
             limit && value >= target
               ? gentle
-                ? "#E0A030"
+                ? color.orange
                 : color.red
-              : color.green,
+              : color.bar,
         }}
       />
     </View>

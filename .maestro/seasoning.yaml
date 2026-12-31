@@ -4,7 +4,8 @@ name: Check oil and soy separately
 - launchApp:
     permissions:
       camera: allow
-- tapOn: "Photograph meal"
+- tapOn: "Add meal"
+- tapOn: "Take a photo"
 - assertVisible: "Choose meal photo"
 - extendedWaitUntil:
     visible:

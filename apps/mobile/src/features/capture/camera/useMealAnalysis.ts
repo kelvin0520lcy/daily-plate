@@ -69,6 +69,8 @@ export function useMealAnalysis({
   const [details, setDetails] = useState<string[]>([]);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
+  /** Why the last scan gave no result. The person picks what happens next. */
+  const [stopped, setStopped] = useState("");
   const [scan, setScan] = useState<Scanner | undefined>(() =>
     login?.resume?.(),
   );
@@ -106,7 +108,7 @@ export function useMealAnalysis({
     const sub = AppState.addEventListener("change", (v) => {
       if (v !== "active" && active.current) {
         cancel();
-        setMessage("Analysis stopped. Try again when ready.");
+        setStopped("It stopped when you left the app.");
       }
     });
     return () => {
@@ -160,7 +162,7 @@ export function useMealAnalysis({
     setPhoto(image);
     setGuesses([]);
     select("");
-    let reason = "";
+    setStopped("");
     if (scanner && AppState.currentState === "active") {
       const op = new AbortController();
       active.current = op;
@@ -171,7 +173,6 @@ export function useMealAnalysis({
           "plate",
           image,
           op,
-          18000,
           dishHint.trim(),
         );
         if (active.current !== op || op.signal.aborted) return;
@@ -225,11 +226,13 @@ export function useMealAnalysis({
         return;
       } catch (error) {
         if (active.current !== op) return;
-        reason =
+        setStopped(
           error instanceof Error && error.message.startsWith("Scan: ")
             ? error.message.slice(6)
-            : "GPT unavailable. Using offline recognition.";
+            : "The scan service couldn’t be reached.",
+        );
         if (login?.resume && !login.resume()) setScan(undefined);
+        return;
       } finally {
         if (active.current === op) {
           active.current = null;
@@ -237,25 +240,25 @@ export function useMealAnalysis({
         }
       }
     }
+    await offline(image);
+  }
+  /** Names the dish on this phone, from the hint or the small classifier. */
+  async function offline(image: string) {
+    if (active.current) return;
+    setStopped("");
     if (dishHint.trim()) {
       const match = [...orders.map((o) => o.title), ...menu].find(
         (d) => d.toLowerCase() === dishHint.trim().toLowerCase(),
       );
       if (match && estimate(match, orders).length) {
         select(match);
-        setMessage(reason);
       } else {
         setQuery(dishHint.trim());
-        setMessage(
-          reason + " Choose a matching dish below or enter it manually.",
-        );
+        setMessage("Choose a matching dish below or enter it manually.");
       }
       return;
     }
-    if (!vision?.classify) {
-      setMessage(reason);
-      return;
-    }
+    if (!vision?.classify) return;
     const op = new AbortController();
     active.current = op;
     setBusy("Checking on this phone…");
@@ -266,27 +269,16 @@ export function useMealAnalysis({
       setGuesses(supported);
       if (list[0] && list[0].score >= 0.4 && supported[0] === list[0]) {
         select(list[0].name);
-        setMessage(reason);
       } else if (list[0] && list[0].score >= 0.4 && !supported.length) {
         setMessage(
-          (
-            reason +
-            " Unsure about “" +
+          "Unsure about “" +
             list[0].name +
-            "”. No offline nutrition match. Try another name."
-          ).trim(),
+            "”. No offline nutrition match. Try another name.",
         );
-      } else
-        setMessage(
-          (reason + " Unsure which dish this is. Try a name below.").trim(),
-        );
+      } else setMessage("Unsure which dish this is. Try a name below.");
     } catch {
       if (!op.signal.aborted)
-        setMessage(
-          (
-            reason + " Device recognition unavailable. Choose a dish below."
-          ).trim(),
-        );
+        setMessage("Device recognition unavailable. Choose a dish below.");
     } finally {
       if (active.current === op) {
         active.current = null;
@@ -310,6 +302,7 @@ export function useMealAnalysis({
     setDishHint("");
     setThumb(null);
     setMessage("");
+    setStopped("");
   }
   return {
     alternative,
@@ -322,6 +315,7 @@ export function useMealAnalysis({
     dishHint,
     foods,
     guesses,
+    estimateOffline: () => void offline(photo),
     inspect,
     message,
     original,
@@ -334,7 +328,9 @@ export function useMealAnalysis({
     select,
     setDishHint,
     setQuery,
+    stopped,
     thumb,
+    tryAgain: () => void inspect(photo),
     title,
     uncertain,
     restoreOriginal,

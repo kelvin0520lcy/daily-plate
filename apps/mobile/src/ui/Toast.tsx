@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Pressable, Text } from "react-native";
-import { color, styles as s } from "./controls";
+import { styles as s } from "./controls";
+import { brand } from "./theme";
 
 export type Notice = {
   id: string;
@@ -33,16 +34,16 @@ export function Toast({
         opacity,
         marginHorizontal: 14,
         marginBottom: 8,
-        paddingLeft: 16,
+        paddingLeft: 20,
         minHeight: 52,
-        borderRadius: 14,
-        backgroundColor: color.ink,
+        borderRadius: 26,
+        backgroundColor: brand.green,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
       }}
     >
-      <Text style={[s.text, { color: color.paper, flex: 1 }]}>{text}</Text>
+      <Text style={[s.text, { color: brand.white, flex: 1 }]}>{text}</Text>
       {action && (
         <Pressable
           accessibilityRole="button"
@@ -54,9 +55,7 @@ export function Toast({
             justifyContent: "center",
           }}
         >
-          <Text style={[s.number, { color: color.orange }]}>
-            {action.title}
-          </Text>
+          <Text style={[s.number, { color: brand.yolk }]}>{action.title}</Text>
         </Pressable>
       )}
     </Animated.View>

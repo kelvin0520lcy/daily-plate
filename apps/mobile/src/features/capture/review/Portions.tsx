@@ -34,11 +34,11 @@ import {
   uncertainRows,
 } from "../estimation/warnings";
 import { BrothPicker } from "./BrothPicker";
-import { AddFood, FoodEditor } from "./FoodEditor";
+import { AddFood } from "./FoodEditor";
+import { FoodPanel } from "./FoodPanel";
 import { IngredientTable } from "./IngredientTable";
 import { MarkedPhoto } from "./MarkedPhoto";
 import type { Point } from "./markers";
-import { PlatePhoto } from "./PhotoReview";
 import { MinorNutrients, PlateTotals } from "./PlateTotals";
 import {
   FriedChickenCuts,
@@ -73,6 +73,9 @@ export function Portions({
   uncertain = [],
   points = [],
   photoBar,
+  notice,
+  day,
+  children,
   header,
   foods,
   apply,
@@ -83,10 +86,10 @@ export function Portions({
   sodiumLimit?: number;
   reviewOptions?: (studySelected: boolean) => React.ReactNode;
   changeDish?: React.ReactNode;
-  photo?: string;
+  photo: string;
   /** Saved foods to offer when one is renamed or added. */
   personal?: Food[];
-  /** Scrolls back up to the photo. */
+  /** Scrolls back up to the photo and its foods. */
   reveal?: () => void;
   history?: PreviousPlate[];
   orders?: Order[];
@@ -96,7 +99,14 @@ export function Portions({
   uncertain?: boolean[];
   /** Where each food sits on the photo, in the order of `foods`. */
   points?: (Point | null)[];
+  /** Buttons over the photo. */
   photoBar?: React.ReactNode;
+  /** Questions that must be answered before anything else. */
+  notice?: React.ReactNode;
+  /** An earlier day the meal is saved to, such as "yesterday". */
+  day?: string;
+  /** Shown after everything about the portions. */
+  children?: React.ReactNode;
   header?: React.ReactNode;
   foods: Food[];
   apply: ApplyMeal;
@@ -112,6 +122,7 @@ export function Portions({
       uncertain: uncertain[i],
       point: points[i] as Point | null | undefined,
       grams: String(f.amount),
+      whole: f.amount,
     }));
   const [served, setServed] = useState(initial);
   const [share, chooseShare] = useState<Share>(1);
@@ -119,16 +130,27 @@ export function Portions({
     served: typeof served;
     share: Share;
   }>();
-  // One food is open at a time: from its table row, or from the box above it.
-  const [open, setOpen] = useState<{
-    at: "table" | "box";
-    id: number | "new";
-    /** Just added or changed, so scroll to it. */
-    fresh?: boolean;
-  } | null>(foods.length === 1 ? { at: "table", id: 0 } : null);
-  const focus = open && open.id !== "new" ? open.id : null;
-  const inspect = (id: number | null) =>
-    setOpen(id === null ? null : { at: "table", id });
+  // The food under the photo: one to check first, otherwise the heaviest in
+  // calories, because a wrong weight there changes the most.
+  const [focus, setFocus] = useState<number | null>(() => {
+    const doubtful = uncertain.indexOf(true);
+    if (doubtful >= 0) return doubtful;
+    const kcal = foods.map((f) => scale(f).scaled.energy ?? 0);
+    return kcal.indexOf(Math.max(...kcal));
+  });
+  const [renaming, rename] = useState(false);
+  const [moving, setMoving] = useState<{ from: Point | null }>();
+  const [adding, setAdding] = useState<"table" | "box">();
+  const inspect = (id: number | null) => {
+    setFocus(id);
+    rename(false);
+    setMoving(undefined);
+  };
+  /** Chosen from further down the page, so the photo comes back into view. */
+  const visit = (id: number | null) => {
+    inspect(id);
+    if (id !== null) reveal?.();
+  };
   const [unknownPrice, excludePrice] = useState(false);
   const liquids = served.filter((r) => isBroth(r.food.name));
   const broth =
@@ -152,6 +174,7 @@ export function Portions({
         ...row,
         food: { ...row.food, amount: amounts[i]! },
         grams: String(amounts[i]!),
+        whole: amounts[i]!,
       })),
     );
   }
@@ -276,6 +299,7 @@ export function Portions({
               detail:
                 "Scaled from Yeo et al. (2021), listed in Settings. Undo changes brings the ingredients back.",
               grams: String(grams),
+              whole: grams,
             },
           ]);
           weigh(null);
@@ -289,7 +313,6 @@ export function Portions({
     point,
     food: list[i]!,
   }));
-  const marked = plate.some((row) => row.point);
   function changeGrams(id: number, grams: string) {
     if (id === broth?.id) chooseShare(1);
     const eaten = readDecimal(grams);
@@ -331,369 +354,366 @@ export function Portions({
         uncertain: false,
         point: null,
         grams: String(food.amount),
+        whole: food.amount,
       },
     ]);
-    setOpen({ at: "table", id, fresh: true });
+    setAdding(undefined);
+    visit(id);
   }
-  const editor = (id: number) => {
-    const row = rows.find((r) => r.id === id);
-    if (!row) return null;
-    return (
-      <FoodEditor
-        key={id + row.food.name}
-        food={row.food}
-        grams={row.grams}
-        detail={row.detail}
-        fresh={!!open?.fresh}
-        personal={personal}
-        change={(grams) => changeGrams(id, grams)}
-        replace={(food) => {
-          // The food is still in the same place, so its dot stays.
-          setServed(
-            served.map((r) =>
-              r.id === id
-                ? {
-                    ...r,
-                    food: { ...food, amount: r.food.amount },
-                    detail: "You changed this food.",
-                    uncertain: false,
-                  }
-                : r,
-            ),
-          );
-          setOpen({ at: "table", id, fresh: true });
-        }}
-        remove={rows.length > 1 ? () => remove(id) : undefined}
-        mark={
-          photo && !row.point
-            ? () => {
-                setServed(
-                  served.map((r) =>
-                    r.id === id ? { ...r, point: { x: 50, y: 50 } } : r,
-                  ),
-                );
-                inspect(id);
-                reveal?.();
-              }
-            : undefined
-        }
-      />
-    );
-  };
-  const adding = (at: "table" | "box") =>
-    open?.at === at && open.id === "new" ? (
+  const chosen = rows.find((r) => r.id === focus);
+  const movePoint = (id: number, point: Point | null) =>
+    setServed(served.map((r) => (r.id === id ? { ...r, point } : r)));
+  const addFood = (at: "table" | "box") =>
+    adding === at ? (
       <AddFood
         personal={personal}
         add={add}
         enter={invalid || weight !== null ? undefined : () => submit(true)}
-        close={() => setOpen(null)}
+        close={() => setAdding(undefined)}
       />
     ) : (
       <Action
-        title="Add an ingredient"
+        title="Add a food"
         label={at === "box" ? "Add a missing ingredient" : "Add an ingredient"}
         kind="light"
-        onPress={() => setOpen({ at, id: "new" })}
+        onPress={() => setAdding(at)}
       />
     );
   return (
     <>
-      {photo && marked && (
-        <View style={{ gap: 10 }}>
-          <MarkedPhoto
-            photo={photo}
-            description="Meal crop"
-            rows={plate}
-            focus={focus}
-            inspect={inspect}
-            move={(id, point) =>
-              setServed(served.map((r) => (r.id === id ? { ...r, point } : r)))
-            }
-          />
-          <Text style={s.note}>
-            Tap a number to see the food. Drag it if it’s in the wrong place.
-          </Text>
-          <View
-            style={[
-              s.row,
-              {
-                justifyContent: "space-between",
-                flexWrap: "nowrap",
-                // Lines the text up with the photo above.
-                marginHorizontal: -14,
-                marginTop: -8,
-              },
-            ]}
-          >
-            {photoBar}
+      {photo && (
+        <>
+          <View style={{ width: "100%", maxWidth: 640, alignSelf: "center" }}>
+            <MarkedPhoto
+              bare
+              photo={photo}
+              description="Meal crop"
+              rows={plate}
+              focus={focus}
+              inspect={inspect}
+              move={movePoint}
+              moving={moving}
+              endMove={() => setMoving(undefined)}
+            >
+              {photoBar}
+            </MarkedPhoto>
           </View>
-        </View>
-      )}
-      {photo && !marked && <PlatePhoto photo={photo}>{photoBar}</PlatePhoto>}
-      {header}
-      <PlateTotals
-        totals={t}
-        count={list.length}
-        valid={!invalid}
-        grams={current}
-        cloud={cloud}
-      >
-        {pair && (
-          <Text style={[s.kicker, { color: "#FFCB57" }]}>
-            {current === base
-              ? "Two sandwiches"
-              : current === Math.round(base * 50) / 100
-                ? "One of two sandwiches"
-                : "Adjusted from 2 sandwiches"}
-          </Text>
-        )}
-      </PlateTotals>
-      {weight === null && (
-        <>
-          <ServingPicker
-            pair={pair}
-            base={served.map((r) => r.food.amount)}
-            current={served.map((r) => readDecimal(r.grams))}
-            choose={(amounts) =>
+          <FoodPanel
+            photo={photo}
+            rows={plate}
+            row={plate.find((row) => row.id === focus)}
+            grams={chosen?.grams ?? ""}
+            whole={chosen?.whole ?? 1}
+            detail={chosen?.detail}
+            personal={personal}
+            renaming={renaming}
+            rename={rename}
+            inspect={inspect}
+            change={(grams) => chosen && changeGrams(chosen.id, grams)}
+            replace={(food) => {
+              if (!chosen) return;
+              // The food is still in the same place, so its dot stays.
               setServed(
-                served.map((r, i) => ({ ...r, grams: String(amounts[i]!) })),
-              )
+                served.map((r) =>
+                  r.id === chosen.id
+                    ? {
+                        ...r,
+                        food: { ...food, amount: r.food.amount },
+                        detail: "You changed this food.",
+                        uncertain: false,
+                      }
+                    : r,
+                ),
+              );
+              visit(chosen.id);
+            }}
+            remove={
+              chosen && rows.length > 1 ? () => remove(chosen.id) : undefined
+            }
+            mark={
+              chosen
+                ? () => {
+                    const from = chosen.point ?? null;
+                    if (!from) movePoint(chosen.id, { x: 50, y: 50 });
+                    setMoving({ from });
+                    reveal?.();
+                  }
+                : undefined
             }
           />
-          {broth && !invalid && liquidGrams > 0 && (
-            <BrothPicker
-              grams={liquidGrams}
-              share={share}
-              choose={(value) => {
-                inspect(null);
-                chooseShare(value);
-              }}
-            />
-          )}
+          <View style={{ height: 8, backgroundColor: color.soft }} />
         </>
       )}
-      {usingStudy && previous && (
-        <>
-          <Text style={s.note}>Whole dish from a Singapore study</Text>
-          <Action
-            title="Return to ingredients"
-            kind="light"
-            onPress={() => {
-              setServed(previous.served);
-              chooseShare(previous.share);
-              rememberPortions(undefined);
-              inspect(null);
-              weigh(null);
-            }}
-          />
-        </>
-      )}
-      {warnings.length > 0 && (
-        <View
-          style={{
-            gap: 8,
-            padding: 16,
-            borderRadius: 20,
-            backgroundColor: "#FFEBC2",
-          }}
+      <View style={s.body}>
+        {notice}
+        {header}
+        <PlateTotals
+          totals={t}
+          count={list.length}
+          valid={!invalid}
+          grams={current}
+          cloud={cloud}
         >
-          <Text style={[s.kicker, { color: color.red }]}>Worth checking</Text>
-          {warnings.map((text) => (
-            <Text key={text} accessibilityRole="alert" style={s.text}>
-              {text}
+          {pair && (
+            <Text style={s.kicker}>
+              {current === base
+                ? "Two sandwiches"
+                : current === Math.round(base * 50) / 100
+                  ? "One of two sandwiches"
+                  : "Adjusted from 2 sandwiches"}
             </Text>
-          ))}
-          {plate
-            .filter((row) => row.uncertain)
-            .map(({ id, food }) => {
-              const here = open?.at === "box" && open.id === id;
-              const name = shortName(food);
-              return (
-                <View key={id} style={{ gap: 8 }}>
-                  <Action
-                    title={(here ? "Close " : "Change ") + inSentence(name)}
-                    kind="light"
-                    onPress={() => setOpen(here ? null : { at: "box", id })}
-                  />
-                  {here && editor(id)}
-                </View>
-              );
-            })}
-          {adding("box")}
-        </View>
-      )}
-      <View style={{ gap: 6 }}>
-        <IngredientTable
-          rows={plate}
-          focus={open?.at === "table" ? focus : null}
-          inspect={inspect}
-          editor={editor}
-        />
-        <Text style={s.note}>
-          Tap a food to change its name or weight, or to remove it.
-        </Text>
-        {adding("table")}
-      </View>
-      {!invalid && <MinorNutrients totals={t} count={list.length} />}
-      {reviewOptions?.(!!previous && usingStudy)}
-      {localRecipe && weight === null && comparison && (
-        <Disclosure title="Compare with a Singapore serving">
-          {comparison}
-        </Disclosure>
-      )}
-      {satay && (
-        <SatayOffer
-          offer={satay}
-          accept={() =>
-            replacePortions(
-              rows.map((r, i) =>
-                i === satay.index
-                  ? {
-                      ...r,
-                      food: satay.food,
-                      grams: String(satay.food.amount),
-                      detail:
-                        "Chicken satay without sauce, from a Malaysian reference",
-                      uncertain: false,
-                    }
-                  : r,
-              ),
-            )
-          }
-        />
-      )}
-      {pack !== undefined && weight === null && list[0]?.amount !== pack && (
-        <PackOffer grams={pack} accept={() => setAmounts([pack])} />
-      )}
-      {weight === null && (
-        <>
-          {saved && (
-            <SavedPortionOffer
-              amounts={saved}
-              exactOrder={!!order}
-              accept={() => setAmounts(saved)}
-            />
           )}
-          {chicken.length === 1 && !invalid && pack === undefined && (
-            <FriedChickenCuts
-              choose={(grams) =>
+        </PlateTotals>
+        {weight === null && (
+          <>
+            <ServingPicker
+              pair={pair}
+              base={served.map((r) => r.food.amount)}
+              current={served.map((r) => readDecimal(r.grams))}
+              choose={(amounts) =>
                 setServed(
-                  served.map((row) =>
-                    row === chicken[0]
-                      ? {
-                          ...row,
-                          food: { ...row.food, amount: grams },
-                          grams: String(grams),
-                        }
-                      : row,
-                  ),
+                  served.map((r, i) => ({ ...r, grams: String(amounts[i]!) })),
                 )
               }
             />
-          )}
-        </>
-      )}
-      <Disclosure
-        title="Weight and price"
-        initiallyOpen={foods.length === 1}
-        required={!validPrice || weight !== null}
-      >
-        {weight === null && changeDish}
-        {weight === null ? (
-          <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
-        ) : (
-          <WeighMeal
-            weight={weight}
-            valid={!!weights}
-            change={weigh}
-            cancel={() => weigh(null)}
-            apply={() => {
-              if (!weights) return;
-              setAmounts(weights);
-              weigh(null);
-            }}
-          />
-        )}
-        {study && !usingStudy && (!localRecipe || weight !== null) && (
-          <>
-            {weight === null && (
-              <Action
-                title={
-                  compare ? "Hide Singapore recipe" : "Compare Singapore recipe"
-                }
-                kind="light"
-                disabled={invalid && !compare}
-                onPress={() => showComparison(!compare)}
+            {broth && !invalid && liquidGrams > 0 && (
+              <BrothPicker
+                grams={liquidGrams}
+                share={share}
+                choose={(value) => {
+                  inspect(null);
+                  chooseShare(value);
+                }}
               />
             )}
-            {(weight !== null || compare) && comparison}
           </>
         )}
-        <View style={s.row}>
-          <Field
-            title="Price in S$ (0 if free)"
-            label="Meal price"
-            numeric
-            value={unknownPrice ? "" : cost}
-            change={(v) => {
-              excludePrice(false);
-              price(v);
+        {usingStudy && previous && (
+          <>
+            <Text style={s.note}>Whole dish from a Singapore study</Text>
+            <Action
+              title="Return to ingredients"
+              kind="light"
+              onPress={() => {
+                setServed(previous.served);
+                chooseShare(previous.share);
+                rememberPortions(undefined);
+                inspect(null);
+                weigh(null);
+              }}
+            />
+          </>
+        )}
+        {warnings.length > 0 && (
+          <View
+            style={{
+              gap: 8,
+              padding: 16,
+              borderRadius: 24,
+              backgroundColor: color.honey,
             }}
+          >
+            <Text style={s.number}>Worth checking</Text>
+            {warnings.map((text) => (
+              <Text key={text} accessibilityRole="alert" style={s.text}>
+                {text}
+              </Text>
+            ))}
+            {plate
+              .filter((row) => row.uncertain)
+              .map(({ id, food }) => (
+                <Action
+                  key={id}
+                  title={"Change " + inSentence(shortName(food))}
+                  kind="light"
+                  onPress={() => {
+                    visit(id);
+                    rename(true);
+                  }}
+                />
+              ))}
+            {addFood("box")}
+          </View>
+        )}
+        <View style={{ gap: 6 }}>
+          <Text style={s.heading}>
+            {rows.length === 1 ? "1 food" : rows.length + " foods"}
+          </Text>
+          <IngredientTable
+            rows={plate}
+            focus={focus}
+            inspect={(id) => visit(id ?? focus)}
+          />
+          <Text style={s.note}>
+            Tap a food to change its name or weight, or to remove it.
+          </Text>
+          {addFood("table")}
+        </View>
+        {!invalid && <MinorNutrients totals={t} count={list.length} />}
+        {reviewOptions?.(!!previous && usingStudy)}
+        {localRecipe && weight === null && comparison && (
+          <Disclosure title="Compare with a Singapore serving">
+            {comparison}
+          </Disclosure>
+        )}
+        {satay && (
+          <SatayOffer
+            offer={satay}
+            accept={() =>
+              replacePortions(
+                rows.map((r, i) =>
+                  i === satay.index
+                    ? {
+                        ...r,
+                        food: satay.food,
+                        grams: String(satay.food.amount),
+                        detail:
+                          "Chicken satay without sauce, from a Malaysian reference",
+                        uncertain: false,
+                      }
+                    : r,
+                ),
+              )
+            }
+          />
+        )}
+        {pack !== undefined && weight === null && list[0]?.amount !== pack && (
+          <PackOffer grams={pack} accept={() => setAmounts([pack])} />
+        )}
+        {weight === null && (
+          <>
+            {saved && (
+              <SavedPortionOffer
+                amounts={saved}
+                exactOrder={!!order}
+                accept={() => setAmounts(saved)}
+              />
+            )}
+            {chicken.length === 1 && !invalid && pack === undefined && (
+              <FriedChickenCuts
+                choose={(grams) =>
+                  setServed(
+                    served.map((row) =>
+                      row === chicken[0]
+                        ? {
+                            ...row,
+                            food: { ...row.food, amount: grams },
+                            grams: String(grams),
+                          }
+                        : row,
+                    ),
+                  )
+                }
+              />
+            )}
+          </>
+        )}
+        <Disclosure
+          title="Weight and price"
+          initiallyOpen={foods.length === 1}
+          required={!validPrice || weight !== null}
+        >
+          {weight === null && changeDish}
+          {weight === null ? (
+            <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
+          ) : (
+            <WeighMeal
+              weight={weight}
+              valid={!!weights}
+              change={weigh}
+              cancel={() => weigh(null)}
+              apply={() => {
+                if (!weights) return;
+                setAmounts(weights);
+                weigh(null);
+              }}
+            />
+          )}
+          {study && !usingStudy && (!localRecipe || weight !== null) && (
+            <>
+              {weight === null && (
+                <Action
+                  title={
+                    compare
+                      ? "Hide Singapore recipe"
+                      : "Compare Singapore recipe"
+                  }
+                  kind="light"
+                  disabled={invalid && !compare}
+                  onPress={() => showComparison(!compare)}
+                />
+              )}
+              {(weight !== null || compare) && comparison}
+            </>
+          )}
+          <View style={s.row}>
+            <Field
+              title="Price in S$ (0 if free)"
+              label="Meal price"
+              numeric
+              value={unknownPrice ? "" : cost}
+              change={(v) => {
+                excludePrice(false);
+                price(v);
+              }}
+            />
+            <Action
+              kind="light"
+              title="Undo changes"
+              onPress={() => {
+                rememberPortions(undefined);
+                replacePortions(initial());
+                inspect(foods.length === 1 ? 0 : null);
+                showComparison(false);
+                weigh(null);
+              }}
+            />
+          </View>
+          <Action
+            title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
+            kind="light"
+            onPress={() => excludePrice(!unknownPrice)}
           />
           <Action
+            title="Edit ingredients & payment"
             kind="light"
-            title="Undo changes"
-            onPress={() => {
-              rememberPortions(undefined);
-              replacePortions(initial());
-              inspect(foods.length === 1 ? 0 : null);
-              showComparison(false);
-              weigh(null);
-            }}
+            disabled={invalid || weight !== null}
+            onPress={() => submit(true)}
           />
-        </View>
-        <Action
-          title={unknownPrice ? "Price unknown ✓" : "Price unknown"}
-          kind="light"
-          onPress={() => excludePrice(!unknownPrice)}
-        />
-        <Action
-          title="Edit ingredients & payment"
-          kind="light"
-          disabled={invalid || weight !== null}
-          onPress={() => submit(true)}
-        />
-      </Disclosure>
-      {validPrice && (
-        <View style={[s.row, { justifyContent: "space-between" }]}>
-          <Text style={s.label}>
-            {unknownPrice || cost.trim() ? "Price" : "Estimated price"}
-          </Text>
-          <Text style={s.number}>
-            {unknownPrice
-              ? "Unknown, not counted"
-              : cost.trim()
-                ? money(cents(cost), "SGD")
-                : money(guess.cents, guess.currency)}
-          </Text>
-        </View>
-      )}
-      {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
-      {weight === null && (
-        <PinnedAction
-          title="Confirm meal"
-          summary={
-            invalid
-              ? "Check portions"
-              : amount("energy", t.energy.value) +
-                " kcal and " +
-                display(t.protein.value) +
-                " g protein"
-          }
-          disabled={impossible || !complete || !validPrice}
-          onPress={() => submit(false)}
-        />
-      )}
+        </Disclosure>
+        {validPrice && (
+          <View style={[s.row, { justifyContent: "space-between" }]}>
+            <Text style={s.label}>
+              {unknownPrice || cost.trim() ? "Price" : "Estimated price"}
+            </Text>
+            <Text style={s.number}>
+              {unknownPrice
+                ? "Unknown, not counted"
+                : cost.trim()
+                  ? money(cents(cost), "SGD")
+                  : money(guess.cents, guess.currency)}
+            </Text>
+          </View>
+        )}
+        {!validPrice && <Text style={s.note}>Use a price like 5.50.</Text>}
+        {weight === null && (
+          <PinnedAction
+            title="Confirm meal"
+            summary={
+              invalid
+                ? "Check portions"
+                : amount("energy", t.energy.value) +
+                  " kcal and " +
+                  display(t.protein.value) +
+                  " g protein" +
+                  (day ? ", saving to " + day : "")
+            }
+            disabled={impossible || !complete || !validPrice}
+            onPress={() => submit(false)}
+          />
+        )}
+        {children}
+      </View>
     </>
   );
 }

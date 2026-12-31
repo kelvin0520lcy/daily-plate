@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, BackHandler, ScrollView, Text, View } from "react-native";
+import {
+  AppState,
+  BackHandler,
+  Keyboard,
+  ScrollView,
+  Text,
+  useColorScheme,
+  View,
+} from "react-native";
 import {
   dayInSentence,
   estimateNeeds,
@@ -47,16 +55,19 @@ import {
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
-import { ProfileScreen } from "../features/profile";
+import { ProfileFacts, ProfileScreen } from "../features/profile";
 import { orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
 import { ActionBarHost } from "../ui/ActionBar";
 import { Action, color, styles as s } from "../ui/controls";
 import { type Notice, Toast } from "../ui/Toast";
 import { ScrollToContext } from "../ui/BringIntoView";
+import { PageTaskContext, type PageTask } from "../ui/PageTask";
+import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
 import { MealPhoto } from "../ui/MealPhoto";
-import { Masthead, Navigation, type Tab } from "../ui/Navigation";
+import { PageHeader } from "../ui/Header";
+import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
 
 type Screen =
   | { kind: "camera"; draft: Draft }
@@ -76,7 +87,7 @@ type Screen =
   | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
-  | { kind: "form"; draft: Draft }
+  | { kind: "form"; draft: Draft; packaged?: boolean }
   | {
       kind: "preview";
       draft: Draft;
@@ -84,6 +95,27 @@ type Screen =
       /** A repeated meal opens here without the form, so Android back skips it. */
       repeated?: boolean;
     };
+
+const titles: Partial<Record<Screen["kind"], string>> = {
+  More: "Settings",
+  profile: "Profile",
+  goals: "Daily goals",
+  backup: "Backup and restore",
+  account: "Account",
+  recover: "Device meals",
+  cloud: "Cloud sync",
+  details: "Meal details",
+  delete: "Delete meal?",
+};
+// Nothing is lost by leaving these, so the arrow says Back.
+const plain = [
+  "More",
+  "cloud",
+  "account",
+  "recover",
+  "backup",
+  "details",
+] as string[];
 
 function read(diary: Diary, day: string, photos?: boolean) {
   try {
@@ -116,6 +148,8 @@ export function AppShell({
   cloud?: Cloud;
   onReset: (completed: boolean) => void;
 }) {
+  // Redraws every screen when the phone switches between light and dark.
+  useColorScheme();
   const [today, setToday] = useState(() => localDay(new Date()));
   const [day, setDay] = useState(today);
   const [meals, setMeals] = useState(() => read(diary, day));
@@ -132,6 +166,7 @@ export function AppShell({
       scroll.current?.scrollTo({ y: 0, animated: false }),
     );
   }, []);
+  const [task, setTask] = useState<PageTask>();
   const [page, setPage] = useState<Screen>({ kind: "list" });
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
@@ -152,6 +187,12 @@ export function AppShell({
         : [],
     [book.library, page.kind],
   );
+  // Reading photos on every redraw would make the Add menu stutter. A new page
+  // or a sync reads them again.
+  const favourites = useMemo(
+    () => (page.kind === "list" && meals ? book.library.list(true, 6) : []),
+    [book.library, meals, page],
+  );
   const [pending, setPending] = useState(() => pendingDraft(diary));
   function refreshDraft() {
     setPending(pendingDraft(diary));
@@ -168,6 +209,7 @@ export function AppShell({
     navigate({ kind: "form", draft: saved.draft });
   }
   const [busy, lock] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [origin, setOrigin] = useState<Order>();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<Error>();
@@ -186,6 +228,7 @@ export function AppShell({
     setLeaving(false);
     // An expired Undo must not return with the next tab.
     setNotice(undefined);
+    setAdding(false);
     setPage(next);
   };
   function show(date: string) {
@@ -227,12 +270,13 @@ export function AppShell({
     if (busy) return;
     if (!unsaved) return close();
     // Only the Discard button drops unsaved work.
-    setLeaving(!leaving);
-    reveal();
+    Keyboard.dismiss();
+    setLeaving(true);
   }
   function back() {
     if (busy) return;
-    if (leaving) setLeaving(false);
+    if (task) task.leave();
+    else if (leaving) setLeaving(false);
     else if (page.kind === "preview")
       navigate({ kind: "form", draft: page.draft });
     else if (page.kind === "delete") navigate({ ...page, kind: "details" });
@@ -240,6 +284,10 @@ export function AppShell({
   }
   useEffect(() => {
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (adding) {
+        setAdding(false);
+        return true;
+      }
       if (page.kind === "list") return false;
       if (page.kind === "preview" && page.repeated) cancel();
       else back();
@@ -361,19 +409,25 @@ export function AppShell({
   const tab: Tab | undefined =
     page.kind === "list"
       ? "Diary"
-      : page.kind === "Saved" || page.kind === "Week" || page.kind === "More"
+      : page.kind === "Saved" || page.kind === "Week"
         ? page.kind
         : undefined;
   // Only Home shows which day is open, so other tabs always log to today.
   const logTo = page.kind === "list" ? day : today;
   function select(next: Tab) {
-    setFromMeals(next === "Add" && page.kind === "Saved");
+    setFromMeals(false);
     setOrigin(undefined);
     setCreating(false);
     if (next === "Diary") show(today);
-    else if (next === "Add")
-      navigate({ kind: "camera", draft: startDraft(logTo, uuid) });
     else navigate({ kind: next });
+  }
+  function add(way: AddWay) {
+    setFromMeals(page.kind === "Saved");
+    setOrigin(undefined);
+    setCreating(false);
+    const draft = startDraft(logTo, uuid);
+    if (way === "photo") navigate({ kind: "camera", draft });
+    else navigate({ kind: "form", draft, packaged: way === "packaged" });
   }
   function repeat(o: Order) {
     setOrigin(o);
@@ -431,84 +485,92 @@ export function AppShell({
         creating && !!origin,
       );
   }
+  const otherDay = (
+    <>
+      {page.kind === "camera" && page.draft.day !== today && (
+        <View style={[s.card, { gap: 10 }]}>
+          <Text style={s.number}>
+            Saving to {dayInSentence(page.draft.day, today)}
+          </Text>
+          <Action
+            title="Save to today instead"
+            kind="light"
+            onPress={() =>
+              setPage({ ...page, draft: { ...page.draft, day: today } })
+            }
+          />
+        </View>
+      )}
+    </>
+  );
+  const title =
+    page.kind === "form"
+      ? creating
+        ? origin
+          ? "Edit favourite"
+          : "New favourite"
+        : page.draft.revision
+          ? "Edit meal"
+          : "New meal"
+      : page.kind === "preview"
+        ? creating
+          ? "Review favourite"
+          : "Review meal"
+        : page.kind === "saveOrder"
+          ? page.replace
+            ? "Replace saved meal?"
+            : "Save this meal"
+          : titles[page.kind];
+  const initial = account?.label?.trim().slice(0, 1).toUpperCase();
   return (
     <ScrollToContext.Provider value={scrollTo}>
-      <ActionBarHost>
-        {(pinned) => (
-          <KeyboardSpace>
-            <ScrollView
-              ref={scroll}
-              key={page.kind + day}
-              contentContainerStyle={s.body}
-              keyboardShouldPersistTaps="handled"
-              keyboardDismissMode="on-drag"
-            >
-              {tab ? (
-                <Masthead />
-              ) : (
-                <View style={[s.row, { justifyContent: "space-between" }]}>
-                  <Text style={s.kicker}>Daily Plate</Text>
-                  <Action
+      <PageTaskContext.Provider value={setTask}>
+        <ActionBarHost>
+          {(pinned) => (
+            <KeyboardSpace>
+              <ScrollView
+                ref={scroll}
+                testID="page"
+                scrollEnabled={!task?.still}
+                accessibilityElementsHidden={adding}
+                importantForAccessibility={
+                  adding ? "no-hide-descendants" : "auto"
+                }
+                key={page.kind + day}
+                contentContainerStyle={{
+                  flexGrow: 1,
+                  paddingBottom: tab ? barSpace : 0,
+                }}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+              >
+                {title && (
+                  <PageHeader
+                    title={title}
+                    back={plain.includes(page.kind) ? "Back" : "Cancel"}
                     disabled={busy}
-                    title={
-                      [
-                        "cloud",
-                        "account",
-                        "recover",
-                        "backup",
-                        "details",
-                      ].includes(page.kind)
-                        ? "Back"
-                        : "Cancel"
-                    }
-                    kind="light"
-                    onPress={cancel}
-                  />
-                </View>
-              )}
-              {leaving && (
-                <View accessibilityRole="alert" style={s.card}>
-                  <Text style={s.number}>
-                    {page.kind === "camera"
-                      ? "Leave without saving this meal?"
-                      : page.kind === "profile"
-                        ? "Leave without saving your profile?"
-                        : "Leave without saving your goals?"}
-                  </Text>
-                  <View style={s.row}>
-                    <Action
-                      title="Keep editing"
-                      onPress={() => setLeaving(false)}
-                    />
-                    <Action
-                      title={
-                        page.kind === "camera"
-                          ? "Discard meal"
-                          : "Discard changes"
-                      }
-                      kind="light"
-                      onPress={close}
-                    />
-                  </View>
-                </View>
-              )}
-              {page.kind === "camera" && page.draft.day !== today && (
-                <View style={[s.card, { gap: 10 }]}>
-                  <Text style={s.number}>
-                    Saving to {dayInSentence(page.draft.day, today)}
-                  </Text>
-                  <Action
-                    title="Save to today instead"
-                    kind="light"
-                    onPress={() =>
-                      setPage({ ...page, draft: { ...page.draft, day: today } })
-                    }
-                  />
-                </View>
-              )}
-              {page.kind === "camera" && (
-                <>
+                    leave={cancel}
+                  >
+                    {page.kind === "More" && (
+                      <ProfileFacts
+                        profile={book.profile.read()}
+                        open={() => {
+                          setParent("More");
+                          navigate({ kind: "profile" });
+                        }}
+                      />
+                    )}
+                  </PageHeader>
+                )}
+                {page.kind === "camera" && (
                   <MealCamera
+                    leave={cancel}
+                    notice={otherDay}
+                    day={
+                      page.draft.day === today
+                        ? undefined
+                        : dayInSentence(page.draft.day, today)
+                    }
                     sodiumLimit={
                       book.goals.effective(page.draft.day).targets.sodium
                     }
@@ -548,406 +610,461 @@ export function AppShell({
                       }
                     }}
                   />
-                </>
-              )}
-              {page.kind === "Saved" && (
-                <Saved
-                  recent={[
-                    ...(diary.recentPhotos?.() ?? []),
-                    ...(diary.recentEntries?.() ?? []),
-                  ]}
-                  reuse={(meal) => {
-                    setFromMeals(true);
-                    setOrigin(undefined);
-                    setCreating(false);
-                    const draft = startDraft(logTo, uuid, meal, true);
-                    reviewExisting(draft);
-                  }}
-                  library={book.library}
-                  edit={(order) => {
-                    setFromMeals(true);
-                    setOrigin(order);
-                    setCreating(true);
-                    form(
-                      startDraft(
-                        logTo,
-                        uuid,
-                        {
-                          ...order,
-                          revision: 0,
-                          day: logTo,
-                          createdAt: "",
-                          zone: "",
-                          items: order.foods.map(scale),
-                        },
-                        true,
-                      ),
-                    );
-                  }}
-                  repeat={(order) => {
-                    setFromMeals(true);
-                    repeat(order);
-                  }}
-                  create={() => {
-                    setFromMeals(true);
-                    setCreating(true);
-                    form(startDraft(logTo, uuid));
-                  }}
-                />
-              )}
-              {page.kind === "Week" && (
-                <WeekView
-                  goals={book.goals}
-                  diary={diary}
-                  date={day}
-                  today={today}
-                  open={show}
-                />
-              )}
-              {page.kind === "recover" && account?.label && account.review && (
-                <Recovery
-                  review={account.review}
-                  label={account.label}
-                  lock={lock}
-                  done={(date) => show(date ?? day)}
-                />
-              )}
-              {page.kind === "account" && account && (
-                <Account account={account} lock={lock} />
-              )}
-              {page.kind === "cloud" && cloud && (
-                <CloudScreen
-                  cloud={cloud}
-                  lock={lock}
-                  initial={sync.message}
-                  update={sync.report}
-                />
-              )}
-              {page.kind === "More" && (
-                <SettingsScreen
-                  version={version}
-                  account={account}
-                  cloud={cloud}
-                  login={login}
-                  syncMessage={sync.message}
-                  open={(kind) => {
-                    setParent("More");
-                    navigate({ kind });
-                  }}
-                />
-              )}
-              {page.kind === "goals" && (
-                <GoalEditor
-                  initial={parent === "More" || page.estimated ? today : day}
-                  estimate={needs()}
-                  start={page.estimated}
-                  openProfile={() => navigate({ kind: "profile" })}
-                  today={today}
-                  targets={book.goals}
-                  touched={() => setUnsaved(true)}
-                  done={(from) => {
-                    close();
-                    notify(
-                      from > today
-                        ? "Goals saved from " + dayInSentence(from, today)
-                        : "Goals saved",
-                    );
-                  }}
-                />
-              )}
-              {page.kind === "profile" && (
-                <ProfileScreen
-                  store={book.profile}
-                  today={today}
-                  goals={book.goals.effective(today).targets}
-                  shared={!account?.label}
-                  syncing={!!cloud?.enabled()}
-                  touched={() => setUnsaved(true)}
-                  saved={() => {
-                    close();
-                    notify("Profile saved");
-                  }}
-                  removed={() => {
-                    close();
-                    notify("Profile deleted");
-                  }}
-                  useEstimate={goalsFromEstimate}
-                />
-              )}
-              {page.kind === "backup" && (
-                <Files
-                  archive={book.archive}
-                  syncing={cloud?.enabled()}
-                  lock={lock}
-                  reset={onReset}
-                  hasDraft={!!pendingDraft(diary)}
-                  done={() => {
-                    forgetDraft(diary);
-                    show(today);
-                  }}
-                />
-              )}
-              {page.kind === "saveOrder" && (
-                <SaveOrder
-                  base={page.order}
-                  replace={page.replace}
-                  save={(o) => {
-                    book.library.save(o);
-                    if (page.operation) forgetDraft(diary, page.operation);
-                    refreshDraft();
-                    select("Saved");
-                    notify("Saved to Meals");
-                  }}
-                />
-              )}
-              {page.kind === "list" && pending && (
-                <DraftNotice
-                  day={pending.draft.day}
-                  resume={resumeDraft}
-                  discard={() => {
-                    forgetDraft(diary);
-                    refreshDraft();
-                  }}
-                />
-              )}
-              {page.kind === "list" && account?.label && (
-                <>
-                  <Text style={s.kicker}>Private diary of {account.label}</Text>
-                  {cloud &&
-                    sync.message &&
-                    !sync.message.startsWith("Synced at") &&
-                    !sync.message.startsWith("Sync off") &&
-                    !sync.message.startsWith("Cloud copy deleted") && (
-                      <Action
-                        kind="light"
-                        title="Review cloud sync"
-                        onPress={() => {
-                          setParent("list");
-                          navigate({ kind: "cloud" });
+                )}
+                {page.kind === "Saved" && (
+                  <Saved
+                    recent={[
+                      ...(diary.recentPhotos?.() ?? []),
+                      ...(diary.recentEntries?.() ?? []),
+                    ]}
+                    reuse={(meal) => {
+                      setFromMeals(true);
+                      setOrigin(undefined);
+                      setCreating(false);
+                      const draft = startDraft(logTo, uuid, meal, true);
+                      reviewExisting(draft);
+                    }}
+                    library={book.library}
+                    edit={(order) => {
+                      setFromMeals(true);
+                      setOrigin(order);
+                      setCreating(true);
+                      form(
+                        startDraft(
+                          logTo,
+                          uuid,
+                          {
+                            ...order,
+                            revision: 0,
+                            day: logTo,
+                            createdAt: "",
+                            zone: "",
+                            items: order.foods.map(scale),
+                          },
+                          true,
+                        ),
+                      );
+                    }}
+                    repeat={(order) => {
+                      setFromMeals(true);
+                      repeat(order);
+                    }}
+                    create={() => {
+                      setFromMeals(true);
+                      setCreating(true);
+                      form(startDraft(logTo, uuid));
+                    }}
+                  />
+                )}
+                {page.kind === "Week" && (
+                  <WeekView
+                    goals={book.goals}
+                    diary={diary}
+                    date={day}
+                    today={today}
+                    open={show}
+                  />
+                )}
+                {page.kind === "list" &&
+                  (meals ? (
+                    <DayView
+                      day={day}
+                      today={today}
+                      meals={meals}
+                      goals={book.goals.effective(day)}
+                      orders={favourites}
+                      mealsOn={mealsOn}
+                      goalOn={(date) =>
+                        book.goals.effective(date).targets.energy
+                      }
+                      repeat={repeat}
+                      add={add}
+                      initial={initial}
+                      openSettings={() => navigate({ kind: "More" })}
+                      editGoals={() => {
+                        setParent("list");
+                        navigate({ kind: "goals" });
+                      }}
+                      estimateGoals={() => {
+                        setParent("list");
+                        navigate({ kind: "profile" });
+                      }}
+                      select={show}
+                      open={(meal) =>
+                        navigate({ kind: "details", meal, operation: uuid() })
+                      }
+                    >
+                      {pending && (
+                        <DraftNotice
+                          day={pending.draft.day}
+                          resume={resumeDraft}
+                          discard={() => {
+                            forgetDraft(diary);
+                            refreshDraft();
+                          }}
+                        />
+                      )}
+                      {account?.label && (
+                        <>
+                          <Text style={s.kicker}>
+                            Private diary of {account.label}
+                          </Text>
+                          {cloud &&
+                            sync.message &&
+                            !sync.message.startsWith("Synced at") &&
+                            !sync.message.startsWith("Sync off") &&
+                            !sync.message.startsWith("Cloud copy deleted") && (
+                              <Action
+                                kind="light"
+                                title="Review cloud sync"
+                                onPress={() => {
+                                  setParent("list");
+                                  navigate({ kind: "cloud" });
+                                }}
+                              />
+                            )}
+                          {account.review && !meals.length && day === today && (
+                            <Action
+                              kind="light"
+                              title="Find missing meals"
+                              onPress={() => {
+                                setParent("list");
+                                navigate({ kind: "recover" });
+                              }}
+                            />
+                          )}
+                        </>
+                      )}
+                    </DayView>
+                  ) : (
+                    <View style={s.body}>
+                      <Text accessibilityRole="alert" style={s.text}>
+                        Unable to read meals.
+                      </Text>
+                      <Action title="Reload diary" onPress={() => show(day)} />
+                    </View>
+                  ))}
+                {page.kind === "list" &&
+                  !account?.label &&
+                  meals?.length === 0 && (
+                    <Text style={[s.note, { paddingHorizontal: 20 }]}>
+                      This diary is shared. Anyone using this unlocked app can
+                      open it.
+                    </Text>
+                  )}
+                {title && (
+                  <View style={s.body}>
+                    {page.kind === "recover" &&
+                      account?.label &&
+                      account.review && (
+                        <Recovery
+                          review={account.review}
+                          label={account.label}
+                          lock={lock}
+                          done={(date) => show(date ?? day)}
+                        />
+                      )}
+                    {page.kind === "account" && account && (
+                      <Account account={account} lock={lock} />
+                    )}
+                    {page.kind === "cloud" && cloud && (
+                      <CloudScreen
+                        cloud={cloud}
+                        lock={lock}
+                        initial={sync.message}
+                        update={sync.report}
+                      />
+                    )}
+                    {page.kind === "More" && (
+                      <SettingsScreen
+                        version={version}
+                        account={account}
+                        cloud={cloud}
+                        login={login}
+                        syncMessage={sync.message}
+                        open={(kind) => {
+                          setParent("More");
+                          navigate({ kind });
                         }}
                       />
                     )}
-                  {account.review && meals?.length === 0 && day === today && (
-                    <Action
-                      kind="light"
-                      title="Find missing meals"
-                      onPress={() => {
-                        setParent("list");
-                        navigate({ kind: "recover" });
-                      }}
-                    />
-                  )}
-                </>
-              )}
-              {page.kind === "list" &&
-                (meals ? (
-                  <DayView
-                    day={day}
-                    today={today}
-                    meals={meals}
-                    goals={book.goals.effective(day)}
-                    orders={book.library.list(true, 6)}
-                    mealsOn={mealsOn}
-                    goalOn={(date) => book.goals.effective(date).targets.energy}
-                    repeat={repeat}
-                    manual={() => form(startDraft(day, uuid))}
-                    editGoals={() => {
-                      setParent("list");
-                      navigate({ kind: "goals" });
-                    }}
-                    estimateGoals={() => {
-                      setParent("list");
-                      navigate({ kind: "profile" });
-                    }}
-                    select={show}
-                    open={(meal) =>
-                      navigate({ kind: "details", meal, operation: uuid() })
-                    }
-                  />
-                ) : (
-                  <>
-                    <Text accessibilityRole="alert" style={s.text}>
-                      Unable to read meals.
-                    </Text>
-                    <Action title="Reload diary" onPress={() => show(day)} />
-                  </>
-                ))}
-              {page.kind === "list" &&
-                !account?.label &&
-                meals?.length === 0 && (
-                  <Text style={s.note}>
-                    This diary is shared. Anyone using this unlocked app can
-                    open it.
-                  </Text>
+                    {page.kind === "goals" && (
+                      <GoalEditor
+                        initial={
+                          parent === "More" || page.estimated ? today : day
+                        }
+                        estimate={needs()}
+                        start={page.estimated}
+                        openProfile={() => navigate({ kind: "profile" })}
+                        today={today}
+                        targets={book.goals}
+                        touched={() => setUnsaved(true)}
+                        done={(from) => {
+                          close();
+                          notify(
+                            from > today
+                              ? "Goals saved from " + dayInSentence(from, today)
+                              : "Goals saved",
+                          );
+                        }}
+                      />
+                    )}
+                    {page.kind === "profile" && (
+                      <ProfileScreen
+                        store={book.profile}
+                        today={today}
+                        goals={book.goals.effective(today).targets}
+                        shared={!account?.label}
+                        syncing={!!cloud?.enabled()}
+                        touched={() => setUnsaved(true)}
+                        saved={() => {
+                          close();
+                          notify("Profile saved");
+                        }}
+                        removed={() => {
+                          close();
+                          notify("Profile deleted");
+                        }}
+                        useEstimate={goalsFromEstimate}
+                      />
+                    )}
+                    {page.kind === "backup" && (
+                      <Files
+                        archive={book.archive}
+                        syncing={cloud?.enabled()}
+                        lock={lock}
+                        reset={onReset}
+                        hasDraft={!!pendingDraft(diary)}
+                        done={() => {
+                          forgetDraft(diary);
+                          show(today);
+                        }}
+                      />
+                    )}
+                    {page.kind === "saveOrder" && (
+                      <SaveOrder
+                        base={page.order}
+                        replace={page.replace}
+                        save={(o) => {
+                          book.library.save(o);
+                          if (page.operation)
+                            forgetDraft(diary, page.operation);
+                          refreshDraft();
+                          select("Saved");
+                          notify("Saved to Meals");
+                        }}
+                      />
+                    )}
+                    {page.kind === "form" && (
+                      <>
+                        {!page.draft.inputs[0]?.batch && (
+                          <PackagedFood
+                            start={page.packaged}
+                            login={login}
+                            camera={camera}
+                            personal={personal}
+                            add={(foods) => {
+                              const inputs = page.draft.inputs.filter(
+                                (i) =>
+                                  i.name ||
+                                  i.barcode ||
+                                  i.amount ||
+                                  i.basis !== "100" ||
+                                  Object.keys(i.values).length,
+                              );
+                              form({
+                                ...page.draft,
+                                inputs: [...inputs, ...foods.map(foodInput)],
+                              });
+                            }}
+                          />
+                        )}
+                        <Editor
+                          personal={personal}
+                          draft={page.draft}
+                          change={form}
+                          today={today}
+                          dated={!creating}
+                        />
+                      </>
+                    )}
+                    {page.kind === "preview" && (
+                      <>
+                        <Text style={s.note}>
+                          {creating
+                            ? "Not saved yet. Your diary stays the same."
+                            : "Not saved yet. This goes to " +
+                              dayInSentence(page.draft.day, today) +
+                              "."}
+                        </Text>
+                        <View style={{ flexDirection: "row", gap: 16 }}>
+                          <MealPhoto photo={page.draft.photo} size={76} />
+                          <View
+                            style={{ flex: 1, gap: 4, alignSelf: "center" }}
+                          >
+                            <Text style={s.heading}>
+                              {readable(page.result.command.caption || "") ||
+                                mealTitle(page.result.items)}
+                            </Text>
+                            <Bill {...page.result.command} />
+                          </View>
+                        </View>
+                        <Summary items={page.result.items} />
+                        <Details items={page.result.items} />
+                        <Action
+                          title="Back to edit"
+                          kind="light"
+                          onPress={back}
+                        />
+                        {!creating && (
+                          <Action
+                            title="Save as favourite"
+                            kind="light"
+                            onPress={savePreview}
+                          />
+                        )}
+                        {origin && !creating && (
+                          <Action
+                            title="Update saved meal"
+                            kind="light"
+                            onPress={() =>
+                              saveOrder(
+                                {
+                                  ...page.result.command,
+                                  items: page.result.items,
+                                },
+                                true,
+                              )
+                            }
+                          />
+                        )}
+                      </>
+                    )}
+                    {page.kind === "details" && (
+                      <MealDetails
+                        meal={page.meal}
+                        today={today}
+                        saveAsFavourite={() => saveOrder(page.meal)}
+                        edit={() => form(startDraft(day, uuid, page.meal))}
+                        copy={() =>
+                          form(startDraft(today, uuid, page.meal, true))
+                        }
+                        remove={() => navigate({ ...page, kind: "delete" })}
+                      />
+                    )}
+                    {page.kind === "delete" && (
+                      <>
+                        <Text style={s.heading}>
+                          {readable(page.meal.caption || "") ||
+                            mealTitle(page.meal.items)}
+                        </Text>
+                        <Text style={s.text}>
+                          This removes the entry for{" "}
+                          {dayInSentence(page.meal.day, today)}.
+                        </Text>
+                        <Action title="Keep meal" kind="light" onPress={back} />
+                      </>
+                    )}
+                  </View>
                 )}
-              {page.kind === "form" && (
-                <>
-                  <Text style={s.title}>
-                    {creating
-                      ? origin
-                        ? "Edit favourite"
-                        : "New favourite"
-                      : page.draft.revision
-                        ? "Edit meal"
-                        : "New meal"}
-                  </Text>
-                  {!page.draft.inputs[0]?.batch && (
-                    <PackagedFood
-                      login={login}
-                      camera={camera}
-                      personal={personal}
-                      add={(foods) => {
-                        const inputs = page.draft.inputs.filter(
-                          (i) =>
-                            i.name ||
-                            i.barcode ||
-                            i.amount ||
-                            i.basis !== "100" ||
-                            Object.keys(i.values).length,
-                        );
-                        form({
-                          ...page.draft,
-                          inputs: [...inputs, ...foods.map(foodInput)],
-                        });
-                      }}
-                    />
-                  )}
-                  <Editor
-                    personal={personal}
-                    draft={page.draft}
-                    change={form}
-                    today={today}
-                    dated={!creating}
-                  />
-                </>
-              )}
-              {page.kind === "preview" && (
-                <>
-                  <Text style={s.title}>
-                    {creating ? "Review favourite" : "Review meal"}
-                  </Text>
-                  <Text style={s.note}>
-                    {creating
-                      ? "Not saved yet. Your diary stays the same."
-                      : "Not saved yet. This goes to " +
-                        dayInSentence(page.draft.day, today) +
-                        "."}
-                  </Text>
-                  <Summary items={page.result.items} />
-                  <Bill {...page.result.command} />
-                  <MealPhoto photo={page.draft.photo} size={116} />
-                  <Details items={page.result.items} />
-                  <Action title="Back to edit" kind="light" onPress={back} />
-                  {!creating && (
-                    <Action
-                      title="Save as favourite"
-                      kind="light"
-                      onPress={savePreview}
-                    />
-                  )}
-                  {origin && !creating && (
-                    <Action
-                      title="Update saved meal"
-                      kind="light"
-                      onPress={() =>
-                        saveOrder(
-                          { ...page.result.command, items: page.result.items },
-                          true,
-                        )
-                      }
-                    />
-                  )}
-                </>
-              )}
-              {page.kind === "details" && (
-                <MealDetails
-                  meal={page.meal}
-                  today={today}
-                  saveAsFavourite={() => saveOrder(page.meal)}
-                  edit={() => form(startDraft(day, uuid, page.meal))}
-                  copy={() => form(startDraft(today, uuid, page.meal, true))}
-                  remove={() => navigate({ ...page, kind: "delete" })}
+              </ScrollView>
+              {leaving && (
+                <Question
+                  title={
+                    page.kind === "camera"
+                      ? "Leave without saving this meal?"
+                      : page.kind === "profile"
+                        ? "Leave without saving your profile?"
+                        : "Leave without saving your goals?"
+                  }
+                  dropTitle={
+                    page.kind === "camera" ? "Discard meal" : "Discard changes"
+                  }
+                  keep={() => setLeaving(false)}
+                  drop={close}
                 />
               )}
-              {page.kind === "delete" && (
-                <>
-                  <Text style={s.title}>Delete meal?</Text>
-                  <Text style={s.heading}>
-                    {readable(page.meal.caption || "") ||
-                      mealTitle(page.meal.items)}
-                  </Text>
-                  <Text style={s.text}>
-                    This removes the entry for{" "}
-                    {dayInSentence(page.meal.day, today)}.
-                  </Text>
-                  <Action title="Keep meal" kind="light" onPress={back} />
-                </>
+              {notice && (tab || page.kind === "More") && (
+                <View
+                  pointerEvents="box-none"
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    bottom: tab ? barSpace - 18 : 8,
+                  }}
+                >
+                  <Toast key={notice.id} notice={notice} dismiss={dismiss} />
+                </View>
               )}
-            </ScrollView>
-            {tab && notice && (
-              <Toast key={notice.id} notice={notice} dismiss={dismiss} />
-            )}
-            {tab ? (
-              <Navigation active={tab} select={select} />
-            ) : page.kind === "camera" ? (
-              <>
-                {error && (
-                  <Text
-                    accessibilityRole="alert"
-                    style={[
-                      s.text,
-                      {
-                        color: color.red,
-                        paddingHorizontal: 20,
-                        paddingTop: 8,
-                      },
-                    ]}
-                  >
-                    {error.message}
-                  </Text>
-                )}
-                {pinned}
-              </>
-            ) : (
-              (page.kind === "preview" ||
-                page.kind === "form" ||
-                page.kind === "delete") && (
-                <View style={[s.body, { gap: 8, paddingVertical: 10 }]}>
+              {tab ? (
+                <Navigation
+                  active={tab}
+                  select={select}
+                  open={adding}
+                  toggle={setAdding}
+                  add={add}
+                />
+              ) : page.kind === "camera" ? (
+                <>
                   {error && (
                     <Text
                       accessibilityRole="alert"
-                      style={[s.text, { color: color.red }]}
+                      style={[
+                        s.text,
+                        {
+                          color: color.red,
+                          paddingHorizontal: 20,
+                          paddingTop: 8,
+                        },
+                      ]}
                     >
                       {error.message}
                     </Text>
                   )}
-                  {error instanceof StaleMeal ? (
-                    <Action title="Reload diary" onPress={() => show(day)} />
-                  ) : (
-                    <Action
-                      title={
-                        page.kind === "form"
-                          ? "Review meal"
-                          : page.kind === "preview"
-                            ? creating
-                              ? "Name saved meal"
-                              : "Confirm meal"
-                            : "Delete meal"
-                      }
-                      kind={page.kind === "delete" ? "danger" : "primary"}
-                      onPress={
-                        page.kind === "preview" && creating
-                          ? savePreview
-                          : submit
-                      }
-                    />
-                  )}
-                </View>
-              )
-            )}
-          </KeyboardSpace>
-        )}
-      </ActionBarHost>
+                  {pinned}
+                </>
+              ) : (
+                (page.kind === "preview" ||
+                  page.kind === "form" ||
+                  page.kind === "delete") && (
+                  <View style={[s.body, { gap: 8, paddingVertical: 10 }]}>
+                    {error && (
+                      <Text
+                        accessibilityRole="alert"
+                        style={[s.text, { color: color.red }]}
+                      >
+                        {error.message}
+                      </Text>
+                    )}
+                    {error instanceof StaleMeal ? (
+                      <Action title="Reload diary" onPress={() => show(day)} />
+                    ) : (
+                      <Action
+                        title={
+                          page.kind === "form"
+                            ? "Review meal"
+                            : page.kind === "preview"
+                              ? creating
+                                ? "Name saved meal"
+                                : "Confirm meal"
+                              : "Delete meal"
+                        }
+                        kind={page.kind === "delete" ? "danger" : "primary"}
+                        onPress={
+                          page.kind === "preview" && creating
+                            ? savePreview
+                            : submit
+                        }
+                      />
+                    )}
+                  </View>
+                )
+              )}
+            </KeyboardSpace>
+          )}
+        </ActionBarHost>
+      </PageTaskContext.Provider>
     </ScrollToContext.Provider>
   );
 }

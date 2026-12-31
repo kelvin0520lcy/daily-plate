@@ -33,7 +33,7 @@ export function Toggle({
           borderRadius: 15,
           padding: 3,
           alignItems: on ? "flex-end" : "flex-start",
-          backgroundColor: on ? color.green : "#CFC4AE",
+          backgroundColor: on ? color.green : color.edge,
         }}
       >
         <View
@@ -41,7 +41,7 @@ export function Toggle({
             width: 24,
             height: 24,
             borderRadius: 12,
-            backgroundColor: "#FFFDF6",
+            backgroundColor: color.paper,
           }}
         />
       </View>

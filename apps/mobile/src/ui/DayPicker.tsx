@@ -54,7 +54,7 @@ export function DayPicker({
         ]}
       >
         <Text style={s.text}>{dayName(selected, today)}</Text>
-        <Icon name="Diary" tint={color.green} size={20} />
+        <Icon name="Calendar" tint={color.green} size={20} />
       </Pressable>
       {open && (
         <View style={{ gap: 4, paddingTop: 6 }}>
@@ -112,7 +112,7 @@ export function DayPicker({
                           color: active
                             ? color.paper
                             : disabled
-                              ? "#B4AB99"
+                              ? color.edge
                               : color.ink,
                         },
                       ]}

@@ -59,6 +59,7 @@ name: Catalogue recipe, price and weekly nutrition on an empty test diary
 - tapOn: "Progress"
 - assertVisible: "1 of 7 days logged"
 - tapOn: "Protein"
+- tapOn: "Today"
 - tapOn: "Settings"
 - tapOn: "Backup & restore"
 - assertVisible: "Create encrypted backup"

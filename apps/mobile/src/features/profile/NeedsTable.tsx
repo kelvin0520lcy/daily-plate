@@ -18,7 +18,8 @@ export function NeedsTable({
         .filter((k) => estimate[k] !== undefined)
         .map((k) => {
           const now = current[k];
-          const unit = " " + nutrients[k].unit;
+          // Joined, so a unit never starts a line of its own.
+          const unit = "\u00a0" + nutrients[k].unit;
           return (
             <View
               key={k}

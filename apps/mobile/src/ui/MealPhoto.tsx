@@ -1,5 +1,6 @@
 import { Image, View } from "react-native";
-import { Plate } from "./art";
+import { Icon } from "./art";
+import { color } from "./theme";
 
 export function MealPhoto({
   photo,
@@ -11,27 +12,28 @@ export function MealPhoto({
   /** Fills the space when there is no photo, so lists stay aligned. */
   placeholder?: boolean;
 }) {
+  const shape = { height: size, width: size, borderRadius: size * 0.32 };
   if (photo)
     return (
       <Image
         accessibilityLabel="Saved meal photo"
         source={{ uri: "data:image/jpeg;base64," + photo }}
-        style={{ height: size, width: size, borderRadius: 14 }}
+        style={shape}
       />
     );
   if (!placeholder) return null;
   return (
     <View
-      style={{
-        height: size,
-        width: size,
-        borderRadius: 14,
-        backgroundColor: "#F4E9D3",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
+      style={[
+        shape,
+        {
+          backgroundColor: color.soft,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+      ]}
     >
-      <Plate size={size * 0.74} />
+      <Icon name="Saved" tint={color.muted} size={size * 0.4} />
     </View>
   );
 }

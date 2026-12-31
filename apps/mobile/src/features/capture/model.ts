@@ -18,12 +18,15 @@ export type Login = ((
   authorize?: (signal: AbortSignal) => Promise<string>;
   expire?: () => void;
 };
-export type Scanner = (
+export type Scanner = ((
   mode: Mode,
   image: string,
   signal: AbortSignal,
   hint?: string,
-) => Promise<Result>;
+) => Promise<Result>) & {
+  /** Renews the sign-in, so that doesn't use up the scan's own time. */
+  prepare?: (signal: AbortSignal) => Promise<void>;
+};
 export function suggestions(result: Result, personal: Food[]) {
   if (result.mode === "label") {
     const values: Values = {};
@@ -134,26 +137,50 @@ export function regionalHint(dish: string, items: string[]) {
     return "Lontong sayur";
   return undefined;
 }
-export function timedScan(
+// The service answers within about 27 seconds. Giving up sooner would lose a
+// scan that has already been counted and paid for.
+const scanLimit = 32000;
+const signInLimit = 10000;
+
+export async function timedScan(
   scan: Scanner,
   mode: Mode,
   image: string,
   controller: AbortController,
-  ms = 15000,
   hint?: string,
 ) {
   const { signal } = controller;
-  const timeout = setTimeout(() => controller.abort(), ms);
-  const cancelled = new Promise<never>((_, reject) => {
-    const fail = () => reject(Error("Cancelled"));
-    if (signal.aborted) fail();
-    else signal.addEventListener("abort", fail, { once: true });
-  });
-  return Promise.race([
-    cancelled,
-    Promise.resolve().then(() => {
-      if (signal.aborted) throw Error("Cancelled");
-      return hint ? scan(mode, image, signal, hint) : scan(mode, image, signal);
-    }),
-  ]).finally(() => clearTimeout(timeout));
+  async function within<T>(ms: number, late: string, work: () => Promise<T>) {
+    let stop = () => {};
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ended = new Promise<never>((_, reject) => {
+      stop = () => reject(Error("Cancelled"));
+      signal.addEventListener("abort", stop, { once: true });
+      timer = setTimeout(() => {
+        reject(Error("Scan: " + late));
+        controller.abort();
+      }, ms);
+    });
+    try {
+      return await Promise.race([
+        ended,
+        // A cancel in the same moment must win over sending anything.
+        Promise.resolve().then(() => {
+          if (signal.aborted) throw Error("Cancelled");
+          return work();
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+  }
+  const { prepare } = scan;
+  if (prepare)
+    await within(signInLimit, "Couldn’t reach the scan service.", () =>
+      prepare(signal),
+    );
+  return within(scanLimit, "The scan took too long.", async () =>
+    hint ? scan(mode, image, signal, hint) : scan(mode, image, signal),
+  );
 }

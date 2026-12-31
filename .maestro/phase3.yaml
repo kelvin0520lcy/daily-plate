@@ -4,7 +4,8 @@ name: Offline capture and preview on a test device
 - launchApp:
     permissions:
       camera: allow
-- tapOn: "Photograph meal"
+- tapOn: "Add meal"
+- tapOn: "Take a photo"
 - assertVisible: "Choose meal photo"
 - extendedWaitUntil:
     visible:
@@ -38,6 +39,7 @@ name: Offline capture and preview on a test device
     text: "Discard meal"
     optional: true
 - tapOn: "Add meal"
+- tapOn: "Type it in"
 - scrollUntilVisible:
     element: "Packaged food"
 - tapOn: "Packaged food"

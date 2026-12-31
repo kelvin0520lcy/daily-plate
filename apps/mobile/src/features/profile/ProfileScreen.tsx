@@ -6,10 +6,10 @@ import { BringIntoView } from "../../ui/BringIntoView";
 import { Disclosure } from "../../ui/Disclosure";
 import { Toggle } from "../../ui/Toggle";
 import { Action, color, Field, styles as s } from "../../ui/controls";
+import { onHeader } from "../../ui/Header";
+import { brand, font } from "../../ui/theme";
 import { check, formFrom, type Errors, type Form } from "./form";
 import { NeedsTable } from "./NeedsTable";
-
-const card = [s.card, { borderRadius: 18 }];
 
 function Choices<T extends string>({
   title,
@@ -43,15 +43,15 @@ function Choices<T extends string>({
                 justifyContent: "center",
                 paddingHorizontal: 14,
                 paddingVertical: 9,
-                borderRadius: 14,
-                backgroundColor: on ? color.green : "#F1E7D2",
+                borderRadius: 18,
+                backgroundColor: on ? color.green : color.paper,
               }}
             >
-              <Text style={[s.label, { color: on ? "white" : color.ink }]}>
+              <Text style={[s.label, { color: on ? color.paper : color.ink }]}>
                 {o.label}
               </Text>
               {!!o.note && (
-                <Text style={[s.note, on && { color: "#F1F5FF" }]}>
+                <Text style={[s.note, on && { color: color.paper }]}>
                   {o.note}
                 </Text>
               )}
@@ -166,9 +166,6 @@ export function ProfileScreen({
   }
   return (
     <>
-      <Text accessibilityRole="header" style={s.title}>
-        Profile
-      </Text>
       <Text style={s.note}>
         Used on this phone to estimate what you need each day. It is kept in
         your encrypted diary and never sent with a food scan.
@@ -177,7 +174,7 @@ export function ProfileScreen({
           ? " This diary is shared, so anyone using this unlocked app can see it."
           : ""}
       </Text>
-      <View style={card}>
+      <View style={s.card}>
         <Text style={s.heading}>About you</Text>
         <View style={[s.row, { alignItems: "flex-start" }]}>
           <Field
@@ -215,7 +212,7 @@ export function ProfileScreen({
           ]}
         />
       </View>
-      <View style={card}>
+      <View style={s.card}>
         <Choices
           title="Usual activity"
           value={form.activity}
@@ -292,7 +289,7 @@ export function ProfileScreen({
         </Text>
       )}
       {needs?.kind === "unavailable" && (
-        <View style={card}>
+        <View style={s.card}>
           <Text style={s.heading}>No estimate for you</Text>
           <Text style={s.text}>{needs.reason}</Text>
         </View>
@@ -302,32 +299,29 @@ export function ProfileScreen({
           <View
             accessible
             style={{
-              backgroundColor: color.green,
+              backgroundColor: brand.green,
               borderRadius: 24,
-              borderBottomLeftRadius: 5,
               padding: 18,
               gap: 4,
             }}
           >
-            <Text style={[s.kicker, { color: "#FFCB57" }]}>
-              Estimated daily needs
-            </Text>
+            <Text style={onHeader.note}>Estimated daily needs</Text>
             <Text
               style={{
-                color: color.paper,
-                fontFamily: "Condensed",
-                fontSize: 36,
+                color: brand.white,
+                fontFamily: font.heavy,
+                fontSize: 34,
                 lineHeight: 41,
               }}
             >
               About {amount("energy", needs.targets.energy!)} kcal
             </Text>
-            <Text style={[s.note, { color: "#F1F5FF" }]}>
+            <Text style={onHeader.note}>
               and {needs.targets.protein} g protein. A starting point, not
               medical advice.
             </Text>
           </View>
-          <View style={card}>
+          <View style={s.card}>
             <NeedsTable estimate={needs.targets} current={goals} />
             {needs.notes.map((note) => (
               <Text key={note} style={s.note}>
@@ -362,7 +356,7 @@ export function ProfileScreen({
       {stored &&
         (removing ? (
           <BringIntoView when>
-            <View style={card}>
+            <View style={s.card}>
               <Text style={s.text}>
                 Delete these details? Your goals and meals stay.
               </Text>

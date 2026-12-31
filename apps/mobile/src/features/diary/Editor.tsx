@@ -17,45 +17,28 @@ import {
   keys,
   nutrients,
   price,
+  totals,
   type Food,
 } from "@diary/core";
 import { Action, Field, styles as s } from "../../ui/controls";
 import { DayPicker } from "../../ui/DayPicker";
-import { SearchFoods } from "../catalogue";
-import {
-  isReference,
-  rawOrCooked,
-  scoops,
-  shortName,
-  weighing,
-} from "../catalogue/model";
+import { WeightInput } from "../../ui/WeightInput";
+import { SearchFoods, WeighedAs } from "../catalogue";
+import { isReference, scoops, shortName } from "../catalogue/model";
 import { shift } from "./model";
+import { Total } from "./Summary";
 
 const eatenNutrients = ["energy", "protein", "carbs", "fat", "sodium"] as const;
 
 /** What the weight entered adds up to, updated with every key. */
 function EatenAmount({ input }: { input: Input }) {
   const portion = portionValues(input);
-  if (!portion) return null;
-  const known = eatenNutrients.filter((key) => portion[key] !== undefined);
-  const text = (key: (typeof eatenNutrients)[number]) =>
-    shown(key, portion[key]!) + " " + nutrients[key].unit;
-  const [first, ...rest] = known;
-  if (!first) return null;
+  if (!portion || !Object.keys(portion).length) return null;
+  const values = totals([{ scaled: portion }]);
   return (
-    <View accessibilityLiveRegion="polite" style={{ gap: 2 }}>
+    <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
       <Text style={s.label}>In {input.amount} g</Text>
-      <Text style={s.number}>
-        {text(first)}
-        {first === "energy" ? "" : " " + inSentence(nutrients[first].label)}
-      </Text>
-      {rest.length > 0 && (
-        <Text style={s.text}>
-          {rest
-            .map((key) => text(key) + " " + inSentence(nutrients[key].label))
-            .join(", ")}
-        </Text>
-      )}
+      <Total values={values} extra={["sodium"]} />
     </View>
   );
 }
@@ -74,47 +57,38 @@ function KnownFood({
   update: (input: Input) => void;
   edit: () => void;
 }) {
-  const pair = rawOrCooked(food);
-  const note = weighing(food);
   const guide = scoops(food);
   return (
     <>
       <Text style={s.heading}>{shortName(food)}</Text>
-      {note && <Text style={s.note}>{note}</Text>}
-      {pair && (
-        <Action
-          kind="light"
-          title={
-            "I weighed it " +
-            (pair.state === "cooked" ? "before" : "after") +
-            " cooking"
-          }
-          onPress={() =>
-            update({ ...foodInput(pair.other), amount: input.amount })
-          }
-        />
-      )}
+      <WeightInput
+        name={prefix + " eaten"}
+        value={input.amount}
+        change={(amount) => update({ ...input, amount })}
+        tick={10}
+        fallback={100}
+      />
+      <WeighedAs
+        food={food}
+        swap={(other) => update({ ...foodInput(other), amount: input.amount })}
+      />
       {guide && (
-        <View style={s.row}>
+        <View style={[s.row, { gap: 6 }]}>
           {guide.choices.map((choice) => (
-            <Action
-              key={choice.label}
-              title={choice.label}
-              kind={Number(input.amount) === choice.grams ? "primary" : "light"}
-              onPress={() => update({ ...input, amount: String(choice.grams) })}
-            />
+            <View key={choice.label} style={{ flexGrow: 1 }}>
+              <Action
+                title={choice.label}
+                kind={
+                  Number(input.amount) === choice.grams ? "primary" : "light"
+                }
+                onPress={() =>
+                  update({ ...input, amount: String(choice.grams) })
+                }
+              />
+            </View>
           ))}
         </View>
       )}
-      <View style={s.row}>
-        <Field
-          numeric
-          title="Eaten (g)"
-          label={prefix + " eaten grams"}
-          value={input.amount}
-          change={(amount) => update({ ...input, amount })}
-        />
-      </View>
       <EatenAmount input={input} />
       <Text style={s.note}>
         Per 100 g:{" "}

@@ -27,4 +27,4 @@ name: Backup passphrase and reset safeguards
 - tapOn: "Keep diary"
 - assertVisible: "Your data"
 - tapOn: "Back"
-- tapOn: "Home"
+- tapOn: "Back"

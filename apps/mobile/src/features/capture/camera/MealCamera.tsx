@@ -1,23 +1,26 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Image, Pressable, Text, View } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { Image, Pressable, Text, View } from "react-native";
 import { type Food, readable, type Order } from "@diary/core";
+import { Icon } from "../../../ui/art";
 import { Action, color, styles as s } from "../../../ui/controls";
+import { HeaderButton, onHeader, PageHeader } from "../../../ui/Header";
+import { brand } from "../../../ui/theme";
 import type { PreviousPlate } from "../estimation/personalAmounts";
 import type { Camera, Login } from "../model";
-import { PlatePhoto } from "../review/PhotoReview";
 import { type ApplyMeal, Portions } from "../review/Portions";
 import { DishSearch } from "./DishSearch";
 import { EstimateOptions } from "./EstimateOptions";
 import { PhotoPicker } from "./PhotoPicker";
+import { ScanProgress } from "./ScanProgress";
 import { SignIn } from "./SignIn";
 import { useMealAnalysis, type Vision } from "./useMealAnalysis";
 
 const pill = {
   minHeight: 48,
   justifyContent: "center",
-  paddingHorizontal: 16,
+  paddingHorizontal: 18,
   borderRadius: 24,
-  backgroundColor: color.paper,
+  backgroundColor: brand.white,
 } as const;
 
 interface Props {
@@ -32,6 +35,11 @@ interface Props {
   orders: Order[];
   manual: (photo?: string) => void;
   apply: ApplyMeal;
+  leave: () => void;
+  /** Questions from the shell, such as whether to drop this meal. */
+  notice?: ReactNode;
+  /** An earlier day the meal is saved to, such as "yesterday". */
+  day?: string;
 }
 export function MealCamera({
   sodiumLimit,
@@ -45,6 +53,9 @@ export function MealCamera({
   orders,
   manual,
   apply,
+  leave,
+  notice,
+  day,
 }: Props) {
   const [history] = useState(
     () => recent?.().map(({ caption, items }) => ({ caption, items })) ?? [],
@@ -105,18 +116,24 @@ export function MealCamera({
   );
   if (!photo)
     return (
-      <PhotoPicker
-        camera={camera}
-        vision={vision}
-        scanning={!!scan}
-        dishHint={analysis.dishHint}
-        validHint={analysis.validHint}
-        message={message}
-        changeDishHint={analysis.setDishHint}
-        capture={analysis.inspect}
-        choosePhoto={analysis.choosePhoto}
-        manual={() => manual()}
-      />
+      <>
+        <PageHeader title="Add a photo" back="Cancel" leave={leave} />
+        <View style={s.body}>
+          {notice}
+          <PhotoPicker
+            camera={camera}
+            vision={vision}
+            scanning={!!scan}
+            dishHint={analysis.dishHint}
+            validHint={analysis.validHint}
+            message={message}
+            changeDishHint={analysis.setDishHint}
+            capture={analysis.inspect}
+            choosePhoto={analysis.choosePhoto}
+            manual={() => manual()}
+          />
+        </View>
+      </>
     );
   const startOver = () => {
     retake();
@@ -126,25 +143,91 @@ export function MealCamera({
   };
   // The review waits for the saved copy of the photo.
   const reviewing = !busy && foods.length > 0 && !(thumbnail && thumb === null);
+  const enter = () => manual(keep && thumb ? thumb : undefined);
+  const waiting = !!thumbnail && thumb === null;
+  if (busy)
+    return (
+      <ScanProgress
+        photo={photo}
+        running
+        title="Checking your meal"
+        text={
+          busy +
+          (scan ? " This can take up to half a minute." : "") +
+          " Your photo stays here until it’s done."
+        }
+      >
+        {!!scan && (
+          <Text style={[onHeader.note, { textAlign: "center" }]}>
+            If you cancel now, this may still count as a scan.
+          </Text>
+        )}
+        <HeaderButton title="Cancel" label="Cancel analysis" onPress={cancel} />
+      </ScanProgress>
+    );
+  if (analysis.stopped)
+    return (
+      <ScanProgress
+        photo={photo}
+        running={false}
+        title="The check didn’t finish"
+        text={
+          analysis.stopped +
+          " Your photo is still here and nothing was saved to your diary."
+        }
+      >
+        {!!scan && (
+          <HeaderButton bright title="Try again" onPress={analysis.tryAgain} />
+        )}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          <View style={{ flexGrow: 1 }}>
+            <HeaderButton
+              title="Estimate offline"
+              onPress={analysis.estimateOffline}
+            />
+          </View>
+          <View style={{ flexGrow: 1 }}>
+            <HeaderButton
+              title="Type it in"
+              onPress={() => {
+                if (!waiting) enter();
+              }}
+            />
+          </View>
+        </View>
+        <HeaderButton title="Take another photo" onPress={startOver} />
+        {!!scan && (
+          <Text style={[onHeader.note, { textAlign: "center" }]}>
+            Trying again may use another scan.
+          </Text>
+        )}
+      </ScanProgress>
+    );
   const photoBar = (
     <>
-      <View style={[pill, { flexShrink: 1 }]}>
-        <Text
-          style={s.label}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
-        >
-          {cloud ? "Estimated by GPT" : "Offline estimate"}
-        </Text>
-      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Retake"
         onPress={startOver}
         style={pill}
       >
-        <Text style={[s.label, { color: color.green }]}>Retake</Text>
+        <Text
+          maxFontSizeMultiplier={1.2}
+          style={[s.label, { color: brand.ink }]}
+        >
+          Retake
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Cancel"
+        onPress={leave}
+        style={[
+          pill,
+          { width: 48, paddingHorizontal: 0, alignItems: "center" },
+        ]}
+      >
+        <Icon name="Close" tint={brand.ink} size={22} />
       </Pressable>
     </>
   );
@@ -184,89 +267,90 @@ export function MealCamera({
         </Text>
       )}
       {!!title && (
-        <Text style={[s.heading, { fontSize: 27 }]}>
-          {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
-        </Text>
+        <View style={{ gap: 2 }}>
+          <Text style={s.title}>
+            {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
+          </Text>
+          <Text style={s.note}>
+            {cloud ? "Estimated by GPT" : "Offline estimate"}
+          </Text>
+        </View>
       )}
     </>
   );
+  const more = (
+    <>
+      {!cloud && dishSearch}
+      <Action
+        title="Enter manually"
+        kind="light"
+        disabled={waiting}
+        onPress={enter}
+      />
+    </>
+  );
+  if (reviewing)
+    return (
+      <Portions
+        sodiumLimit={sodiumLimit}
+        reviewOptions={reviewOptions}
+        changeDish={cloud ? dishSearch : undefined}
+        history={history}
+        personal={personal}
+        reveal={reveal}
+        photo={photo}
+        orders={orders}
+        key={title + String(cloud) + String(!!original)}
+        foods={foods}
+        dish={title}
+        details={details}
+        uncertain={uncertain}
+        points={points}
+        photoBar={photoBar}
+        notice={notice}
+        day={day}
+        header={header}
+        cost={cost}
+        price={setCost}
+        apply={(foods, cost, edit, dish, _photo, labels) =>
+          apply(
+            foods,
+            cost,
+            edit,
+            dish,
+            keep && thumb ? thumb : undefined,
+            keep && thumb ? labels : undefined,
+          )
+        }
+        cloud={cloud}
+        portion={portion}
+      >
+        {more}
+      </Portions>
+    );
   return (
     <>
-      {foods.length && !busy ? (
-        !reviewing && <PlatePhoto photo={photo}>{photoBar}</PlatePhoto>
-      ) : (
-        <View style={s.row}>
+      <PageHeader title="Which dish is this?" back="Cancel" leave={leave} />
+      <View style={s.body}>
+        {notice}
+        <View style={[s.row, { justifyContent: "space-between" }]}>
           <Image
             accessibilityLabel="Meal crop"
-            style={{ width: 98, height: 98, borderRadius: 20 }}
+            style={{ width: 112, height: 112, borderRadius: 30 }}
             source={{ uri: "data:image/jpeg;base64," + photo }}
           />
-          <View style={[s.row, { flex: 1, justifyContent: "space-between" }]}>
-            <Text style={s.kicker}>
-              {busy ? "Analysing…" : "On this phone"}
-            </Text>
-            <Action title="Retake" kind="light" onPress={startOver} />
-          </View>
+          <Action title="Retake" kind="light" onPress={startOver} />
         </View>
-      )}
-      {busy ? (
-        <>
-          <ActivityIndicator />
-          <Text style={s.heading}>{busy}</Text>
-          <Action kind="light" title="Cancel analysis" onPress={cancel} />
-        </>
-      ) : (
-        <>
-          {!reviewing && header}
-          {!reviewing && reviewOptions()}
-          {reviewing ? (
-            <Portions
-              sodiumLimit={sodiumLimit}
-              reviewOptions={reviewOptions}
-              changeDish={cloud ? dishSearch : undefined}
-              history={history}
-              personal={personal}
-              reveal={reveal}
-              photo={photo}
-              orders={orders}
-              key={title + String(cloud) + String(!!original)}
-              foods={foods}
-              dish={title}
-              details={details}
-              uncertain={uncertain}
-              points={points}
-              photoBar={photoBar}
-              header={header}
-              cost={cost}
-              price={setCost}
-              apply={(foods, cost, edit, dish, _photo, labels) =>
-                apply(
-                  foods,
-                  cost,
-                  edit,
-                  dish,
-                  keep && thumb ? thumb : undefined,
-                  keep && thumb ? labels : undefined,
-                )
-              }
-              cloud={cloud}
-              portion={portion}
-            />
-          ) : !foods.length && title ? (
-            <Text accessibilityLiveRegion="polite" style={s.text}>
-              No offline nutrition match for this suggestion. Choose another
-              dish or enter the ingredients manually.
-            </Text>
-          ) : null}
-          {!cloud && dishSearch}
-          <Action
-            title="Enter manually"
-            kind="light"
-            disabled={!!thumbnail && thumb === null}
-            onPress={() => manual(keep && thumb ? thumb : undefined)}
-          />
-        </>
-      )}
+        {header}
+        {reviewOptions()}
+        {!foods.length && !!title && (
+          <Text accessibilityLiveRegion="polite" style={s.text}>
+            No offline nutrition match for this suggestion. Choose another dish
+            or enter the ingredients manually.
+          </Text>
+        )}
+        {more}
+      </View>
     </>
   );
 }

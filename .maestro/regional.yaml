@@ -4,7 +4,8 @@ name: Check a regional sample and adjust only once
 - launchApp:
     permissions:
       camera: allow
-- tapOn: "Photograph meal"
+- tapOn: "Add meal"
+- tapOn: "Take a photo"
 - tapOn: "Dish name .*"
 - inputText: "mee rebus"
 - hideKeyboard

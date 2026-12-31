@@ -3,7 +3,9 @@ import { AppState, Linking, Text } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { capture } from "./photo";
 import type { Camera } from "../../features/capture";
-import { Action, styles as s, color } from "../../ui/controls";
+import { styles as s } from "../../ui/controls";
+import { HeaderButton } from "../../ui/Header";
+import { brand } from "../../ui/theme";
 export const NativeCamera: Camera = ({ read, photo }) => {
   const [permission, request, refresh] = useCameraPermissions();
   const [failed, fail] = useState(false);
@@ -36,14 +38,13 @@ export const NativeCamera: Camera = ({ read, photo }) => {
   if (failed || blocked)
     return (
       <>
-        <Text style={[s.text, { color: color.paper }]}>
+        <Text style={[s.text, { color: brand.white }]}>
           {blocked
             ? "Camera access is off for Daily Plate. Turn it on in your phone's settings, or carry on without it."
             : "Camera unavailable. You can carry on without it."}
         </Text>
         {blocked && (
-          <Action
-            kind="light"
+          <HeaderButton
             title="Open phone settings"
             onPress={() => void Linking.openSettings().catch(() => {})}
           />
@@ -52,8 +53,8 @@ export const NativeCamera: Camera = ({ read, photo }) => {
     );
   if (!permission?.granted)
     return (
-      <Action
-        kind="light"
+      <HeaderButton
+        bright
         title="Allow camera"
         onPress={() => void request().catch(() => fail(true))}
       />
@@ -64,7 +65,12 @@ export const NativeCamera: Camera = ({ read, photo }) => {
       <CameraView
         ref={ref}
         onCameraReady={() => setReady(true)}
-        style={{ height: 270, width: "100%" }}
+        style={{
+          height: 270,
+          width: "100%",
+          borderRadius: 18,
+          overflow: "hidden",
+        }}
         facing="back"
         onMountError={() => fail(true)}
         barcodeScannerSettings={{
@@ -83,16 +89,16 @@ export const NativeCamera: Camera = ({ read, photo }) => {
       />
       {photo && (
         <>
-          <Text style={[s.text, { color: color.paper }]}>
+          <Text style={[s.text, { color: brand.white }]}>
             Centre the whole meal in the frame.
           </Text>
-          <Action
-            kind="light"
+          <HeaderButton
             disabled={busy}
             title={tight ? "Cropped to the centre" : "Full square"}
             onPress={() => crop(!tight)}
           />
-          <Action
+          <HeaderButton
+            bright
             title={
               !ready ? "Starting camera…" : busy ? "Preparing…" : "Take photo"
             }

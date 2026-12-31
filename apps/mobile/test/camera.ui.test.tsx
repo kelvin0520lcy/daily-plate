@@ -1,9 +1,12 @@
 import { Portions } from "../src/features/capture/review/Portions";
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { example } from "@diary/contracts";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { Action } from "../src/ui/controls";
+import { PageTaskContext } from "../src/ui/PageTask";
+import { GramRuler } from "../src/features/capture/review/GramRuler";
 import { Correction } from "../src/features/capture/camera/Correction";
 import {
   distribute,
@@ -91,6 +94,7 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
     ]);
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{ classify }}
       orders={[]}
@@ -106,7 +110,7 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await press("Weight and price");
   await press("Inspect White rice");
   await press("Half White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("107.79");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("107.8");
   await type("Meal price", "5.50");
   await press("Weight and price");
   expect(screen.queryByLabelText("Meal price")).toBeNull();
@@ -125,6 +129,7 @@ test("a remembered session analyses each shot once and scales the estimated plat
   const login = Object.assign(async () => scan, { resume: () => scan });
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       vision={{ classify }}
@@ -145,7 +150,7 @@ test("a remembered session analyses each shot once and scales the estimated plat
   ).toEqual([90, 50]);
 });
 test.each(["Scan: Scan limit reached. Use offline portions.", "offline"])(
-  "automatic fallback when %s",
+  "a failed scan offers an offline estimate when %s",
   async (reason) => {
     const scan = jest.fn(async () => {
         throw Error(reason);
@@ -155,6 +160,7 @@ test.each(["Scan: Scan limit reached. Use offline portions.", "offline"])(
     const login = Object.assign(async () => scan, { resume: () => scan });
     await render(
       <MealCamera
+        leave={jest.fn()}
         camera={camera}
         login={login}
         vision={{ classify }}
@@ -164,6 +170,10 @@ test.each(["Scan: Scan limit reached. Use offline portions.", "offline"])(
       />,
     );
     await press("Test shot");
+    // Nothing is guessed on its own. The person picks what happens next.
+    await screen.findByText("The check didn’t finish");
+    expect(classify).not.toHaveBeenCalled();
+    await press("Estimate offline");
     await screen.findByText("Nasi lemak");
     expect(scan).toHaveBeenCalledTimes(1);
     expect(classify).toHaveBeenCalledTimes(1);
@@ -175,6 +185,7 @@ test("first sign in analyses the selected meal and retake reuses the session", a
     login = jest.fn(async () => scan);
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       orders={[]}
@@ -204,6 +215,7 @@ test("a camera result delivered in the background never starts an upload", async
       login = Object.assign(async () => scan, { resume: () => scan });
     await render(
       <MealCamera
+        leave={jest.fn()}
         camera={camera}
         login={login}
         orders={[]}
@@ -217,13 +229,14 @@ test("a camera result delivered in the background never starts an upload", async
     AppState.currentState = before;
   }
 });
-test("an unreadable cloud result keeps a usable local estimate and its source visible", async () => {
+test("an unreadable photo can be sent again or estimated offline, with its source visible", async () => {
   const scan = jest.fn(async () => {
     throw Error("Scan: GPT couldn’t identify food in this crop.");
   });
   const login = Object.assign(async () => scan, { resume: () => scan });
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       vision={{ classify: async () => [{ name: "Nasi lemak", score: 0.9 }] }}
@@ -233,10 +246,14 @@ test("an unreadable cloud result keeps a usable local estimate and its source vi
     />,
   );
   await press("Test shot");
+  await screen.findByText(/couldn’t identify food/);
+  await press("Try again");
+  expect(scan).toHaveBeenCalledTimes(2);
+  await screen.findByText(/couldn’t identify food/);
+  await press("Estimate offline");
   await screen.findByText("Offline estimate");
   expect(screen.getByText("Nasi lemak")).toBeTruthy();
-  expect(screen.getByText(/couldn’t identify food/)).toBeTruthy();
-  expect(scan).toHaveBeenCalledTimes(1);
+  expect(scan).toHaveBeenCalledTimes(2);
 });
 test("mini snack keeps its specific name, serving and per-item macros when adjusted", async () => {
   const base = example("plate");
@@ -263,6 +280,7 @@ test("mini snack keeps its specific name, serving and per-item macros when adjus
     apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       orders={[]}
@@ -287,6 +305,7 @@ test("weak offline noodle guess is offered without preselecting a meal", async (
   ];
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{ classify }}
       orders={[]}
@@ -308,6 +327,7 @@ test("correcting an unsure dish refocuses the result and removes discarded guess
   ];
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{ classify }}
       orders={[]}
@@ -330,6 +350,7 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         classify: async () => [{ name: "Hainanese chicken rice", score: 0.87 }],
@@ -355,7 +376,7 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   expect(screen.getByLabelText("White rice grams").props.value).toBe("135");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.58");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.6");
   expect(apply).not.toHaveBeenCalled();
 });
 test("inconsistent label shows the suspect numbers and lets me correct the product name", async () => {
@@ -397,6 +418,7 @@ test("study estimates require a matching dish and explicit selection, scaling so
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         classify: async () => [{ name: "Hainanese chicken rice", score: 0.87 }],
@@ -429,6 +451,7 @@ test("only the thumbnail reaches a confirmed meal", async () => {
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         thumbnail: async () => "/9j/AAAA",
@@ -449,6 +472,7 @@ test("manual fallback after a missed recognition keeps the photo unless declined
   const manual = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{ thumbnail: async () => "/9j/AAAA", classify: async () => [] }}
       orders={[]}
@@ -481,6 +505,7 @@ test("regional photo correction is reversible without another scan", async () =>
     apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       orders={[]}
@@ -499,6 +524,7 @@ test("portion editing rejects scientific notation and accepts comma decimals", a
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         classify: async () => [{ name: "Hainanese chicken rice", score: 0.9 }],
@@ -550,6 +576,7 @@ test("mini snack retains its size, flags oversized estimates and lets me use a r
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       orders={[]}
@@ -603,6 +630,7 @@ test("mixed dishes identify the uncertain ingredient and let me remove a duplica
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={login}
       orders={[]}
@@ -627,6 +655,7 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         classify: async () => [{ name: "Hainanese chicken rice", score: 0.9 }],
@@ -645,14 +674,14 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   expect(screen.getByLabelText("White rice grams").props.value).toBe("79");
   await press("Inspect Chicken breast");
   expect(screen.getByLabelText("Chicken breast grams").props.value).toBe(
-    "131.75",
+    "131.8",
   );
   await press("Inspect White rice");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("39.5");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.58");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.6");
   expect(apply).not.toHaveBeenCalled();
 });
 
@@ -705,6 +734,7 @@ test("saved ingredient weights are opt-in, scale once, and undo returns to the p
   const apply = jest.fn();
   await render(
     <Portions
+      photo="AAAA"
       foods={foods}
       dish="Chicken rice"
       details={[]}
@@ -741,6 +771,7 @@ test("compare a local dish at the current fraction without typing a weight", asy
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         classify: async () => [{ name: "Hainanese chicken rice", score: 0.87 }],
@@ -772,6 +803,7 @@ test("seasoning adjustments update the selected row only and never log automatic
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{
         classify: async () => [{ name: "Hainanese chicken rice", score: 0.87 }],
@@ -820,6 +852,7 @@ test("dish context is optional, ingredients and sodium update with the draft", a
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={Object.assign(async () => scan, { resume: () => scan })}
       orders={[]}
@@ -868,9 +901,9 @@ test("recent corrected portions are optional and plate fractions change the brea
   const apply = jest.fn();
   await render(
     <Portions
+      photo="AAAA"
       dish="Laksa"
       foods={[food]}
-      photo="AAAA"
       history={[450, 430].map((amount) => ({
         caption: "Laksa",
         items: [{ ...food, amount }],
@@ -902,6 +935,7 @@ test("offline exact name uses a reference without claiming visual recognition", 
   const classify = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={jest.fn()}
       vision={{ classify }}
@@ -950,6 +984,7 @@ test("seven foods stay readable when their dots overlap, and a dot can be moved"
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={Object.assign(async () => scan, { resume: () => scan })}
       vision={{ thumbnail: async () => "sample" }}
@@ -1002,8 +1037,8 @@ test("missing grams never assign a different food to an open row", async () => {
   }));
   await render(
     <Portions
-      dish="Egg rice"
       photo="AAAA"
+      dish="Egg rice"
       foods={foods}
       details={[]}
       apply={apply}
@@ -1054,6 +1089,7 @@ test("catalogue lookup keeps the detected ingredient without showing the guessed
   }));
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={Object.assign(async () => scan, { resume: () => scan })}
       vision={{
@@ -1079,8 +1115,8 @@ test("two visible sandwiches can be scaled to one without logging both or counti
   const apply = jest.fn();
   const view = () => (
     <Portions
-      dish="Ham sandwich"
       photo="AAAA"
+      dish="Ham sandwich"
       foods={foods}
       portion="2 toasted sandwiches, about 1 serving total"
       details={[]}
@@ -1108,13 +1144,14 @@ test("two visible sandwiches can be scaled to one without logging both or counti
   expect(apply).not.toHaveBeenCalled();
 });
 
-test("an offline name without a local recipe explains the missing estimate and preserves the scan limit reason", async () => {
+test("an offline name without a local recipe explains the missing estimate after a scan limit", async () => {
   const scan = jest.fn(async () => {
     throw new Error("Scan: Scan limit reached. Use offline portions.");
   });
   const manual = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={Object.assign(async () => scan, { resume: () => scan })}
       vision={{
@@ -1127,9 +1164,10 @@ test("an offline name without a local recipe explains the missing estimate and p
     />,
   );
   await press("Test shot");
+  await screen.findByText(/Scan limit reached/);
+  await press("Estimate offline");
   await screen.findByText(/Unsure about “Ham and cheese sandwich”/);
   expect(screen.getByText(/No offline nutrition match/)).toBeTruthy();
-  expect(screen.getByText(/Scan limit reached/)).toBeTruthy();
   expect(screen.queryByText("Confirm meal")).toBeNull();
   await press("Enter manually");
   expect(manual).toHaveBeenCalledWith("sample");
@@ -1141,6 +1179,7 @@ test("unsupported high score keeps other usable suggestions", async () => {
   ];
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{ classify }}
       orders={[]}
@@ -1166,6 +1205,7 @@ test("replace a mistaken cloud dish locally without saving, resending or inherit
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       vision={{ thumbnail: async () => "sample" }}
       login={Object.assign(async () => scan, { resume: () => scan })}
@@ -1214,6 +1254,7 @@ async function noodleSoup() {
   ];
   await render(
     <Portions
+      photo="AAAA"
       dish="Noodle soup"
       foods={foods}
       details={[]}
@@ -1261,6 +1302,7 @@ test("offline egg lookup names the exact preparation before using its nutrients"
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       manual={jest.fn()}
       orders={[]}
@@ -1289,6 +1331,7 @@ test("a typed dish can replace a wrong guess before confirmation without another
   const apply = jest.fn();
   await render(
     <MealCamera
+      leave={jest.fn()}
       camera={camera}
       login={Object.assign(async () => scan, { resume: () => scan })}
       orders={[]}
@@ -1318,9 +1361,9 @@ test("a satay count is optional and reversible, with the original sauce left int
   const foods = [meat, { ...meat, name: "Peanut sauce", amount: 30 }];
   await render(
     <Portions
+      photo="AAAA"
       dish="Grilled meat satay"
       foods={foods}
-      photo="AAAA"
       portion="About 5 skewers, roughly 180 g total including sauce"
       cloud
       cost=""
@@ -1345,6 +1388,7 @@ test("a satay count is optional and reversible, with the original sauce left int
 test("laksa reports missing broth and compares sodium at equal weight using a custom limit", async () => {
   await render(
     <MealCamera
+      leave={jest.fn()}
       sodiumLimit={1200}
       camera={camera}
       orders={[]}
@@ -1370,7 +1414,13 @@ test("laksa reports missing broth and compares sodium at equal weight using a cu
 test("photo review can exclude a meal from spending while preserving its food", async () => {
   const apply = jest.fn();
   await render(
-    <MealCamera camera={camera} manual={jest.fn()} orders={[]} apply={apply} />,
+    <MealCamera
+      leave={jest.fn()}
+      camera={camera}
+      manual={jest.fn()}
+      orders={[]}
+      apply={apply}
+    />,
   );
   await type("Dish name (optional)", "Mee rebus");
   await press("Test shot");
@@ -1395,9 +1445,9 @@ test("an edible fried chicken reference changes only the selected portion", asyn
   ];
   await render(
     <Portions
+      photo="AAAA"
       dish="Rice and fried chicken"
       foods={foods}
-      photo="AAAA"
       cloud
       cost=""
       price={jest.fn()}
@@ -1418,8 +1468,8 @@ test("an unsure food can be changed in the warning, and a missing one added", as
   const apply = jest.fn();
   await render(
     <Portions
-      dish="Mixed rice"
       photo="AAAA"
+      dish="Mixed rice"
       foods={[
         { name: "Rice", amount: 200, basis: 100, values: { energy: 130 } },
         { name: "Pork", amount: 80, basis: 100, values: { energy: 250 } },
@@ -1482,8 +1532,8 @@ test("changing only a name keeps the nutrients and drops the old reference", asy
   const apply = jest.fn();
   await render(
     <Portions
-      dish="Rice"
       photo="AAAA"
+      dish="Rice"
       foods={[
         {
           name: "Rice",
@@ -1505,6 +1555,7 @@ test("changing only a name keeps the nutrients and drops the old reference", asy
       cloud
     />,
   );
+  await press("Rename Rice");
   await type("Rice name", "Grandma’s rice");
   await press("Only change the name");
   await press("Confirm meal");
@@ -1516,4 +1567,126 @@ test("changing only a name keeps the nutrients and drops the old reference", asy
       values: { energy: 130 },
     },
   ]);
+});
+
+test("a food picked on the photo, in the strip or in the table shares one weight", async () => {
+  const apply = jest.fn();
+  await render(
+    <Portions
+      dish="Nasi lemak"
+      photo="AAAA"
+      foods={[
+        { name: "Rice", amount: 200, basis: 100, values: { energy: 130 } },
+        { name: "Egg", amount: 50, basis: 100, values: { energy: 150 } },
+      ]}
+      points={[
+        { x: 60, y: 50 },
+        { x: 20, y: 30 },
+      ]}
+      details={[]}
+      apply={apply}
+      cost=""
+      price={jest.fn()}
+      cloud
+    />,
+  );
+  await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+    nativeEvent: { layout: { width: 320 } },
+  });
+  // The heaviest in calories opens first, and names lie on the photo.
+  expect(screen.getByLabelText("Rice grams").props.value).toBe("200");
+  await press("Hide names");
+  await press("Show names");
+  await press("Select Egg");
+  await press("Half Egg");
+  expect(screen.getByText("of 50 g served")).toBeTruthy();
+  await press("Less Egg");
+  await press("More Egg");
+  expect(screen.getByLabelText("Egg grams").props.value).toBe("25");
+  await fireEvent(
+    screen.getByLabelText("Weight of Egg"),
+    "accessibilityAction",
+    {
+      nativeEvent: { actionName: "increment" },
+    },
+  );
+  expect(screen.getByLabelText("Egg grams").props.value).toBe("27");
+  await press("Reset Egg");
+  await press("1, Rice");
+  expect(screen.getByLabelText("Rice grams").props.value).toBe("200");
+  await press("Move dot");
+  await press("Hide dot");
+  await press("Inspect Egg");
+  await press("Confirm meal");
+  expect(
+    apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
+  ).toEqual([200, 50]);
+  expect(apply.mock.calls[0][5][0].point).toBeNull();
+});
+
+test("the ruler follows a slow slide without being scrolled back", async () => {
+  jest.useFakeTimers();
+  let latest = 0;
+  function Weight() {
+    const [grams, change] = useState((latest = 200));
+    latest = grams;
+    return <GramRuler name="Rice" grams={grams} whole={200} change={change} />;
+  }
+  await render(<Weight />);
+  const ruler = () => screen.getByTestId("gram-ruler");
+  const at = (x: number) => ({ nativeEvent: { contentOffset: { x, y: 0 } } });
+  const start = ruler().props.contentOffset;
+  await fireEvent(ruler(), "scrollBeginDrag", at(320));
+  for (const x of [312, 290, 250, 216]) {
+    await fireEvent.scroll(ruler(), at(x));
+    expect(ruler().props.contentOffset).toBe(start);
+  }
+  expect(latest).toBe(135);
+  // The finger lifts a little further on, with no scroll event in between.
+  await fireEvent(ruler(), "scrollEndDrag", at(208));
+  await act(async () => jest.advanceTimersByTime(100));
+  expect(latest).toBe(130);
+  jest.useRealTimers();
+});
+
+test("the page stays still while a dot is being moved", async () => {
+  const tell = jest.fn();
+  const view = await render(
+    <PageTaskContext.Provider value={tell}>
+      <Portions
+        dish="Rice and egg"
+        photo="sample"
+        details={["", ""]}
+        points={[
+          { x: 40, y: 40 },
+          { x: 70, y: 60 },
+        ]}
+        foods={[
+          { name: "Rice", amount: 200, basis: 100, values: { energy: 130 } },
+          { name: "Egg", amount: 50, basis: 100, values: { energy: 144 } },
+        ]}
+        apply={jest.fn()}
+        cloud
+        cost=""
+        price={jest.fn()}
+      />
+    </PageTaskContext.Provider>,
+  );
+  await fireEvent(screen.getByTestId("marked-photo"), "layout", {
+    nativeEvent: { layout: { width: 360 } },
+  });
+  for (const leave of ["Done", "Cancel", "Hide dot"]) {
+    await press("Move dot");
+    expect(tell.mock.lastCall![0]).toMatchObject({ still: true });
+    await press(leave);
+    expect(tell).toHaveBeenLastCalledWith(undefined);
+  }
+  // Android's Back button works like Cancel.
+  await press("Inspect Egg");
+  await press("Move dot");
+  await act(async () => tell.mock.lastCall![0].leave());
+  expect(screen.queryByTestId("move-area")).toBeNull();
+  await press("Move dot");
+  await view.unmount();
+  expect(tell).toHaveBeenLastCalledWith(undefined);
 });
