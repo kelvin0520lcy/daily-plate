@@ -5,6 +5,7 @@ import type { Book } from "../src/book";
 import type { Camera, Login } from "../src/features/capture";
 import { type Diary, preview } from "../src/features/diary/model";
 import { AppShell } from "../src/shell/AppShell";
+import { goalStore } from "./goalStore";
 import { Action } from "../src/ui/controls";
 
 const press = async (name: string) =>
@@ -59,11 +60,7 @@ function phone(scan: () => Promise<Result>) {
     const book: Book = {
       diary,
       library: { list: () => [], save: jest.fn(), remove: jest.fn() },
-      goals: {
-        effective: (day) => ({ day, pins: [], limits: {}, targets: {} }),
-        history: () => [],
-        set: jest.fn(),
-      },
+      goals: goalStore(),
       profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
       archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
     };

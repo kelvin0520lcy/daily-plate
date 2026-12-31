@@ -233,17 +233,17 @@ export function WeekView({
     () => week(anchor, (d) => diary.list(d, false), today),
     [diary, anchor, today],
   );
-  const goalsByDay = useMemo(
-    () =>
-      new Map(data.days.map(({ day }) => [day, goals.effective(day).targets])),
-    [data.days, goals],
-  );
   const first = data.days[0]!.day,
     last = data.days[6]!.day;
-  const effective = useMemo(
-    () => goals.effective(last < today ? last : today),
-    [last, goals, today],
-  );
+  const { goalsByDay, effective } = useMemo(() => {
+    const goalsOn = goals.lookup();
+    return {
+      goalsByDay: new Map(
+        data.days.map(({ day }) => [day, goalsOn(day).targets]),
+      ),
+      effective: goalsOn(last < today ? last : today),
+    };
+  }, [data.days, goals, last, today]);
   const progress = useMemo(
     () =>
       proteinProgress(data.days, (day) => goalsByDay.get(day)?.protein, today),

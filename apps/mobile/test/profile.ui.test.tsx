@@ -3,6 +3,7 @@ import type { Goals, Profile, Values } from "@diary/core";
 import type { Book } from "../src/book";
 import type { Diary } from "../src/features/diary/model";
 import { AppShell } from "../src/shell/AppShell";
+import { goalStore } from "./goalStore";
 
 const press = async (name: string) =>
   fireEvent.press(screen.getByRole("button", { name }));
@@ -22,11 +23,7 @@ async function setup(current: Values = {}, profile?: Profile) {
   const book: Book = {
     diary,
     library: { list: () => [], save: jest.fn(), remove: jest.fn() },
-    goals: {
-      effective: (day) => ({ day, pins: [], limits: {}, targets: current }),
-      history: () => [],
-      set,
-    },
+    goals: goalStore(() => ({ targets: current }), set),
     profile: {
       read: () => stored,
       save,

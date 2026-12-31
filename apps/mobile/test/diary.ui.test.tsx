@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react-native";
 import { type Book } from "../src/book";
 import { AppShell } from "../src/shell/AppShell";
+import { goalStore } from "./goalStore";
 import {
   preview,
   type Diary,
@@ -100,11 +101,7 @@ async function setup(extra: Partial<Book> = {}) {
   const book: Book = {
     diary,
     library: { list: () => [], save: jest.fn(), remove: jest.fn() },
-    goals: {
-      effective: (day) => ({ day, pins: ["sodium"], limits: {}, targets: {} }),
-      history: () => [],
-      set: jest.fn(),
-    },
+    goals: goalStore({ pins: ["sodium"] }),
     profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
     archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
     ...extra,
@@ -347,11 +344,7 @@ test("saved breakfast takes two taps and changing the next portion does not alte
 test("goals, budget, weekly screen and manual prepaid entry", async () => {
   const set = jest.fn();
   await setup({
-    goals: {
-      effective: (day) => ({ day, targets: {}, limits: {}, pins: [] }),
-      set,
-      history: () => [],
-    },
+    goals: goalStore({}, set),
   });
   await press("Settings");
   await press("Daily goals");
@@ -628,16 +621,7 @@ test("recipe editor accepts decimal commas but rejects exponents", async () => {
 
 test("a priced favourite stays a repeat shortcut even with active budgets", async () => {
   await setup({
-    goals: {
-      effective: (day) => ({
-        day,
-        pins: [],
-        limits: { SGD: 600 },
-        targets: { energy: 550 },
-      }),
-      history: () => [],
-      set: jest.fn(),
-    },
+    goals: goalStore({ limits: { SGD: 600 }, targets: { energy: 550 } }),
     library: {
       list: () => [
         {
@@ -906,9 +890,7 @@ test("scan usage is opt-in, reports the personal allowance and handles an offlin
     diary: { list: () => [] },
     library: { list: () => [] },
     profile: { read: () => undefined },
-    goals: {
-      effective: (day: string) => ({ day, pins: [], limits: {}, targets: {} }),
-    },
+    goals: goalStore(),
   } as unknown as Book;
   await render(
     <AppShell
@@ -947,16 +929,7 @@ test("recent manual meals are searchable, previewed and copied independently", a
 
 test("progress uses the protein goal on the logged date and labels incomplete days", async () => {
   await setup({
-    goals: {
-      effective: (day) => ({
-        day,
-        targets: { protein: 18 },
-        limits: {},
-        pins: [],
-      }),
-      history: () => [],
-      set: jest.fn(),
-    },
+    goals: goalStore({ targets: { protein: 18 } }),
   });
   await fill();
   await press("Confirm meal");
@@ -1113,8 +1086,9 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
     pins: [],
     targets: { protein: 30 },
   }));
+  const lookup = jest.fn(() => effective);
   const diary = await setup({
-    goals: { effective, history: () => [], set: jest.fn() },
+    goals: { effective, lookup, history: () => [], set: jest.fn() },
   });
   const list = jest.spyOn(diary, "list").mockImplementation((day) => {
     const weekday = new Date(day + "T12:00Z").getUTCDay();
@@ -1138,11 +1112,11 @@ test("weekly known subtotals distinguish missing nutrients from an explicit zero
   });
   await press("Progress");
   await press("Previous week");
-  const goalReads = effective.mock.calls.length;
+  const goalReads = lookup.mock.calls.length;
   const calls = list.mock.calls.length;
   await press("Protein");
   expect(list).toHaveBeenCalledTimes(calls);
-  expect(effective.mock.calls.length).toBe(goalReads);
+  expect(lookup).toHaveBeenCalledTimes(goalReads);
   // Monday has a food without protein, so it counts towards neither figure.
   expect(
     screen.getByText("Protein goal met on 1\u00a0of\u00a02 full\u00a0days"),
@@ -1226,11 +1200,7 @@ test("a preset expands in place, retains other rows and supports ingredient edit
 test("an invalid goal names its field and leaving asks before dropping edits", async () => {
   const set = jest.fn();
   await setup({
-    goals: {
-      effective: (day) => ({ day, targets: {}, limits: {}, pins: [] }),
-      set,
-      history: () => [],
-    },
+    goals: goalStore({}, set),
   });
   await press("Set a goal");
   await type("Energy (kcal)", "abc");
@@ -1538,21 +1508,30 @@ test("focus alone resizes a number field, but not a text field", async () => {
 });
 
 test("a new meal is priced in the currency of the budget", async () => {
-  await setup({
-    goals: {
-      effective: (day) => ({
-        day,
-        pins: [],
-        limits: { MYR: 2500 },
-        targets: {},
-      }),
-      history: () => [],
-      set: jest.fn(),
-    },
-  });
+  await setup({ goals: goalStore({ limits: { MYR: 2500 } }) });
   await add();
   expect(screen.getByLabelText("Meal price in MYR")).toBeTruthy();
 });
+
+test.each([
+  ["Asia/Kuala_Lumpur", "MYR"],
+  ["Asia/Singapore", "SGD"],
+])(
+  "without a budget a first meal in %s is priced in %s",
+  async (zone, money) => {
+    const options = Intl.DateTimeFormat().resolvedOptions();
+    const here = jest
+      .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+      .mockReturnValue({ ...options, timeZone: zone });
+    try {
+      await setup();
+      await add();
+      expect(screen.getByLabelText("Meal price in " + money)).toBeTruthy();
+    } finally {
+      here.mockRestore();
+    }
+  },
+);
 
 test("a recipe from the food search is found again by its dish and ingredients", async () => {
   await setup();
@@ -1579,7 +1558,8 @@ test("a recipe from the food search is found again by its dish and ingredients",
 });
 
 test("a price is corrected from the meal without opening its foods", async () => {
-  const diary = await setup();
+  // Without a budget the currency would follow the computer's time zone.
+  const diary = await setup({ goals: goalStore({ limits: { SGD: 2000 } }) });
   await fill();
   await press("Confirm meal");
   await press("Open A");
