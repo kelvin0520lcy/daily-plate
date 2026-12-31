@@ -102,6 +102,16 @@ rice 100, water 232, chicken breast 38, oil 3, onion 4, soy sauce 2, salt 1
 27146155 | Chicken curry rice | japanese kare | plate | 400
 27320500 | Sweet and sour pork rice | 咕噜肉饭 | plate | 400
 
+# Parts of a plate, which the offline recipes also use
+= Coconut rice | nasi lemak santan plain rice only | serving | 200
+rice 170, coconut milk 29.5, salt 0.5
+= Laksa gravy | kuah laksa lemak coconut soup | serving | 200
+coconut milk 80, chicken stock 82, oil 10, onion 14, curry powder 10, salt 4
+= Curry gravy | kuah kari gulai sauce 咖喱汁 | serving | 100
+coconut milk 20, water 57, onion 10, oil 7, curry powder 4.5, salt 1.5
+= Fried anchovies | ikan bilis goreng crispy 江鱼仔 | tablespoon | 10
+anchovies 9.5, oil 0.5
+
 # Noodles
 = Curry laksa | curry mee kari laksa lemak nyonya coconut 咖喱叻沙 | bowl | 650
 egg noodles 200, coconut milk 95, fried tofu 40, prawns 30, chicken thigh 30, bean sprouts 35, onion 12, oil 6, curry powder 6, water 191.8, salt 4.2

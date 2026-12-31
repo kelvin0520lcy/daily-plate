@@ -112,7 +112,7 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await press("Weight and price");
   await press("Inspect White rice");
   await press("Half White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("107.8");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("132.1");
   await type("Meal price", "5.50");
   await press("Weight and price");
   expect(screen.queryByLabelText("Meal price")).toBeNull();
@@ -120,8 +120,8 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   expect(screen.getByLabelText("Meal price").props.value).toBe("5.50");
   expect(apply).not.toHaveBeenCalled();
   await press("Confirm meal");
-  expect(apply.mock.calls[0]![0][0].amount).toBe(107.79);
-  expect(apply.mock.calls[0]![0][1].amount).toBe(131.75);
+  expect(apply.mock.calls[0]![0][0].amount).toBe(132.07);
+  expect(apply.mock.calls[0]![0][1].amount).toBe(103.5);
   expect(apply.mock.calls[0]![1]).toBe("5.50");
 });
 test("a remembered session analyses each shot once and scales the estimated plate without typing", async () => {
@@ -373,12 +373,12 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   await press("Inspect White rice");
   await press("Apply weight");
   expect(screen.getByRole("button", { name: "Confirm meal" })).toBeEnabled();
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("270");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("330.8");
   await press("Half plate");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("135");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("165.4");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.6");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("264.2");
   expect(apply).not.toHaveBeenCalled();
 });
 test("inconsistent label shows the suspect numbers and lets me correct the product name", async () => {
@@ -676,14 +676,14 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   expect(screen.getByLabelText("White rice grams").props.value).toBe("79");
   await press("Inspect Chicken breast");
   expect(screen.getByLabelText("Chicken breast grams").props.value).toBe(
-    "131.8",
+    "103.5",
   );
   await press("Inspect White rice");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("39.5");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("215.6");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("264.2");
   expect(apply).not.toHaveBeenCalled();
 });
 
@@ -831,7 +831,7 @@ test("seasoning adjustments update the selected row only and never log automatic
   await press("Confirm meal");
   expect(
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
-  ).toEqual([215.58, 131.75, 41.91, 4.5, 3]);
+  ).toEqual([264.15, 103.5, 11.82, 4.5, 3]);
 });
 
 test("dish context is optional, ingredients and sodium update with the draft", async () => {
@@ -1387,7 +1387,7 @@ test("a satay count is optional and reversible, with the original sauce left int
   expect(apply.mock.calls[0][0][1]).toEqual(foods[1]);
 });
 
-test("laksa reports missing broth and compares sodium at equal weight using a custom limit", async () => {
+test("laksa says the gravy is included and compares sodium at equal weight using a custom limit", async () => {
   await render(
     <MealCamera
       leave={jest.fn()}
@@ -1400,17 +1400,17 @@ test("laksa reports missing broth and compares sodium at equal weight using a cu
   );
   await type("Dish name (optional)", "Laksa");
   await press("Test shot");
-  await screen.findByText(/Seasoning or broth may be missing/);
+  await screen.findByText(/Includes the gravy/);
   await press("Compare with a Singapore serving");
   expect(screen.getByText(/1,380 mg sodium/)).toBeTruthy();
   await press("Use study estimate");
   expect(
     screen.getByText(/more than your daily limit of 1,200 mg/),
   ).toBeTruthy();
-  expect(screen.queryByText(/Seasoning or broth may be missing/)).toBeNull();
+  expect(screen.queryByText(/Includes the gravy/)).toBeNull();
   expect(screen.queryByText(/nutrition comes from the ingredients/)).toBeNull();
   await press("Return to ingredients");
-  expect(screen.getByText(/Seasoning or broth may be missing/)).toBeTruthy();
+  expect(screen.getByText(/Includes the gravy/)).toBeTruthy();
 });
 
 test("photo review can exclude a meal from spending while preserving its food", async () => {

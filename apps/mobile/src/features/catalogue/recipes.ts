@@ -20,15 +20,14 @@ import {
 } from "./ingredients";
 import { respell } from "./spelling";
 import { oneSpelling } from "./spellings";
-type Portion = [number | "kaya", number];
+// A USDA record, or the name of a prepared part such as "Laksa gravy".
+type Portion = [number | string, number];
 const rice: Portion = [168878, 180],
   chicken: Portion = [171477, 110],
   oil: Portion = [172336, 9],
   soy: Portion = [174278, 10],
   egg: Portion = [173423, 50],
   greens: Portion = [170391, 75],
-  noodles: Portion = [168914, 200],
-  prawn: Portion = [175180, 60],
   coffee: Portion = [171881, 210],
   tea: Portion = [173227, 210],
   condensed: Portion = [171275, 35],
@@ -37,42 +36,107 @@ const rice: Portion = [168878, 180],
 const dishes: [string, Portion[]][] = [
   [
     "hainanese chicken rice|chicken rice|鸡饭|海南鸡饭|海南鸡肉饭",
-    [rice, chicken, [168409, 35], oil, soy],
+    [
+      [168878, 268],
+      [171477, 105],
+      [168409, 12],
+      [172336, 23],
+      [174278, 10],
+    ],
   ],
-  ["nasi ayam", [[168878, 175], [172388, 100], [168409, 35], oil, soy]],
+  [
+    "nasi ayam",
+    [[168878, 175], [172388, 100], [168409, 35], oil, [174278, 14]],
+  ],
   [
     "nasi lemak|椰浆饭",
-    [rice, [170172, 45], [173424, 50], [173807, 20], [168409, 35], oil],
+    [
+      ["Coconut rice", 230],
+      ["fried chicken", 70],
+      [173424, 45],
+      ["Sambal", 20],
+      ["Fried anchovies", 5],
+      [173807, 8],
+      [168409, 17],
+    ],
   ],
   [
     "cai fan|cai png|economic rice|mixed rice|杂菜饭|nasi campur",
-    [rice, chicken, greens, egg, oil],
+    [
+      [168878, 200],
+      [172388, 60],
+      [170391, 80],
+      [173423, 45],
+      ["Curry gravy", 35],
+      [172336, 9],
+      [174278, 8],
+    ],
   ],
   [
     "fried rice|thai fried rice|yangzhou fried rice|nasi goreng|炒饭|hokkien fried rice",
-    [rice, egg, prawn, oil, soy],
+    [
+      [168878, 256],
+      [173423, 29],
+      [175180, 18],
+      [172336, 15],
+      [174278, 14],
+    ],
   ],
-  ["char kway teow|炒粿条", [noodles, egg, prawn, [169138, 45], oil, soy]],
+  [
+    "char kway teow|炒粿条",
+    [
+      [168914, 200],
+      [169732, 135],
+      [173423, 25],
+      [175180, 15],
+      [169138, 15],
+      [172336, 38],
+      [174278, 24],
+      [169655, 12],
+    ],
+  ],
   [
     "fried noodles|chow mein|mee goreng",
-    [[169732, 200], egg, greens, [169138, 45], oil, soy],
+    [
+      [169732, 250],
+      [173423, 30],
+      [170391, 40],
+      [169138, 25],
+      [172336, 17],
+      [174278, 26],
+      [169655, 5],
+    ],
   ],
   [
     "curry mee|mee kari|mi kari|咖喱面",
-    [[169732, 180], [170172, 60], [174290, 45], [169138, 35], prawn],
+    [
+      [169732, 170],
+      ["Curry gravy", 215],
+      [172451, 25],
+      [175180, 25],
+      [169138, 35],
+    ],
   ],
   [
     "mi kari ayam|mee kari ayam|chicken curry noodles",
     [
-      [169732, 170],
-      [172388, 80],
-      [170172, 60],
-      [174290, 40],
-      [169138, 35],
-      [173424, 25],
+      [169732, 160],
+      ["Curry gravy", 160],
+      [172388, 55],
+      [172451, 15],
+      [169138, 20],
     ],
   ],
-  ["laksa|叻沙", [noodles, [170172, 70], prawn, [173424, 50], [174290, 45]]],
+  [
+    "laksa|叻沙",
+    [
+      [168914, 300],
+      ["Laksa gravy", 150],
+      [175180, 65],
+      [172451, 35],
+      [173424, 27],
+    ],
+  ],
   [
     "duck rice|roast duck rice|nasi itik panggang|烧鸭饭",
     [rice, [172411, 100], greens, soy],
@@ -83,7 +147,11 @@ const dishes: [string, Portion[]][] = [
   ],
   [
     "chicken curry|kari ayam|咖喱鸡|butter chicken|ayam masak merah",
-    [[172388, 130], [170172, 60], oil],
+    [
+      [172388, 120],
+      ["Curry gravy", 80],
+      [172336, 5],
+    ],
   ],
   ["omelette|omelet|scrambled eggs", [[172187, 110]]],
   [
@@ -106,7 +174,17 @@ const dishes: [string, Portion[]][] = [
   ["french toast", [[167532, 60], [171265, 30], [173410, 10], egg]],
   ["chicken sandwich", [[167532, 65], chicken, [168431, 25]]],
   [
-    "greek salad|salad",
+    "greek salad",
+    [
+      [168431, 60],
+      [170457, 80],
+      [168409, 50],
+      [173420, 35],
+      [171413, 12],
+    ],
+  ],
+  [
+    "salad",
     [
       [168431, 100],
       [170457, 60],
@@ -150,6 +228,15 @@ export const menu = [
     ...regionalNames,
   ]),
 ];
+/** A sourced ingredient, or a prepared part looked up by its name. */
+function part(id: number | string) {
+  const food =
+    typeof id === "number"
+      ? ingredient(id)
+      : (malaysianFood(id) ?? exactIngredient(id));
+  if (!food) throw Error("Missing part " + id);
+  return food;
+}
 const vocabulary = [
   ...new Set([...menu.flatMap((name) => name.split(/[\s-]+/)), ...searchWords]),
 ].filter((word) => word.length > 3);
@@ -175,7 +262,7 @@ export function estimate(name: string, orders: Order[]): Food[] {
   const recipe = recipes.get(dishKey(key));
   if (recipe)
     return recipe.map(([id, amount]) => ({
-      ...(id === "kaya" ? malaysianFood(id)! : ingredient(id)),
+      ...part(id),
       amount,
     }));
   const regional = regionalFood(key);
@@ -187,9 +274,9 @@ export function estimate(name: string, orders: Order[]): Food[] {
 export function recipeNote(dish: string) {
   const key = dishKey(dish).toLowerCase();
   if (/nasi lemak/.test(key))
-    return "Check the toppings. Sambal and anchovies may be missing.";
+    return "Includes fried chicken, egg, sambal and anchovies. Remove what you didn’t have.";
   if (/laksa|kari|curry mee|curry noodles|咖喱面/.test(key))
-    return "Seasoning or broth may be missing. Check the paste and how much soup you drank.";
+    return "Includes the gravy. Lower it if you left some behind.";
   if (key === "kaya toast set")
     return "Includes two eggs. Add drinks separately.";
   if (key === "kaya toast")
