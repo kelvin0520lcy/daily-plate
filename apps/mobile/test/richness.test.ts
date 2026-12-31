@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Food } from "@diary/core";
+import { estimate } from "../src/features/catalogue/recipes";
 import {
   carriers,
   enrich,
@@ -57,6 +58,24 @@ test("oil or gravy listed by itself is not counted twice", () => {
     undefined,
     "oil",
     "own gravy",
+  ]);
+});
+
+test("an offline recipe changes in its own oil and gravy", () => {
+  const found = (dish: string) => {
+    const foods = estimate(dish, []);
+    const all = carriers(foods.map((food) => ({ food })));
+    return foods.flatMap((f, i) => (all[i] ? [f.name + ": " + all[i]] : []));
+  };
+  assert.deepEqual(found("char kway teow"), ["Oil, canola: own oil"]);
+  assert.deepEqual(found("chicken curry"), [
+    "Curry gravy: own gravy",
+    "Oil, canola: own oil",
+  ]);
+  // The fish and chicken here must not shrink with their sauce.
+  assert.deepEqual(of(["Sardines in oil"], ["Chicken in curry sauce"]), [
+    undefined,
+    "gravy",
   ]);
 });
 

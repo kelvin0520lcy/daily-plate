@@ -22,7 +22,8 @@ export type Plated = {
 // These would match below without carrying the oil or gravy of the dish.
 const ignored =
   /\b(?:(?:air[- ]?|not |un|without |no )(?:fried|oil|gravy|sauce)|(?:soy|soya|chill?i|tomato|hot|fish) sauce|\w*nuts?)\b/gi;
-const ownOil = /\boil$/i;
+// "Oil, canola" and "Sesame oil", but not "Sardines in oil".
+const ownOil = /^oil\b|\boil$/i;
 const ownGravy = /\b(?:gravy|sauce|sambal|kuah)$/i;
 const gravy =
   /\b(?:curry|kari|gulai|rendang|laksa|lemak|masala|sambal|gravy|sauce|kuah|coconut rice)\b/i;
@@ -36,8 +37,10 @@ function carrier({ food, detail = "", fixed }: Plated): Carrier | undefined {
     .replace(/\s*\(.*?\)/g, "")
     .replace(ignored, "")
     .trim();
-  if (ownOil.test(name)) return "own oil";
-  if (ownGravy.test(name)) return "own gravy";
+  if (!/\b(?:in|with)\b/i.test(name)) {
+    if (ownOil.test(name)) return "own oil";
+    if (ownGravy.test(name)) return "own gravy";
+  }
   if (/\b\w*nuts?\b/i.test(food.name)) return;
   const all = name + ", " + detail.replace(ignored, "");
   return gravy.test(all) ? "gravy" : oily.test(all) ? "oil" : undefined;
