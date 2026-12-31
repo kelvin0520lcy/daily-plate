@@ -7,6 +7,8 @@ import {
   recipe,
   week,
   remaining,
+  goalsOn,
+  type Goals,
   type Purchase,
 } from "../src";
 const paid = (price: number, currency: "SGD" | "MYR" = "SGD"): Purchase => ({
@@ -107,4 +109,51 @@ test("unknown days never depress the weekly mean, measured zero still counts", (
   assert.equal(summary.available.protein, 2);
   assert.equal(summary.available.sodium, 0);
   assert.equal(summary.logged, 3);
+});
+
+const from = (day: string, targets: Goals["targets"], sgd?: number): Goals => ({
+  day,
+  targets,
+  limits: sgd === undefined ? {} : { SGD: sgd },
+  pins: [],
+});
+
+test("each day keeps the goals that were in force on it", () => {
+  const saved = [
+    from("2026-12-20", { energy: 1800 }),
+    from("2026-12-10", { energy: 2200 }),
+  ];
+  assert.equal(goalsOn("2026-12-10", saved).targets.energy, 2200);
+  assert.equal(goalsOn("2026-12-19", saved).targets.energy, 2200);
+  assert.equal(goalsOn("2026-12-20", saved).targets.energy, 1800);
+  assert.equal(goalsOn("2027-01-01", saved).targets.energy, 1800);
+});
+
+test("days before the first targets borrow them", () => {
+  const saved = [
+    from("2026-12-20", { energy: 1800 }),
+    from("2026-12-10", { energy: 2200 }, 2000),
+  ];
+  assert.equal(goalsOn("2026-12-09", saved).targets.energy, 2200);
+  assert.equal(goalsOn("2020-01-01", saved).limits.SGD, 2000);
+  assert.deepEqual(goalsOn("2026-12-09", []).targets, {});
+});
+
+test("a day with only a cash limit keeps it and borrows the first targets", () => {
+  const saved = [
+    from("2026-12-01", {}, 1500),
+    from("2026-12-10", { energy: 2200 }, 3000),
+  ];
+  const day = goalsOn("2026-12-05", saved);
+  assert.equal(day.targets.energy, 2200);
+  assert.equal(day.limits.SGD, 1500);
+});
+
+test("targets cleared on purpose stay cleared", () => {
+  const saved = [
+    from("2026-12-01", { energy: 2000 }),
+    from("2026-12-05", {}),
+    from("2026-12-10", { energy: 2200 }),
+  ];
+  assert.deepEqual(goalsOn("2026-12-07", saved).targets, {});
 });
