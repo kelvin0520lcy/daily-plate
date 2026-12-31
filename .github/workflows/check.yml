@@ -22,6 +22,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+        env:
+          TZ: Asia/Singapore
+      # A new meal's currency follows the time zone.
+      - run: npm test
+        env:
+          TZ: Asia/Kuala_Lumpur
       - run: npm run test:cipher
       - run: sh tools/test-portable.sh
       - run: npx expo export --platform android --platform ios
