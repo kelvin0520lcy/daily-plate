@@ -17,6 +17,10 @@ Test builds use the development key from Expo's Android template, so every machi
 
 Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
 
+## Android 0.25.1 (Build 36)
+
+[Release notes](build-36.md) cover 214 more dishes, search in different spellings and goals for earlier days.
+
 ## Android 0.25.0 (Build 35)
 
 [Release notes](build-35.md) cover the new design with dark mode, food names on the photo, a larger food list and longer scan time.
