@@ -11,7 +11,7 @@ If you sync more than one phone, update all of them. Once a diary passes about 4
 ## What changed for users
 
 - **Large diaries.** Backup and sync no longer stop at about 900 photo meals. A backup file above 16 MB, or with more than 5 MB of records, needs Build 37 or later to restore.
-- **Leaving the app** during a scan keeps the photo. If Android drops the connection, **Try again** sends it once more. After a short absence the scan should simply finish, but that hasn't been confirmed on a device yet.
+- **Leaving the app** during a scan keeps the photo. If Android drops the connection, **Try again** sends it once more. After a short absence the scan should simply finish.
 - **Unfinished meals** are kept for a day if Android closes the app. **Resume draft** on Home brings back the photo, weights and price. They are not part of backups or sync.
 - **Offline local dishes** now include their gravy, sambal, oil and salt, so calories and sodium are closer to published figures. This covers laksa, nasi lemak, curry mee, chicken rice, char kway teow and others.
 - **Oil and gravy.** After a scan you can say there was less or extra. It is optional and only shows when the food has some. The change is a [rough adjustment](../decisions/oil-and-prices.md).
@@ -19,9 +19,9 @@ If you sync more than one phone, update all of them. Once a diary passes about 4
 
 ## Service changes
 
-The `sync_parts` migration, which syncing a diary above about 4 MB needs, was applied to the testing project on 31 December 2026. Syncing from the app against it hasn't been tested yet.
+The `sync_parts` migration, which syncing a diary above about 4 MB needs, was applied to the testing project on 31 December 2026. Sync with Build 37 has since been tried on a phone and was reported working. A diary above 4 MB hasn't been tried.
 
-The scan function was updated the same day to version 14, which settles the cost of a scan when the phone disconnects. No signed-in scan has been checked on that version yet. Version 13 is the rollback.
+The scan function was updated the same day to version 14, which settles the cost of a scan when the phone disconnects. A scan with a short switch to another app was then tried on a phone and reported working. The recorded cost of a dropped scan hasn't been checked. Version 13 is the rollback.
 
 ## Verification
 
@@ -32,7 +32,7 @@ The APK has the SHA-256 `2dab92a168703159266c8b51b04727a24adbf8d208b1d6841ce719c
 - RM budget and prices, the oil and gravy choice, the laksa rows, and a small screen with large text.
 - Leaving the app for 40 seconds during a scan dropped the connection, and the photo stayed with **Try again**, also after a restart.
 
-Not tested on this file: returning to a scan that is still running, cloud sync, a real phone, the camera and barcodes. The Maestro flows were not run.
+The emulator check didn't cover returning to a scan that is still running, cloud sync, a real phone, the camera and barcodes. The first two were later tried on a phone, as described above. The Maestro flows were not run.
 
 Known faults:
 
