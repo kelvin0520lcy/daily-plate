@@ -21,6 +21,10 @@ sh tools/sign-apk.sh dist/DailyPlate-<version>-arm64.apk DailyPlate-<version>-ar
 
 Then compare its signer with the previous build using `apksigner verify --min-sdk-version 28 --print-certs`. The [signing key](../decisions/signing-key.md) note says where the key is kept and how Build 39 replaced the sample one.
 
+## Android 0.27.0 (Build 40)
+
+[Release notes](build-40.md) cover the new look: a plate and receipt on Today, grams on the photo, and a check before a meal is logged again.
+
 ## Android 0.26.2 (Build 39)
 
 [Release notes](build-39.md) cover a private signing key, limits on suggested goals, named food sources, corrected local dishes and easier unfinished meals.
