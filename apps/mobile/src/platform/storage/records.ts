@@ -1,4 +1,4 @@
-import type { Goals, Order, Profile } from "@diary/core";
+import { goalsOn, type Goals, type Order, type Profile } from "@diary/core";
 import type { Library, ProfileStore, Targets } from "../../book";
 import { type Connection, transaction, checkPhoto } from "./database";
 import { goalSchema, orderSchema, profileSchema } from "./schema";
@@ -66,16 +66,14 @@ export function library(db: Connection): Library {
   };
 }
 export function targets(db: Connection): Targets {
+  const history = () =>
+    db
+      .getAllSync<{ payload: string }>(
+        "SELECT payload FROM goals ORDER BY day DESC",
+      )
+      .map(unpack<Goals>);
   return {
-    effective(day) {
-      const row = db.getFirstSync<{ payload: string }>(
-        "SELECT payload FROM goals WHERE day<=? ORDER BY day DESC LIMIT 1",
-        day,
-      );
-      return row
-        ? unpack<Goals>(row)
-        : { day, targets: {}, limits: {}, pins: ["sodium"] };
-    },
+    effective: (day) => goalsOn(day, history()),
     set(input) {
       const goal = goalSchema.parse(input);
       db.runSync(
@@ -84,12 +82,7 @@ export function targets(db: Connection): Targets {
         JSON.stringify(goal),
       );
     },
-    history: () =>
-      db
-        .getAllSync<{ payload: string }>(
-          "SELECT payload FROM goals ORDER BY day DESC",
-        )
-        .map(unpack<Goals>),
+    history,
   };
 }
 export function profileStore(db: Connection): ProfileStore {
