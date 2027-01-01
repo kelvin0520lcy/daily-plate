@@ -26,10 +26,11 @@ import {
 import { BringIntoView } from "../../ui/BringIntoView";
 import { Action, Field, styles as s } from "../../ui/controls";
 import { DayPicker } from "../../ui/DayPicker";
+import { KindPicker } from "../../ui/KindPicker";
 import { WeightInput } from "../../ui/WeightInput";
 import { SearchFoods, WeighedAs } from "../catalogue";
 import { isReference, origin, scoops, shortName } from "../catalogue/model";
-import { shift } from "./model";
+import { kindOf, shift } from "./model";
 import { Total } from "./Summary";
 
 const eatenNutrients = ["energy", "protein", "carbs", "fat", "sodium"] as const;
@@ -400,6 +401,10 @@ export function Editor({
               onPress={() => date(shift(today, -1))}
             />
           </View>
+          <KindPicker
+            value={kindOf(draft)}
+            change={(kind) => change({ ...draft, kind })}
+          />
         </View>
       )}
       {dated &&

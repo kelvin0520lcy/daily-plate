@@ -12,6 +12,9 @@ import {
   type Currency,
   dayInSentence,
   estimateNeeds,
+  kindNames,
+  type MealKind,
+  listed,
   type Order,
   scale,
   servings,
@@ -58,6 +61,7 @@ import {
 } from "../features/diary";
 import {
   type Diary,
+  kindOf,
   localDay,
   type Meal,
   type Save,
@@ -286,7 +290,8 @@ export function AppShell({
     if (work && AppState.currentState === "background") store.current();
   }, []);
   const [busy, lock] = useState(false);
-  const [adding, setAdding] = useState(false);
+  // True, or the meal of the day that was asked for.
+  const [adding, setAdding] = useState<boolean | MealKind>(false);
   const [origin, setOrigin] = useState<Order>();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<Error>();
@@ -453,7 +458,11 @@ export function AppShell({
     });
   }
   /** Saves one change to a meal without opening its foods. */
-  function amend(meal: Meal, change: Cost | { caption: string }, done: string) {
+  function amend(
+    meal: Meal,
+    change: Cost | { caption: string } | { kind: MealKind },
+    done: string,
+  ) {
     const { items, ...metadata } = meal;
     diary.save({
       ...metadata,
@@ -563,6 +572,7 @@ export function AppShell({
     if (next === "Diary") show(today);
     else navigate({ kind: next });
   }
+  const kindToAdd = typeof adding === "string" ? adding : undefined;
   function newDraft() {
     // Meals without their photos, newest first, until one has a price.
     let last: Currency | undefined;
@@ -575,7 +585,10 @@ export function AppShell({
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const { limits } = book.goals.effective(logTo);
     const currency = usualCurrency(limits, last, zone);
-    return startDraft(logTo, uuid, undefined, false, currency);
+    return {
+      ...startDraft(logTo, uuid, undefined, false, currency),
+      kind: kindToAdd,
+    };
   }
   function add(way: AddWay) {
     setFromMeals(page.kind === "Saved");
@@ -608,7 +621,7 @@ export function AppShell({
       },
       true,
     );
-    reviewExisting(draft);
+    reviewExisting({ ...draft, kind: kindToAdd });
   }
   /** Shows an earlier meal for a check before it is logged again. */
   function copy(meal: Meal) {
@@ -700,7 +713,7 @@ export function AppShell({
                 ref={scroll}
                 testID="page"
                 scrollEnabled={!task?.still}
-                accessibilityElementsHidden={adding}
+                accessibilityElementsHidden={!!adding}
                 importantForAccessibility={
                   adding ? "no-hide-descendants" : "auto"
                 }
@@ -754,6 +767,10 @@ export function AppShell({
                     login={login}
                     orders={book.library.list(false)}
                     manual={(photo) => form({ ...page.draft, photo })}
+                    kind={kindOf(page.draft)}
+                    changeKind={(kind) =>
+                      setPage({ ...page, draft: { ...page.draft, kind } })
+                    }
                     currency={page.draft.currency}
                     changeCurrency={(currency) =>
                       setPage({ ...page, draft: { ...page.draft, currency } })
@@ -851,6 +868,7 @@ export function AppShell({
                       repeat={repeat}
                       again={copy}
                       add={add}
+                      addKind={setAdding}
                       initial={initial}
                       openSettings={() => navigate({ kind: "More" })}
                       editGoals={() => {
@@ -940,6 +958,15 @@ export function AppShell({
                     savePrice={(cost) => amend(page.meal, cost, "Price saved")}
                     saveName={(caption) =>
                       amend(page.meal, { caption }, "Name saved")
+                    }
+                    saveKind={(kind) =>
+                      amend(
+                        page.meal,
+                        { kind },
+                        kind === "other"
+                          ? "Moved to other meals"
+                          : "Moved to " + (kind === "snack" ? "snacks" : kind),
+                      )
                     }
                     edit={(at) =>
                       navigate({
@@ -1138,7 +1165,13 @@ export function AppShell({
                           {creating
                             ? "Not saved yet. Your diary stays the same."
                             : "Not saved yet. This goes to " +
-                              dayInSentence(page.draft.day, today) +
+                              listed(
+                                dayInSentence(page.draft.day, today),
+                                page.result.command.kind &&
+                                  kindNames[
+                                    page.result.command.kind
+                                  ].toLowerCase(),
+                              ) +
                               "."}
                         </Text>
                         <View style={{ flexDirection: "row", gap: 16 }}>
@@ -1245,7 +1278,10 @@ export function AppShell({
                   <Navigation
                     active={tab}
                     select={select}
-                    open={adding}
+                    open={!!adding}
+                    title={
+                      kindToAdd && "Add " + kindNames[kindToAdd].toLowerCase()
+                    }
                     toggle={setAdding}
                     add={add}
                   >

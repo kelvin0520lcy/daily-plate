@@ -69,6 +69,8 @@ ALTER TABLE sync_state ADD COLUMN parts TEXT;`,
 SELECT 1;`,
   `-- Version 12 guards older clients from the mark on cleared goals.
 SELECT 1;`,
+  `-- Version 13 guards older clients from meal kinds in details JSON.
+SELECT 1;`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.
@@ -97,7 +99,7 @@ export function migrate(db: Connection, target = migrations.length) {
   });
 }
 
-type Details = Pick<Meal, "purchase" | "stall" | "caption" | "recipe">;
+type Details = Pick<Meal, "purchase" | "stall" | "caption" | "recipe" | "kind">;
 interface Row extends Omit<Meal, "items"> {
   details: string;
   provenance: string;
@@ -300,6 +302,7 @@ export function repository(db: Connection): Diary {
       caption,
       labels,
       recipe,
+      kind,
     }) {
       once(operation, () => {
         const items = preview(day, foods);
@@ -310,6 +313,7 @@ export function repository(db: Connection): Diary {
           stall,
           caption: photo ? undefined : title,
           recipe,
+          kind,
         };
         mealSchema.parse({
           id,
@@ -386,11 +390,12 @@ export function writeDetails(
     stall,
     caption,
     recipe,
+    kind,
   }: Details & Pick<Meal, "id" | "items">,
 ) {
   db.runSync(
     "UPDATE meals SET details=? WHERE id=?",
-    JSON.stringify({ purchase, stall, caption, recipe }),
+    JSON.stringify({ purchase, stall, caption, recipe, kind }),
     id,
   );
   items.forEach((item, index) => {

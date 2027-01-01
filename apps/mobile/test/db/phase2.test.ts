@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { open } from "./fixture";
+import { open, picture } from "./fixture";
 import { migrate } from "../../src/platform/storage/database";
 import { library, targets } from "../../src/platform/storage/records";
 import { dump, prepare, restore, csv } from "../../src/platform/backup/backup";
@@ -295,6 +295,46 @@ test("a typed meal keeps its name and source through edits, backups and copies",
   });
   assert.equal(read().revision, 2);
   assert.equal(read().recipe, true);
+  const other = open();
+  restore(other.db, prepare(JSON.stringify(dump(db)), open().db));
+  assert.deepEqual(other.diary.list(day), diary.list(day));
+  const copy = open();
+  reviewDevice(db, copy.db).apply(db);
+  assert.deepEqual(copy.diary.list(day), diary.list(day));
+});
+
+test("a version 12 diary keeps its meals, photos and unfinished meal, without kinds", () => {
+  const { db, diary } = open(":memory:", false);
+  migrate(db, 12);
+  const photo = picture(1);
+  diary.save(command);
+  diary.save({ ...command, id: "b", operation: "two", photo, caption: "Rice" });
+  diary.unfinished!.write("draft", 5);
+  const before = diary.list(day);
+  migrate(db);
+  assert.equal(before.length, 2);
+  assert.deepEqual(diary.list(day), before);
+  assert.ok(diary.list(day).every((m) => !("kind" in m)));
+  assert.equal(diary.unfinished!.read()?.text, "draft");
+  assert.throws(() => migrate(db, 12));
+});
+
+test("the kind of a meal survives edits, backups and copies", () => {
+  const { db, diary } = open();
+  diary.save({ ...command, kind: "supper" });
+  const read = () => diary.list(day)[0]!;
+  assert.equal(read().kind, "supper");
+  const edit = { ...command, ...read(), foods: command.foods };
+  diary.save({ ...edit, operation: "edit", kind: "snack" });
+  assert.equal(read().kind, "snack");
+  assert.throws(() =>
+    diary.save({
+      ...edit,
+      revision: 2,
+      operation: "bad",
+      kind: "brunch" as "other",
+    }),
+  );
   const other = open();
   restore(other.db, prepare(JSON.stringify(dump(db)), open().db));
   assert.deepEqual(other.diary.list(day), diary.list(day));

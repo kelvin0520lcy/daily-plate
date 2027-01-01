@@ -6,7 +6,13 @@ import {
   useState,
 } from "react";
 import { Image, Pressable, Text, View } from "react-native";
-import { type Currency, type Food, readable, type Order } from "@diary/core";
+import {
+  type Currency,
+  type Food,
+  type MealKind,
+  readable,
+  type Order,
+} from "@diary/core";
 import { Icon } from "../../../ui/art";
 import { Action, styles as s } from "../../../ui/controls";
 import { HeaderButton, onHeader, PageHeader } from "../../../ui/Header";
@@ -46,6 +52,8 @@ interface Props {
   notice?: ReactNode;
   /** An earlier day the meal is saved to, such as "yesterday". */
   day?: string;
+  kind?: MealKind;
+  changeKind?: (kind: MealKind) => void;
   currency?: Currency;
   changeCurrency?: (currency: Currency) => void;
   /** A photo meal from before the app was closed. */
@@ -68,6 +76,8 @@ export function MealCamera({
   leave,
   notice,
   day,
+  kind,
+  changeKind,
   currency,
   changeCurrency,
   restored,
@@ -359,6 +369,8 @@ export function MealCamera({
         photoBar={photoBar}
         notice={notice}
         day={day}
+        kind={kind}
+        changeKind={changeKind}
         currency={currency}
         changeCurrency={changeCurrency}
         header={
