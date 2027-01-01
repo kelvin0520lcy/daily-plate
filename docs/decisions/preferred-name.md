@@ -1,6 +1,6 @@
 # Calling people by name
 
-For the build after 43.
+Added in 0.31.0 (Build 44).
 
 **What it does.** Profile asks "What should we call you?" first. The answer is optional and can be saved without any body details. It can be changed or emptied there, and deleting the profile deletes it too.
 
