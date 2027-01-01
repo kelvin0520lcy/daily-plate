@@ -1,21 +1,26 @@
 import { useEffect, useReducer } from "react";
-import { AppState, Pressable, Text, View } from "react-native";
+import { AppState, Pressable, Text } from "react-native";
 import { Icon } from "../../ui/art";
 import { color, styles as s } from "../../ui/controls";
-import { inUse, mealNames, nextReminder, type Reminders } from "./model";
+import {
+  inUse,
+  mealNames,
+  nextReminder,
+  type Recorded,
+  type Reminders,
+} from "./model";
 import { minuteNow } from "./now";
 
 /** One line on Today with the next reminder. It opens the plan of that day. */
 export function NextReminder({
   reminders,
   today,
-  logged,
+  recorded,
   open,
 }: {
   reminders: Reminders;
   today: string;
-  /** When today's last meal was logged, in milliseconds, or 0. */
-  logged: number;
+  recorded: Recorded;
   open: (day: string) => void;
 }) {
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -31,7 +36,7 @@ export function NextReminder({
   const schedule = reminders.read();
   if (!inUse(schedule)) return null;
   const allowed = reminders.allowed();
-  const { next, skipped } = nextReminder(schedule, today, Date.now(), logged);
+  const next = nextReminder(schedule, today, minuteNow(), recorded);
   const waiting = reminders.waiting();
   const text = !allowed
     ? "Notifications are off"
@@ -42,21 +47,12 @@ export function NextReminder({
           (next.day === today ? " at " : " tomorrow at ") +
           reminders.clock(next.minute)
         : "No reminders planned";
-  const why =
-    allowed && skipped
-      ? mealNames[skipped.meal] +
-        " at " +
-        reminders.clock(skipped.minute) +
-        " is skipped. You logged a meal at " +
-        reminders.clock(minuteNow(new Date(logged))) +
-        "."
-      : "";
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={"Reminders: " + text + (why && ". " + why)}
+      accessibilityLabel={"Reminders: " + text}
       accessibilityHint="Changes the reminders of today or tomorrow"
-      onPress={() => open(waiting || skipped || !next ? today : next.day)}
+      onPress={() => open(waiting || !next ? today : next.day)}
       style={({ pressed }) => ({
         minHeight: 48,
         flexDirection: "row",
@@ -70,10 +66,7 @@ export function NextReminder({
       })}
     >
       <Icon name="Bell" tint={color.green} size={20} />
-      <View style={{ flex: 1 }}>
-        <Text style={s.label}>{text}</Text>
-        {!!why && <Text style={s.note}>{why}</Text>}
-      </View>
+      <Text style={[s.label, { flex: 1 }]}>{text}</Text>
       <Text style={[s.label, { color: color.green }]}>
         {!allowed ? "Fix" : next || waiting ? "Change" : "Plan"}
       </Text>

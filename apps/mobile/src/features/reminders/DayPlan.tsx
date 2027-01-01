@@ -7,13 +7,14 @@ import { MenuRow } from "../../ui/MenuRow";
 import { Segments } from "../../ui/Segments";
 import { MealTimes, usePermission } from "./MealTimes";
 import {
-  isSkipped,
+  isAnswered,
   mealNames,
   type MealTime,
   mealTimes,
   type Plan,
   planFor,
   planInWords,
+  type Recorded,
   type Reminders,
   withDay,
 } from "./model";
@@ -24,15 +25,15 @@ export function DayPlan({
   reminders,
   today,
   start,
-  logged,
+  recorded,
   done,
   openUsual,
 }: {
   reminders: Reminders;
   today: string;
   start: string;
-  /** When today's last meal was logged, in milliseconds, or 0. */
-  logged: number;
+  /** What is recorded for today. */
+  recorded: Recorded;
   done: () => void;
   openUsual: () => void;
 }) {
@@ -46,8 +47,14 @@ export function DayPlan({
     setSchedule(changed);
     if (next && mealTimes.some((meal) => next[meal].on)) void request();
   }
-  const isQuiet = (meal: MealTime) => isSkipped(plan, meal, day, logged);
-  const skipped = mealTimes.find(isQuiet);
+  const isToday = day === today;
+  const isDone = (meal: MealTime) =>
+    isToday && isAnswered(plan, meal, recorded);
+  const hasPassed = (meal: MealTime) =>
+    isToday && plan[meal].minute <= minuteNow();
+  const answered = mealTimes.find(
+    (meal) => plan[meal].on && isDone(meal) && !hasPassed(meal),
+  );
   const own = !!schedule.days[day];
   return (
     <>
@@ -64,25 +71,22 @@ export function DayPlan({
         <MealTimes
           plan={plan}
           change={change}
-          note={(meal) => {
-            if (isQuiet(meal)) return "Skipped";
-            if (day === today && plan[meal].minute <= minuteNow())
-              return "Passed";
-          }}
+          note={(meal) =>
+            isDone(meal) ? "Recorded" : hasPassed(meal) ? "Passed" : undefined
+          }
           reminders={reminders}
         />
       </View>
-      {skipped && (
+      {answered && (
         <Text accessibilityLiveRegion="polite" style={s.text}>
-          {mealNames[skipped]} is skipped because you logged a meal at{" "}
-          {reminders.clock(minuteNow(new Date(logged)))}. Set its time again if
-          you still want it.
+          {mealNames[answered]} is recorded, so its reminder won’t come. Set the
+          time again if you still want it.
         </Text>
       )}
       {problem}
       <Text accessibilityLiveRegion="polite" style={s.note}>
         {own
-          ? "Only for " + (day === today ? "today" : "tomorrow") + "."
+          ? "Only for " + (isToday ? "today" : "tomorrow") + "."
           : "These are your usual times. A change here is only for this day."}
       </Text>
       <Action title="Done" onPress={done} />

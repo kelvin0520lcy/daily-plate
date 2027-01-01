@@ -10,7 +10,7 @@ const engine = requireOptionalNativeModule<{
   read(): string | null;
   save(schedule: string): void;
   allowed(): boolean;
-  logged(at: number): void;
+  recorded(day: string, times: Partial<Record<MealTime, number>>): void;
   waiting(): { meal: MealTime; minute: number } | null;
   takeTap(): string | null;
   clock(minute: number): string;
@@ -34,7 +34,7 @@ export const reminders: Reminders | undefined = engine
       openPhoneSettings: () => void Linking.openSettings(),
       pickTime: (minute) => engine.pickTime(minute),
       clock: (minute) => engine.clock(minute),
-      logged: (at) => engine.logged(at),
+      recorded: (day, times) => engine.recorded(day, times),
       waiting: () => engine.waiting(),
       takeTap: () => engine.takeTap(),
       onTap(answer) {

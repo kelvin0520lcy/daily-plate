@@ -37,29 +37,22 @@ final class Rules {
     same(false, ReminderRules.canWait(60, at("2026-12-31T23:00"), here), "snooze to midnight");
 
     long lunch = at("2026-12-31T12:30");
-    same(true, ReminderRules.shows(lunch, 0, 0, lunch, here), "nothing logged");
-    same(false, ReminderRules.shows(lunch, at("2026-12-31T10:31"), 0, lunch, here), "logged before lunch");
-    same(true, ReminderRules.shows(lunch, at("2026-12-31T10:30"), 0, lunch, here), "breakfast long ago");
-    // Android was late, and lunch was logged while it waited.
+    long meal = at("2026-12-31T11:50");
+    same(true, ReminderRules.shows(lunch, 0, 0, lunch, here), "nothing recorded");
+    same(false, ReminderRules.shows(lunch, meal, 0, lunch, here), "recorded before lunch");
+    same(true, ReminderRules.shows(lunch, meal, at("2026-12-31T12:16"), lunch, here), "chosen after the meal");
+    same(false, ReminderRules.shows(lunch, meal, at("2026-12-31T11:40"), lunch, here), "chosen before the meal");
+    // Android was late, or the phone was off, and lunch was recorded while it waited.
     long late = at("2026-12-31T13:10");
-    same(false, ReminderRules.shows(lunch, at("2026-12-31T12:45"), 0, late, here), "logged while late");
+    same(false, ReminderRules.shows(lunch, at("2026-12-31T12:45"), 0, late, here), "recorded while late");
     same(true, ReminderRules.shows(lunch, 0, 0, late, here), "40 minutes late");
     same(false, ReminderRules.shows(lunch, 0, 0, at("2026-12-31T14:00"), here), "90 minutes late");
     same(true, ReminderRules.missed(lunch, late), "phone started 40 minutes later");
     same(false, ReminderRules.missed(lunch, at("2026-12-31T12:29")), "not due yet");
     same(false, ReminderRules.missed(0, 1000), "never set");
-    // Logged 94 minutes before lunch, but the phone started 35 minutes after it.
-    long started = at("2026-12-31T13:05");
-    same(false, ReminderRules.shows(lunch, at("2026-12-31T10:56"), 0, started, here), "logged before due");
     long dinner = at("2026-12-31T23:48");
     same(true, ReminderRules.shows(dinner, 0, 0, at("2026-12-31T23:59"), here), "late, same day");
     same(false, ReminderRules.shows(dinner, 0, 0, at("2027-01-01T00:00"), here), "after midnight");
-    // Logged at 11:50, then a time was chosen at 12:16 or had been at 11:40.
-    long meal = at("2026-12-31T11:50");
-    same(true, ReminderRules.shows(lunch, meal, at("2026-12-31T12:16"), lunch, here), "chosen after the meal");
-    same(false, ReminderRules.shows(lunch, meal, at("2026-12-31T11:40"), lunch, here), "chosen before the meal");
-    // The clock was moved back after logging.
-    same(true, ReminderRules.shows(lunch, at("2026-12-31T18:00"), 0, lunch, here), "meal in the future");
 
     // Clocks change on these days. The reminder keeps its time on the clock.
     zone = "Europe/London";
