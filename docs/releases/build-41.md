@@ -19,8 +19,19 @@ Reminders can come a few minutes late, because Android groups them to save batte
 
 ## Verification
 
-Not checked on Android as a release build yet. An earlier version of the reminders passed a check on Android 15 and 17 emulators.
+This build was checked on Android 15 emulators with made-up data, signed with a throwaway key.
+
+- Updating from Build 40 kept the diary, an unfinished meal, goals and settings, and a Build 40 backup restored. Reminders were off and Android asked for nothing.
+- **Allow** and **Don't allow** both worked. A tap opened **Add a meal** with the app open, in the background and closed.
+- A reminder stayed away after a meal logged 90 minutes before it, and after midnight when it was due at 11:48 PM. Both were tried with the phone switched off at the due time.
+- Reminders still came after a restart and after installing the same build again.
+- The reminder screens fit at 360 × 640 dp with text at 140%, in light and dark. The time picker and the notifications-off warning were seen in dark only.
+- On Android 17 with 16 KB pages, it opened, logged a meal and showed a reminder.
+
+Not tested: a real phone, a full night, daylight saving and cloud sync. In this file, the question's answers, the morning question and the three later buttons were not tried either. The Maestro flows were not run.
 
 Known faults:
 
+- If you refuse notifications, Today still shows the next reminder although none can appear. The reminder pages do warn about it.
+- After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once.
 - On a 360 × 640 dp screen, the keyboard covers **Save price** and **Cancel** until you close it.
