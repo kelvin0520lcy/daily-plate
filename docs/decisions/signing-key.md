@@ -13,7 +13,7 @@ The statement leaves the old key two rights:
 - An app signed with it can be updated to one signed with the new key.
 - It counts as the same signer for permissions the app defines. There is one, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds. Without this right Android 15 refuses the update with `INSTALL_FAILED_DUPLICATE_PERMISSION`. The cost is that another app signed with the sample key could hold that permission. It only guards broadcasts inside the app on Android 12 and earlier. It gives no access to the diary.
 
-Rollback is off, so once the new key is installed Android should refuse an APK that has only the sample signature.
+Rollback is off, so once the new key is installed Android refuses an APK that has only the sample signature.
 
 Limits:
 
