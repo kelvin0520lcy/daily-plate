@@ -21,6 +21,10 @@ sh tools/sign-apk.sh dist/DailyPlate-<version>-arm64.apk DailyPlate-<version>-ar
 
 Then compare its signer with the previous build using `apksigner verify --min-sdk-version 28 --print-certs`. The [signing key](../decisions/signing-key.md) note says where the key is kept and how Build 39 replaced the sample one.
 
+## Android 0.32.0 (Build 45)
+
+[Release notes](build-45.md) cover a profile you can read without editing, an easier Settings button and one page for reminder settings.
+
 ## Android 0.31.0 (Build 44)
 
 [Release notes](build-44.md) cover reminders that come on time and vibrate, times for today beside the usual ones, reminders before a meal, and a greeting by name.
