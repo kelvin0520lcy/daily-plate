@@ -18,6 +18,7 @@ These come from Kelvin's test of Build 44 on a phone.
 
 ## Fixed
 
+- **In 30 min** and **In 1 hour** now come at the minute the app shows. They counted from the second you tapped, so they could be almost a minute late.
 - Changing how early to remind you no longer brings back a reminder that already came.
 - Reminders that were turned off in Android's settings before Build 44 come back with vibration when turned on again. If you turned them on in Build 44, set **Meal reminders** to pop up and vibrate there.
 - On phones with three navigation buttons, the strip behind them now matches when the app changes between light and dark.
