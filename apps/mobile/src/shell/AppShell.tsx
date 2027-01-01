@@ -90,6 +90,7 @@ import {
 } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
+import type { AppearanceSetting } from "../features/settings/model";
 import { ActionBarHost } from "../ui/ActionBar";
 import { Action, color, styles as s } from "../ui/controls";
 import { type Notice, Toast } from "../ui/Toast";
@@ -187,6 +188,7 @@ export function AppShell({
   account,
   cloud,
   reminders,
+  appearance,
   onReset,
 }: {
   diary: Diary;
@@ -200,9 +202,10 @@ export function AppShell({
   account?: Accounts;
   cloud?: Cloud;
   reminders?: Reminders;
+  appearance?: AppearanceSetting;
   onReset: (completed: boolean) => void;
 }) {
-  // Redraws every screen when the phone switches between light and dark.
+  // Redraws every screen when it switches between light and dark.
   useColorScheme();
   const [today, setToday] = useState(() => localDay(new Date()));
   const [day, setDay] = useState(today);
@@ -1062,6 +1065,7 @@ export function AppShell({
                         cloud={cloud}
                         login={login}
                         syncMessage={sync.message}
+                        appearance={appearance}
                         reminders={
                           reminders &&
                           scheduleInWords(
