@@ -29,9 +29,19 @@ The scan and sync services are unchanged.
 
 ## Verification
 
-Not checked on Android yet.
+The signed APK has the SHA-256 `f5b6f387267d08b07bea6fc4eb8ae6acafa506a9c1d068dd3e8e69b4951627b0`. It was built from commit `89e10fe`, and its certificate has the SHA-256 `fe979dd0fbbbef7c4a2addc2695b091e3f4ca2bb29bde6b9e128a40ea4bc5e41`.
+
+The same contents were checked on an Android 15 emulator with made-up data, signed with a throwaway key:
+
+- It installed over Build 38 and kept the diary, settings and an unfinished meal. A file with only the sample signature was refused.
+- Backup, uninstall, install and restore brought back everything compared except the unfinished meal. Build 38 backups and one over 16 MB restored.
+- Goals on other dates, **Undo** after a discard, food sources, **At least** totals, goal limits and a drink in mL worked. The screens were checked at 360 × 640 dp with text at 100% and 140%.
+- An earlier file of this build also opened and logged a meal on Android 17 with 16 KB pages.
+
+Not tested: a real phone, live scans, sign-in, cloud sync and Android 7 to 14 and 16. The Maestro flows were not run.
 
 Known faults:
 
 - On a small screen with text at 140%, the **Meal saved** message covers **Set it myself** for a few seconds.
 - At that text size, **At least** and **kcal** touch the ring in the details of a meal with a missing calorie value.
+- At 360 × 640 dp, the buttons for naming a meal with a photo break in the middle of words.
