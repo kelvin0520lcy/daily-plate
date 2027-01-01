@@ -25,10 +25,26 @@ These come from Kelvin's test of Build 44 on a phone.
 
 ## Verification
 
-Not checked on Android yet.
+This build was made from commit `9bc7a57` and checked on Android 15 and 17 emulators with made-up data, signed with a throwaway key.
+
+- Updating from Build 44 kept everything. With no choice made, the app still follows the phone.
+- Light, Dark and System stayed after a full close, a restart and with "Don't keep activities" on. No flash of the other mode showed in 12 starts.
+- **In 30 min** and **In 1 hour**, tapped some seconds into a minute, came at the minute shown.
+- On Android 17 with 16 KB pages, it opened and worked.
+
+An earlier file of this build, from commit `1422794`, passed these, and they were not repeated:
+
+- A Build 44 backup restored, and Build 44 was refused over this build.
+- Profile, the Settings button, the evening greeting and Reminder settings worked, also at 140% text on a small screen.
+- A reminder that came was not repeated, and one turned off in Build 43 came back with vibration. With the app closed and the screen off, reminders came within 0.2 seconds.
+
+Not tested: a real phone, Android versions other than 15 and 17, the date picker in both modes, sign-in, cloud sync and live scans. The Maestro flows were not run.
 
 Known faults:
 
+- With three navigation buttons, their icons can be hard to see on the Android 15 emulator when the choice differs from the phone's mode. They were right on Android 17, and Android's Camera app showed the same on that emulator.
+- The strip behind those buttons doesn't dim while the app asks whether to leave without saving.
+- A reminder postponed in Build 44 keeps its seconds until it has come.
 - In Build 44 a reminder set for 10 minutes before a meal once came about 20 seconds late on Kelvin's phone. Later tries were almost on time, and we don't know the cause.
 - Searching "eggs" finds only scrambled egg, while "egg" also finds boiled and fried egg.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
