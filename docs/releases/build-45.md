@@ -15,7 +15,6 @@ These come from Kelvin's test of Build 44 on a phone.
 - **Settings button.** A yellow circle with a person replaces the first letter of your email.
 - **Greeting.** A new name is greeted the next time you open Today. Before, it could wait until the next day.
 - **Reminder settings.** How early to remind you and whether to ask about the next day have a page of their own. It opens from **Today**, **Tomorrow** and **Usual**.
-- **Late reminders.** A reminder set for 10 minutes before a meal came about 20 seconds late on the phone. We couldn't reproduce it or find the cause. The alarm now asks Android to start the app with higher priority, which may help.
 
 ## Fixed
 
@@ -29,6 +28,7 @@ Not checked on Android yet.
 
 Known faults:
 
+- In Build 44 a reminder set for 10 minutes before a meal once came about 20 seconds late on Kelvin's phone. Later tries were almost on time, and we don't know the cause.
 - Searching "eggs" finds only scrambled egg, while "egg" also finds boiled and fried egg.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
 - A hairline gap can show just above the torn edge of the receipt on Today.
