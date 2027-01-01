@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Defs, Line, Path, Pattern, Rect } from "react-native-svg";
+import type { MealKind } from "@diary/core";
 import { color, styles as s } from "../../ui/controls";
 import { brand, font } from "../../ui/theme";
 import { useGlide } from "../../ui/useGlide";
@@ -24,8 +25,8 @@ export type Column = {
   partial: boolean;
   target: number;
   future: boolean;
-  /** The day's meals from the first to the last, with when each was logged. */
-  parts: { value: number; time: number }[];
+  /** The day's meals, from breakfast at the bottom. */
+  parts: { value: number; kind: MealKind }[];
 };
 
 const plot = 150;
@@ -76,14 +77,14 @@ function Bar({ column, tall }: { column: Column; tall: number }) {
         <Stripes round={2} />
       ) : (
         <View style={{ flex: 1, gap: 1.5 }}>
-          {[...column.parts].reverse().map(({ value, time }, i) =>
+          {[...column.parts].reverse().map(({ value, kind }, i) =>
             value > 0 ? (
               <View
                 key={i}
                 style={{
                   flex: Math.max(0.02, value / sum),
                   borderRadius: 2,
-                  backgroundColor: color.times[time],
+                  backgroundColor: color.kinds[kind],
                 }}
               />
             ) : null,

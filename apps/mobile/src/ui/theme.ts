@@ -55,8 +55,15 @@ const light = {
   note: "#FFEFA8",
   noteInk: "#13211B",
   noteEdge: "#8A6A12",
-  /** Meals logged in the morning, afternoon, evening and on a later day. */
-  times: ["#F7CB6B", "#F0A08C", "#8CC5CF", "#C9D3CE"],
+  /** One for each meal of the day. */
+  kinds: {
+    breakfast: "#F7CB6B",
+    lunch: "#F0A08C",
+    dinner: "#8CC5CF",
+    supper: "#9C8FD0",
+    snack: "#A9C77C",
+    other: "#C9D3CE",
+  },
 };
 type Palette = typeof light;
 const dark: Palette = {
@@ -92,7 +99,14 @@ const dark: Palette = {
   note: "#3A2F14",
   noteInk: "#F6EBC8",
   noteEdge: "#D7A136",
-  times: ["#D9AC4C", "#D98974", "#6FA9B4", "#5F736A"],
+  kinds: {
+    breakfast: "#D9AC4C",
+    lunch: "#D98974",
+    dinner: "#6FA9B4",
+    supper: "#8A7DC4",
+    snack: "#86A65A",
+    other: "#5F736A",
+  },
 };
 
 /**

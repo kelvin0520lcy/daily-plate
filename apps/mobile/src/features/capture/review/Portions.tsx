@@ -10,7 +10,9 @@ import {
   estimatePrice,
   type Food,
   inSentence,
+  kindNames,
   massError,
+  type MealKind,
   money,
   type Order,
   readable,
@@ -18,6 +20,7 @@ import {
   scale,
   totals,
 } from "@diary/core";
+import { KindPicker } from "../../../ui/KindPicker";
 import { PinnedAction } from "../../../ui/ActionBar";
 import { BringIntoView } from "../../../ui/BringIntoView";
 import { Disclosure } from "../../../ui/Disclosure";
@@ -89,6 +92,8 @@ export function Portions({
   photoBar,
   notice,
   day,
+  kind,
+  changeKind,
   children,
   header,
   foods,
@@ -123,6 +128,9 @@ export function Portions({
   notice?: React.ReactNode;
   /** An earlier day the meal is saved to, such as "yesterday". */
   day?: string;
+  /** Which meal of the day it is, unless that isn’t known. */
+  kind?: MealKind;
+  changeKind?: (kind: MealKind) => void;
   /** Shown after everything about the portions. */
   children?: React.ReactNode;
   header?: React.ReactNode;
@@ -161,10 +169,10 @@ export function Portions({
   const [moving, setMoving] = useState<{ from: Point | null }>();
   const [adding, setAdding] = useState<"table" | "box">();
   // Grow each time the weight or the price is tapped beside Confirm.
-  const [asked, ask] = useState({ weight: 0, price: 0 });
+  const [asked, ask] = useState({ weight: 0, price: 0, kind: 0 });
   const inspect = (id: number | null) => {
     // The next food shown must not open the keyboard by itself.
-    ask({ weight: 0, price: 0 });
+    ask({ weight: 0, price: 0, kind: 0 });
     setFocus(id);
     rename(false);
     setMoving(undefined);
@@ -733,6 +741,11 @@ export function Portions({
             />
           </>
         )}
+        {changeKind && (
+          <BringIntoView when={asked.kind}>
+            <KindPicker value={kind} change={changeKind} />
+          </BringIntoView>
+        )}
         {warnings.length > 0 && (
           <View
             style={{
@@ -928,6 +941,16 @@ export function Portions({
             title={"Add to " + (day ?? "today")}
             note={invalid ? "Check portions" : undefined}
             assumed={[
+              ...(changeKind
+                ? [
+                    {
+                      title: "Meal",
+                      value: kind ? kindNames[kind] : "Which meal?",
+                      change: () =>
+                        ask({ weight: 0, price: 0, kind: asked.kind + 1 }),
+                    },
+                  ]
+                : []),
               {
                 title:
                   !edited && !cloud && !fromOrder ? "Typical weight" : "Weight",
@@ -937,14 +960,15 @@ export function Portions({
                 change: () => {
                   if (rows.length > 1 || !photo) weigh("");
                   else setFocus(rows[0]!.id);
-                  ask({ weight: asked.weight + 1, price: 0 });
+                  ask({ weight: asked.weight + 1, price: 0, kind: 0 });
                 },
               },
               {
                 title:
                   unknownPrice || cost.trim() ? "Price" : "Estimated price",
                 value: priceText ?? "Check it",
-                change: () => ask({ weight: 0, price: asked.price + 1 }),
+                change: () =>
+                  ask({ weight: 0, price: asked.price + 1, kind: 0 }),
               },
             ]}
             disabled={impossible || !complete || !validPrice}

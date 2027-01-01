@@ -75,6 +75,7 @@ const today = (foods: Food[], goals: Partial<Goals>) =>
       repeat={jest.fn()}
       again={jest.fn()}
       add={jest.fn()}
+      addKind={jest.fn()}
       editGoals={jest.fn()}
       estimateGoals={jest.fn()}
       openSettings={jest.fn()}
@@ -1763,4 +1764,90 @@ test("an older meal gets a name without a change to its foods", async () => {
   expect(second).toMatchObject({ id: first.id, caption: "Laksa" });
   await press("Back");
   expect(screen.getByRole("button", { name: "Open Laksa" })).toBeTruthy();
+});
+
+describe("meals of the day", () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ doNotFake: ["queueMicrotask", "nextTick"] });
+    jest.setSystemTime(new Date(2026, 6, 2, 12, 30));
+  });
+  afterEach(() => jest.useRealTimers());
+  const food = async (name: string) => {
+    await type("Food 1 name", name);
+    await type("Food 1 eaten grams", "100");
+    await type("Food 1 Energy", "200");
+  };
+  const chosen = (kind: string) =>
+    expect(
+      screen.getByRole("button", { name: "Meal, " + kind }),
+    ).toBeSelected();
+  const last = (diary: Diary) =>
+    (diary.save as jest.Mock).mock.calls.at(-1)![0];
+
+  test("the main meals say when they are not recorded, and the rest stay away", async () => {
+    const diary = await setup();
+    for (const kind of ["Breakfast", "Lunch", "Dinner"])
+      expect(
+        screen.getByRole("button", { name: kind + ", not recorded" }),
+      ).toBeTruthy();
+    for (const kind of ["Supper", "Snacks", "Other"])
+      expect(screen.queryByText(kind)).toBeNull();
+    await press("Dinner, not recorded");
+    expect(screen.getByText("Add dinner")).toBeTruthy();
+    await press("Search or type");
+    chosen("Dinner");
+    await food("Satay");
+    await press("Review meal");
+    expect(screen.getByText(/This goes to today, dinner\./)).toBeTruthy();
+    await press("Add to today");
+    expect(last(diary).kind).toBe("dinner");
+    expect(screen.queryByLabelText("Dinner, not recorded")).toBeNull();
+    expect(screen.getByLabelText("Lunch, not recorded")).toBeTruthy();
+  });
+
+  test("a closed Add menu forgets which meal was asked for", async () => {
+    const diary = await setup();
+    await press("Dinner, not recorded");
+    await press("Close");
+    await add();
+    chosen("Lunch");
+    await food("Rice");
+    await press("Review meal");
+    await press("Add to today");
+    expect(last(diary).kind).toBe("lunch");
+  });
+
+  test("one tap moves a saved meal, and editing keeps the choice", async () => {
+    const diary = await setup();
+    await add();
+    await food("Rice");
+    await press("Review meal");
+    await press("Add to today");
+    await press("Open Rice");
+    await press("Meal, Snack");
+    expect(last(diary)).toMatchObject({ kind: "snack", revision: 1 });
+    chosen("Snack");
+    await press("Edit");
+    await type("Food 1 eaten grams", "50");
+    await press("Review meal");
+    await press("Save changes");
+    expect(last(diary).kind).toBe("snack");
+    expect(screen.getByText("Snacks")).toBeTruthy();
+    expect(screen.getByLabelText("Lunch, not recorded")).toBeTruthy();
+  });
+
+  test("a meal for an earlier day gets no guess", async () => {
+    const diary = await setup();
+    await add();
+    await press("Yesterday");
+    for (const kind of ["Breakfast", "Lunch", "Dinner", "Other"])
+      expect(
+        screen.getByRole("button", { name: "Meal, " + kind }),
+      ).not.toBeSelected();
+    await food("Rice");
+    await press("Review meal");
+    await press("Add to yesterday");
+    expect(last(diary).kind).toBeUndefined();
+    expect(screen.getByText("Other")).toBeTruthy();
+  });
 });

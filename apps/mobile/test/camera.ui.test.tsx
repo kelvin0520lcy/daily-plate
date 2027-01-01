@@ -3,7 +3,7 @@ import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState, StyleSheet } from "react-native";
 import { example } from "@diary/contracts";
-import type { Food } from "@diary/core";
+import type { Food, MealKind } from "@diary/core";
 import { PackagedFood, type Camera, MealCamera } from "../src/features/capture";
 import { ActionBarHost } from "../src/ui/ActionBar";
 import { Action } from "../src/ui/controls";
@@ -1969,4 +1969,42 @@ test("a plate without oil or gravy never asks about them", async () => {
   expect(screen.queryByText("Normal")).toBeNull();
   // A snack is not priced like a whole meal.
   expect(screen.getByText("About RM\u00a02.50")).toBeTruthy();
+});
+
+test("the review shows which meal a photo is for and lets me change it", async () => {
+  function Shell() {
+    const [kind, setKind] = useState<MealKind | undefined>("lunch");
+    return (
+      <MealCamera
+        leave={jest.fn()}
+        camera={camera}
+        vision={{ classify: async () => [{ name: "Laksa", score: 0.9 }] }}
+        orders={[]}
+        apply={jest.fn()}
+        manual={jest.fn()}
+        kind={kind}
+        changeKind={setKind}
+      />
+    );
+  }
+  await render(
+    <ActionBarHost>
+      {(bar) => (
+        <>
+          <Shell />
+          {bar}
+        </>
+      )}
+    </ActionBarHost>,
+  );
+  await press("Test shot");
+  await screen.findAllByRole("button", { name: "Meal, Lunch" });
+  await press("Meal, Supper");
+  // Once in the choices, and once beside the button that saves.
+  expect(screen.getAllByRole("button", { name: "Meal, Supper" })).toHaveLength(
+    2,
+  );
+  expect(screen.getAllByRole("button", { name: "Meal, Lunch" })).toHaveLength(
+    1,
+  );
 });
