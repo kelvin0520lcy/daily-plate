@@ -12,6 +12,7 @@ export type Plan = Record<
     set?: number;
   }
 >;
+export type Postponed = { meal: MealTime; minute: number };
 /** When each meal of today was recorded, in milliseconds. */
 export type Recorded = Partial<Record<MealTime, number>>;
 /** When the phone asks for the plan of the next day, if it does. */
@@ -56,9 +57,10 @@ export interface Reminders {
   clock(minute: number): string;
   /** Today's breakfast, lunch and dinner, which need no reminder once recorded. */
   recorded(day: string, times: Recorded): void;
-  /** A reminder postponed from its notification. */
-  waiting(): { meal: MealTime; minute: number } | null;
-  /** What a tapped notification asks to open, once: a meal to add, or a day to plan. */
+  /** Reminders postponed from their notification. */
+  waiting(): Postponed[];
+  /** What a tapped notification asks to open, once: a meal to add, a day to plan, or a day and the
+   * meal to move, such as "2026-12-31/lunch". */
   takeTap(): string | null;
   /** Calls when a tap may be waiting, which includes any return to the app. */
   onTap(answer: () => void): () => void;
@@ -166,22 +168,34 @@ export const isAnswered = (
   recorded: Recorded = {},
 ) => (recorded[meal] ?? 0) > (plan[meal].set ?? 0);
 
-/** The next reminder today, or else the first one tomorrow. */
+/** The next reminder today, postponed or not, or else the first one tomorrow. */
 export function nextReminder(
   schedule: Schedule,
   today: string,
   minute: number,
-  recorded?: Recorded,
+  recorded: Recorded = {},
+  waiting: Postponed[] = [],
 ) {
-  const first = (day: string, after: number, done?: Recorded) => {
+  const coming = (day: string, after: number, done?: Recorded) => {
     const plan = planFor(schedule, day);
-    return mealTimes
-      .map((meal) => ({ meal, day, ...plan[meal] }))
-      .filter(
-        (next) =>
-          next.on && next.minute > after && !isAnswered(plan, next.meal, done),
-      )
+    const open = ({ meal }: Postponed) => !isAnswered(plan, meal, done);
+    return [
+      ...mealTimes
+        .filter((meal) => plan[meal].on && plan[meal].minute > after)
+        .map((meal) => ({
+          meal,
+          day,
+          minute: plan[meal].minute,
+          again: false,
+        })),
+      ...(day === today ? waiting : []).map((one) => ({
+        ...one,
+        day,
+        again: true,
+      })),
+    ]
+      .filter(open)
       .sort((a, b) => a.minute - b.minute)[0];
   };
-  return first(today, minute, recorded) ?? first(shift(today, 1), -1);
+  return coming(today, minute, recorded) ?? coming(shift(today, 1), -1);
 }

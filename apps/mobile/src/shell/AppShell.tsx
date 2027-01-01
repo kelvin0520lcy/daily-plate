@@ -71,6 +71,7 @@ import {
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
 import {
+  type MealTime,
   mealTimes,
   type Recorded,
   type Reminders,
@@ -110,7 +111,7 @@ type Screen =
     }
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
-  | { kind: "dayPlan"; day: string }
+  | { kind: "dayPlan"; day: string; move?: MealTime; opened: number }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | {
@@ -424,9 +425,9 @@ export function AppShell({
     () => reminders?.recorded(today, recorded),
     [reminders, today, recorded],
   );
-  function planDay(date: string) {
+  function planDay(date: string, move?: MealTime) {
     setParent("list");
-    navigate({ kind: "dayPlan", day: date });
+    navigate({ kind: "dayPlan", day: date, move, opened: Date.now() });
   }
   const answer = useRef(() => {});
   useEffect(() => {
@@ -438,11 +439,14 @@ export function AppShell({
       setToday(now);
       show(now);
       // An old question can still be on the phone after its day is over.
-      if (validDay(tapped)) return planDay(tapped < now ? now : tapped);
+      const [date, name] = tapped.split("/") as [string, string?];
+      const isMeal = (meal: MealTime) => meal === (name ?? date);
+      const meal = mealTimes.find(isMeal);
+      if (validDay(date))
+        return date < now ? planDay(now) : planDay(date, meal);
       // An unfinished meal may be the one to log, so it stays in sight.
       // Build 41 asked for "log" without naming the meal.
-      const meal = mealTimes.find((name) => name === tapped) ?? true;
-      setAdding(pendingDraft(diary) ? false : meal);
+      setAdding(pendingDraft(diary) ? false : (meal ?? true));
     };
   });
   useEffect(() => {
@@ -1036,9 +1040,12 @@ export function AppShell({
                     )}
                     {page.kind === "dayPlan" && reminders && (
                       <DayPlan
+                        // A new tap starts the page again.
+                        key={page.opened}
                         reminders={reminders}
                         today={today}
                         start={page.day}
+                        move={page.move}
                         recorded={recorded}
                         done={close}
                         openUsual={() => navigate({ kind: "reminders" })}

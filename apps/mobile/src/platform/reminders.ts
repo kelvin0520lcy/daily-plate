@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from "expo-modules-core";
-import { Linking, PermissionsAndroid, Platform } from "react-native";
+import { PermissionsAndroid, Platform } from "react-native";
 import {
   type MealTime,
   readSchedule,
@@ -11,7 +11,8 @@ const engine = requireOptionalNativeModule<{
   save(schedule: string): void;
   allowed(): boolean;
   recorded(day: string, times: Partial<Record<MealTime, number>>): void;
-  waiting(): { meal: MealTime; minute: number } | null;
+  waiting(): { meal: MealTime; minute: number }[];
+  openSettings(): void;
   takeTap(): string | null;
   clock(minute: number): string;
   pickTime(minute: number): Promise<number | null>;
@@ -31,7 +32,7 @@ export const reminders: Reminders | undefined = engine
           );
         return engine.allowed();
       },
-      openPhoneSettings: () => void Linking.openSettings(),
+      openPhoneSettings: () => engine.openSettings(),
       pickTime: (minute) => engine.pickTime(minute),
       clock: (minute) => engine.clock(minute),
       recorded: (day, times) => engine.recorded(day, times),

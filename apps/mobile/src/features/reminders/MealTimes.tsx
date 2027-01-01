@@ -18,6 +18,7 @@ export function TimeRow({
   minute,
   on = true,
   note,
+  faded = !!note,
   first,
   reminders,
   pick,
@@ -28,6 +29,7 @@ export function TimeRow({
   on?: boolean;
   /** Beside the name, such as "Passed". */
   note?: string;
+  faded?: boolean;
   first?: boolean;
   reminders: Reminders;
   pick: (minute: number) => void;
@@ -72,7 +74,7 @@ export function TimeRow({
               fontSize: 28,
               lineHeight: 36,
               letterSpacing: -0.5,
-              color: on && !note ? color.ink : color.muted,
+              color: on && !faded ? color.ink : color.muted,
             }}
           >
             {time}
@@ -90,26 +92,33 @@ export function MealTimes({
   plan,
   change,
   note,
+  postponed = {},
   reminders,
 }: {
   plan: Plan;
   change: (plan: Plan) => void;
   /** Beside a meal that is on, such as "Passed". */
   note?: (meal: MealTime) => string | undefined;
+  /** The later minute of a meal that was postponed. */
+  postponed?: Partial<Record<MealTime, number>>;
   reminders: Reminders;
 }) {
   return (
     <View>
       {mealTimes.map((meal, i) => {
         const { on, minute } = plan[meal];
+        const later = postponed[meal];
         return (
           <TimeRow
             key={meal}
             name={mealNames[meal]}
             first={!i}
             on={on}
-            minute={minute}
-            note={on ? note?.(meal) : undefined}
+            minute={later ?? minute}
+            note={
+              later !== undefined ? "Postponed" : on ? note?.(meal) : undefined
+            }
+            faded={later === undefined && on && !!note?.(meal)}
             reminders={reminders}
             // Choosing a time means wanting the reminder, as in a clock app.
             pick={(chosen) =>

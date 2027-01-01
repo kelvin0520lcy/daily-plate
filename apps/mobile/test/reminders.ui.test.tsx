@@ -45,7 +45,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
       tapped = null;
       return taken;
     },
-    waiting: jest.fn((): ReturnType<Reminders["waiting"]> => null),
+    waiting: jest.fn((): ReturnType<Reminders["waiting"]> => []),
     onTap: (next: () => void) => {
       answer = next;
       return () => {
@@ -236,6 +236,26 @@ test("the evening question opens tomorrow, and a change there is only for that d
   expect(screen.getByRole("button", { name: "Add meal" })).toBeTruthy();
 });
 
+test("Pick a time opens the clock for that meal, and backing out leaves the plan", async () => {
+  const { reminders, saved, tap } = phone({
+    schedule: { ...noReminders, usual },
+  });
+  await open(reminders);
+  reminders.pickTime.mockResolvedValueOnce(null);
+  await tap(now + "/dinner");
+  expect(reminders.pickTime).toHaveBeenCalledTimes(1);
+  expect(reminders.save).not.toHaveBeenCalled();
+  expect(screen.getByText("When will I eat?")).toBeTruthy();
+  // Another tap opens it again, although the page is already there.
+  await tap(now + "/dinner");
+  expect(reminders.pickTime).toHaveBeenCalledTimes(2);
+  expect(saved().days[now]!.dinner).toMatchObject({ on: true, minute: 780 });
+  expect(saved().days[now]!.lunch).toEqual(usual.lunch);
+  // Yesterday's meal can no longer be moved.
+  await tap(shift(now, -1) + "/dinner");
+  expect(reminders.pickTime).toHaveBeenCalledTimes(2);
+});
+
 test("a question from an earlier day opens today", async () => {
   const { reminders, tap } = phone();
   await open(reminders);
@@ -261,11 +281,26 @@ test("asking about each day can be turned on without usual times", async () => {
 });
 
 test("Today shows a postponed reminder, and nothing without reminders", async () => {
-  const { reminders } = phone({ schedule: { ...noReminders, usual } });
-  reminders.waiting.mockReturnValue({ meal: "lunch", minute: 800 });
+  const { reminders, saved } = phone({
+    schedule: {
+      ...noReminders,
+      usual: { ...noReminders.usual, lunch: { on: true, minute: 0 } },
+    },
+  });
+  const late = { meal: "lunch", minute: 1439 } as const;
+  reminders.waiting.mockReturnValue([late]);
   await open(reminders);
-  await press("Reminders: Lunch again at 13:20");
-  expect(screen.getByRole("header", { name: "Reminders" })).toBeTruthy();
+  await press("Reminders: Lunch again at 23:59");
+  // The plan shows the later time. Tomorrow keeps its own.
+  const row = "Lunch time, 23:59, postponed";
+  expect(screen.getByRole("button", { name: row })).toBeTruthy();
+  await press("Tomorrow");
+  expect(screen.getByRole("button", { name: "Lunch time, 0:00" })).toBeTruthy();
+  await press("Today");
+  expect(screen.getByRole("button", { name: row })).toBeTruthy();
+  // Turning it off is a change of plan, which the phone answers by dropping it.
+  await fireEvent.press(lunch());
+  expect(saved().days[now]!.lunch.on).toBe(false);
   await screen.unmount();
   await open(phone().reminders);
   expect(screen.queryByRole("button", { name: /^Reminders/ })).toBeNull();
@@ -328,6 +363,20 @@ test("the next reminder follows the day's plan and what is recorded", () => {
     "lunch",
     750,
   ]);
+  // The earliest comes first, postponed or not.
+  const both = { ...usual, dinner: { on: true, minute: 1140 } };
+  const then = (minute: number) =>
+    nextReminder({ ...schedule, usual: both }, day, 760, {}, [
+      { meal: "lunch", minute },
+    ]);
+  expect(then(1150)).toMatchObject({ meal: "dinner", again: false });
+  expect(then(800)).toMatchObject({ meal: "lunch", again: true });
+  // Recording lunch ends a postponed one as well.
+  expect(
+    nextReminder(schedule, day, 760, { lunch: 9 }, [
+      { meal: "lunch", minute: 800 },
+    ]),
+  ).toMatchObject({ meal: "breakfast" });
   const late = withDay(
     schedule,
     day,
