@@ -1,4 +1,6 @@
 import {
+  amount,
+  display,
   type Food,
   kindAt,
   mealKinds,
@@ -147,4 +149,14 @@ export function averageSodium(days: Meal[][]) {
     days: known.length,
     complete: known.every((day) => day.known === day.count),
   };
+}
+/** What the whole meal weighs, such as "395 g". */
+export function weightOf({ items }: Pick<Meal, "items">) {
+  return display(items.reduce((sum, food) => sum + food.amount, 0)) + " g";
+}
+/** Such as "At least 420 kcal", or nothing when no value is known. */
+export function energyOf(items: Snapshot[]) {
+  const { value, known, count } = totals(items).energy;
+  if (value === null) return "";
+  return (known < count ? "At least " : "") + amount("energy", value) + " kcal";
 }

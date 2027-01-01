@@ -22,7 +22,7 @@ const bill = (
   );
   return [
     ...lines.map(({ name, value }) =>
-      (name + " " + value).replace("\u00a0", " "),
+      [name, value].filter(Boolean).join(" ").replace("\u00a0", " "),
     ),
     ...notes,
   ];
@@ -31,7 +31,7 @@ const bill = (
 test("the receipt keeps estimates, currencies and missing prices apart", () => {
   expect(bill([paid(550), about(900)], { MYR: 2500 })).toEqual([
     "Paid RM 5.50",
-    "About RM 9.00",
+    "Estimated RM 9.00",
     "Budget RM 25.00",
   ]);
   expect(bill([paid(550), paid(400, "SGD")])).toEqual([
@@ -43,6 +43,13 @@ test("the receipt keeps estimates, currencies and missing prices apart", () => {
     "Budget RM 25.00",
     "Over by RM 4.50",
     "1 price missing",
+  ]);
+  // An estimate may be wrong, so the amount over can't be exact.
+  expect(bill([paid(320), about(2700)], { MYR: 3000 })).toEqual([
+    "Paid RM 3.20",
+    "Estimated RM 27.00",
+    "Budget RM 30.00",
+    "About RM 0.20 over",
   ]);
   // Nothing is claimed as paid when no price is known.
   expect(bill([undefined, undefined], { MYR: 2500 })).toEqual([

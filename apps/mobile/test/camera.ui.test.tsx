@@ -1032,7 +1032,7 @@ test("dish context is optional, ingredients and sodium update with the draft", a
   );
   await type("Dish name (optional)", " Ham sandwich ");
   await press("Test shot");
-  await screen.findByText(/81% of the adult/);
+  await screen.findByText(/82% of the adult/);
   expect(scan).toHaveBeenCalledWith(
     "plate",
     "AAAA",

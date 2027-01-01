@@ -108,7 +108,7 @@ export function NutrientRows({
             )}
             {known < count && (
               <Text style={s.note}>
-                {known} of {count} known
+                Known for {known} of {count} foods
               </Text>
             )}
           </View>
@@ -297,18 +297,7 @@ export function Details({ items }: { items: Snapshot[] }) {
       {items.map((item, i) => (
         <View key={i} style={{ gap: 4 }}>
           <Text style={s.heading}>{shortName(item)}</Text>
-          <Text style={s.note}>
-            {item.amount} g eaten. {item.batch ? "Batch" : "Label values"} per{" "}
-            {item.basis} g.
-          </Text>
-          {item.source && (
-            <Text style={s.note}>
-              USDA food {item.source.id}, {item.source.revision}
-            </Text>
-          )}
-          {!item.source && !!origin(item) && (
-            <Text style={s.note}>{origin(item)}</Text>
-          )}
+          <Text style={s.label}>For your {display(item.amount)} g</Text>
           <Text style={s.text}>
             {keys
               .filter((k) => item.scaled[k] !== undefined)
@@ -321,6 +310,19 @@ export function Details({ items }: { items: Snapshot[] }) {
                   nutrients[k].unit,
               )
               .join(", ")}
+          </Text>
+          <Text style={s.note}>
+            {[
+              item.batch
+                ? "From a batch of " + display(item.basis) + " g"
+                : "Worked out from values per " + display(item.basis) + " g",
+              item.source
+                ? "USDA food " + item.source.id + ", " + item.source.revision
+                : origin(item),
+            ]
+              .filter(Boolean)
+              .join(". ")}
+            .
           </Text>
         </View>
       ))}

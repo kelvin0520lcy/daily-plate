@@ -32,6 +32,7 @@ const aliases: Record<string, string> = {
   susu: "milk",
   豆浆: "soy milk",
   蛋白粉: "protein powder",
+  pisang: "banana",
 };
 export function shortName(food: Pick<Food, "name" | "source">) {
   return food.source
@@ -39,11 +40,16 @@ export function shortName(food: Pick<Food, "name" | "source">) {
         food.name.split(/,\s*/).slice(0, 2).join(", "))
     : readable(food.name);
 }
+/** The name alone, without where its numbers come from. */
+export function plainName(food: Pick<Food, "name" | "source">) {
+  return shortName(food).replace(
+    / \((?:MyFCD|SG study|recipe estimate)\)$/,
+    "",
+  );
+}
 // Lists need a name people can scan. Sources stay in the meal details.
 export function mealTitle(items: Pick<Food, "name" | "source">[]) {
-  const names = items.map((food) =>
-    shortName(food).replace(/ \((?:MyFCD|SG study|recipe estimate)\)$/, ""),
-  );
+  const names = items.map(plainName);
   return names.length > 3
     ? names.slice(0, 2).join(", ") + " + " + (names.length - 2) + " more"
     : names.join(", ");
@@ -86,13 +92,30 @@ const index = [
 export const searchWords = [
   ...new Set(index.flatMap(({ text }) => text.split(/[^\p{L}]+/u))),
 ];
+/** What was typed in lower case, or the English name for it. */
+function wantedName(query: string) {
+  const key = query.trim().toLowerCase();
+  return Object.hasOwn(aliases, key) ? aliases[key]! : key;
+}
+// What people mean by a word that also starts the names of other foods.
+const everyday: Record<string, string> = {
+  egg: "boiled egg",
+  rice: "white rice",
+  milk: "whole milk",
+  bread: "white bread",
+};
+/** Whether the food is what was typed, and not only something like it. */
+export function isNamed(food: Food, query: string) {
+  const one = (text: string) => oneSpelling(text).replace(/s$/, "");
+  const wanted = one(wantedName(query));
+  return one(plainName(food)) === (everyday[wanted] ?? wanted);
+}
 /**
  * Closest names first. Raw and dry foods follow the ready-to-eat ones unless
  * asked for, because most weights are taken at the table.
  */
 export function search(query: string): Food[] {
-  const key = query.trim().toLowerCase();
-  const term = Object.hasOwn(aliases, key) ? aliases[key]! : key;
+  const term = wantedName(query);
   const typed = term.split(/[\s,/-]+/).filter(Boolean);
   // A half typed word has no other spelling yet, so both forms are tried.
   const terms = typed.map(oneSpelling);
