@@ -15,7 +15,7 @@ This build adds [meal reminders](../decisions/meal-reminders.md). They are off u
 - **A question about the day.** The phone can ask the evening before, or in the morning, when you will eat. **Same as usual** and **None tomorrow** answer it without opening the app.
 - **When one comes.** Tap it to open **Add a meal**, or choose **In 30 min**, **In 1 hour** or **Pick a time**. With an unfinished meal, the tap opens Today, where you can resume or discard it. A reminder stays away if you logged a meal in the two hours before.
 
-Reminders can come a few minutes late, because Android groups them to save battery. The times stay on this phone. The notification names the meal, such as lunch, and nothing from your diary.
+Reminders are not exact, because Android groups them to save battery. On the emulator they came within about 3 minutes, but Android [allows up to an hour](https://developer.android.com/develop/background-work/services/alarms), and longer with battery saver on. The times stay on this phone. The notification names the meal, such as lunch, and nothing from your diary.
 
 ## Verification
 
@@ -34,6 +34,7 @@ Not tested: a real phone, a full night, daylight saving and cloud sync. In this 
 
 Known faults:
 
+- A reminder you set after logging a meal is also skipped for two hours, and the app doesn't say so. Kelvin met this on a phone.
 - If you refuse notifications, Today still shows the next reminder although none can appear. The reminder pages do warn about it.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once.
 - On a 360 × 640 dp screen, the keyboard covers **Save price** and **Cancel** until you close it.
