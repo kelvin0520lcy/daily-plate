@@ -233,7 +233,7 @@ internal class Reminders(private val context: Context) {
 
   fun wait(meal: String, minutes: Int) {
     shade.cancel(MEAL)
-    val due = System.currentTimeMillis() + minutes * ReminderRules.MINUTE
+    val due = ReminderRules.after(minutes, System.currentTimeMillis())
     store.edit().putLong("wait-$meal", due).apply()
     setAlarms()
     onChange?.invoke()

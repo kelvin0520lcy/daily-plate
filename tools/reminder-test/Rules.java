@@ -50,6 +50,8 @@ final class Rules {
     same(true, ReminderRules.canWait(60, at("2026-12-31T22:59"), here), "snooze before midnight");
     same(false, ReminderRules.canWait(60, at("2026-12-31T23:00"), here), "snooze to midnight");
 
+    same(at("2026-12-31T13:30"), ReminderRules.after(60, at("2026-12-31T12:30") + 59_999), "snooze drops the seconds");
+
     long lunch = at("2026-12-31T12:30");
     long meal = at("2026-12-31T11:50");
     same(true, ReminderRules.shows(lunch, 0, 0, lunch, here), "nothing recorded");
