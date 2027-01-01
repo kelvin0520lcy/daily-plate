@@ -24,5 +24,7 @@ Not checked on Android yet.
 
 Known faults:
 
+- If you postpone the lunch reminder and dinner's comes before it, the postponed one never comes.
+- **Pick a time** on a reminder opens the whole day's plan instead of the clock.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
 - On a 360 × 640 dp screen, the keyboard covers **Save price** and **Cancel** until you close it.
