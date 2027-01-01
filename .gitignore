@@ -41,4 +41,6 @@ apps/mobile/modules/plate-backup/android/build/
 !apps/mobile/modules/plate-backup/ios/
 !apps/mobile/modules/plate-reminders/android/
 apps/mobile/modules/plate-reminders/android/build/
+!apps/mobile/modules/plate-appearance/android/
+apps/mobile/modules/plate-appearance/android/build/
 *.plate
