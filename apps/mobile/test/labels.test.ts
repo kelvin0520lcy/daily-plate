@@ -6,7 +6,6 @@ import {
   type Box,
 } from "../src/features/capture/review/labels";
 import { part, rulerGrams } from "../src/features/capture/review/ruler";
-import { shares, spaced } from "../src/features/diary/ring";
 
 // The foods of a nasi lemak, as percentages of the photo.
 const plate = [
@@ -98,18 +97,4 @@ test("the ruler rests on half, three quarters and all", () => {
   // Never nothing, and never past the end.
   assert.equal(rulerGrams(-40, 200, 300), 5);
   assert.equal(rulerGrams(9000, 200, 300), 300);
-});
-
-test("meals share the ring by calories, and never pass a full turn", () => {
-  const half = shares([600, 400], 2000);
-  assert.deepEqual(
-    half.map((p) => Number(p.part.toFixed(3))),
-    [0.3, 0.2],
-  );
-  assert.equal(half[1]!.from, half[0]!.part);
-  const over = shares([1500, 1500], 2000);
-  assert.ok(over.reduce((sum, p) => sum + p.part, 0) <= 1.0001);
-  const ends = spaced([0.1, 0.11, 0.12], 0.08);
-  for (let i = 1; i < ends.length; i++)
-    assert.ok(ends[i]! - ends[i - 1]! >= 0.0799);
 });

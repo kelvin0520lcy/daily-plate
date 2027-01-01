@@ -30,7 +30,7 @@ export function BrothPicker({
               style={{
                 flex: 1,
                 minHeight: 48,
-                borderRadius: 24,
+                borderRadius: 10,
                 alignItems: "center",
                 justifyContent: "center",
                 backgroundColor: selected ? color.green : color.soft,

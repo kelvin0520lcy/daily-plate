@@ -20,7 +20,7 @@ name: Five cold launches and five warm retakes offline
                 timeout: 20000
             - tapOn: "Take photo"
             - extendedWaitUntil:
-                visible: "Change dish|Search for the dish"
+                visible: "Not this dish.|Search for the dish"
                 timeout: 30000
             - assertVisible: "Retake"
             - tapOn: "Retake"

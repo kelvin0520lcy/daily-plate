@@ -138,7 +138,7 @@ export function PhotoScan({
             <View
               style={{
                 backgroundColor: brand.green,
-                borderRadius: 28,
+                borderRadius: 14,
                 padding: 12,
                 gap: 12,
               }}

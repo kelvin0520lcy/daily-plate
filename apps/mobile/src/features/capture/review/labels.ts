@@ -39,7 +39,13 @@ export function brief(name: string, most: number) {
 const edge = 5;
 
 export type Box = { x: number; y: number; w: number; h: number };
-export type Tag = { text: string; box: Box; side: "left" | "right" | "over" };
+export type Tag = {
+  text: string;
+  /** Under the name, such as "105 g". */
+  detail?: string;
+  box: Box;
+  side: "left" | "right" | "over";
+};
 
 const meet = (a: Box, b: Box, room = 0) =>
   a.x < b.x + b.w + room &&
@@ -55,47 +61,70 @@ const meet = (a: Box, b: Box, room = 0) =>
 export function arrange(
   dots: Point[],
   names: string[],
-  {
-    side,
-    dot,
-    size,
-    first,
-    blocked = [],
-  }: {
-    side: number;
-    dot: number;
-    /** Font size of the names. */
-    size: number;
-    /** The chosen food is placed before the others. */
-    first?: number;
-    /** Buttons that already lie on the photo. */
-    blocked?: Box[];
-  },
+  options: Options,
 ): (Tag | undefined)[] {
-  const height = Math.max(dot, Math.ceil(size * 1.75));
+  const { details, ...plain } = options;
+  const full = settle(dots, names, options);
+  if (!details || full.every(Boolean)) return full;
+  // A plate too full for both lines keeps the names alone.
+  return settle(dots, names, plain);
+}
+type Options = {
+  side: number;
+  dot: number;
+  /** Font size of the names. */
+  size: number;
+  /** The chosen food is placed before the others. */
+  first?: number;
+  /** Buttons that already lie on the photo. */
+  blocked?: Box[];
+  /** A second line for each name. */
+  details?: string[];
+};
+/** Between a dot and the name beside it. */
+export const besideDot = 3;
+
+function settle(
+  dots: Point[],
+  names: string[],
+  { side, dot, size, first, blocked = [], details }: Options,
+): (Tag | undefined)[] {
+  const height = Math.max(dot, Math.ceil(size * (details ? 3.1 : 1.75)));
   const spots: Box[] = dots.map((d) => ({
     x: d.x - dot / 2,
     y: d.y - dot / 2,
     w: dot,
     h: dot,
   }));
+  // One line above or below a dot needs less room than beside it.
+  const low = details ? height : height - 4;
   let tags: (Tag | undefined)[] = dots.map(() => undefined);
   function options(i: number, text: string): Tag[] {
     const at = dots[i]!;
-    const w = dot + textWidth(text, size) + 13;
+    const detail = details?.[i];
+    const w =
+      dot +
+      besideDot +
+      Math.max(
+        textWidth(text, size),
+        detail ? textWidth(detail, size * 1.16) : 0,
+      ) +
+      14;
     const y = at.y - height / 2;
-    const alone = w - dot + 6;
+    const alone = w - dot - besideDot;
     const level = Math.min(
       side - alone - edge,
       Math.max(edge, at.x - alone / 2),
     );
     const right: Tag = {
       text,
+      detail,
       side: "right",
       box: { x: at.x - dot / 2, y, w, h: height },
     };
     const left: Tag = {
       text,
+      detail,
       side: "left",
       box: { x: at.x + dot / 2 - w, y, w, h: height },
     };
@@ -103,13 +132,14 @@ export function arrange(
     const over = (top: number): Tag[] =>
       [level, at.x - dot / 2, at.x + dot / 2 - alone].map((x) => ({
         text,
+        detail,
         side: "over",
-        box: { x, y: top, w: alone, h: height - 4 },
+        box: { x, y: top, w: alone, h: low },
       }));
     return [
       ...(at.x > side / 2 ? [left, right] : [right, left]),
       ...over(at.y + dot / 2 + 2),
-      ...over(at.y - dot / 2 - height + 2),
+      ...over(at.y - dot / 2 - low - 2),
     ];
   }
   function fits(i: number, { box }: Tag) {

@@ -146,12 +146,15 @@ export function SearchFoods({
   choose,
   expand,
   personal,
+  start = false,
 }: {
   personal: Food[];
   choose: (food: Food) => void;
   expand: (foods: Food[], name: string) => void;
+  /** Opens at once, when that is what was asked for. */
+  start?: boolean;
 }) {
-  const [query, setQuery] = useState<string>();
+  const [query, setQuery] = useState(start ? "" : undefined);
   if (query === undefined)
     return (
       <Action kind="light" title="Find a food" onPress={() => setQuery("")} />

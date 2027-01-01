@@ -34,9 +34,9 @@ export function Toast({
         opacity,
         marginHorizontal: 14,
         marginBottom: 8,
-        paddingLeft: 20,
+        paddingLeft: 16,
         minHeight: 52,
-        borderRadius: 26,
+        borderRadius: 10,
         backgroundColor: brand.green,
         // The top of Today has the same green.
         borderWidth: 1,

@@ -26,7 +26,7 @@ export function Segments<T extends string>({
       style={{
         flexDirection: "row",
         padding: 4,
-        borderRadius: 28,
+        borderRadius: 12,
         backgroundColor: color.quiet,
       }}
     >
@@ -37,7 +37,7 @@ export function Segments<T extends string>({
           bottom: 4,
           left: 4,
           width: step,
-          borderRadius: 24,
+          borderRadius: 9,
           backgroundColor: color.green,
           transform: [{ translateX: thumb }],
         }}

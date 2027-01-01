@@ -2,27 +2,19 @@ import {
   readDecimal,
   servings,
   price,
-  totals,
-  scale,
-  mealNumbers,
-  dayInSentence,
-  display,
-  listed,
   readable,
-  localDay,
   type Order,
   type Food,
 } from "@diary/core";
 import { Icon } from "../../ui/art";
-import { Header, HeaderButton, onHeader } from "../../ui/Header";
-import { MacroKey, SplitBar } from "../../ui/Macros";
+import { Header, onHeader } from "../../ui/Header";
 import { font } from "../../ui/theme";
-import { Favourites } from "./Favourites";
+import { Chosen, Favourites } from "./Favourites";
 import { type Meal } from "../diary/model";
-import { mealSource, oneSpelling, shortName } from "../catalogue/model";
+import { oneSpelling, shortName } from "../catalogue/model";
 import { RecentMeals, distinctMeals } from "./RecentMeals";
 import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { type Library } from "../../book";
 import { Action, Field, color, styles as s } from "../../ui/controls";
 
@@ -68,37 +60,36 @@ export function Saved({
     list.findIndex((o) => o.id === chosen),
   );
   const order = list[at];
-  const values = order && totals(servings(order).map(scale));
+  const newMeal = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Create saved meal"
+      onPress={create}
+      style={{ minHeight: 48, justifyContent: "center" }}
+    >
+      <Text style={[s.label, { fontFamily: font.bold, color: color.green }]}>
+        New meal
+      </Text>
+    </Pressable>
+  );
   return (
     <>
       <Header>
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
+        <Text
+          accessibilityRole="header"
+          style={[onHeader.title, { marginTop: 8 }]}
         >
-          <Text accessibilityRole="header" style={onHeader.title}>
-            Meals
-          </Text>
-          <HeaderButton
-            title="New meal"
-            label="Create saved meal"
-            onPress={create}
-          />
-        </View>
+          Meals
+        </Text>
         {(!!orders.length || !!recent.length || !!query) && (
           <View
             style={{
               flexDirection: "row",
               alignItems: "center",
-              gap: 8,
-              marginTop: 12,
-              paddingHorizontal: 18,
-              borderRadius: 28,
+              gap: 10,
+              marginTop: 10,
+              paddingHorizontal: 14,
+              borderRadius: 10,
               backgroundColor: color.paper,
             }}
           >
@@ -113,7 +104,7 @@ export function Saved({
               autoCorrect={false}
               style={{
                 flex: 1,
-                minHeight: 54,
+                minHeight: 50,
                 fontFamily: font.text,
                 fontSize: 16,
                 color: color.ink,
@@ -121,6 +112,7 @@ export function Saved({
             />
           </View>
         )}
+        {order && <Chosen order={order} again={() => repeat(order)} />}
       </Header>
       <View style={s.body}>
         {!list.length && !entries.length && (
@@ -138,128 +130,72 @@ export function Saved({
             Couldn’t remove the saved meal. Reopen Meals and try again.
           </Text>
         )}
-        {order && values && (
-          <View style={{ gap: 14 }}>
-            <Text style={s.heading}>
-              {list.length === 1 ? "1 favourite" : list.length + " favourites"}
-            </Text>
-            {list.length > 1 || order.photo ? (
-              <Favourites
-                orders={list}
-                chosen={order.id}
-                choose={(id) => {
-                  choose(id);
-                  setRemove(undefined);
-                }}
-              />
-            ) : null}
-            {remove === order.id ? (
-              // In place of the details, so the question opens where the finger is.
-              <View style={[s.card, { gap: 12 }]}>
-                <Text style={s.heading}>Remove {readable(order.title)}?</Text>
-                <Text style={s.text}>
-                  This removes all its saved versions. Logged meals stay in your
-                  diary.
-                </Text>
-                <View style={s.row}>
-                  <Action
-                    title="Remove saved meal"
-                    kind="danger"
-                    onPress={() => {
-                      try {
-                        library.remove(order.id, order.version);
-                        setOrders((old) =>
-                          old.filter((item) => item.id !== order.id),
-                        );
-                        setError(false);
-                        setRemove(undefined);
-                      } catch {
-                        setError(true);
-                      }
-                    }}
-                  />
-                  <Action
-                    kind="light"
-                    title="Keep"
-                    onPress={() => setRemove(undefined)}
-                  />
-                </View>
-              </View>
-            ) : (
-              <View style={{ gap: 12 }}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 14,
+        {order &&
+          (remove === order.id ? (
+            // In place of the buttons, so the question opens where the finger is.
+            <View style={[s.card, { gap: 12 }]}>
+              <Text style={s.heading}>Remove {readable(order.title)}?</Text>
+              <Text style={s.text}>
+                This removes all its saved versions. Logged meals stay in your
+                diary.
+              </Text>
+              <View style={s.row}>
+                <Action
+                  title="Remove saved meal"
+                  kind="danger"
+                  onPress={() => {
+                    try {
+                      library.remove(order.id, order.version);
+                      setOrders((old) =>
+                        old.filter((item) => item.id !== order.id),
+                      );
+                      setError(false);
+                      setRemove(undefined);
+                    } catch {
+                      setError(true);
+                    }
                   }}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={s.heading}>{readable(order.title)}</Text>
-                    <Text style={s.label}>
-                      {mealNumbers(values.energy.value, values.protein.value)}
-                    </Text>
-                    <Text style={s.note}>
-                      {listed(
-                        order.stall,
-                        mealSource({ ...order, items: order.foods }),
-                        order.yieldGrams
-                          ? "recipe, " + order.portion + " g portion"
-                          : display(
-                              order.foods.reduce(
-                                (sum, food) => sum + food.amount,
-                                0,
-                              ),
-                            ) + " g",
-                        price(order.purchase) +
-                          (order.purchase?.kind === "paid"
-                            ? " " +
-                              dayInSentence(
-                                order.purchase.date,
-                                localDay(new Date()),
-                              )
-                            : ""),
-                      )}
-                    </Text>
-                    {(order.foods.length !== 1 ||
-                      shortName(order.foods[0]!).toLowerCase() !==
-                        readable(order.title).toLowerCase()) && (
-                      <Text style={s.note}>
-                        {order.foods.map(shortName).join(", ")}
-                      </Text>
-                    )}
-                  </View>
-                  <Action
-                    title="Log"
-                    label={"Log " + readable(order.title)}
-                    onPress={() => repeat(order)}
-                  />
-                </View>
-                <SplitBar values={values} />
-                <MacroKey values={values} />
-                <View style={{ flexDirection: "row", gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Action
-                      kind="light"
-                      title="Edit"
-                      label="Edit saved meal"
-                      onPress={() => edit(order)}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Action
-                      kind="light"
-                      title="Remove"
-                      onPress={() => setRemove(order.id)}
-                    />
-                  </View>
-                </View>
+                />
+                <Action
+                  kind="light"
+                  title="Keep"
+                  onPress={() => setRemove(undefined)}
+                />
               </View>
-            )}
-          </View>
+            </View>
+          ) : (
+            <View style={{ flexDirection: "row", gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Action
+                  kind="light"
+                  title="Edit"
+                  label="Edit saved meal"
+                  onPress={() => edit(order)}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Action
+                  kind="light"
+                  title="Remove"
+                  onPress={() => setRemove(order.id)}
+                />
+              </View>
+            </View>
+          ))}
+        {list.length > 1 && (
+          <Favourites
+            orders={list}
+            chosen={order!.id}
+            choose={(id) => {
+              choose(id);
+              setRemove(undefined);
+            }}
+          />
         )}
-        {reuse && !!entries.length && (
-          <RecentMeals meals={entries} reuse={reuse} />
+        {reuse && !!entries.length ? (
+          <RecentMeals meals={entries} reuse={reuse} aside={newMeal} />
+        ) : (
+          newMeal
         )}
       </View>
     </>

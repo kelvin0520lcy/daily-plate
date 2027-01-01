@@ -12,6 +12,8 @@ export const brand = {
   protein: "#6FCB97",
   carbs: "#7DB6F0",
   fat: "#F0916F",
+  /** The part of a full ring that is over the goal. */
+  over: "#D9694A",
 } as const;
 
 const light = {
@@ -21,14 +23,13 @@ const light = {
   paper: "#FFFFFF",
   /** Menus that lie over the page. */
   float: "#FFFFFF",
-  muted: "#55635C",
-  soft: "#EFF3F0",
+  muted: "#52635A",
+  soft: "#E9F1ED",
   /** Quiet buttons. See-through, so that they also show on `soft` cards. */
   quiet: "rgba(12,59,46,0.08)",
-  pressed: "#E1E9E4",
   track: "#DCE4DF",
   line: "#E3E9E5",
-  edge: "#A3B2AA",
+  edge: "#7F9488",
   orange: "#F7B52C",
   red: "#B3261E",
   blush: "#FBE9E7",
@@ -38,8 +39,24 @@ const light = {
   protein: "#1F8A5B",
   carbs: "#3B7FC4",
   fat: "#D8694A",
-  /** Meals of one day, largest first. */
-  meals: ["#0C3B2E", "#3F8F6D", "#8CC3A6", "#C3DDD0"],
+  sodium: "#B27A0C",
+  /** Paper things: photo prints, the bill, the plate and its rim. */
+  print: "#FFFFFF",
+  slip: "#FFFFFF",
+  plate: "#FFFFFF",
+  well: "#F8FAF8",
+  rim: "#E3EAE5",
+  /** The small plates of the week, dimmer at night. */
+  day: "#FFFFFF",
+  dayWell: "#E3EAE5",
+  tape: "rgba(247,197,72,0.88)",
+  /** Handwriting, and the note it can lie on. */
+  pen: "#24407A",
+  note: "#FFEFA8",
+  noteInk: "#13211B",
+  noteEdge: "#8A6A12",
+  /** Meals logged in the morning, afternoon, evening and on a later day. */
+  times: ["#F7CB6B", "#F0A08C", "#8CC5CF", "#C9D3CE"],
 };
 type Palette = typeof light;
 const dark: Palette = {
@@ -50,7 +67,6 @@ const dark: Palette = {
   muted: "#A3B5AC",
   soft: "#1D2B25",
   quiet: "rgba(155,216,176,0.14)",
-  pressed: "#283A32",
   track: "#2A3A33",
   line: "#24332C",
   edge: "#5F736A",
@@ -63,7 +79,20 @@ const dark: Palette = {
   protein: "#6FCB97",
   carbs: "#7DB6F0",
   fat: "#F0916F",
-  meals: ["#9BD8B0", "#6FA98A", "#4C7F66", "#365C4A"],
+  sodium: "#F0B93F",
+  print: "#CBD5CF",
+  slip: "#2B4137",
+  plate: "#21342B",
+  well: "#17241E",
+  rim: "#3F5A4E",
+  day: "#6B8579",
+  dayWell: "#3F5A4E",
+  tape: "rgba(214,167,62,0.9)",
+  pen: "#B9CCF2",
+  note: "#3A2F14",
+  noteInk: "#F6EBC8",
+  noteEdge: "#D7A136",
+  times: ["#D9AC4C", "#D98974", "#6FA9B4", "#5F736A"],
 };
 
 /**
@@ -87,4 +116,6 @@ export const font = {
   bold: "TextBold",
   display: "Display",
   heavy: "DisplayHeavy",
+  /** Short headings only, never numbers or anything typed in. */
+  hand: "Hand",
 } as const;

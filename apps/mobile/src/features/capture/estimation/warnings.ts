@@ -32,15 +32,6 @@ export function plateProblems(
   return problems;
 }
 
-export function uncertainRows(foods: Food[]) {
-  if (!foods.length) return [];
-  return [
-    "The app isn’t sure about the " +
-      foods.map((food) => inSentence(shortName(food))).join(", ") +
-      ". Check before saving.",
-  ];
-}
-
 /** Warns once a meal reaches half of the daily limit and names its largest source. */
 export function sodiumWarning(
   foods: Food[],

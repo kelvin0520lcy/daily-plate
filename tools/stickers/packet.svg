@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 216 216">
+<g transform="translate(-5.0 -5.0) scale(1.05)">
+<path d="M46 24l9 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8 9 8 9-8v152l-9-8-9 8-9-8-9 8-9-8-9 8-9-8-9 8-9-8-9 8-9-8-9 8z" fill="#2F7D55"/>
+<rect x="46" y="62" width="108" height="50" fill="#F7D06B"/>
+<circle cx="100" cy="87" r="16" fill="#FFFFFF"/>
+<circle cx="100" cy="87" r="8" fill="#F7B52C"/>
+<rect x="66" y="126" width="68" height="30" rx="3" fill="#FFFFFF"/>
+<rect x="72" y="131" width="3" height="20" fill="#13211B"/>
+<rect x="78" y="131" width="2" height="20" fill="#13211B"/>
+<rect x="83" y="131" width="5" height="20" fill="#13211B"/>
+<rect x="91" y="131" width="2" height="20" fill="#13211B"/>
+<rect x="96" y="131" width="3" height="20" fill="#13211B"/>
+<rect x="102" y="131" width="5" height="20" fill="#13211B"/>
+<rect x="110" y="131" width="2" height="20" fill="#13211B"/>
+<rect x="115" y="131" width="4" height="20" fill="#13211B"/>
+<rect x="122" y="131" width="2" height="20" fill="#13211B"/>
+<rect x="126" y="131" width="3" height="20" fill="#13211B"/>
+</g>
+</svg>

@@ -115,7 +115,7 @@ export function PackagedFood({
     });
   return (
     <>
-      <Action title="Packaged food" onPress={() => show(true)} />
+      <Action kind="light" title="Packaged food" onPress={() => show(true)} />
       {open && (
         <Modal onRequestClose={close} animationType="slide">
           <SafeAreaView
@@ -163,7 +163,7 @@ export function PackagedFood({
                             backgroundColor: brand.green,
                             padding: 18,
                             gap: 12,
-                            borderRadius: 28,
+                            borderRadius: 14,
                           }}
                         >
                           <Text style={[s.heading, { color: brand.white }]}>

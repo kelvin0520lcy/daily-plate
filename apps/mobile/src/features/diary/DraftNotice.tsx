@@ -18,7 +18,7 @@ export function DraftNotice({
     <View
       style={{
         backgroundColor: brand.veil,
-        borderRadius: 24,
+        borderRadius: 10,
         padding: 14,
         gap: 12,
       }}

@@ -1,0 +1,182 @@
+import { useState } from "react";
+import { Text, useWindowDimensions, View } from "react-native";
+import {
+  amount,
+  dayInSentence,
+  display,
+  listed,
+  price,
+  readable,
+  readDecimal,
+  totals,
+} from "@diary/core";
+import { PinnedAction } from "../../ui/ActionBar";
+import { BringIntoView } from "../../ui/BringIntoView";
+import { Action, color, styles as s } from "../../ui/controls";
+import { Disclosure } from "../../ui/Disclosure";
+import { FoodPicture } from "../../ui/FoodPicture";
+import { Handwritten } from "../../ui/Handwritten";
+import { MacroBar } from "../../ui/Macros";
+import { StallSign } from "../../ui/StallSign";
+import { ServingPicker } from "../capture";
+import { mealSource, mealTitle } from "../catalogue/model";
+import { type Draft, review } from "./draft";
+import { BillFields } from "./Editor";
+import { Details } from "./Summary";
+
+type Checked = ReturnType<typeof review>;
+
+/** An earlier meal, ready to be saved again with its last portion and price. */
+export function RepeatMeal({
+  draft: first,
+  today,
+  save,
+  edit,
+  favourite,
+  replace,
+}: {
+  draft: Draft;
+  today: string;
+  save: (draft: Draft) => void;
+  /** Opens every food, with what was already changed here. */
+  edit: (draft: Draft) => void;
+  favourite: (checked: Checked) => void;
+  /** Only for a meal that came from a favourite. */
+  replace?: (checked: Checked) => void;
+}) {
+  const [draft, change] = useState(first);
+  const [asked, ask] = useState(0);
+  // The last usable version stays on show while a price is being typed.
+  const [checked, setChecked] = useState(() => review(first, today));
+  const [problem, setProblem] = useState("");
+  function update(next: Draft) {
+    change(next);
+    try {
+      setChecked(review(next, today));
+      setProblem("");
+    } catch (e) {
+      setProblem((e as Error).message);
+    }
+  }
+  const { command, items } = checked;
+  const { energy } = totals(items);
+  const { fontScale } = useWindowDimensions();
+  const name = readable(command.caption || "") || mealTitle(items);
+  const day = dayInSentence(draft.day, today);
+  return (
+    <>
+      <Handwritten>Same as last time?</Handwritten>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          gap: 14,
+        }}
+      >
+        <FoodPicture
+          photo={command.photo}
+          name={name}
+          packaged={items.length === 1 && !!items[0]!.barcode}
+          size={82}
+        />
+        <View
+          style={{
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: 100 * Math.max(1, fontScale),
+            gap: 5,
+            alignItems: "flex-start",
+          }}
+        >
+          <Text style={[s.title, { fontSize: 22, lineHeight: 27 }]}>
+            {name}
+          </Text>
+          {!!command.stall && <StallSign name={command.stall} />}
+          <Text style={s.note}>
+            {listed(
+              display(items.reduce((sum, food) => sum + food.amount, 0)) + " g",
+              mealSource({ ...command, items }),
+            )}
+          </Text>
+        </View>
+        <View style={{ alignItems: "flex-end", marginLeft: "auto" }}>
+          {energy.value !== null && energy.known < energy.count && (
+            <Text style={s.note}>At least</Text>
+          )}
+          <Text maxFontSizeMultiplier={1.3} style={s.big}>
+            {energy.value === null ? "–" : amount("energy", energy.value)}
+          </Text>
+          <Text style={s.note}>
+            {energy.value === null ? "No calorie data" : "kcal"}
+          </Text>
+        </View>
+      </View>
+      <MacroBar values={totals(items)} />
+      <ServingPicker
+        title="How much this time?"
+        whole="The same"
+        base={first.inputs.map((input) => readDecimal(input.amount))}
+        current={draft.inputs.map((input) => readDecimal(input.amount))}
+        choose={(weights) =>
+          update({
+            ...draft,
+            inputs: draft.inputs.map((input, i) => ({
+              ...input,
+              amount: String(weights[i]!),
+            })),
+          })
+        }
+      />
+      {asked > 0 && (
+        <BringIntoView when={asked}>
+          <View style={s.card}>
+            <Text style={s.heading}>Price and place</Text>
+            <BillFields draft={draft} change={update} />
+          </View>
+        </BringIntoView>
+      )}
+      {!!problem && (
+        <Text accessibilityRole="alert" style={[s.text, { color: color.red }]}>
+          {problem}
+        </Text>
+      )}
+      <Action
+        kind="light"
+        title="Change foods or date"
+        onPress={() => edit(draft)}
+      />
+      <Action
+        kind="light"
+        title="Save as favourite"
+        disabled={!!problem}
+        onPress={() => favourite(checked)}
+      />
+      {replace && (
+        <Action
+          kind="light"
+          title="Update saved meal"
+          disabled={!!problem}
+          onPress={() => replace(checked)}
+        />
+      )}
+      <Disclosure title="Ingredient details">
+        <Details items={items} />
+      </Disclosure>
+      <PinnedAction
+        title={"Add to " + day}
+        note="Not saved yet"
+        assumed={[
+          {
+            title: command.purchase?.kind === "paid" ? "Last price" : "Price",
+            value: price(command.purchase).replace("Price unknown", "Unknown"),
+            named: true,
+            change: () => ask(asked + 1),
+          },
+        ]}
+        disabled={!!problem}
+        onPress={() => save(draft)}
+      />
+    </>
+  );
+}

@@ -2,7 +2,7 @@ appId: com.kelvinlee10.dailyplate.dev
 name: Phase 2 upgrade on an isolated installation with one Toast meal
 ---
 - launchApp
-- assertVisible: "240 kcal"
+- assertVisible: ".*240 kcal.*"
 - assertVisible: "18 g"
 - takeScreenshot: upgraded
 - scrollUntilVisible:
@@ -17,7 +17,7 @@ name: Phase 2 upgrade on an isolated installation with one Toast meal
 - inputText: "5.50"
 - hideKeyboard
 - tapOn: "Review meal"
-- tapOn: "Confirm meal"
+- tapOn: "Save changes"
 - scrollUntilVisible:
     element: "Open Toast"
 - tapOn: "Open Toast"
@@ -25,14 +25,14 @@ name: Phase 2 upgrade on an isolated installation with one Toast meal
     element: "Save as favourite"
 - tapOn: "Save as favourite"
 - tapOn: "Save to library"
-- assertVisible: "Repeat Toast"
+- assertVisible: "Log again, Toast"
 - takeScreenshot: saved
 - tapOn: "Today"
-- tapOn: "Repeat Toast"
-- tapOn: "Confirm meal"
-- assertVisible: "480 kcal"
+- tapOn: "Log again, Toast"
+- tapOn: "Add to today"
+- assertVisible: ".*480 kcal.*"
 - assertVisible: "36 g"
-- assertVisible: "S.11.00"
+- assertVisible: ".*S.11.00.*"
 - tapOn: "Edit goals.*"
 - tapOn: "SGD limit"
 - inputText: "18"
@@ -46,10 +46,10 @@ name: Phase 2 upgrade on an isolated installation with one Toast meal
 - scrollUntilVisible:
     element: "Save goals"
 - tapOn: "Save goals"
-- assertVisible: "S.7.00 left"
+- assertVisible: ".*Budget S.18.00.*"
 - scrollUntilVisible:
-    element: "Repeat a favourite"
-- assertVisible: "Repeat Toast"
+    element: "My favourites"
+- assertVisible: "Log again, Toast"
 - assertNotVisible: "Fits today.*"
 - takeScreenshot: today
 - tapOn: "Progress"

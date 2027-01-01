@@ -10,7 +10,7 @@ test("a double tap does not press the action that replaces the first one", async
     return weighing ? (
       <PinnedAction title="Apply weight" onPress={() => setWeighing(false)} />
     ) : (
-      <PinnedAction title="Confirm meal" onPress={confirm} />
+      <PinnedAction title="Add to today" onPress={confirm} />
     );
   }
   await render(
@@ -28,10 +28,10 @@ test("a double tap does not press the action that replaces the first one", async
       fireEvent.press(screen.getByRole("button", { name }));
     });
   await tap("Apply weight");
-  await tap("Confirm meal");
+  await tap("Add to today");
   expect(confirm).not.toHaveBeenCalled();
   now.mockReturnValue(11_000);
-  await tap("Confirm meal");
+  await tap("Add to today");
   expect(confirm).toHaveBeenCalledTimes(1);
   now.mockRestore();
 });
