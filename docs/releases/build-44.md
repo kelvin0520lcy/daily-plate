@@ -24,10 +24,22 @@ The reminder changes come from Kelvin's test of Build 43 on a phone.
 
 ## Verification
 
-Not checked on Android yet.
+This build was made from commit `cdea9f1` and checked on an Android 15 emulator with made-up data, signed with a throwaway key.
+
+- Updating from Build 43 kept everything, and a postponed lunch still came. A Build 43 backup restored and left the name in place. Build 43 was refused over it.
+- Reminders came within about a second, also with the screen off and the phone forced idle. They vibrated and appeared over another app. Vibration while idle was not confirmed.
+- **In 30 min** changed the open app at once and left the usual times alone. A reminder 10 minutes before came once.
+- The three tabs and the clock fit at 360 × 640 dp with text at 140%, in light and dark. A restart and a time zone change kept the right times.
+- The greeting showed once a day, and the name survived a restart.
+- On Android 17 with 16 KB pages, it opened, logged a meal and showed a reminder.
+
+Not tested: a real phone with its battery saving, Android 12, a full night, sign-in, cloud sync and live scans. The Maestro flows were not run.
 
 Known faults:
 
+- If you change how early to remind you while a reminder is showing, that meal's reminder can come a second time.
+- If you had turned reminders off in Android's settings, they come back silent when you turn them on again. Set **Meal reminders** to pop up and vibrate there.
+- After changing time zones and back in one day, a reminder can come once in each.
 - Searching "eggs" finds only scrambled egg, while "egg" also finds boiled and fried egg.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
 - A hairline gap can show just above the torn edge of the receipt on Today.
