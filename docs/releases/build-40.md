@@ -27,7 +27,9 @@ The signed APK has the SHA-256 `6df45aa107abfde0b10e6d1079b4a4afae28ce0e0c504b6d
 - The same contents, signed with a throwaway key, updated Build 39 and restored its backup. Handwriting, stickers, dark mode, dragging a dot and **Log again** worked. On Android 17 with 16 KB pages, they opened and logged a meal.
 - The new screens were checked at 360 × 640 dp with larger text before the version was set.
 
-Not tested: a real phone, the camera, live scans, sign-in and cloud sync. The Maestro flows were not run.
+Kelvin then installed this file on a phone, was asked to try sign-in, a meal photo, a live scan and a barcode, and reported that everything works. The report didn't list the results one by one.
+
+Not tested: cloud sync and Android 7 to 14 and 16. The Maestro flows were not run.
 
 Known faults:
 
