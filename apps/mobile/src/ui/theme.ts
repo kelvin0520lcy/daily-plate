@@ -110,7 +110,7 @@ const dark: Palette = {
 };
 
 /**
- * Picks the value for the phone's current mode each time it is read. The shell
+ * Picks the value for the mode in use each time it is read. The shell
  * redraws every screen when the mode changes, so no screen has to follow it.
  */
 export function themed<T extends object>(make: (color: Palette) => T): T {

@@ -4,12 +4,13 @@
 
 ## Before you update
 
-Make an encrypted backup first. It leaves out an unfinished meal, your reminder times and the name you give the app. The diary, backup and sync formats are the same as in Build 44, and there are no new permissions.
+Make an encrypted backup first. It leaves out an unfinished meal, your reminder times and the name you give the app. The choice of light or dark is left out too. The diary, backup and sync formats are the same as in Build 44, and there are no new permissions.
 
 ## What changed for users
 
 These come from Kelvin's test of Build 44 on a phone.
 
+- **Light or dark.** Settings has an **Appearance** choice of Light, Dark or System, which follows the phone. It starts on System, as before, and [applies to the whole app](../decisions/appearance.md).
 - **Profile.** It now opens as a page to read, with your name, details and estimated needs. **Edit profile** is on that page. The whole card at the top of Settings opens it.
 - **Settings button.** A yellow circle with a person replaces the first letter of your email.
 - **Greeting.** A new name is greeted the next time you open Today. Before, it could wait until the next day.
@@ -20,6 +21,7 @@ These come from Kelvin's test of Build 44 on a phone.
 
 - Changing how early to remind you no longer brings back a reminder that already came.
 - Reminders that were turned off in Android's settings before Build 44 come back with vibration when turned on again. If you turned them on in Build 44, set **Meal reminders** to pop up and vibrate there.
+- On phones with three navigation buttons, the strip behind them now matches when the app changes between light and dark.
 
 ## Verification
 

@@ -23,7 +23,7 @@ Then compare its signer with the previous build using `apksigner verify --min-sd
 
 ## Android 0.32.0 (Build 45)
 
-[Release notes](build-45.md) cover a profile you can read without editing, an easier Settings button and one page for reminder settings.
+[Release notes](build-45.md) cover a profile you can read without editing, an easier Settings button, one page for reminder settings and a choice of light or dark mode.
 
 ## Android 0.31.0 (Build 44)
 
