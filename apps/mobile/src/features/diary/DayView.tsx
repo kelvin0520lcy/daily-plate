@@ -135,7 +135,6 @@ export function DayView({
   editGoals,
   estimateGoals,
   openSettings,
-  initial,
   greeting,
   mealsOn,
   goalOn,
@@ -158,8 +157,6 @@ export function DayView({
   editGoals: () => void;
   estimateGoals: () => void;
   openSettings: () => void;
-  /** First letter of the signed-in name. */
-  initial?: string;
   /** Said once a day, above the date. */
   greeting?: string;
   mealsOn: (day: string) => Meal[];
@@ -213,7 +210,6 @@ export function DayView({
               ? { year: "numeric" }
               : {}),
           })}
-          initial={initial}
           greeting={greeting}
           openSettings={openSettings}
         />

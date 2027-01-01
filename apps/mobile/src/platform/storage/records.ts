@@ -120,7 +120,12 @@ export function personStore(db: Connection): PersonStore {
     );
   return {
     name: () => read("name"),
-    rename: (name) => void write("name", name.replace(/\s+/g, " ").trim()),
+    rename(name) {
+      const next = name.replace(/\s+/g, " ").trim();
+      write("name", next);
+      // Today had already greeted nobody in particular.
+      if (next) write("greeted", "");
+    },
     greeted: () => read("greeted"),
     greet: (day) => void write("greeted", day),
   };

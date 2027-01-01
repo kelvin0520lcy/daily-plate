@@ -120,7 +120,8 @@ test("a name is tidied, kept through a restore, and in no backup or sync copy", 
   person.greet("2027-01-01");
   person.rename("  \u674e  Kelvin ");
   assert.equal(person.name(), "\u674e Kelvin");
-  assert.equal(person.greeted(), "2027-01-01");
+  assert.equal(person.greeted(), undefined, "a new name is greeted again");
+  person.greet("2027-01-01");
   assert.equal(JSON.stringify([dump(db), snapshot(db)]), before);
   restore(db, prepare(JSON.stringify(dumpPlain(seeded().db)), open().db));
   assert.equal(person.name(), "\u674e Kelvin");

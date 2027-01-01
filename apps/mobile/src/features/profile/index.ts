@@ -1,4 +1,5 @@
-export { ProfileFacts } from "./ProfileFacts";
+export { ProfileCard } from "./ProfileCard";
+export { ProfileEditor } from "./ProfileEditor";
 export { ProfileScreen } from "./ProfileScreen";
 export { NeedsTable } from "./NeedsTable";
 export { greetingFor } from "./greeting";

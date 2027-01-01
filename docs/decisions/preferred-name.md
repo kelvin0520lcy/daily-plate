@@ -8,9 +8,11 @@ Added in 0.31.0 (Build 44).
 
 - Today shows "Good morning, Kelvin" above the date on the first visit of the day. Leaving Today or the app brings the usual header back.
 - The plan of the day greets by name and asks "When will you eat today?". Without a name it keeps "When will I eat?".
-- Settings shows it above the body details.
+- Settings and Profile show it above the body details.
 
 It stays out of calorie and nutrient messages, saved meals and notifications, where it could read as criticism or show on a locked screen.
+
+**Saving a name.** In Build 44 the first visit of the day was already greeted without a name, so someone who then saved one saw nothing until the next day. A saved name is now greeted on the next visit to Today.
 
 **Time of day.** Morning starts at 5:00, afternoon at 12:00 and evening at 17:00. From 22:00 the greeting is "Hi, Kelvin". A visit before 5:00 counts as the day before, so it doesn't use up the morning greeting. Without a name, Today says "Good morning" and so on, and nothing late at night.
 

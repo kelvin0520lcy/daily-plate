@@ -21,7 +21,7 @@ export interface ProfileStore {
 /** What the app calls the person. It stays in this diary on this phone. */
 export interface PersonStore {
   name(): string | undefined;
-  /** An empty name removes it. */
+  /** An empty name removes it. A new one is greeted on the next visit to Today. */
   rename(name: string): void;
   /** The last day that began with a greeting. */
   greeted(): string | undefined;
