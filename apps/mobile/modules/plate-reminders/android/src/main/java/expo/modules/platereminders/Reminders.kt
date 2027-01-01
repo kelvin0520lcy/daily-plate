@@ -16,7 +16,9 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.widget.Toast
 import android.window.SplashScreen
+import androidx.annotation.RequiresApi
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -30,7 +32,9 @@ private const val WAIT = NAME + "WAIT"
 private const val ASK = NAME + "ASK"
 private const val KEEP = NAME + "KEEP"
 private const val SKIP = NAME + "SKIP"
-private const val CHANNEL = "meals"
+private const val CHANNEL = "meal-times"
+// Builds 41 to 43. Android never lets an app make a channel louder, so there is a new one.
+private const val QUIET_CHANNEL = "meals"
 // One notification for every meal, so that missed ones never pile up.
 private const val MEAL = 1
 private const val QUESTION = 2
@@ -39,6 +43,11 @@ private val MEALS = listOf("breakfast", "lunch", "dinner")
 
 /** Reminder times and alarms. They stay on this phone and hold nothing from the diary but a time. */
 internal class Reminders(private val context: Context) {
+  companion object {
+    /** Tells an open app that a notification changed the plan. */
+    var onChange: (() -> Unit)? = null
+  }
+
   private val store = context.getSharedPreferences("plate-reminders", Context.MODE_PRIVATE)
   private val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
   private val shade = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -49,11 +58,28 @@ internal class Reminders(private val context: Context) {
       store.edit().putLong("wait-$it", store.getLong("due", 0)).remove("waiting").remove("due").apply()
       alarms.cancel(own("waited", REMIND) {})
     }
+    if (Build.VERSION.SDK_INT >= 26 && shade.getNotificationChannel(CHANNEL) == null) makeChannel()
+  }
+
+  /** Vibrates and appears over other apps, because the quiet one was easy to miss. */
+  @RequiresApi(26)
+  private fun makeChannel() {
+    // Someone who turned reminders off there has not asked for louder ones.
+    val off = shade.getNotificationChannel(QUIET_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+    val importance = if (off) NotificationManager.IMPORTANCE_NONE else NotificationManager.IMPORTANCE_HIGH
+    shade.createNotificationChannel(
+      NotificationChannel(CHANNEL, "Meal reminders", importance).apply {
+        enableVibration(true)
+        vibrationPattern = longArrayOf(0, 400, 200, 400)
+      },
+    )
+    shade.deleteNotificationChannel(QUIET_CHANNEL)
   }
 
   /**
    * Written by the app: the usual times, the days that differ and when to ask, as
-   * {"usual":{"lunch":{"on":true,"minute":750,"set":1798690000000}},"days":{"2026-12-31":{}},"ask":{"when":"evening","minute":1260}}.
+   * {"usual":{"lunch":{"on":true,"minute":750,"set":1798690000000}},"days":{"2026-12-31":{}},
+   * "ask":{"when":"evening","minute":1260},"before":{"minutes":10,"set":1798690000000}}.
    */
   var schedule: String?
     get() = store.getString("schedule", null)
@@ -117,27 +143,34 @@ internal class Reminders(private val context: Context) {
   fun setAlarms() {
     val now = System.currentTimeMillis()
     val zone = TimeZone.getDefault()
-    // Only today and tomorrow can differ, so the day after shows the usual times.
-    val days = (0..2).map { minutes(date(it)) }
     for (meal in MEALS) {
-      val next = ReminderRules.next(days.map { it[meal] ?: -1 }.toIntArray(), now, zone)
-      set(meal, REMIND, meal, missed(meal, now) { minutes(date(0, it))[meal] } ?: next)
+      // Only today and tomorrow can differ, so the day after shows the usual times.
+      val dues = (0..2).mapNotNull { dueOn(meal, it, now) }.toLongArray()
+      set(meal, REMIND, meal, missed(meal, now) { dueOn(meal, 0, it) } ?: ReminderRules.next(dues, now))
       set("wait-$meal", REMIND, meal, store.getLong("wait-$meal", 0))
     }
     val at = if (asks() == null) -1 else read().optJSONObject("ask")!!.optInt("minute", -1)
-    set("ask", ASK, "", missed("ask", now) { at } ?: ReminderRules.next(intArrayOf(at, at), now, zone))
+    val asks = if (at < 0) longArrayOf() else LongArray(2) { ReminderRules.at(it, at, now, zone) }
+    set("ask", ASK, "", missed("ask", now) { if (at < 0) null else ReminderRules.at(0, at, it, zone) }
+      ?: ReminderRules.next(asks, now))
+  }
+
+  /** When to remind of a meal, a number of days from a moment, or null when it is off. */
+  private fun dueOn(meal: String, day: Int, from: Long): Long? {
+    val date = date(day, from)
+    val minute = minutes(date)[meal] ?: return null
+    val before = read().optJSONObject("before")
+    val chosen = maxOf(plan(date)?.optJSONObject(meal)?.optLong("set") ?: 0, before?.optLong("set") ?: 0)
+    return ReminderRules.due(day, minute, before?.optInt("minutes") ?: 0, chosen, from, TimeZone.getDefault())
   }
 
   /**
    * An alarm that was set but has not gone off, such as while the phone was off. It still
    * counts if the plan has that time. Setting it again makes it go off at once.
    */
-  private fun missed(name: String, now: Long, planned: (Long) -> Int?): Long? {
+  private fun missed(name: String, now: Long, planned: (Long) -> Long?): Long? {
     val due = store.getLong("due-$name", 0)
-    if (!ReminderRules.missed(due, now)) return null
-    val at = Calendar.getInstance().apply { timeInMillis = due }
-    val minute = at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE)
-    return due.takeIf { planned(due) == minute }
+    return due.takeIf { ReminderRules.missed(due, now) && planned(due) == due }
   }
 
   /** How many days ahead the question is about, or null when it is off. */
@@ -147,12 +180,14 @@ internal class Reminders(private val context: Context) {
     else -> null
   }
 
-  // Inexact on purpose: exact alarms need a permission meant for alarm clocks.
   private fun set(name: String, action: String, meal: String, due: Long) {
     val alarm = own(name, action) { putExtra("meal", meal).putExtra("due", due).putExtra("name", name) }
     store.edit().putLong("due-$name", due).apply()
     if (due == 0L) alarms.cancel(alarm)
-    else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, alarm)
+    // Only Android 12 lets people take this back. Then it may come some minutes late.
+    else if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
+      alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, alarm)
+    } else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, alarm)
   }
 
   // The address tells the pending intents apart. Extras alone would not.
@@ -171,28 +206,39 @@ internal class Reminders(private val context: Context) {
     // Only this alarm is over. Another meal may still be waiting. "wait-lunch" is its own name.
     store.edit().remove("due-$name").remove(name).apply()
     setAlarms()
+    onChange?.invoke()
     if (!allowed()) return
     val now = System.currentTimeMillis()
     val day = date(0, due)
     val chosen = plan(day)?.optJSONObject(meal)?.optLong("set") ?: 0
     val recorded = if (store.getString("day", null) == day) store.getLong("recorded-$meal", 0) else 0
-    if (ReminderRules.shows(due, recorded, chosen, now, TimeZone.getDefault())) showMeal(meal, now)
+    if (ReminderRules.shows(due, recorded, chosen, now, TimeZone.getDefault())) showMeal(meal, day, now)
   }
 
   fun wait(meal: String, minutes: Int) {
     shade.cancel(MEAL)
-    store.edit()
-      .putLong("wait-$meal", System.currentTimeMillis() + minutes * ReminderRules.MINUTE).apply()
+    val due = System.currentTimeMillis() + minutes * ReminderRules.MINUTE
+    store.edit().putLong("wait-$meal", due).apply()
     setAlarms()
+    onChange?.invoke()
+    // The notification is gone, so this is the only answer outside the app.
+    val text = named(meal) + " again at " + clock(minuteOf(due))
+    Toast.makeText(context, text, Toast.LENGTH_LONG).show()
   }
 
   /** Postponed reminders, each as its meal and minute of the day. */
   fun waiting(): List<Map<String, Any>> = MEALS.mapNotNull { meal ->
     val due = store.getLong("wait-$meal", 0)
     if (due == 0L) return@mapNotNull null
-    val at = Calendar.getInstance().apply { timeInMillis = due }
-    mapOf("meal" to meal, "minute" to at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE))
+    mapOf("meal" to meal, "minute" to minuteOf(due))
   }
+
+  private fun minuteOf(moment: Long): Int {
+    val at = Calendar.getInstance().apply { timeInMillis = moment }
+    return at.get(Calendar.HOUR_OF_DAY) * 60 + at.get(Calendar.MINUTE)
+  }
+
+  private fun named(meal: String) = meal.replaceFirstChar(Char::uppercase)
 
   /** Asks about the coming day, unless that day has been planned already. */
   fun ask(due: Long) {
@@ -213,7 +259,7 @@ internal class Reminders(private val context: Context) {
     val name = if (ahead == 1) "tomorrow" else "today"
     val text = if (times.isEmpty()) "Tap to choose your reminders."
     else times.entries.joinToString(", ") {
-      it.key.replaceFirstChar(Char::uppercase) + " " + clock(it.value)
+      named(it.key) + " " + clock(it.value)
     } + ". Tap to change."
     val builder = notification()
       .setContentTitle("When will you eat $name?")
@@ -241,6 +287,7 @@ internal class Reminders(private val context: Context) {
     val days = all.optJSONObject("days") ?: JSONObject().also { all.put("days", it) }
     days.put(day, off)
     schedule = all.toString()
+    onChange?.invoke()
   }
 
   /** The app reports when breakfast, lunch and dinner of a day were recorded. */
@@ -296,10 +343,14 @@ internal class Reminders(private val context: Context) {
     return DateFormat.getTimeFormat(context).format(Date(at.timeInMillis)).replace(' ', '\u00A0')
   }
 
-  private fun showMeal(meal: String, now: Long) {
+  private fun showMeal(meal: String, day: String, now: Long) {
+    val minute = minutes(day)[meal] ?: -1
+    val early = ReminderRules.at(0, minute, now, TimeZone.getDefault()) > now
     val builder = notification()
-      .setContentTitle("Log $meal?")
-      .setContentText("Tap to add it. Not eaten yet? Ask again later.")
+      .setContentTitle(if (early) named(meal) + " at " + clock(minute) else "Log $meal?")
+      .setContentText(
+        if (early) "Tap to add it, or ask again later." else "Tap to add it. Not eaten yet? Ask again later.",
+      )
       .setContentIntent(open(MEAL, meal))
     for ((minutes, title) in listOf(30 to "In 30 min", 60 to "In 1 hour")) {
       if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
@@ -314,13 +365,11 @@ internal class Reminders(private val context: Context) {
 
   private fun notification(): Notification.Builder {
     val builder = if (Build.VERSION.SDK_INT >= 26) {
-      shade.createNotificationChannel(
-        NotificationChannel(CHANNEL, "Meal reminders", NotificationManager.IMPORTANCE_DEFAULT),
-      )
       Notification.Builder(context, CHANNEL)
     } else {
       @Suppress("DEPRECATION")
       Notification.Builder(context).setDefaults(Notification.DEFAULT_ALL)
+        .setPriority(Notification.PRIORITY_HIGH)
     }
     if (Build.VERSION.SDK_INT >= 26) {
       // Tomorrow it would be about the wrong day.

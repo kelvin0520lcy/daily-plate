@@ -14,8 +14,16 @@ final class Rules {
 
   private static void due(int hour, int minute, String now, String expected) {
     int usual = hour * 60 + minute;
-    long next = ReminderRules.next(new int[] {usual, usual}, at(now), TimeZone.getTimeZone(zone));
+    long next = next(at(now), usual, usual);
     same(at(expected), next, "next " + hour + ":" + minute + " after " + now);
+  }
+
+  /** The next reminder with these minutes for today and the days after. Negative is off. */
+  private static long next(long now, int... days) {
+    long[] dues = new long[days.length];
+    for (int day = 0; day < days.length; day++)
+      if (days[day] >= 0) dues[day] = ReminderRules.due(day, days[day], 0, 0, now, TimeZone.getTimeZone(zone));
+    return ReminderRules.next(dues, now);
   }
 
   private static void same(Object expected, Object actual, String what) {
@@ -30,9 +38,15 @@ final class Rules {
     due(0, 0, "2026-12-31T23:59", "2027-01-01T00:00");
     TimeZone here = TimeZone.getTimeZone(zone);
     // Skipped today, later than usual tomorrow.
-    int[] changed = {-1, 14 * 60, 750};
-    same(at("2027-01-01T14:00"), ReminderRules.next(changed, at("2026-12-31T09:00"), here), "own day");
-    same(0L, ReminderRules.next(new int[] {-1, -1, -1}, at("2026-12-31T09:00"), here), "all off");
+    long morning = at("2026-12-31T09:00");
+    same(at("2027-01-01T14:00"), next(morning, -1, 14 * 60, 750), "own day");
+    same(0L, next(morning, -1, -1, -1), "all off");
+    same(at("2026-12-31T12:20"), ReminderRules.due(0, 750, 10, morning, morning, here), "10 minutes before");
+    // Chosen at 12:25 for 12:30, which is too late to be 10 minutes before.
+    long soon = at("2026-12-31T12:25");
+    same(at("2026-12-31T12:30"), ReminderRules.due(0, 750, 10, soon, soon, here), "chosen too late");
+    same(at("2027-01-01T12:20"), ReminderRules.due(1, 750, 10, soon, soon, here), "early again tomorrow");
+    same(at("2026-12-31T00:00"), ReminderRules.due(0, 5, 10, 0, morning, here), "never the day before");
     same(true, ReminderRules.canWait(60, at("2026-12-31T22:59"), here), "snooze before midnight");
     same(false, ReminderRules.canWait(60, at("2026-12-31T23:00"), here), "snooze to midnight");
 

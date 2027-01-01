@@ -22,7 +22,10 @@ export interface Schedule {
   /** Today or tomorrow, when that day differs from the usual times. */
   days: Record<string, Plan>;
   ask: Ask;
+  before: Before;
 }
+/** How long before a meal to remind, and when that was chosen, in milliseconds. */
+export type Before = { minutes: number; set?: number };
 
 export const mealNames: Record<MealTime, string> = {
   breakfast: "Breakfast",
@@ -39,6 +42,7 @@ export const noReminders: Schedule = {
   },
   days: {},
   ask: { when: "never", minute: 21 * 60 },
+  before: { minutes: 0 },
 };
 /** Late enough to know tomorrow, or early enough for breakfast. */
 export const askTimes = { evening: 21 * 60, morning: 7 * 60 };
@@ -52,7 +56,8 @@ export interface Reminders {
   /** Asks for permission where Android wants that. */
   allow(): Promise<boolean>;
   openPhoneSettings(): void;
-  pickTime(minute: number): Promise<number | null>;
+  /** Opens the phone's clock, with what the time is for. */
+  pickTime(minute: number, title: string): Promise<number | null>;
   /** A time as this phone writes it, such as 12:30 pm or 12:30. */
   clock(minute: number): string;
   /** Today's breakfast, lunch and dinner, which need no reminder once recorded. */
@@ -64,6 +69,8 @@ export interface Reminders {
   takeTap(): string | null;
   /** Calls when a tap may be waiting, which includes any return to the app. */
   onTap(answer: () => void): () => void;
+  /** Calls when a notification changed the plan. */
+  onChange(answer: () => void): () => void;
 }
 
 const isMinute = (value: unknown): value is number =>
@@ -101,6 +108,7 @@ export function readSchedule(text: string | null): Schedule {
   } catch {
     saved = {};
   }
+  const before = saved.before as Before | undefined;
   const { when, minute } = (saved.ask ?? {}) as Partial<Ask>;
   return {
     usual: readPlan(saved.usual),
@@ -114,6 +122,7 @@ export function readSchedule(text: string | null): Schedule {
       (when === "evening" || when === "morning") && isMinute(minute)
         ? { when, minute }
         : noReminders.ask,
+    before: isMinute(before?.minutes) ? before : noReminders.before,
   };
 }
 
@@ -149,13 +158,41 @@ const anyOn = (plan: Plan) => mealTimes.some((meal) => plan[meal].on);
 export const inUse = ({ usual, days, ask }: Schedule) =>
   ask.when !== "never" || [usual, ...Object.values(days)].some(anyOn);
 
-/** What Settings says about the schedule. */
+/** The plan of a day, with postponed reminders at their later time. */
+export function withPostponed(plan: Plan, waiting: Postponed[]) {
+  const later = { ...plan };
+  for (const { meal, minute } of waiting)
+    later[meal] = { ...plan[meal], minute };
+  return later;
+}
+
+/** What Settings says about the schedule. Today comes first when it differs. */
 export function scheduleInWords(
   schedule: Schedule,
   clock: (minute: number) => string,
+  today: string,
+  waiting: Postponed[] = [],
 ) {
-  if (anyOn(schedule.usual)) return planInWords(schedule.usual, clock);
+  const usual = planInWords(schedule.usual, clock);
+  const now = planInWords(
+    withPostponed(planFor(schedule, today), waiting),
+    clock,
+  );
+  if (now !== usual) return "Today: " + now;
+  if (anyOn(schedule.usual)) return usual;
   return inUse(schedule) ? "Planned day by day" : "Off";
+}
+
+/** When a reminder comes, as `due` in ReminderRules.java decides it. */
+export function remindAt(
+  { before }: Schedule,
+  { minute, set = 0 }: Plan[MealTime],
+  day: string,
+) {
+  const early = Math.max(0, minute - before.minutes);
+  const at = new Date(day + "T00:00");
+  at.setHours(0, early);
+  return Math.max(set, before.set ?? 0) > at.getTime() ? minute : early;
 }
 
 /**
@@ -178,24 +215,25 @@ export function nextReminder(
 ) {
   const coming = (day: string, after: number, done?: Recorded) => {
     const plan = planFor(schedule, day);
-    const open = ({ meal }: Postponed) => !isAnswered(plan, meal, done);
-    return [
-      ...mealTimes
-        .filter((meal) => plan[meal].on && plan[meal].minute > after)
-        .map((meal) => ({
-          meal,
-          day,
-          minute: plan[meal].minute,
-          again: false,
-        })),
-      ...(day === today ? waiting : []).map((one) => ({
-        ...one,
+    const own = mealTimes
+      .filter((meal) => plan[meal].on)
+      .map((meal) => ({
+        meal,
         day,
-        again: true,
-      })),
-    ]
-      .filter(open)
-      .sort((a, b) => a.minute - b.minute)[0];
+        minute: plan[meal].minute,
+        at: remindAt(schedule, plan[meal], day),
+        again: false,
+      }))
+      .filter((one) => one.at > after);
+    const later = (day === today ? waiting : []).map((one) => ({
+      ...one,
+      day,
+      at: one.minute,
+      again: true,
+    }));
+    return [...own, ...later]
+      .filter(({ meal }) => !isAnswered(plan, meal, done))
+      .sort((a, b) => a.at - b.at)[0];
   };
   return coming(today, minute, recorded) ?? coming(shift(today, 1), -1);
 }

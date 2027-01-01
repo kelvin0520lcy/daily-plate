@@ -1,5 +1,4 @@
-import { useEffect, useReducer } from "react";
-import { AppState, Pressable, Text } from "react-native";
+import { Pressable, Text } from "react-native";
 import { Icon } from "../../ui/art";
 import { color, styles as s } from "../../ui/controls";
 import {
@@ -10,6 +9,7 @@ import {
   type Reminders,
 } from "./model";
 import { minuteNow } from "./now";
+import { useSchedule } from "./useSchedule";
 
 /** One line on Today with the next reminder. It opens the plan of that day. */
 export function NextReminder({
@@ -23,33 +23,20 @@ export function NextReminder({
   recorded: Recorded;
   open: (day: string) => void;
 }) {
-  const [, refresh] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => {
-    // Time passes, and a notification can change the plan while the app is away.
-    const timer = setInterval(refresh, 30000);
-    const listener = AppState.addEventListener("change", refresh);
-    return () => {
-      clearInterval(timer);
-      listener.remove();
-    };
-  }, []);
-  const schedule = reminders.read();
+  const { schedule, waiting } = useSchedule(reminders);
   if (!inUse(schedule)) return null;
   const allowed = reminders.allowed();
-  const next = nextReminder(
-    schedule,
-    today,
-    minuteNow(),
-    recorded,
-    reminders.waiting(),
-  );
+  const next = nextReminder(schedule, today, minuteNow(), recorded, waiting);
   const text = !allowed
     ? "Notifications are off"
     : next
       ? mealNames[next.meal] +
         (next.again ? " again" : "") +
         (next.day === today ? " at " : " tomorrow at ") +
-        reminders.clock(next.minute)
+        reminders.clock(next.minute) +
+        (next.at < next.minute
+          ? ", " + (next.minute - next.at) + " min before"
+          : "")
       : "No reminders planned";
   return (
     <Pressable

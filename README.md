@@ -43,7 +43,7 @@
 - **Your name.** Add a name or nickname in Profile and Today greets you once a day. It is optional and [stays on the phone](docs/decisions/preferred-name.md).
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
 - **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
-- **Reminders.** Optional meal reminders at your usual times, or planned for each day. They stay quiet once that meal is recorded. Android only. [How they work](docs/decisions/meal-reminders.md).
+- **Reminders.** Optional meal reminders at your usual times or planned for each day, on time or up to 30 minutes before. They stay quiet once that meal is recorded. Android only. [How they work](docs/decisions/meal-reminders.md).
 - **Your data.** The diary is encrypted on the phone, with optional encrypted backups and sync.
 
 ## Install on Android

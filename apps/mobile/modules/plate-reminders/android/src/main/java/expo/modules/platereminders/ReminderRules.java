@@ -24,13 +24,18 @@ final class ReminderRules {
     return at.getTimeInMillis();
   }
 
-  /** The first moment still to come, from one minute for each day from today. Negative is off. */
-  static long next(int[] days, long now, TimeZone zone) {
-    for (int day = 0; day < days.length; day++) {
-      if (days[day] < 0) continue;
-      long at = at(day, days[day], now, zone);
-      if (at > now) return at;
-    }
+  /**
+   * When to remind of a meal, some minutes before it but on the same day. If the time was chosen
+   * after that moment, such as lunch in five minutes, the reminder comes with the meal.
+   */
+  static long due(int day, int minute, int before, long chosen, long now, TimeZone zone) {
+    long early = at(day, Math.max(0, minute - before), now, zone);
+    return chosen > early ? at(day, minute, now, zone) : early;
+  }
+
+  /** The first of these moments still to come, or 0. */
+  static long next(long[] dues, long now) {
+    for (long due : dues) if (due > now) return due;
     return 0;
   }
 

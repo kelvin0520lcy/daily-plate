@@ -1,9 +1,9 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { styles as s } from "../../ui/controls";
 import { Handwritten } from "../../ui/Handwritten";
 import { Segments } from "../../ui/Segments";
-import { MealTimes, TimeRow, usePermission } from "./MealTimes";
+import { MealTimes, TimeRow } from "./MealTimes";
 import {
   askTimes,
   inUse,
@@ -13,15 +13,19 @@ import {
 } from "./model";
 
 /** The usual times, and whether the phone asks about the next day. */
-export function RemindersScreen({ reminders }: { reminders: Reminders }) {
-  const [schedule, setSchedule] = useState(() => reminders.read());
-  const { request, problem } = usePermission(reminders);
-  const { usual, ask } = schedule;
-  function change(next: Schedule) {
-    reminders.save(next);
-    setSchedule(next);
-    if (inUse(next)) void request();
-  }
+export function UsualTimes({
+  reminders,
+  schedule,
+  change,
+  problem,
+}: {
+  reminders: Reminders;
+  schedule: Schedule;
+  change: (next: Schedule) => void;
+  /** Shown once a reminder is wanted but Android blocks it. */
+  problem: ReactNode;
+}) {
+  const { usual, ask, before } = schedule;
   return (
     <>
       <View style={{ gap: 6 }}>
@@ -31,6 +35,32 @@ export function RemindersScreen({ reminders }: { reminders: Reminders }) {
           change={(plan) => change({ ...schedule, usual: plan })}
           reminders={reminders}
         />
+      </View>
+      <View style={{ gap: 10 }}>
+        <Text accessibilityRole="header" style={s.heading}>
+          Remind me earlier?
+        </Text>
+        <Segments
+          name="Remind me"
+          choices={[
+            ["0", "On time"],
+            ["10", "10 min"],
+            ["15", "15 min"],
+            ["30", "30 min"],
+          ]}
+          value={String(before.minutes)}
+          change={(minutes) =>
+            change({
+              ...schedule,
+              before: { minutes: Number(minutes), set: Date.now() },
+            })
+          }
+        />
+        <Text style={s.note}>
+          {before.minutes
+            ? "Before each meal, also on days with their own times."
+            : "At the time of each meal."}
+        </Text>
       </View>
       <View style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={s.heading}>
@@ -76,8 +106,7 @@ export function RemindersScreen({ reminders }: { reminders: Reminders }) {
       </View>
       {inUse(schedule) && problem}
       <Text style={s.note}>
-        A reminder stays away once that meal is recorded. Your phone may show it
-        a little late to save battery.
+        A reminder stays away once that meal is recorded.
       </Text>
     </>
   );
