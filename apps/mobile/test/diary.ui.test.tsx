@@ -13,6 +13,7 @@ import {
 import { type Book } from "../src/book";
 import { AppShell } from "../src/shell/AppShell";
 import { goalStore } from "./goalStore";
+import { personStore } from "./personStore";
 import {
   preview,
   type Diary,
@@ -122,6 +123,7 @@ async function setup(extra: Partial<Book> = {}) {
     library: { list: () => [], save: jest.fn(), remove: jest.fn() },
     goals: goalStore({ pins: ["sodium"] }),
     profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
+    person: personStore(),
     archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
     ...extra,
   };
@@ -934,6 +936,7 @@ test("scan usage is opt-in, reports the personal allowance and handles an offlin
     diary: { list: () => [] },
     library: { list: () => [] },
     profile: { read: () => undefined },
+    person: personStore(),
     goals: goalStore(),
   } as unknown as Book;
   await render(

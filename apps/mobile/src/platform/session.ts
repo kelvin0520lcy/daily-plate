@@ -9,7 +9,7 @@ import { getKey, unlock } from "./storage/encryption";
 import { migrate, repository } from "./storage/database";
 import { step } from "./storage/failure";
 
-import { library, profileStore, targets } from "./storage/records";
+import { library, personStore, profileStore, targets } from "./storage/records";
 import { archive } from "./backup/files";
 import { profiles, locationFor, type Profile } from "./account/profiles";
 
@@ -78,6 +78,7 @@ export async function openDiary(profile?: Profile, entering = false) {
       library: library(db),
       goals: targets(db),
       profile: profileStore(db),
+      person: personStore(db),
       archive: archive(db, async () => {
         try {
           if (profile) accounts.clear();

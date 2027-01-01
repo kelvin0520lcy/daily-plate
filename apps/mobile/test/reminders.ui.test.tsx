@@ -16,6 +16,7 @@ import {
 import { DayPlan } from "../src/features/reminders";
 import { AppShell } from "../src/shell/AppShell";
 import { goalStore } from "./goalStore";
+import { personStore } from "./personStore";
 
 const now = localDay(new Date());
 
@@ -66,7 +67,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
   };
 }
 
-async function open(reminders?: Reminders) {
+async function open(reminders?: Reminders, name?: string) {
   const rows = new Map<string, Meal>();
   let n = 0;
   const diary: Diary = {
@@ -86,6 +87,7 @@ async function open(reminders?: Reminders) {
     diary,
     library: { list: () => [], save: jest.fn(), remove: jest.fn() },
     goals: goalStore({}),
+    person: personStore(name),
     profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
     archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
   };
@@ -401,4 +403,14 @@ test("a damaged schedule turns off only what it can't read", () => {
   expect(schedule.usual.lunch.on).toBe(false);
   expect(schedule.ask.when).toBe("never");
   expect(scheduleInWords(schedule, clock)).toBe("Breakfast 7:00");
+});
+
+test("the day's plan asks by name when there is one", async () => {
+  const { reminders, tap } = phone({ schedule: { ...noReminders, usual } });
+  await open(reminders, "Kelvin");
+  await tap(now);
+  expect(screen.getByText(/^(Good \w+|Hi), Kelvin$/)).toBeTruthy();
+  expect(screen.getByText("When will you eat today?")).toBeTruthy();
+  await press("Tomorrow");
+  expect(screen.getByText("When will you eat tomorrow?")).toBeTruthy();
 });
