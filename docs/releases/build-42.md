@@ -20,7 +20,7 @@ Today also says **Notifications are off** when Android won't show your reminders
 
 ## Verification
 
-This build was made from commit `7b101d4` and checked on an Android 15 emulator with made-up data, signed with a throwaway key.
+This build was not given to testers, because Build 43 followed on the same day. It was made from commit `7b101d4` and checked on an Android 15 emulator with made-up data, signed with a throwaway key.
 
 - Updating from Build 41 kept meals, a photo, an unfinished meal, goals, settings and reminder times. Older meals were listed by their logged time or under **Other**. Backups from Builds 41 and 42 restored, and Build 41 was refused over it.
 - Adding to an empty lunch, changing the meal after a photo and moving a saved meal worked. The category survived changes to the price, name and weight, and Undo. Progress matched.

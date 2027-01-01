@@ -21,7 +21,9 @@ Most of these come from an outside review of Build 41.
 
 ## Verification
 
-This build was made from commit `2225f09` and checked on an Android 15 emulator with made-up data, signed with a throwaway key.
+The signed APK has the SHA-256 `c79d47233b046c3acf666c4b5941e77e846f353321e8da12237509c3b70f8ae6` and was built from commit `2225f09`. It has the same signer as Build 41. On an Android 15 emulator with made-up data, it installed straight over the signed Build 41 and kept meals, photos, an unfinished meal, goals, settings and reminder times. Older meals were sorted by meal, a Build 41 backup restored, and a lunch reminder came 109 seconds late.
+
+The same contents, signed with a throwaway key, were checked more fully:
 
 - Updating from Build 42 kept everything, and a lunch reminder postponed in Build 42 came once. A Build 42 backup restored, and Build 42 was refused over it.
 - A postponed lunch came after dinner's reminder and after a restart, and stayed away once lunch was recorded or turned off. **Pick a time**, the evening and morning questions, clearing at midnight and the link to the notification settings worked.
@@ -29,7 +31,7 @@ This build was made from commit `2225f09` and checked on an Android 15 emulator 
 - Search order, estimated prices, going over the budget, meals with the same name and deleting a meal were right.
 - On Android 17 with 16 KB pages, it installed over Build 42, logged a meal and showed a postponed reminder.
 
-Reminders came 18 to 98 seconds late on the emulators.
+In those checks reminders came 18 to 98 seconds late.
 
 Not tested: a real phone, a fresh install, sign-in, cloud sync, live scans and a phone left idle overnight. The Maestro flows were not run.
 
@@ -38,3 +40,4 @@ Known faults:
 - Searching "eggs" finds only scrambled egg, while "egg" also finds boiled and fried egg.
 - The clock that **Pick a time** opens doesn't say which meal it is for.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
+- A hairline gap can show just above the torn edge of the receipt on Today.
