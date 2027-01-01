@@ -21,6 +21,10 @@ sh tools/sign-apk.sh dist/DailyPlate-<version>-arm64.apk DailyPlate-<version>-ar
 
 Then compare its signer with the previous build using `apksigner verify --min-sdk-version 28 --print-certs`. The [signing key](../decisions/signing-key.md) note says where the key is kept and how Build 39 replaced the sample one.
 
+## Android 0.30.0 (Build 43)
+
+[Release notes](build-43.md) cover fixes for postponed reminders, food search, estimated prices and Edit price on small screens.
+
 ## Android 0.29.0 (Build 42)
 
 [Release notes](build-42.md) cover breakfast, lunch, dinner and other meals of the day, and reminders that stay away only once that meal is recorded.
