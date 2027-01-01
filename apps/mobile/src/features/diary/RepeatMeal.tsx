@@ -16,12 +16,14 @@ import { Action, color, styles as s } from "../../ui/controls";
 import { Disclosure } from "../../ui/Disclosure";
 import { FoodPicture } from "../../ui/FoodPicture";
 import { Handwritten } from "../../ui/Handwritten";
+import { KindPicker } from "../../ui/KindPicker";
 import { MacroBar } from "../../ui/Macros";
 import { StallSign } from "../../ui/StallSign";
 import { ServingPicker } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { type Draft, review } from "./draft";
 import { BillFields } from "./Editor";
+import { kindOf } from "./model";
 import { Details } from "./Summary";
 
 type Checked = ReturnType<typeof review>;
@@ -127,6 +129,10 @@ export function RepeatMeal({
             })),
           })
         }
+      />
+      <KindPicker
+        value={kindOf(draft)}
+        change={(kind) => update({ ...draft, kind })}
       />
       {asked > 0 && (
         <BringIntoView when={asked}>

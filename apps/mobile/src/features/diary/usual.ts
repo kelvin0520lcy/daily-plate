@@ -1,6 +1,6 @@
 import { localDay, readable, totals } from "@diary/core";
 import { mealTitle } from "../catalogue/model";
-import { hourLogged, type Meal } from "./model";
+import { kindOf, type Meal } from "./model";
 
 const noon = 11;
 
@@ -15,8 +15,7 @@ export const isMorning = (now: Date, day: string) =>
 export function usualBreakfasts(days: Meal[][]) {
   const seen = new Map<string, { meal: Meal; days: Set<string> }>();
   for (const meal of days.flat()) {
-    const hour = hourLogged(meal);
-    if (hour === undefined || hour < 4 || hour >= noon) continue;
+    if (kindOf(meal) !== "breakfast") continue;
     if (totals(meal.items).energy.value === null) continue;
     const name = (
       readable(meal.caption || "") || mealTitle(meal.items)

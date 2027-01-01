@@ -13,7 +13,7 @@ import {
   type Nutrient,
 } from "@diary/core";
 import { mealTitle } from "../catalogue/model";
-import { preview, trustedLabels, type Meal, type Save } from "./model";
+import { kindOf, preview, trustedLabels, type Meal, type Save } from "./model";
 
 export interface Input {
   barcode?: string;
@@ -81,6 +81,8 @@ export function startDraft(
     caption: source?.caption,
     recipe: source?.recipe,
     stall: source?.stall,
+    // A copy is a new meal, eaten at its own time.
+    kind: edit?.kind,
     purchase: source?.purchase,
     cost:
       source?.purchase?.kind === "paid"
@@ -301,6 +303,8 @@ export function review(draft: Draft, today: string) {
     command: {
       ...metadata,
       ...costs,
+      // An older meal stays without a kind until someone chooses one.
+      kind: draft.revision ? draft.kind : kindOf(draft),
       labels: metadata.photo && sameFoods(draft) ? metadata.labels : undefined,
       caption,
       recipe: caption ? metadata.recipe : undefined,

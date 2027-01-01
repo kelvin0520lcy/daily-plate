@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isMorning, usualBreakfasts } from "../src/features/diary/usual";
-import type { Meal } from "../src/features/diary/model";
+import { inOrder, kindOf, type Meal } from "../src/features/diary/model";
 import { stickerFor } from "../src/ui/stickerFor";
 
 test("a dish without its own drawing never borrows that of another dish", () => {
@@ -83,4 +83,33 @@ test("breakfast is only offered on the morning of the day itself", () => {
   assert.equal(isMorning(at(8), "2026-07-02"), true);
   assert.equal(isMorning(at(11), "2026-07-02"), false);
   assert.equal(isMorning(at(8), "2026-07-01"), false);
+});
+
+test("a meal without a kind goes by its clock, and a chosen kind always wins", () => {
+  const day = "2026-07-02";
+  for (const [clock, kind] of [
+    ["03:59", "supper"],
+    ["04:00", "breakfast"],
+    ["11:00", "lunch"],
+    ["15:00", "snack"],
+    ["17:00", "dinner"],
+    ["22:00", "supper"],
+  ] as const)
+    assert.equal(kindOf(eaten(day, clock, "Rice")), kind, clock);
+  const noon = eaten(day, "12:00", "Rice");
+  assert.equal(kindOf({ ...noon, kind: "other" }), "other");
+  // Entered on another day, so nobody knows.
+  assert.equal(kindOf({ ...noon, day: "2026-07-01" }), undefined);
+});
+
+test("the day runs from breakfast on, with meals of no known kind last", () => {
+  const day = "2026-07-02";
+  const names = inOrder([
+    { ...eaten("2026-07-03", "09:00", "Unknown"), day },
+    eaten(day, "23:00", "Satay"),
+    { ...eaten(day, "08:00", "Curry"), kind: "dinner" },
+    eaten(day, "13:30", "Tea"),
+    eaten(day, "12:30", "Rice"),
+  ]).map((meal) => meal.items[0]!.name);
+  assert.deepEqual(names, ["Rice", "Tea", "Curry", "Satay", "Unknown"]);
 });

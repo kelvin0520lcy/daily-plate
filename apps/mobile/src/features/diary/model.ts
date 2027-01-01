@@ -1,5 +1,8 @@
 import {
   type Food,
+  kindAt,
+  mealKinds,
+  type MealKind,
   type Purchase,
   validDay,
   type Snapshot,
@@ -16,6 +19,8 @@ interface Metadata {
   recipe?: true;
   purchase?: Purchase;
   stall?: string;
+  /** As chosen or agreed to when it was saved. Use `kindOf` to read it. */
+  kind?: MealKind;
 
   id: string;
   revision: number;
@@ -91,6 +96,29 @@ export function hourLogged({
     return;
   }
 }
+
+/**
+ * Which meal of the day it was. One saved without a kind goes by the time it
+ * was logged, or has none if that was on another day.
+ */
+export function kindOf(
+  meal: Pick<Meal, "kind" | "createdAt" | "zone" | "day">,
+): MealKind | undefined {
+  if (meal.kind) return meal.kind;
+  const hour = hourLogged(meal);
+  return hour === undefined ? undefined : kindAt(hour);
+}
+
+/** The kind a meal is listed under. One without a known kind joins Other. */
+export const listedAs = (meal: Meal) => kindOf(meal) ?? "other";
+
+/** From breakfast on, and each kind in the order it was logged. */
+export const inOrder = (meals: Meal[]) =>
+  [...meals].sort(
+    (a, b) =>
+      mealKinds.indexOf(listedAs(a)) - mealKinds.indexOf(listedAs(b)) ||
+      a.createdAt.localeCompare(b.createdAt),
+  );
 
 // Builds before this moment saved positions that often missed the food.
 const reliableSince = "2026-12-30T11:00:00";

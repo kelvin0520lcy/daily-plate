@@ -32,6 +32,7 @@
 
 ## Features
 
+- **Meals of the day.** Every day lists breakfast, lunch and dinner, and says when one is not recorded. Supper, snacks and other meals appear once they are logged. The time suggests which one it is, and one tap [changes it](docs/decisions/meal-kinds.md).
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
 - **Works offline.** The diary, 246 everyday foods, 218 prepared dishes, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
