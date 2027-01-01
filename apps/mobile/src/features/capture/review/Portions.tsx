@@ -22,7 +22,9 @@ import { PinnedAction } from "../../../ui/ActionBar";
 import { BringIntoView } from "../../../ui/BringIntoView";
 import { Disclosure } from "../../../ui/Disclosure";
 import { Action, color, Field, styles as s } from "../../../ui/controls";
+import { Handwritten } from "../../../ui/Handwritten";
 import { Segments } from "../../../ui/Segments";
+import { font } from "../../../ui/theme";
 import { shortName, studyFood } from "../../catalogue/model";
 import type { Edits } from "../model";
 import { brothAmount, isBroth, type Share } from "../estimation/broth";
@@ -41,12 +43,9 @@ import {
   usualAmounts,
 } from "../estimation/personalAmounts";
 import { satayOffer } from "../estimation/satay";
-import {
-  plateProblems,
-  sodiumWarning,
-  uncertainRows,
-} from "../estimation/warnings";
+import { plateProblems, sodiumWarning } from "../estimation/warnings";
 import { BrothPicker } from "./BrothPicker";
+import { Doubt } from "./Doubt";
 import { AddFood } from "./FoodEditor";
 import { FoodPanel } from "./FoodPanel";
 import { IngredientTable } from "./IngredientTable";
@@ -153,14 +152,11 @@ export function Portions({
   const [share, chooseShare] = useState<Share>(start?.share ?? 1);
   const [rich, setRich] = useState<Richness>(start?.rich ?? "normal");
   const [previous, rememberPortions] = useState(start?.previous);
-  // The food under the photo: one to check first, otherwise the heaviest in
-  // calories, because a wrong weight there changes the most.
-  const [focus, setFocus] = useState<number | null>(() => {
-    const doubtful = uncertain.indexOf(true);
-    if (doubtful >= 0) return doubtful;
-    const kcal = foods.map((f) => scale(f).scaled.energy ?? 0);
-    return kcal.indexOf(Math.max(...kcal));
-  });
+  // The food opened under the photo.
+  const [focus, setFocus] = useState<number | null>(null);
+  // A doubtful food that was taken out, with its place on the plate.
+  const [left, leave] = useState<{ row: Row; at: number }[]>([]);
+  const [tuning, tune] = useState(false);
   const [renaming, rename] = useState(false);
   const [moving, setMoving] = useState<{ from: Point | null }>();
   const [adding, setAdding] = useState<"table" | "box">();
@@ -282,9 +278,26 @@ export function Portions({
     eligible && cloud ? personalAmounts(dish, foods, orders) : undefined;
   const saved =
     order ?? (eligible ? usualAmounts(dish, foods, history) : undefined);
+  const doubts = [
+    ...served
+      .filter((row) => row.uncertain)
+      .map((row) => ({ row, at: served.indexOf(row), out: false })),
+    ...left.map((one) => ({ ...one, out: true })),
+  ].sort((a, b) => a.row.id - b.row.id);
+  // Oil the scan listed by itself, which no dot can point at.
+  const carrying = carriers(rows.map(({ food, detail }) => ({ food, detail })));
+  const oil = rows.filter(
+    (row, i) =>
+      !row.uncertain &&
+      row.point == null &&
+      carrying[i] === "own oil" &&
+      list[i]!.amount > 0,
+  );
+  const oilFoods = oil.map((row) => list[rows.indexOf(row)]!);
+  const oilGrams = total(oilFoods.map((f) => f.amount));
+  const oilEnergy = totals(oilFoods.map(scale)).energy.value;
   const warnings = [
     ...problems,
-    ...uncertainRows(rows.filter((r) => r.uncertain).map((r) => r.food)),
     ...sodiumWarning(invalid ? [] : list, sodiumLimit, usingStudy),
   ];
   let validPrice = true;
@@ -435,8 +448,21 @@ export function Portions({
     }
     inspect(null);
   }
+  function leaveOut(row: Row) {
+    leave([...left, { row, at: served.indexOf(row) }]);
+    remove(row.id);
+  }
+  function putBack({ row, at }: { row: Row; at: number }) {
+    leave(left.filter((one) => one.row !== row));
+    setServed([...served.slice(0, at), row, ...served.slice(at)]);
+  }
   function add(food: Food) {
-    const id = Math.max(foods.length - 1, ...served.map((r) => r.id)) + 1;
+    const id =
+      Math.max(
+        foods.length - 1,
+        ...served.map((r) => r.id),
+        ...left.map(({ row }) => row.id),
+      ) + 1;
     setServed([
       ...served,
       {
@@ -491,63 +517,80 @@ export function Portions({
               {photoBar}
             </MarkedPhoto>
           </View>
-          <FoodPanel
-            photo={photo}
-            rows={plate}
-            row={plate.find((row) => row.id === focus)}
-            grams={chosen?.grams ?? ""}
-            whole={chosen?.whole ?? 1}
-            detail={chosen?.detail}
-            personal={personal}
-            renaming={renaming}
-            rename={rename}
-            inspect={inspect}
-            asked={rows.length === 1 ? asked.weight : 0}
-            change={(grams) => chosen && changeGrams(chosen.id, grams)}
-            replace={(food) => {
-              if (!chosen) return;
-              // The food is still in the same place, so its dot stays.
-              setServed(
-                served.map((r) =>
-                  r.id === chosen.id
-                    ? {
-                        ...r,
-                        food: { ...food, amount: r.food.amount },
-                        // A new name keeps the values, and so the choice for
-                        // oil and gravy. Another food brings its own.
-                        ...(food.values !== r.food.values && {
-                          usual: undefined,
-                          fixed: true,
-                        }),
-                        detail: "You changed this food.",
-                        uncertain: false,
-                      }
-                    : r,
-                ),
-              );
-              visit(chosen.id);
-            }}
-            remove={
-              chosen && rows.length > 1 ? () => remove(chosen.id) : undefined
-            }
-            mark={
-              chosen
-                ? () => {
-                    const from = chosen.point ?? null;
-                    if (!from) movePoint(chosen.id, { x: 50, y: 50 });
-                    setMoving({ from });
-                    reveal?.();
-                  }
-                : undefined
-            }
-          />
-          <View style={{ height: 8, backgroundColor: color.soft }} />
+          {chosen && (
+            <FoodPanel
+              close={() => inspect(null)}
+              photo={photo}
+              rows={plate}
+              row={plate.find((row) => row.id === focus)}
+              grams={chosen?.grams ?? ""}
+              whole={chosen?.whole ?? 1}
+              detail={chosen?.detail}
+              personal={personal}
+              renaming={renaming}
+              rename={rename}
+              inspect={inspect}
+              asked={rows.length === 1 ? asked.weight : 0}
+              change={(grams) => chosen && changeGrams(chosen.id, grams)}
+              replace={(food) => {
+                if (!chosen) return;
+                // The food is still in the same place, so its dot stays.
+                setServed(
+                  served.map((r) =>
+                    r.id === chosen.id
+                      ? {
+                          ...r,
+                          food: { ...food, amount: r.food.amount },
+                          // A new name keeps the values, and so the choice for
+                          // oil and gravy. Another food brings its own.
+                          ...(food.values !== r.food.values && {
+                            usual: undefined,
+                            fixed: true,
+                          }),
+                          detail: "You changed this food.",
+                          uncertain: false,
+                        }
+                      : r,
+                  ),
+                );
+                visit(chosen.id);
+              }}
+              remove={
+                chosen && rows.length > 1 ? () => remove(chosen.id) : undefined
+              }
+              mark={
+                chosen
+                  ? () => {
+                      const from = chosen.point ?? null;
+                      if (!from) movePoint(chosen.id, { x: 50, y: 50 });
+                      setMoving({ from });
+                      reveal?.();
+                    }
+                  : undefined
+              }
+            />
+          )}
         </>
       )}
-      <View style={s.body}>
+      <View
+        style={[
+          s.body,
+          {
+            paddingTop: 14,
+            borderTopLeftRadius: chosen ? 0 : 16,
+            borderTopRightRadius: chosen ? 0 : 16,
+            borderTopWidth: chosen ? 8 : 0,
+            borderColor: color.soft,
+            backgroundColor: color.paper,
+          },
+        ]}
+      >
         {notice}
         {header}
         <PlateTotals
+          title={readable(dish.slice(0, 1).toUpperCase() + dish.slice(1))}
+          source={cloud ? "Estimated by GPT" : "Offline estimate"}
+          changeDish={weight === null ? changeDish : undefined}
           totals={t}
           count={list.length}
           valid={!invalid}
@@ -564,6 +607,66 @@ export function Portions({
             </Text>
           )}
         </PlateTotals>
+        {oilFoods.length > 0 && weight === null && (
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              columnGap: 12,
+              rowGap: 8,
+            }}
+          >
+            <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 190 }}>
+              <Text style={[s.text, { fontSize: 15, lineHeight: 21 }]}>
+                Includes about{" "}
+                <Text style={{ fontFamily: font.bold }}>
+                  {display(oilGrams)} g of{" "}
+                  {oilFoods.length === 1
+                    ? inSentence(shortName(oilFoods[0]!))
+                    : "oil"}
+                </Text>
+              </Text>
+              <Text style={[s.note, { fontSize: 13 }]}>
+                {oilEnergy !== null && amount("energy", oilEnergy) + " kcal, "}
+                can’t be seen in the photo
+              </Text>
+            </View>
+            <Action
+              kind="light"
+              title={tuning && richTitle ? "Done" : "Change"}
+              label={tuning && richTitle ? "Close oil" : "Change oil"}
+              onPress={() => (richTitle ? tune(!tuning) : visit(oil[0]!.id))}
+            />
+          </View>
+        )}
+        {weight === null &&
+          doubts.map(({ row, at, out }) => (
+            <Doubt
+              key={row.id}
+              name={shortName(row.food)}
+              grams={readDecimal(
+                (rows.find((r) => r.id === row.id) ?? row).grams,
+              )}
+              left={out}
+              leaveOut={
+                out || rows.length > 1
+                  ? () => {
+                      if (!out) leaveOut(row);
+                    }
+                  : undefined
+              }
+              keep={() => {
+                if (out) putBack({ row, at });
+              }}
+              change={() => {
+                if (out) putBack({ row, at });
+                visit(row.id);
+                rename(true);
+              }}
+            />
+          ))}
         {weight === null && (
           <>
             <ServingPicker
@@ -586,7 +689,7 @@ export function Portions({
                 }}
               />
             )}
-            {richTitle && (
+            {richTitle && (!oilFoods.length || tuning) && (
               <View style={{ gap: 7 }}>
                 <Text style={s.kicker}>{richTitle}</Text>
                 <Segments
@@ -634,8 +737,8 @@ export function Portions({
           <View
             style={{
               gap: 8,
-              padding: 16,
-              borderRadius: 24,
+              padding: 14,
+              borderRadius: 10,
               backgroundColor: color.honey,
             }}
           >
@@ -645,26 +748,16 @@ export function Portions({
                 {text}
               </Text>
             ))}
-            {plate
-              .filter((row) => row.uncertain)
-              .map(({ id, food }) => (
-                <Action
-                  key={id}
-                  title={"Change " + inSentence(shortName(food))}
-                  kind="light"
-                  onPress={() => {
-                    visit(id);
-                    rename(true);
-                  }}
-                />
-              ))}
-            {addFood("box")}
+            {problems.length > 0 && addFood("box")}
           </View>
         )}
         <View style={{ gap: 6 }}>
-          <Text style={s.heading}>
-            {rows.length === 1 ? "1 food" : rows.length + " foods"}
-          </Text>
+          <Handwritten
+            size={28}
+            aside={rows.length === 1 ? "1 food" : rows.length + " foods"}
+          >
+            What was in it
+          </Handwritten>
           <IngredientTable
             rows={plate}
             focus={focus}
@@ -776,7 +869,6 @@ export function Portions({
           initiallyOpen={foods.length === 1}
           required={weight !== null}
         >
-          {weight === null && changeDish}
           {weight === null ? (
             <Action title="Weigh meal" kind="light" onPress={() => weigh("")} />
           ) : (
@@ -818,7 +910,8 @@ export function Portions({
               rememberPortions(undefined);
               replacePortions(initial());
               setRich("normal");
-              inspect(foods.length === 1 ? 0 : null);
+              inspect(null);
+              leave([]);
               showComparison(false);
               weigh(null);
             }}
@@ -832,16 +925,8 @@ export function Portions({
         </Disclosure>
         {weight === null && (
           <PinnedAction
-            title="Confirm meal"
-            summary={
-              invalid
-                ? "Check portions"
-                : amount("energy", t.energy.value) +
-                  " kcal and " +
-                  display(t.protein.value) +
-                  " g protein" +
-                  (day ? ", saving to " + day : "")
-            }
+            title={"Add to " + (day ?? "today")}
+            note={invalid ? "Check portions" : undefined}
             assumed={[
               {
                 title:

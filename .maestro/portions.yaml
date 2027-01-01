@@ -18,9 +18,15 @@ name: Portion guide on an offline synthetic plate
 - extendedWaitUntil:
     visible: "Retake"
     timeout: 30000
+# A dish that was recognised opens its search from here.
+- runFlow:
+    when:
+      visible: "Not this dish?"
+    commands:
+      - tapOn: "Not this dish?"
 - scrollUntilVisible:
-    element: "Change dish"
-- tapOn: "Change dish"
+    element: "Change dish|Search for the dish"
+- tapOn: "Change dish|Search for the dish"
 - inputText: "hainanese"
 - hideKeyboard
 - scrollUntilVisible:

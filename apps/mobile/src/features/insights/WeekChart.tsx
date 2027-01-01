@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import Svg, { Defs, Line, Path, Pattern, Rect } from "react-native-svg";
 import { color, styles as s } from "../../ui/controls";
-import { font } from "../../ui/theme";
+import { brand, font } from "../../ui/theme";
 import { useGlide } from "../../ui/useGlide";
 
 export type Column = {
@@ -17,20 +17,21 @@ export type Column = {
   /** Read aloud for this day. */
   label: string;
   value: number | null;
-  /** Under the day name, such as "1,861" or "None". */
+  /** Over the bar, such as "1,861" or "No log". */
   text: string;
-  /** In the bubble when this day is chosen. */
+  /** In a sentence, such as "At least 1,861 kcal". */
   bubble: string;
   partial: boolean;
   target: number;
   future: boolean;
-  /** The day's meals, largest first. */
-  parts: number[];
+  /** The day's meals from the first to the last, with when each was logged. */
+  parts: { value: number; time: number }[];
 };
 
-const plot = 142;
-const top = 46;
-const goalWidth = 54;
+const plot = 150;
+const top = 42;
+/** The height of a number over its bar, with large letters. */
+const label = 21;
 
 /** Marks a day whose foods don't all have a value. */
 export function Stripes({ round = 7 }: { round?: number }) {
@@ -65,49 +66,30 @@ export function Stripes({ round = 7 }: { round?: number }) {
   );
 }
 
-function Bar({
-  column,
-  tall,
-  on,
-}: {
-  column: Column;
-  tall: number;
-  on: boolean;
-}) {
+function Bar({ column, tall }: { column: Column; tall: number }) {
   const height = useGlide(tall, 300);
-  const width = useGlide(on ? 34 : 27, 200);
-  const sum = column.parts.reduce((a, b) => a + b, 0);
-  if (column.value === null)
-    return (
-      <Text style={[s.note, { textAlign: "center" }]}>
-        {column.future ? "" : "–"}
-      </Text>
-    );
+  const sum = column.parts.reduce((n, part) => n + part.value, 0);
+  if (column.value === null) return null;
   return (
-    <Animated.View style={{ height, width, maxWidth: "92%", minHeight: 4 }}>
+    <Animated.View style={{ height, width: "72%", maxWidth: 48, minHeight: 4 }}>
       {column.partial ? (
-        <Stripes />
-      ) : on && column.parts.length > 1 && sum > 0 ? (
-        <View style={{ flex: 1, gap: 2 }}>
-          {[...column.parts.keys()].reverse().map((i) => (
-            <View
-              key={i}
-              style={{
-                flex: Math.max(0.02, column.parts[i]! / sum),
-                borderRadius: 7,
-                backgroundColor: color.meals[Math.min(3, i)],
-              }}
-            />
-          ))}
-        </View>
+        <Stripes round={2} />
       ) : (
-        <View
-          style={{
-            flex: 1,
-            borderRadius: 7,
-            backgroundColor: on ? color.bar : color.barSoft,
-          }}
-        />
+        <View style={{ flex: 1, gap: 1.5 }}>
+          {[...column.parts].reverse().map(({ value, time }, i) =>
+            value > 0 ? (
+              <View
+                key={i}
+                style={{
+                  flex: Math.max(0.02, value / sum),
+                  borderRadius: 2,
+                  backgroundColor: color.times[time],
+                }}
+              />
+            ) : null,
+          )}
+          {!sum && <View style={{ flex: 1, backgroundColor: color.track }} />}
+        </View>
       )}
     </Animated.View>
   );
@@ -125,7 +107,7 @@ export function WeekChart({
   columns: Column[];
   chosen: number;
   choose: (index: number) => void;
-  /** Written beside the line, when the whole week shares one goal. */
+  /** Written over the line, when the whole week shares one goal. */
   goal?: string;
   word: string;
   /** The least that a full height stands for. */
@@ -134,29 +116,25 @@ export function WeekChart({
   const [width, setWidth] = useState(0);
   const start = useRef({ x: 0, y: 0, left: 0 });
   const box = useRef<React.ComponentRef<typeof View>>(null);
-  const across = Math.max(0, width - (goal ? goalWidth : 0));
-  const step = across / 7;
+  const step = width / 7;
   const most = Math.max(
     floor,
     ...columns.map((c) => Math.max(c.value ?? 0, c.target * 1.12)),
   );
   const up = (value: number) => (value / most) * plot;
+  /** Over the bar, or over the goal line if the number would sit on it. */
+  const above = ({ value, target }: Column) => {
+    const bar = up(value ?? 0) + 3;
+    const line = up(target);
+    return target > 0 && line > bar - 3 && line < bar + label ? line + 3 : bar;
+  };
   const band = useGlide(chosen * step, 200);
-  const bubbleWidth = 118;
-  const bubble = useGlide(
-    Math.max(
-      0,
-      Math.min(across - bubbleWidth, (chosen + 0.5) * step - bubbleWidth / 2),
-    ),
-    200,
-  );
   function slide({ nativeEvent }: GestureResponderEvent) {
     if (!step) return;
     const index = Math.floor((nativeEvent.pageX - start.current.left) / step);
     const next = Math.max(0, Math.min(6, index));
     if (next !== chosen && !columns[next]!.future) choose(next);
   }
-  const day = columns[chosen]!;
   return (
     <View
       ref={box}
@@ -184,50 +162,22 @@ export function WeekChart({
       onResponderMove={slide}
     >
       {step > 0 && (
-        <>
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              top: 42,
-              bottom: 0,
-              left: band,
-              width: step,
-              borderRadius: 17,
-              backgroundColor: color.soft,
-            }}
-          />
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: bubble,
-              top: 2,
-              width: bubbleWidth,
-              height: 34,
-              borderRadius: 17,
-              paddingHorizontal: 10,
-              alignItems: "center",
-              justifyContent: "center",
-              backgroundColor: color.green,
-            }}
-          >
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.2}
-              style={{
-                fontFamily: font.bold,
-                fontSize: 15,
-                color: color.paper,
-              }}
-            >
-              {day.bubble}
-            </Text>
-          </Animated.View>
-        </>
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 18,
+            bottom: 0,
+            left: band,
+            width: step,
+            borderRadius: 8,
+            borderBottomWidth: 4,
+            borderColor: brand.yolk,
+            backgroundColor: color.soft,
+          }}
+        />
       )}
-      <View style={{ width: goal ? across : "100%", flexDirection: "row" }}>
+      <View style={{ flexDirection: "row" }}>
         {columns.map((c, i) => (
           <Pressable
             key={c.day}
@@ -240,8 +190,7 @@ export function WeekChart({
               flex: 1,
               alignItems: "center",
               paddingTop: top,
-              paddingBottom: 9,
-              opacity: c.future ? 0.45 : 1,
+              paddingBottom: 12,
             }}
           >
             <View
@@ -252,44 +201,65 @@ export function WeekChart({
                 justifyContent: "flex-end",
               }}
             >
-              <Bar column={c} tall={up(c.value ?? 0)} on={i === chosen} />
+              <Bar column={c} tall={up(c.value ?? 0)} />
+              {!!c.text && (
+                <View
+                  style={{
+                    position: "absolute",
+                    left: -4,
+                    right: -4,
+                    bottom: above(c),
+                  }}
+                >
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    maxFontSizeMultiplier={1.15}
+                    style={{
+                      textAlign: "center",
+                      fontFamily: c.value === null ? font.text : font.bold,
+                      fontSize: 13,
+                      lineHeight: 17,
+                      color: c.value === null ? color.muted : color.ink,
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {c.text}
+                  </Text>
+                </View>
+              )}
             </View>
             <Text
               numberOfLines={1}
-              maxFontSizeMultiplier={1.1}
+              maxFontSizeMultiplier={1.15}
               style={{
-                marginTop: 6,
-                fontFamily: i === chosen ? font.bold : font.text,
+                marginTop: 7,
+                fontFamily: c.value === null ? font.text : font.bold,
                 fontSize: 13,
-                color: color.ink,
+                color: c.value === null ? color.muted : color.ink,
               }}
             >
               {c.name}
-            </Text>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              maxFontSizeMultiplier={1.2}
-              style={{
-                fontFamily: i === chosen ? font.bold : font.text,
-                fontSize: 12,
-                color: color.ink,
-                fontVariant: ["tabular-nums"],
-              }}
-            >
-              {c.text}
             </Text>
           </Pressable>
         ))}
       </View>
       {step > 0 && (
         <Svg
-          width={across}
+          width={width}
           height={plot + 4}
           pointerEvents="none"
           style={{ position: "absolute", left: 0, top: top - 2 }}
           accessible={false}
         >
+          <Line
+            x1={0}
+            x2={width}
+            y1={plot + 2}
+            y2={plot + 2}
+            stroke={color.ink}
+            strokeWidth={1.5}
+          />
           {columns.map((c, i) =>
             // Goals can change midweek, so each day draws its own piece.
             c.target > 0 ? (
@@ -300,41 +270,25 @@ export function WeekChart({
                 y1={plot + 2 - up(c.target)}
                 y2={plot + 2 - up(c.target)}
                 stroke={color.ink}
-                strokeWidth={1.8}
+                strokeWidth={1.5}
                 strokeDasharray={[5, 4]}
               />
             ) : null,
           )}
         </Svg>
       )}
-      {!!goal && step > 0 && (
-        <View
+      {!!goal && (
+        <Text
           pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: across + 6,
-            width: goalWidth - 6,
-            top: Math.max(
-              0,
-              top + plot - up(day.target || columns[0]!.target) - 9,
-            ),
-          }}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.15}
+          style={[
+            s.label,
+            { position: "absolute", right: 0, top: 0, fontSize: 13 },
+          ]}
         >
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            maxFontSizeMultiplier={1.2}
-            style={[s.label, { fontSize: 13, lineHeight: 17 }]}
-          >
-            {goal}
-          </Text>
-          <Text
-            maxFontSizeMultiplier={1.2}
-            style={[s.note, { fontSize: 13, lineHeight: 16 }]}
-          >
-            {word}
-          </Text>
-        </View>
+          {word} {goal}
+        </Text>
       )}
     </View>
   );

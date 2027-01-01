@@ -10,6 +10,7 @@ import {
   search,
   shortName,
   malaysianServing,
+  origin,
 } from "./model";
 /** Dishes by the serving, everything else per 100 g. */
 function serving(food: Food) {
@@ -88,6 +89,11 @@ export function FoodMatches({
             }}
           >
             <Text style={s.label}>{food.name}</Text>
+            <Text style={s.note}>
+              {food.ingredients
+                ? "Our recipe, from separate ingredients"
+                : origin(food)}
+            </Text>
             {food.ingredients ? (
               <>
                 <Text style={s.note}>
@@ -116,9 +122,6 @@ export function FoodMatches({
           </Pressable>
         );
       })}
-      {matches.length > 0 && (
-        <Text style={s.note}>From USDA FoodData Central</Text>
-      )}
       {matches.map((food) => (
         <Pressable
           key={food.source?.id ?? food.name}
@@ -129,7 +132,7 @@ export function FoodMatches({
           style={s.rule}
         >
           <Text style={s.label}>{shortName(food)}</Text>
-          {food.source && <Text style={s.note}>{food.name}</Text>}
+          <Text style={s.note}>{origin(food)}</Text>
           <Text style={s.note}>{serving(food)}</Text>
         </Pressable>
       ))}
@@ -143,12 +146,15 @@ export function SearchFoods({
   choose,
   expand,
   personal,
+  start = false,
 }: {
   personal: Food[];
   choose: (food: Food) => void;
   expand: (foods: Food[], name: string) => void;
+  /** Opens at once, when that is what was asked for. */
+  start?: boolean;
 }) {
-  const [query, setQuery] = useState<string>();
+  const [query, setQuery] = useState(start ? "" : undefined);
   if (query === undefined)
     return (
       <Action kind="light" title="Find a food" onPress={() => setQuery("")} />

@@ -8,7 +8,7 @@ The offline list grows from 100 to 246 USDA records, 218 prepared dishes, five t
 | --- | --- | --- |
 | 246 foods, raw and cooked | USDA FoodData Central, SR Legacy (April 2018) | CC0 |
 | Whey, whey isolate, casein, soy and plant protein powder | USDA FoodData Central, branded foods (29 October 2026) | CC0 |
-| 123 prepared dishes, by the serving | USDA survey foods, FNDDS 2021-2023 (October 2024) | CC0 |
+| 122 prepared dishes, by the serving | USDA survey foods, FNDDS 2021-2023 (October 2024) | CC0 |
 | Weight of one roti canai, 84 g | Haron et al., Foods 2022, 11, 3791 | CC BY 4.0 |
 
 Both USDA archives are pinned by SHA-256. `tools/import-usda.py` and `tools/protein-powders.py` rebuild `usda.json` and `powders.json` from them. The first 100 records are unchanged, so existing meals keep their source.
@@ -31,7 +31,7 @@ The range leaves out the lowest and highest tenth where there are enough brands.
 
 ## Prepared dishes
 
-Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 218 more dishes. 123 are USDA survey records under the names used here. The other 95 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
+Build 35 found nothing for 123 of 175 everyday foods, including char siew pau. Search now covers 218 more dishes. 122 are USDA survey records under the names used here. The other 96 are local dishes the survey lacks, worked out from USDA ingredients. `tools/dishes.txt` lists every record, recipe and serving, and `tools/dishes.py` rebuilds `dishes.json` from the two pinned archives.
 
 The recipes and serving weights are our estimates, not lab results. A test keeps 13 of them within 15% of the calories the Malaysian Food Composition Database gives for the same weight. We used those figures only as a check. Salt varies most between stalls. For a few dishes, such as asam laksa and kolo mee, it was set near the levels Haron et al. measured. The form says when a dish is a recipe and names its main ingredients.
 
@@ -46,6 +46,40 @@ Every nutrient is stored for a known weight and scaled to the amount eaten. That
 37 foods come in a raw or dry version and a cooked one. The form says which weight the values are for and swaps between them, keeping the grams. 180 g of chicken breast is 297 kcal if weighed cooked and 216 kcal if weighed raw. No cooking yield is guessed. Search lists the cooked version first.
 
 Offline plates list their ingredients so each can be corrected. They used to leave out the parts that carry most of the salt, so laksa had no gravy and nasi lemak no sambal or anchovies. Those parts are now foods of their own, such as Laksa gravy and Coconut rice, and can be searched too. A test keeps six plates within 20% of the published calories and inside the published range for sodium. Nasi lemak sits between two sources that disagree: 459 mg a plate in the Singapore study and about 1,270 mg at the stalls Haron et al. measured.
+
+## Corrections in 0.26.2
+
+A dish changed only when at least two independent sources pointed the same way and our value was outside, or at the edge of, their range. The sources were [Haron et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC9739403/), Yeo et al., KK Women's and Children's Hospital, HealthHub and a study of eight hawker centres.
+
+| Per serving | Before | After |
+| --- | --- | --- |
+| Char kway teow | 859 kcal, 44 g fat | 796 kcal, 36 g fat |
+| Fried rice | 548 kcal | 662 kcal |
+| Beef or mutton biryani | 568 kcal, 384 mg sodium | 713 kcal, 855 mg |
+| Chicken rice, sodium | 630 mg | 947 mg |
+| Mee goreng, sodium | 1,543 mg | 2,101 mg |
+| Mee goreng mamak, sodium | 1,457 mg | 1,883 mg |
+| Lor mee, sodium | 1,469 mg | 2,165 mg |
+| Fish ball noodles, sodium | 1,420 mg | 1,804 mg |
+| Mee soup, sodium | 1,378 mg | 1,882 mg |
+| Chicken porridge, sodium | 540 mg | 771 mg |
+| Fried chicken 90 g, sodium | 145 mg | 419 mg |
+| Chicken satay 150 g, sodium | 203 mg | 593 mg |
+| Pisang goreng, sodium | 54 mg | 104 mg |
+
+The evidence on char kway teow is split. The hospital found more fat and less carbohydrate than the Singapore study, but all eight hawker centres were below our old calories per 100 g, so the change is moderate. An older test compared it with 230 kcal per 100 g, which mixed the calories of one serving with the weight of another. The study's own figure is 182.
+
+Duck rice, prawn mee, pan mee, char siew rice and the calories in lor mee rest on one source, so they were left alone. So were laksa, roti canai, curry puff, murtabak, kolo mee and asam laksa, which are near or between the sources.
+
+Meals already saved keep their numbers. A favourite saved with an old value opens as the person's own food.
+
+## Naming the source
+
+Search, the food form and the meal details say where each number comes from: "Our recipe", "Similar food from USDA" with the name USDA uses, or "Singapore study, one sample". Editing any nutrient, including filling in an unknown one, removes the label. Changing only the weight keeps it.
+
+## Labels in mL
+
+Open Food Facts gives drinks per 100 mL. The lookup shows mL and asks for the mL drunk, because turning mL into grams needs a density the record lacks. A portion is used only when its unit is known and matches the label. The diary still stores a plain number and no unit, so older builds can read it.
 
 Kopi and teh are recipes from coffee or tea, milk and sugar, sized for a 250 ml cup. Their weights are estimates and can be edited. Roti canai uses a USDA paratha made with wholemeal flour, the closest record available.
 

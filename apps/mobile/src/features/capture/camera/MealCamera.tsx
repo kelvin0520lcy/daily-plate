@@ -8,7 +8,7 @@ import {
 import { Image, Pressable, Text, View } from "react-native";
 import { type Currency, type Food, readable, type Order } from "@diary/core";
 import { Icon } from "../../../ui/art";
-import { Action, color, styles as s } from "../../../ui/controls";
+import { Action, styles as s } from "../../../ui/controls";
 import { HeaderButton, onHeader, PageHeader } from "../../../ui/Header";
 import { brand } from "../../../ui/theme";
 import type { PreviousPlate } from "../estimation/personalAmounts";
@@ -25,7 +25,7 @@ const pill = {
   minHeight: 48,
   justifyContent: "center",
   paddingHorizontal: 18,
-  borderRadius: 24,
+  borderRadius: 10,
   backgroundColor: brand.white,
 } as const;
 
@@ -150,6 +150,7 @@ export function MealCamera({
       select={select}
       orders={orders}
       replaceScan={cloud}
+      title={title ? undefined : "Search for the dish"}
     />
   );
   const reviewOptions = (studySelected = false) => (
@@ -278,7 +279,7 @@ export function MealCamera({
       </Pressable>
     </>
   );
-  const header = (
+  const signIn = (
     <>
       {!cloud && login && !scan && (
         <>
@@ -305,43 +306,43 @@ export function MealCamera({
           )}
         </>
       )}
+    </>
+  );
+  const heading = (
+    <>
       {!!message && (
-        <Text
-          accessibilityRole="alert"
-          style={foods.length ? s.note : [s.text, { color: color.red }]}
-        >
+        // It says what to do next. Nothing has gone wrong.
+        <Text accessibilityRole="alert" style={foods.length ? s.note : s.text}>
           {message}
         </Text>
       )}
-      {!!title && (
-        <View style={{ gap: 2 }}>
-          <Text style={s.title}>
-            {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
-          </Text>
-          <Text style={s.note}>
-            {cloud ? "Estimated by GPT" : "Offline estimate"}
-          </Text>
-        </View>
-      )}
     </>
   );
-  const more = (
-    <>
-      {!cloud && dishSearch}
-      <Action
-        title="Enter manually"
-        kind="light"
-        disabled={waiting}
-        onPress={enter}
-      />
-    </>
+  // The review puts the name beside its totals.
+  const name = !!title && (
+    <View style={{ gap: 2 }}>
+      <Text style={s.title}>
+        {readable(title.slice(0, 1).toUpperCase() + title.slice(1))}
+      </Text>
+      <Text style={s.note}>
+        {cloud ? "Estimated by GPT" : "Offline estimate"}
+      </Text>
+    </View>
+  );
+  const byHand = (
+    <Action
+      title="Enter manually"
+      kind="light"
+      disabled={waiting}
+      onPress={enter}
+    />
   );
   if (reviewing)
     return (
       <Portions
         sodiumLimit={sodiumLimit}
         reviewOptions={reviewOptions}
-        changeDish={cloud ? dishSearch : undefined}
+        changeDish={dishSearch}
         history={history}
         personal={personal}
         reveal={reveal}
@@ -360,7 +361,12 @@ export function MealCamera({
         day={day}
         currency={currency}
         changeCurrency={changeCurrency}
-        header={header}
+        header={
+          <>
+            {heading}
+            {signIn}
+          </>
+        }
         cost={cost}
         price={setCost}
         apply={(foods, cost, edit, dish, _photo, labels) =>
@@ -376,7 +382,7 @@ export function MealCamera({
         cloud={cloud}
         portion={portion}
       >
-        {more}
+        {byHand}
       </Portions>
     );
   return (
@@ -387,20 +393,23 @@ export function MealCamera({
         <View style={[s.row, { justifyContent: "space-between" }]}>
           <Image
             accessibilityLabel="Meal crop"
-            style={{ width: 112, height: 112, borderRadius: 30 }}
+            style={{ width: 112, height: 112, borderRadius: 4 }}
             source={{ uri: "data:image/jpeg;base64," + photo }}
           />
           <Action title="Retake" kind="light" onPress={startOver} />
         </View>
-        {header}
-        {reviewOptions()}
+        {heading}
+        {name}
         {!foods.length && !!title && (
           <Text accessibilityLiveRegion="polite" style={s.text}>
             No offline nutrition match for this suggestion. Choose another dish
             or enter the ingredients manually.
           </Text>
         )}
-        {more}
+        {dishSearch}
+        {reviewOptions()}
+        {byHand}
+        {signIn}
       </View>
     </>
   );

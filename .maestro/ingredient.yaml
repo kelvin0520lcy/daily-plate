@@ -18,7 +18,7 @@ name: An ambiguous offline ingredient asks for its preparation
 - scrollUntilVisible:
     element: "Boiled egg"
 - assertVisible: "Fried egg"
-- assertNotVisible: "Confirm meal"
+- assertNotVisible: "Add to today"
 - takeScreenshot: egg-choices
 - tapOn: "Boiled egg"
 - scrollUntilVisible:

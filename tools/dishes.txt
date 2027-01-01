@@ -76,7 +76,8 @@ rice 150
 58111200 | Crab rangoon | cheese wonton puff | piece | 23
 
 # Rice
-27213010 | Beef or mutton biryani | nasi briyani beriani daging kambing | plate | 392
+= Beef or mutton biryani | nasi briyani beriani daging kambing | plate | 392
+rice 250, braised beef 95, ghee 14, onion 15, yogurt 13, curry powder 3, salt 2
 = Chicken biryani | nasi briyani beriani ayam | plate | 370
 rice 235, chicken thigh with skin 95, ghee 12, onion 14, yogurt 10, curry powder 2, salt 2
 = Nasi kandar | mamak rice fried chicken curry gravy | plate | 445
@@ -96,7 +97,7 @@ rice 225, roast pork shoulder 80, cucumber 25, sugar 7, soy sauce 8, oil 5
 = Roast pork rice | siew yuk siu yoke crispy pork belly 烧肉饭 | plate | 335
 rice 225, pork belly 32, roast pork shoulder 45, cucumber 25, soy sauce 6, oil 2
 = Chicken porridge | bubur ayam congee rice jook 鸡粥 | bowl | 380
-rice 100, water 232, chicken breast 38, oil 3, onion 4, soy sauce 2, salt 1
+rice 100, water 231.4, chicken breast 38, oil 3, onion 4, soy sauce 2, salt 1.6
 56205101 | Plain porridge | congee rice bubur nasi jook moi 白粥 | bowl | 255
 58150100 | Bibimbap | korean mixed rice | bowl | 450
 27146155 | Chicken curry rice | japanese kare | plate | 400
@@ -130,19 +131,19 @@ egg noodles 240, minced pork 18, prawns 25, cabbage 40, lard 17, soy sauce 9, co
 = Prawn mee soup | har mee penang hokkien mee udang 虾面 | bowl | 580
 egg noodles 170, prawns 45, roast pork shoulder 20, bean sprouts 30, water spinach 20, egg 25, chicken stock 100, oil 8, chilli 6, water 153, salt 3
 = Lor mee | loh mee thick gravy braised noodles 卤面 | bowl | 540
-egg noodles 200, roast pork shoulder 30, egg 25, cornstarch 14, bean sprouts 25, chicken stock 80, oil 5, soy sauce 9, sugar 3, water 147, salt 2
+egg noodles 200, roast pork shoulder 30, egg 25, cornstarch 14, bean sprouts 25, chicken stock 80, oil 5, soy sauce 9, sugar 3, water 145.2, salt 3.8
 = Wat tan hor | wa tan ho char hor fun hofun egg gravy kung fu cantonese kway teow 滑蛋河 | plate | 480
 rice noodles 230, egg 35, prawns 30, minced pork 15, pak choi 25, cornstarch 7, oil 14, soy sauce 5, chicken stock 80, water 38, salt 1
 = Kway teow soup | sup flat rice noodles chicken fish ball 粿条汤 | bowl | 540
 rice noodles 200, chicken breast 30, fish paste 30, bean sprouts 25, chicken stock 100, oil 5, onion 4, water 143, salt 3
 = Fish ball noodles | fishball bebola ikan mee 鱼圆面 | bowl | 520
-egg noodles 170, fish paste 65, cornstarch 8, chicken stock 100, lettuce 20, oil 5, water 149, salt 3
+egg noodles 170, fish paste 65, cornstarch 8, chicken stock 100, lettuce 20, oil 5, water 148, salt 4
 = Mee soup | mee sup bihun sup noodle chicken 汤面 | bowl | 560
-egg noodles 180, chicken breast 35, bean sprouts 30, chicken stock 120, oil 3, onion 4, water 185, salt 3
+egg noodles 180, chicken breast 35, bean sprouts 30, chicken stock 120, oil 3, onion 4, water 183.7, salt 4.3
 = Beef noodles | beef noodle soup ngau lam mee daging 牛肉面 | bowl | 560
 rice noodles 200, braised beef 60, bean sprouts 25, radish 25, beef stock 150, oil 4, onion 4, water 89, salt 3
 = Mee goreng mamak | indian muslim fried noodles 印度炒面 | plate | 335
-egg noodles 205, oil 15, egg 30, fried tofu 20, potato 20, bean sprouts 15, ketchup 12, soy sauce 7, prawns 5.7, sugar 3, salt 2.3
+egg noodles 205, oil 15, egg 30, fried tofu 20, potato 20, bean sprouts 15, ketchup 12, soy sauce 7, prawns 4.6, sugar 3, salt 3.4
 = Maggi goreng | fried instant noodles mamak indomie mee segera | plate | 300
 instant noodles 75, water 115, egg 50, oil 12, cabbage 30, tomato 10, soy sauce 4, chilli 4
 = Instant noodle soup | maggi mee kari segera ramen packet 快熟面 | bowl | 430

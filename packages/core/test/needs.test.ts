@@ -96,11 +96,33 @@ test("gives no estimate where the formulas don't fit", () => {
   );
 });
 
+test("an unsupported profile never gets an automatic goal", () => {
+  const small = { sex: "female", heightCm: 100, weightKg: 25 } as const;
+  for (const aim of aims)
+    for (const birthYear of [1900, 1946, 1996])
+      assert.ok(unavailable({ ...small, aim, birthYear }), aim + birthYear);
+  assert.ok(!unavailable({ birthYear: 1948 }));
+  assert.ok(unavailable({ birthYear: 1947 }));
+  // 140 to 210 cm.
+  assert.ok(!unavailable({ heightCm: 140, weightKg: 45 }));
+  assert.ok(unavailable({ heightCm: 139, weightKg: 45 }));
+  assert.ok(!unavailable({ heightCm: 210, weightKg: 100 }));
+  assert.ok(unavailable({ heightCm: 211, weightKg: 100 }));
+  // A BMI of 16 to 50, at 200 cm.
+  assert.ok(!unavailable({ heightCm: 200, weightKg: 64 }));
+  assert.ok(unavailable({ heightCm: 200, weightKg: 63.9 }));
+  assert.ok(!unavailable({ heightCm: 200, weightKg: 200 }));
+  assert.ok(unavailable({ heightCm: 200, weightKg: 200.1 }));
+  // No aim suggests less than 1,200 kcal, even without a deficit.
+  const low = { sex: "female", activity: "low", birthYear: 1948 } as const;
+  assert.ok(unavailable({ ...low, heightCm: 140, weightKg: 35 }));
+});
+
 test("every estimate stays within safe and consistent bounds", () => {
   for (const sex of sexes)
     for (const activity of activities)
       for (const aim of aims)
-        for (const birthYear of [2007, 1986, 1966, 1940])
+        for (const birthYear of [2007, 1986, 1966, 1948])
           for (const heightCm of [145, 170, 195])
             for (const bmi of [17, 19, 24, 32, 45]) {
               const weightKg = Math.round(bmi * (heightCm / 100) ** 2);
@@ -117,6 +139,7 @@ test("every estimate stays within safe and consistent bounds", () => {
               const at = JSON.stringify(profile);
               if (needs.kind !== "ready") continue;
               const t = needs.targets;
+              assert.ok(t.energy! >= 1200, at);
               if (["lose", "cut", "recomp"].includes(aim)) {
                 assert.ok(t.energy! >= (sex === "female" ? 1200 : 1500), at);
                 assert.ok(t.energy! <= needs.maintenance + 30, at);

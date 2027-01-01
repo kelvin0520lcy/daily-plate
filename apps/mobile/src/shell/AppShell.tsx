@@ -47,7 +47,9 @@ import {
   holdDraft,
   isBlank,
   MealDetails,
+  type Pending,
   pendingDraft,
+  RepeatMeal,
   reopenDraft,
   review,
   startDraft,
@@ -64,7 +66,7 @@ import {
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
 import { ProfileFacts, ProfileScreen } from "../features/profile";
-import { orderFromMeal, Saved, SaveOrder } from "../features/saved";
+import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
 import { ActionBarHost } from "../ui/ActionBar";
 import { Action, color, styles as s } from "../ui/controls";
@@ -74,7 +76,8 @@ import { PageTaskContext, type PageTask } from "../ui/PageTask";
 import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
 import { useKeyboardOpen } from "../ui/useKeyboardOpen";
-import { MealPhoto } from "../ui/MealPhoto";
+import { FoodPicture } from "../ui/FoodPicture";
+
 import { PageHeader } from "../ui/Header";
 import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
 
@@ -96,7 +99,14 @@ type Screen =
   | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
-  | { kind: "form"; draft: Draft; packaged?: boolean }
+  | {
+      kind: "form";
+      draft: Draft;
+      /** What was asked for, which decides what opens first. */
+      way?: "packaged" | "search";
+      /** The food that was tapped in the meal. */
+      at?: number;
+    }
   | {
       kind: "preview";
       draft: Draft;
@@ -113,18 +123,10 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   account: "Account",
   recover: "Device meals",
   cloud: "Cloud sync",
-  details: "Meal details",
   delete: "Delete meal?",
 };
 // Nothing is lost by leaving these, so the arrow says Back.
-const plain = [
-  "More",
-  "cloud",
-  "account",
-  "recover",
-  "backup",
-  "details",
-] as string[];
+const plain = ["More", "cloud", "account", "recover", "backup"] as string[];
 
 function read(diary: Diary, day: string, photos?: boolean) {
   try {
@@ -202,7 +204,11 @@ export function AppShell({
   // Reading photos on every redraw would make the Add menu stutter. A new page
   // or a sync reads them again.
   const favourites = useMemo(
-    () => (page.kind === "list" && meals ? book.library.list(true, 6) : []),
+    () =>
+      (page.kind === "list" || page.kind === "Saved" || page.kind === "Week") &&
+      meals
+        ? book.library.list(true, 6)
+        : [],
     [book.library, meals, page],
   );
   const [pending, setPending] = useState(() => reopenDraft(diary));
@@ -223,6 +229,20 @@ export function AppShell({
         ? { kind: "camera", draft: saved.draft, restored: saved.photo }
         : { kind: "form", draft: saved.draft },
     );
+  }
+  function discardDraft(value: Pending) {
+    forgetDraft(diary);
+    refreshDraft();
+    notify("Unfinished meal discarded", {
+      title: "Undo",
+      run: () => {
+        holdDraft(diary, value);
+        // Discarding erased it from the phone, so put it back there too.
+        storeDraft(diary);
+        refreshDraft();
+        setNotice(undefined);
+      },
+    });
   }
   // Written once the app is left, because Android may then close it.
   const photoWork = useRef<PhotoWork>(undefined);
@@ -370,11 +390,12 @@ export function AppShell({
         undo(command.day, () => diary.remove(operation, command.id, 1)),
     });
   }
-  function savePrice(meal: Meal, cost: Cost) {
+  /** Saves one change to a meal without opening its foods. */
+  function amend(meal: Meal, change: Cost | { caption: string }, done: string) {
     const { items, ...metadata } = meal;
     diary.save({
       ...metadata,
-      ...cost,
+      ...change,
       operation: uuid(),
       foods: items.map(({ scaled, ...food }) => food),
     });
@@ -383,7 +404,7 @@ export function AppShell({
     const changed = next?.find((m) => m.id === meal.id);
     if (!changed) return show(meal.day);
     navigate({ kind: "details", meal: changed, operation: uuid() });
-    notify("Price saved");
+    notify(done);
   }
   function removed(meal: Meal) {
     show(meal.day);
@@ -430,15 +451,19 @@ export function AppShell({
     // Filled fields are unsaved work, even before anything is typed.
     setUnsaved(estimated === "fill");
   }
-  function submit() {
+  function confirm({ command }: ReturnType<typeof review>) {
+    diary.save(command);
+    forgetDraft(diary, command.operation);
+    saved(command);
+  }
+  function submit(repeated?: Draft) {
     try {
-      if (page.kind === "form") {
+      if (repeated) confirm(review(repeated, today));
+      else if (page.kind === "form") {
         const result = review(page.draft, today);
         navigate({ kind: "preview", draft: page.draft, result });
       } else if (page.kind === "preview") {
-        diary.save(page.result.command);
-        forgetDraft(diary, page.draft.operation);
-        saved(page.result.command);
+        confirm(page.result);
       } else if (page.kind === "delete") {
         diary.remove(page.operation, page.meal.id, page.meal.revision);
         removed(page.meal);
@@ -496,7 +521,12 @@ export function AppShell({
     setCreating(false);
     const draft = newDraft();
     if (way === "photo") navigate({ kind: "camera", draft });
-    else navigate({ kind: "form", draft, packaged: way === "packaged" });
+    else
+      navigate({
+        kind: "form",
+        draft,
+        way: way === "packaged" ? way : "search",
+      });
   }
   function repeat(o: Order) {
     setOrigin(o);
@@ -517,6 +547,12 @@ export function AppShell({
       true,
     );
     reviewExisting(draft);
+  }
+  /** Shows an earlier meal for a check before it is logged again. */
+  function copy(meal: Meal) {
+    setOrigin(undefined);
+    setCreating(false);
+    reviewExisting(startDraft(logTo, uuid, meal, true));
   }
   function reviewExisting(draft: Draft) {
     // A label saved by an earlier version may need correction.
@@ -547,13 +583,10 @@ export function AppShell({
       operation: page.kind === "preview" ? page.draft.operation : undefined,
     });
   }
-  function savePreview() {
-    if (page.kind === "preview")
-      saveOrder(
-        { ...page.result.command, items: page.result.items },
-        creating && !!origin,
-      );
-  }
+  const saveChecked = (
+    { command, items }: ReturnType<typeof review>,
+    replace: boolean,
+  ) => saveOrder({ ...command, items }, replace);
   const otherDay = (
     <>
       {page.kind === "camera" && page.draft.day !== today && (
@@ -584,12 +617,16 @@ export function AppShell({
       : page.kind === "preview"
         ? creating
           ? "Review favourite"
-          : "Review meal"
+          : page.repeated
+            ? "Log again"
+            : "Review meal"
         : page.kind === "saveOrder"
           ? page.replace
             ? "Replace saved meal?"
             : "Save this meal"
           : titles[page.kind];
+  // Today shows a whole week of goals, so the history is read once for it.
+  const goalsOn = page.kind === "list" ? book.goals.lookup() : undefined;
   const initial = account?.label?.trim().slice(0, 1).toUpperCase();
   return (
     <ScrollToContext.Provider value={scrollTo}>
@@ -696,10 +733,7 @@ export function AppShell({
                     ]}
                     reuse={(meal) => {
                       setFromMeals(true);
-                      setOrigin(undefined);
-                      setCreating(false);
-                      const draft = startDraft(logTo, uuid, meal, true);
-                      reviewExisting(draft);
+                      copy(meal);
                     }}
                     library={book.library}
                     edit={(order) => {
@@ -742,19 +776,18 @@ export function AppShell({
                     open={show}
                   />
                 )}
-                {page.kind === "list" &&
+                {goalsOn &&
                   (meals ? (
                     <DayView
                       day={day}
                       today={today}
                       meals={meals}
-                      goals={book.goals.effective(day)}
+                      goals={goalsOn(day)}
                       orders={favourites}
                       mealsOn={mealsOn}
-                      goalOn={(date) =>
-                        book.goals.effective(date).targets.energy
-                      }
+                      goalOn={(date) => goalsOn(date).targets.energy}
                       repeat={repeat}
+                      again={copy}
                       add={add}
                       initial={initial}
                       openSettings={() => navigate({ kind: "More" })}
@@ -770,17 +803,16 @@ export function AppShell({
                       open={(meal) =>
                         navigate({ kind: "details", meal, operation: uuid() })
                       }
+                      unfinished={
+                        pending && (
+                          <DraftNotice
+                            pending={pending}
+                            resume={resumeDraft}
+                            discard={() => discardDraft(pending)}
+                          />
+                        )
+                      }
                     >
-                      {pending && (
-                        <DraftNotice
-                          day={pending.draft.day}
-                          resume={resumeDraft}
-                          discard={() => {
-                            forgetDraft(diary);
-                            refreshDraft();
-                          }}
-                        />
-                      )}
                       {account?.label && (
                         <>
                           <Text style={s.kicker}>
@@ -829,6 +861,31 @@ export function AppShell({
                       open it.
                     </Text>
                   )}
+                {page.kind === "details" && (
+                  <MealDetails
+                    meal={page.meal}
+                    today={today}
+                    leave={back}
+                    saveAsFavourite={() => saveOrder(page.meal)}
+                    savePrice={(cost) => amend(page.meal, cost, "Price saved")}
+                    saveName={(caption) =>
+                      amend(page.meal, { caption }, "Name saved")
+                    }
+                    edit={(at) =>
+                      navigate({
+                        kind: "form",
+                        draft: startDraft(day, uuid, page.meal),
+                        at,
+                      })
+                    }
+                    copy={() => {
+                      setOrigin(undefined);
+                      setCreating(false);
+                      reviewExisting(startDraft(today, uuid, page.meal, true));
+                    }}
+                    remove={() => navigate({ ...page, kind: "delete" })}
+                  />
+                )}
                 {title && (
                   <View style={s.body}>
                     {page.kind === "recover" &&
@@ -936,7 +993,7 @@ export function AppShell({
                       <>
                         {!page.draft.inputs[0]?.batch && (
                           <PackagedFood
-                            start={page.packaged}
+                            start={page.way === "packaged"}
                             login={login}
                             camera={camera}
                             personal={personal}
@@ -970,10 +1027,25 @@ export function AppShell({
                           change={form}
                           today={today}
                           dated={!creating}
+                          at={page.at}
+                          search={page.way === "search"}
                         />
                       </>
                     )}
-                    {page.kind === "preview" && (
+                    {page.kind === "preview" && page.repeated && (
+                      <RepeatMeal
+                        key={page.draft.operation}
+                        draft={page.draft}
+                        today={today}
+                        save={submit}
+                        edit={form}
+                        favourite={(checked) => saveChecked(checked, false)}
+                        replace={
+                          origin && ((checked) => saveChecked(checked, true))
+                        }
+                      />
+                    )}
+                    {page.kind === "preview" && !page.repeated && (
                       <>
                         <Text style={s.note}>
                           {creating
@@ -983,7 +1055,14 @@ export function AppShell({
                               "."}
                         </Text>
                         <View style={{ flexDirection: "row", gap: 16 }}>
-                          <MealPhoto photo={page.draft.photo} size={76} />
+                          <FoodPicture
+                            photo={page.draft.photo}
+                            name={
+                              readable(page.result.command.caption || "") ||
+                              mealTitle(page.result.items)
+                            }
+                            size={76}
+                          />
                           <View
                             style={{ flex: 1, gap: 4, alignSelf: "center" }}
                           >
@@ -1011,38 +1090,17 @@ export function AppShell({
                           <Action
                             title="Save as favourite"
                             kind="light"
-                            onPress={savePreview}
+                            onPress={() => saveChecked(page.result, false)}
                           />
                         )}
                         {origin && !creating && (
                           <Action
                             title="Update saved meal"
                             kind="light"
-                            onPress={() =>
-                              saveOrder(
-                                {
-                                  ...page.result.command,
-                                  items: page.result.items,
-                                },
-                                true,
-                              )
-                            }
+                            onPress={() => saveChecked(page.result, true)}
                           />
                         )}
                       </>
-                    )}
-                    {page.kind === "details" && (
-                      <MealDetails
-                        meal={page.meal}
-                        today={today}
-                        saveAsFavourite={() => saveOrder(page.meal)}
-                        savePrice={(cost) => savePrice(page.meal, cost)}
-                        edit={() => form(startDraft(day, uuid, page.meal))}
-                        copy={() =>
-                          form(startDraft(today, uuid, page.meal, true))
-                        }
-                        remove={() => navigate({ ...page, kind: "delete" })}
-                      />
                     )}
                     {page.kind === "delete" && (
                       <>
@@ -1084,7 +1142,11 @@ export function AppShell({
                       position: "absolute",
                       left: 0,
                       right: 0,
-                      bottom: tab ? barSpace - 18 : 8,
+                      bottom: tab
+                        ? barSpace - 18
+                        : page.kind === "details"
+                          ? 108
+                          : 8,
                     }}
                   >
                     <Toast key={notice.id} notice={notice} dismiss={dismiss} />
@@ -1099,9 +1161,21 @@ export function AppShell({
                     open={adding}
                     toggle={setAdding}
                     add={add}
-                  />
+                  >
+                    {favourites[0] && (
+                      <Favourite
+                        order={favourites[0]}
+                        again={() => {
+                          setFromMeals(page.kind === "Saved");
+                          repeat(favourites[0]!);
+                        }}
+                      />
+                    )}
+                  </Navigation>
                 )
-              ) : page.kind === "camera" ? (
+              ) : page.kind === "camera" ||
+                page.kind === "details" ||
+                (page.kind === "preview" && page.repeated) ? (
                 <>
                   {error && (
                     <Text
@@ -1143,14 +1217,17 @@ export function AppShell({
                             : page.kind === "preview"
                               ? creating
                                 ? "Name saved meal"
-                                : "Confirm meal"
+                                : page.draft.revision
+                                  ? "Save changes"
+                                  : "Add to " +
+                                    dayInSentence(page.draft.day, today)
                               : "Delete meal"
                         }
                         kind={page.kind === "delete" ? "danger" : "primary"}
                         onPress={
                           page.kind === "preview" && creating
-                            ? savePreview
-                            : submit
+                            ? () => saveChecked(page.result, !!origin)
+                            : () => submit()
                         }
                       />
                     )}

@@ -11,6 +11,7 @@ import { requireOptionalNativeModule } from "expo-modules-core";
 import type { SecureArchive } from "../../book";
 import { type Connection, migrate } from "../storage/database";
 import { clearInbox } from "../storage/photos";
+import { TooLarge } from "./backup";
 import {
   isLarge,
   readLarge,
@@ -82,7 +83,7 @@ function single(db: Connection) {
   try {
     return snapshot(db);
   } catch (error) {
-    if (error instanceof Error && error.message === "Backup too large") return;
+    if (error instanceof TooLarge) return;
     throw error;
   }
 }

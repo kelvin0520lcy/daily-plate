@@ -57,7 +57,7 @@ export function PhotoPicker({
             padding: 12,
             gap: 10,
             backgroundColor: brand.green,
-            borderRadius: 28,
+            borderRadius: 14,
             overflow: "hidden",
           }}
         >

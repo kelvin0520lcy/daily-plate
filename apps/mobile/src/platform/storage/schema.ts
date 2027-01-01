@@ -88,6 +88,7 @@ export const orderSchema = z
 export const goalSchema = z.strictObject({
   day,
   targets: z.partialRecord(nutrient, amount),
+  cleared: z.literal(true).optional(),
   limits: z.partialRecord(z.enum(currencies), cents),
   pins: z
     .array(nutrient)

@@ -9,6 +9,8 @@ Until Build 37 a barcode was only recognised when its food had been saved as a f
 3. **Open Food Facts**, only when the phone has no match.
 4. **The person**, by photo or by typing. Both choices are always on the page, also when camera access is declined.
 
+A known product first shows the calories and protein of the portion, then the label values per 100 g on their own line.
+
 A 12 digit UPC and the same number with a leading zero are one product. Nothing is saved until the meal is confirmed.
 
 The barcode was already stored with each logged food. The lookup reads that, so there is no migration or new table, foods logged with a barcode in earlier builds are recognised, and backups and sync carry the barcodes in the same format as before.

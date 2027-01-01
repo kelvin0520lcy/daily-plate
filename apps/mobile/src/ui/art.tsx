@@ -55,7 +55,13 @@ export function Icon({
   weight?: number;
 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      accessible={false}
+      style={{ flexShrink: 0 }}
+    >
       <Path
         d={paths[name]}
         fill="none"

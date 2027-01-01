@@ -3,6 +3,8 @@ import type { Food } from "@diary/core";
 // 222016. Edible grams, nutrients per 100 g. See docs/releases/build-28.md.
 // MyFCD 222012 provides the generic fried chicken composition. The
 // Indonesian photo atlas (F.1–F.5) supplies only the edible piece weights.
+// MyFCD lists far less sodium for fried chicken, satay and pisang goreng than
+// stalls measured in 2022, so theirs is from Haron et al., PMC9739403.
 export const friedCuts = [
   ["Upper breast", 100, "dada atas"],
   ["Large breast", 170, "dada montok"],
@@ -16,7 +18,7 @@ const friedValues = {
   fat: 19.9,
   carbs: 3.6,
   fibre: 0,
-  sodium: 161,
+  sodium: 465,
 };
 const entries = [
   {
@@ -61,7 +63,7 @@ const entries = [
       protein: 2,
       fat: 4.4,
       carbs: 37.5,
-      sodium: 83,
+      sodium: 160,
       fibre: 0.2,
     },
     serving: "1 banana fritter",
@@ -96,7 +98,7 @@ const entries = [
       protein: 18.9,
       fat: 12.9,
       carbs: 12.7,
-      sodium: 135,
+      sodium: 395,
       fibre: 1.9,
     },
     serving: "10 sticks without sauce",

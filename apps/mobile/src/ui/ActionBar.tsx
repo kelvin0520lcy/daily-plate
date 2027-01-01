@@ -10,13 +10,22 @@ import {
 import { Pressable, Text, View } from "react-native";
 import { Icon } from "./art";
 import { Action, color, styles as s } from "./controls";
+import { font } from "./theme";
 import { useKeyboardOpen } from "./useKeyboardOpen";
 
 /** Something the app assumed, shown beside the action and open to change. */
-type Assumption = { title: string; value: string };
+type Assumption = {
+  title: string;
+  value: string;
+  /** Shows the title too, where the value alone could mean two things. */
+  named?: boolean;
+};
 type Bar = {
   title: string;
-  summary?: string;
+  /** Beside what can be changed, such as "Not saved yet". */
+  note?: string;
+  /** Under the button. */
+  after?: string;
   assumed: Assumption[];
   disabled: boolean;
 };
@@ -30,8 +39,10 @@ const SlotContext = createContext<Slot | undefined>(undefined);
 function Assumed({
   title,
   value,
+  named,
   onPress,
 }: Assumption & { onPress: () => void }) {
+  const about = value.startsWith("About ");
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,37 +50,24 @@ function Assumed({
       accessibilityHint="Opens it to change."
       onPress={onPress}
       style={({ pressed }) => ({
-        flex: 1,
-        minHeight: 50,
-        paddingVertical: 6,
-        paddingLeft: 16,
-        paddingRight: 12,
-        borderRadius: 25,
+        minHeight: 48,
+        flexShrink: 1,
         flexDirection: "row",
         alignItems: "center",
         gap: 6,
-        backgroundColor: pressed ? color.pressed : color.soft,
+        opacity: pressed ? 0.6 : 1,
       })}
     >
-      <View style={{ flex: 1 }}>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1.15}
-          style={[s.note, { fontSize: 13, lineHeight: 17 }]}
-        >
-          {title}
+      <Text
+        maxFontSizeMultiplier={1.4}
+        style={[s.text, { fontSize: 15, lineHeight: 21, flexShrink: 1 }]}
+      >
+        {named ? title + " " : about ? "About " : ""}
+        <Text style={{ fontFamily: font.bold }}>
+          {about && !named ? value.slice(6) : value}
         </Text>
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1.3}
-          style={[s.number, { fontSize: 16, lineHeight: 21 }]}
-        >
-          {value}
-        </Text>
-      </View>
-      <Icon name="Pen" tint={color.green} size={18} />
+      </Text>
+      <Icon name="Pen" size={18} />
     </Pressable>
   );
 }
@@ -101,26 +99,51 @@ export function ActionBarHost({
     <SlotContext.Provider value={slot}>
       {children(
         bar && (
-          <View style={[s.body, { gap: 6, paddingVertical: 10 }]}>
-            {!!bar.summary && (
-              <Text style={[s.label, { textAlign: "center" }]}>
-                {bar.summary}
-              </Text>
-            )}
-            {bar.assumed.length > 0 && !typing && (
-              <View style={{ flexDirection: "row", gap: 8 }}>
-                {bar.assumed.map((fact, i) => (
-                  <Assumed key={i} {...fact} onPress={() => press.current(i)} />
-                ))}
-              </View>
-            )}
-            <Action
-              title={bar.title}
-              disabled={bar.disabled}
-              onPress={() => {
-                if (Date.now() - swapped.current >= settle) press.current();
-              }}
-            />
+          <View
+            style={{
+              borderTopWidth: 1,
+              borderColor: color.line,
+              backgroundColor: color.paper,
+            }}
+          >
+            <View
+              style={[s.body, { gap: 4, paddingTop: 2, paddingBottom: 10 }]}
+            >
+              {(bar.assumed.length > 0 || !!bar.note) && !typing ? (
+                <View
+                  style={{
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    columnGap: 14,
+                  }}
+                >
+                  {!!bar.note && <Text style={s.note}>{bar.note}</Text>}
+                  {bar.assumed.map((fact, i) => (
+                    <Assumed
+                      key={i}
+                      {...fact}
+                      onPress={() => press.current(i)}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <View style={{ height: 6 }} />
+              )}
+              <Action
+                title={bar.title}
+                disabled={bar.disabled}
+                onPress={() => {
+                  if (Date.now() - swapped.current >= settle) press.current();
+                }}
+              />
+              {!!bar.after && (
+                <Text style={[s.note, { textAlign: "center", fontSize: 13 }]}>
+                  {bar.after}
+                </Text>
+              )}
+            </View>
           </View>
         ),
       )}
@@ -133,13 +156,15 @@ const none: never[] = [];
 /** Pinned by the nearest host, or shown in place when there is none. */
 export function PinnedAction({
   title,
-  summary,
+  note,
+  after,
   disabled = false,
   onPress,
   assumed = none,
 }: {
   title: string;
-  summary?: string;
+  note?: string;
+  after?: string;
   assumed?: (Assumption & { change: () => void })[];
   disabled?: boolean;
   onPress: () => void;
@@ -153,19 +178,20 @@ export function PinnedAction({
   });
   // As text, so that an equal list on the next redraw changes nothing.
   const facts = JSON.stringify(
-    assumed.map(({ title, value }) => ({ title, value })),
+    assumed.map(({ title, value, named }) => ({ title, value, named })),
   );
   useEffect(() => {
     slot?.show(
       {
         title,
-        summary,
+        note,
+        after,
         assumed: JSON.parse(facts) as Assumption[],
         disabled,
       },
       (i) => latest.current(i),
     );
-  }, [slot, title, summary, facts, disabled]);
+  }, [slot, title, note, after, facts, disabled]);
   useEffect(() => () => slot?.show(undefined, () => {}), [slot]);
   return slot ? null : (
     <Action title={title} disabled={disabled} onPress={onPress} />

@@ -18,4 +18,5 @@ export {
   reopenDraft,
   storeDraft,
 } from "./pending";
+export { RepeatMeal } from "./RepeatMeal";
 export { Bill, Details, Summary } from "./Summary";

@@ -5,7 +5,7 @@ import { migrate } from "../../src/platform/storage/database";
 import { library, targets } from "../../src/platform/storage/records";
 import { dump, prepare, restore, csv } from "../../src/platform/backup/backup";
 import { reviewDevice } from "../../src/platform/backup/recovery";
-import { type Order, type Goals, scale } from "@diary/core";
+import { type Order, type Goals, scale, shift } from "@diary/core";
 const day = "2026-12-25";
 const order: Order = {
   id: "o",
@@ -84,6 +84,28 @@ test("versions, private orders and goal history stay independent of logged food"
     diary.list(day)[0]!.items[0]!.scaled,
     scale(order.foods[0]!).scaled,
   );
+});
+test("a week of goals reads the history once and sees later changes", () => {
+  const { db } = open();
+  const goals = targets(db);
+  const saved = Array.from({ length: 365 }, (_, i) => shift("2026-01-01", i));
+  for (const [i, day] of saved.entries())
+    goals.set({ day, targets: { energy: 1500 + i }, limits: {}, pins: [] });
+  let reads = 0;
+  const counted = targets({
+    ...db,
+    getAllSync: (sql, ...params) => {
+      reads++;
+      return db.getAllSync(sql, ...params);
+    },
+  });
+  const week = Array.from({ length: 8 }, (_, i) => shift("2026-06-01", i));
+  const goalOn = counted.lookup();
+  const found = week.map(goalOn);
+  assert.equal(reads, 1);
+  assert.deepEqual(found, week.map(goals.effective));
+  goals.set({ ...found[0]!, targets: { energy: 9 } });
+  assert.equal(counted.lookup()(week[0]!).targets.energy, 9);
 });
 test("backup validates in isolation, restores on a clean store, CSV distinguishes zero and gaps", () => {
   const first = seed(),

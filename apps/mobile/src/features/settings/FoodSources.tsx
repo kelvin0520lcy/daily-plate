@@ -11,9 +11,10 @@ export function FoodSources() {
         preparation and portion before confirming.
       </Text>
       <Text style={s.note}>
-        Prepared dishes come from USDA survey foods, FNDDS 2021-2023 (CC0), or
-        from typical recipes of USDA ingredients. Stalls differ, so treat them
-        as estimates.
+        Prepared dishes say where they come from. “Similar food from USDA” is
+        the closest entry in USDA survey foods, FNDDS 2021-2023 (CC0). “Our
+        recipe” is a typical recipe we made up from USDA ingredients. Stalls
+        differ, so treat both as estimates.
       </Text>
       <Text style={s.note}>
         Protein powders are the middle of what brands print on their labels,
@@ -21,17 +22,19 @@ export function FoodSources() {
         differ, so scan your own tub when you can.
       </Text>
       <Text style={s.note}>
-        The weight of a roti canai comes from Haron et al. (2022),
+        The weight of a roti canai, and the sodium in fried chicken, satay and
+        pisang goreng, come from Haron et al. (2022),
         ncbi.nlm.nih.gov/pmc/articles/PMC9739403. Licensed under CC BY 4.0.
       </Text>
       <Text style={s.note}>
-        Malaysian serving estimates from MyFCD 1997, entries 213023, 221013 and
-        222016. Check sides and sauces separately.
+        Malaysian food data from MyFCD 1997, entries 107003, 213023, 221013,
+        222012 and 222016. Check sides and sauces separately.
       </Text>
       <Text style={s.note}>
-        SG study estimates adapted from Yeo et al. (2021),
-        doi.org/10.3390/foods10071659. Scaled to edible grams and converted to
-        kcal. Licensed under CC BY 4.0, creativecommons.org/licenses/by/4.0/
+        Singapore study dishes adapted from Yeo et al. (2021), which tested one
+        sample of each, doi.org/10.3390/foods10071659. Scaled to edible grams
+        and converted to kcal. Licensed under CC BY 4.0,
+        creativecommons.org/licenses/by/4.0/
       </Text>
     </Disclosure>
   );

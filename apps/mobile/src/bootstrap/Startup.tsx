@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { ActivityIndicator, Text, View, Platform } from "react-native";
 import { randomUUID } from "expo-crypto";
 import { useFonts } from "expo-font";
+import { GochiHand_400Regular } from "@expo-google-fonts/gochi-hand/400Regular";
 import { RedHatDisplay_700Bold } from "@expo-google-fonts/red-hat-display/700Bold";
 import { RedHatDisplay_800ExtraBold } from "@expo-google-fonts/red-hat-display/800ExtraBold";
 import { RedHatText_400Regular } from "@expo-google-fonts/red-hat-text/400Regular";
@@ -20,6 +21,7 @@ import {
 import { NativeCamera } from "../platform/camera/NativeCamera";
 import { openFoodFacts } from "../platform/openFoodFacts";
 import { openDiary, accounts } from "../platform/session";
+import { type Problem, problemOf, problems } from "./problems";
 import { AppShell } from "../shell/AppShell";
 import { Action, styles } from "../ui/controls";
 import { font } from "../ui/theme";
@@ -39,6 +41,15 @@ async function session(profile?: Profile, entering = false) {
     cloud: key && login ? book.cloudFor(key, login) : undefined,
   };
 }
+const version =
+  (Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? "dev") +
+  " (Build " +
+  (Constants.nativeBuildVersion ??
+    (Platform.OS === "android"
+      ? Constants.expoConfig?.android?.versionCode
+      : Constants.expoConfig?.ios?.buildNumber) ??
+    "local") +
+  ")";
 let opening: ReturnType<typeof session> | undefined;
 function connect() {
   if (!opening) {
@@ -62,10 +73,10 @@ export function Startup() {
     [font.bold]: RedHatText_700Bold,
     [font.display]: RedHatDisplay_700Bold,
     [font.heavy]: RedHatDisplay_800ExtraBold,
+    [font.hand]: GochiHand_400Regular,
   });
   const [retry, setRetry] = useState(0);
-  const [resetFailed, markResetFailed] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<Problem>();
   const [diary, setDiary] = useState<Awaited<ReturnType<typeof session>>>();
   useEffect(() => {
     let active = true;
@@ -73,8 +84,8 @@ export function Startup() {
       (value) => {
         if (active) setDiary(value);
       },
-      () => {
-        if (active) setFailed(true);
+      (error) => {
+        if (active) setProblem(problemOf(error));
       },
     );
     return () => {
@@ -84,18 +95,7 @@ export function Startup() {
   if (diary && (loaded || fontError))
     return (
       <AppShell
-        version={
-          (Constants.nativeAppVersion ??
-            Constants.expoConfig?.version ??
-            "dev") +
-          " (Build " +
-          (Constants.nativeBuildVersion ??
-            (Platform.OS === "android"
-              ? Constants.expoConfig?.android?.versionCode
-              : Constants.expoConfig?.ios?.buildNumber) ??
-            "local") +
-          ")"
-        }
+        version={version}
         key={retry}
         login={diary.login}
         cloud={diary.cloud}
@@ -166,8 +166,7 @@ export function Startup() {
           } catch {
             completed = false;
           }
-          markResetFailed(!completed);
-          setFailed(!completed);
+          setProblem(completed ? undefined : "reset");
           opening = undefined;
           setDiary(undefined);
           if (completed) setRetry((n) => n + 1);
@@ -179,26 +178,25 @@ export function Startup() {
       <View style={{ alignSelf: "center" }}>
         <AppIcon size={88} />
       </View>
-      {failed ? (
+      {problem ? (
         <>
-          <Text style={styles.title}>
-            {resetFailed ? "Reset incomplete" : "Diary locked"}
+          <Text style={styles.title}>{problems[problem].title}</Text>
+          <Text accessibilityRole="alert" style={styles.text}>
+            {problems[problem].text}
           </Text>
-          {resetFailed && (
-            <Text accessibilityRole="alert" style={styles.text}>
-              Deletion could not be verified. Retry to reopen the diary and
-              check what remains before using the app.
+          {problem !== "reset" && (
+            <Text style={styles.text}>
+              Don’t uninstall the app or clear its data. That would erase the
+              diary.
             </Text>
           )}
-          <Text style={styles.text}>
-            Unlock your device and retry. Use a native Daily Plate build with
-            SQLCipher. Keep the app installed to preserve your data.
+          <Text style={styles.note}>
+            Error: {problem}. Version {version}.
           </Text>
           <Action
             title="Retry"
             onPress={() => {
-              markResetFailed(false);
-              setFailed(false);
+              setProblem(undefined);
               setRetry(retry + 1);
             }}
           />

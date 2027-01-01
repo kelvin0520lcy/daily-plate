@@ -72,7 +72,7 @@ function Tile({
         style={{
           width,
           height: tile,
-          borderRadius: 21,
+          borderRadius: 8,
           overflow: "hidden",
           flexDirection: "row",
           alignItems: "center",
@@ -83,7 +83,7 @@ function Tile({
           style={{
             width: tile,
             height: tile,
-            borderRadius: 21,
+            borderRadius: 8,
             overflow: "hidden",
             alignItems: "center",
             justifyContent: "center",
@@ -196,7 +196,7 @@ function FoodStrip({
   const at = rows.findIndex((row) => row.id === focus);
   useEffect(() => {
     if (at < 0) return;
-    const middle = 20 + at * (tile + 8) + open / 2;
+    const middle = 16 + at * (tile + 8) + open / 2;
     list.current?.scrollTo({
       x: Math.max(0, middle - Math.min(640, width) / 2),
       animated: true,
@@ -207,7 +207,7 @@ function FoodStrip({
       ref={list}
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 8, paddingHorizontal: 20 }}
+      contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
       keyboardShouldPersistTaps="handled"
     >
       {rows.map((row, i) => (
@@ -279,7 +279,9 @@ export function FoodPanel({
   remove,
   mark,
   asked,
+  close,
 }: {
+  close: () => void;
   /** Grows each time the button bar asks for the weight. */
   asked: number;
   photo: string;
@@ -306,26 +308,17 @@ export function FoodPanel({
   return (
     <View
       style={{
-        paddingTop: 8,
+        paddingTop: 14,
         paddingBottom: 6,
         gap: 7,
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
         backgroundColor: color.paper,
         width: "100%",
         maxWidth: 640,
         alignSelf: "center",
       }}
     >
-      <View
-        style={{
-          width: 40,
-          height: 5,
-          borderRadius: 3,
-          alignSelf: "center",
-          backgroundColor: color.track,
-        }}
-      />
       <FoodStrip
         photo={photo}
         rows={rows}
@@ -334,7 +327,7 @@ export function FoodPanel({
       />
       {row && (
         <>
-          <View style={{ paddingHorizontal: 20 }}>
+          <View style={{ paddingHorizontal: 16 }}>
             <BringIntoView when={asked}>
               <WeightInput
                 asked={asked}
@@ -394,8 +387,14 @@ export function FoodPanel({
               label={"Reset " + name}
               onPress={() => change(String(whole))}
             />
+            <Tool
+              icon="Check"
+              title="Done"
+              label={"Done with " + name}
+              onPress={close}
+            />
           </View>
-          <View style={{ paddingHorizontal: 20 }}>
+          <View style={{ paddingHorizontal: 16 }}>
             <FoodDetail
               key={row.id + row.food.name}
               food={row.food}

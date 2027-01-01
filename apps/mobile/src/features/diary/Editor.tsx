@@ -23,11 +23,12 @@ import {
   totals,
   type Food,
 } from "@diary/core";
+import { BringIntoView } from "../../ui/BringIntoView";
 import { Action, Field, styles as s } from "../../ui/controls";
 import { DayPicker } from "../../ui/DayPicker";
 import { WeightInput } from "../../ui/WeightInput";
 import { SearchFoods, WeighedAs } from "../catalogue";
-import { isReference, scoops, shortName } from "../catalogue/model";
+import { isReference, origin, scoops, shortName } from "../catalogue/model";
 import { shift } from "./model";
 import { Total } from "./Summary";
 
@@ -41,7 +42,12 @@ function EatenAmount({ input }: { input: Input }) {
   return (
     <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
       <Text style={s.label}>In {input.amount} g</Text>
-      <Total values={values} extra={["sodium"]} />
+      <Total values={values} />
+      {values.sodium.value !== null && (
+        <Text style={s.note}>
+          Sodium {shown("sodium", values.sodium.value)} mg
+        </Text>
+      )}
     </View>
   );
 }
@@ -105,7 +111,7 @@ function KnownFood({
               (key === "energy" ? "" : " " + inSentence(nutrients[key].label)),
           )
           .join(", ")}
-        . From USDA FoodData Central.
+        . {origin(food)}.
       </Text>
       <Action
         kind="light"
@@ -124,8 +130,11 @@ function ItemEditor({
   update,
   expand,
   remove,
+  search,
 }: {
   input: Input;
+  /** Starts with the search open. */
+  search: boolean;
   personal: Food[];
   index: number;
   update: (input: Input) => void;
@@ -171,6 +180,9 @@ function ItemEditor({
       ) : (
         <>
           <SearchFoods
+            // A scanned product has answered the search.
+            key={input.barcode}
+            start={search}
             expand={expand}
             personal={personal}
             choose={(food) => {
@@ -233,7 +245,8 @@ function ItemEditor({
                 />
               </View>
               <Text style={s.note}>
-                Enter the label values. Leave unknown nutrients blank.
+                Enter the label values. Leave unknown nutrients blank. For a
+                drink labelled in mL, use mL in both boxes instead of grams.
               </Text>
               <View style={s.row}>
                 {keys.slice(0, more ? keys.length : 2).map((key) => (
@@ -349,8 +362,14 @@ export function Editor({
   change,
   today,
   dated = true,
+  at,
+  search = false,
 }: {
   draft: Draft;
+  /** The food that was tapped, brought into view. */
+  at?: number;
+  /** Opens the search of the first food. */
+  search?: boolean;
   personal: Food[];
   change: (draft: Draft) => void;
   today: string;
@@ -396,25 +415,30 @@ export function Editor({
           </View>
         )}
       {inputs.map((input, i) => (
-        <ItemEditor
-          personal={personal}
-          key={i}
-          input={input}
-          index={i}
-          expand={(foods, name) => change(addRecipe(draft, i, foods, name))}
-          update={(item) =>
-            change({
-              ...draft,
-              inputs: inputs.map((old, j) => (i === j ? item : old)),
-            })
-          }
-          remove={
-            inputs.length > 1
-              ? () =>
-                  change({ ...draft, inputs: inputs.filter((_, j) => i !== j) })
-              : undefined
-          }
-        />
+        <BringIntoView key={i} when={i === at}>
+          <ItemEditor
+            personal={personal}
+            search={search && i === 0}
+            input={input}
+            index={i}
+            expand={(foods, name) => change(addRecipe(draft, i, foods, name))}
+            update={(item) =>
+              change({
+                ...draft,
+                inputs: inputs.map((old, j) => (i === j ? item : old)),
+              })
+            }
+            remove={
+              inputs.length > 1
+                ? () =>
+                    change({
+                      ...draft,
+                      inputs: inputs.filter((_, j) => i !== j),
+                    })
+                : undefined
+            }
+          />
+        </BringIntoView>
       ))}
       {!inputs[0]?.batch && (
         <Action

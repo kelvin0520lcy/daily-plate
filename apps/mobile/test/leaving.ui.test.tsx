@@ -5,6 +5,7 @@ import type { Book } from "../src/book";
 import type { Camera, Login } from "../src/features/capture";
 import { type Diary, preview } from "../src/features/diary/model";
 import { AppShell } from "../src/shell/AppShell";
+import { goalStore } from "./goalStore";
 import { Action } from "../src/ui/controls";
 
 const press = async (name: string) =>
@@ -59,11 +60,7 @@ function phone(scan: () => Promise<Result>) {
     const book: Book = {
       diary,
       library: { list: () => [], save: jest.fn(), remove: jest.fn() },
-      goals: {
-        effective: (day) => ({ day, pins: [], limits: {}, targets: {} }),
-        history: () => [],
-        set: jest.fn(),
-      },
+      goals: goalStore(),
       profile: { read: () => undefined, save: jest.fn(), remove: jest.fn() },
       archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
     };
@@ -117,14 +114,14 @@ test("a scan finishes while another app is open, and its changes survive a resta
   await press("Resume draft");
   await screen.findByText("Estimated by GPT");
   expect(scan).toHaveBeenCalledTimes(1);
-  await press("Confirm meal");
+  await press("Add to today");
   const command = device.save.mock.calls[0][0];
   expect(command.foods.map((f: { amount: number }) => f.amount)).toEqual([
     90, 50,
   ]);
   expect(command.purchase.cents).toBe(550);
   expect(device.stored()).toBeUndefined();
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });
 
 test("the oil and gravy choice and the currency survive a restart", async () => {
@@ -165,7 +162,7 @@ test("the oil and gravy choice and the currency survive a restart", async () => 
   ).toMatchObject({ selected: true });
   // Going back to less still starts from the usual food, not the extra one.
   await press("Gravy, Less");
-  await press("Confirm meal");
+  await press("Add to today");
   const command = device.save.mock.calls[0][0];
   expect(command.foods[0].values).toMatchObject({ fat: 7.5, sodium: 300 });
   expect(command.purchase).toMatchObject({ cents: 900, currency: "MYR" });
@@ -211,7 +208,7 @@ test("a typed meal survives a restart, and a discarded photo does not", async ()
   const device = phone(async () => example("plate"));
   let app = await device.start();
   await press("Add meal");
-  await press("Type it in");
+  await press("Search or type");
   await type("Food 1 name", "Kaya toast");
   await device.go("background");
   await app.close();
@@ -219,6 +216,11 @@ test("a typed meal survives a restart, and a discarded photo does not", async ()
   await press("Resume draft");
   expect(screen.getByLabelText("Food 1 name").props.value).toBe("Kaya toast");
   await press("Cancel");
+  await press("Discard draft");
+  expect(device.stored()).toBeUndefined();
+  // The phone may kill the app before it is ever left.
+  await press("Undo");
+  expect(device.stored()?.text).toContain("Kaya toast");
   await press("Discard draft");
   expect(device.stored()).toBeUndefined();
   await shoot();
@@ -230,5 +232,5 @@ test("a typed meal survives a restart, and a discarded photo does not", async ()
   expect(device.stored()).toBeUndefined();
   await app.close();
   await device.start();
-  expect(screen.queryByText("Resume draft")).toBeNull();
+  expect(screen.queryByText("Resume")).toBeNull();
 });

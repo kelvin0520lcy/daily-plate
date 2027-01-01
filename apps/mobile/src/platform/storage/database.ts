@@ -1,3 +1,4 @@
+import { OpenFailure } from "./failure";
 import { mealSchema, photoLabels } from "./schema";
 import {
   type Nutrient,
@@ -66,6 +67,8 @@ CREATE TABLE photo_inbox (digest TEXT PRIMARY KEY NOT NULL, jpeg TEXT NOT NULL);
 ALTER TABLE sync_state ADD COLUMN parts TEXT;`,
   `-- Version 11 guards older clients from meal names and recipe marks in details JSON.
 SELECT 1;`,
+  `-- Version 12 guards older clients from the mark on cleared goals.
+SELECT 1;`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.
@@ -84,7 +87,7 @@ export function migrate(db: Connection, target = migrations.length) {
   const version = db.getFirstSync<{ user_version: number }>(
     "PRAGMA user_version",
   )!.user_version;
-  if (version > target) throw new Error("Newer diary format");
+  if (version > target) throw new OpenFailure("newer");
   if (version === target) return;
   transaction(db, () => {
     for (let i = version; i < target; i++) {

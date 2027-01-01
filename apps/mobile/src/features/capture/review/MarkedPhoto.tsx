@@ -7,12 +7,13 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { display } from "@diary/core";
 import { shortName } from "../../catalogue/model";
 import { color, styles as s } from "../../../ui/controls";
 import { usePageTask } from "../../../ui/PageTask";
 import { brand, font } from "../../../ui/theme";
 import type { Row } from "./IngredientTable";
-import { arrange, type Box, type Tag } from "./labels";
+import { arrange, besideDot, type Box, type Tag } from "./labels";
 import { locate, nearest, place, spread, type Point } from "./markers";
 
 const dot = 26;
@@ -89,68 +90,73 @@ function Magnifier({
   );
 }
 
-function Face({
-  number,
+const weighed = ({ food, uncertain }: Row) =>
+  food.amount > 0
+    ? display(food.amount) + " g" + (uncertain ? ", a guess" : "")
+    : "Check it";
+
+/** The name and weight of a food, on a slip of paper beside its dot. */
+function Slip({
   tag,
   active,
-  hidden,
+  doubtful,
   size,
 }: {
-  number: number;
-  tag?: Tag;
+  tag: Tag;
   active: boolean;
-  /** The name lies beside the number instead of around it. */
-  hidden: boolean;
+  doubtful?: boolean;
   size: number;
 }) {
-  const ink = active ? brand.ink : brand.white;
-  const beside = tag && tag.side !== "over" && !hidden;
+  const beside = tag.side === "over" ? 0 : dot + besideDot;
   return (
     <View
       pointerEvents="none"
-      key={(active ? "on" : "off") + (beside ? tag.side : "")}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={{
         position: "absolute",
-        height: beside ? tag.box.h : dot,
-        width: beside ? tag.box.w : dot,
-        ...(beside && tag.side === "left"
-          ? { right: (target - dot) / 2 }
-          : { left: (target - dot) / 2 }),
-        borderRadius: dot,
-        borderWidth: 1.5,
-        borderColor: brand.white,
-        backgroundColor: active ? brand.yolk : "rgba(12,59,46,0.88)",
-        flexDirection: beside && tag.side === "left" ? "row-reverse" : "row",
-        alignItems: "center",
+        left: tag.box.x + (tag.side === "right" ? beside : 0),
+        top: tag.box.y,
+        width: tag.box.w - beside,
+        height: tag.box.h,
+        borderRadius: 4,
+        paddingHorizontal: 7,
+        justifyContent: "center",
+        backgroundColor: active
+          ? brand.yolk
+          : doubtful
+            ? "#FFEFA8"
+            : brand.white,
+        boxShadow: "0 3px 8px rgba(0,0,0,0.3)",
+        zIndex: active ? 2 : 1,
       }}
     >
       <Text
         allowFontScaling={false}
+        numberOfLines={1}
+        adjustsFontSizeToFit
         style={{
-          width: dot - 3,
-          textAlign: "center",
-          color: ink,
-          fontFamily: font.bold,
-          fontSize: 13,
+          color: brand.ink,
+          fontFamily: tag.detail ? font.text : font.semi,
+          fontSize: size,
+          lineHeight: size * 1.3,
         }}
       >
-        {number}
+        {tag.text}
       </Text>
-      {beside && (
+      {!!tag.detail && (
         <Text
           allowFontScaling={false}
           numberOfLines={1}
           adjustsFontSizeToFit
           style={{
-            flex: 1,
-            marginHorizontal: 5,
-            textAlign: tag.side === "left" ? "right" : "left",
-            color: ink,
-            fontFamily: font.semi,
-            fontSize: size,
+            color: brand.ink,
+            fontFamily: font.bold,
+            fontSize: size * 1.16,
+            lineHeight: size * 1.45,
           }}
         >
-          {tag.text}
+          {tag.detail}
         </Text>
       )}
     </View>
@@ -192,7 +198,7 @@ export function MarkedPhoto({
   const [drag, setDrag] = useState<Point>();
   const [names, showNames] = useState(true);
   const start = useRef({ x: 0, y: 0, dot: { x: 0, y: 0 }, moved: false });
-  const size = 12.5 * Math.min(1.25, Math.max(1, fontScale));
+  const size = 13 * Math.min(1.25, Math.max(1, fontScale));
   const marked = useMemo(
     () =>
       rows.flatMap((row, i) =>
@@ -235,7 +241,14 @@ export function MarkedPhoto({
       tags: arrange(
         dots,
         marked.map(({ row }) => shortName(row.food)),
-        { side, dot, size, first: selected, blocked },
+        {
+          side,
+          dot,
+          size,
+          first: selected,
+          blocked,
+          details: marked.map(({ row }) => weighed(row)),
+        },
       ),
     };
   }, [children, marked, selected, side, size]);
@@ -302,7 +315,7 @@ export function MarkedPhoto({
     },
     onResponderTerminate: () => setDrag(undefined),
   });
-  const rounding = bare ? 0 : 24;
+  const rounding = bare ? 0 : 4;
   const tight = side < 340 * fontScale;
   const link = (title: string, onPress: () => void) => (
     <Pressable
@@ -372,6 +385,7 @@ export function MarkedPhoto({
           accessibilityRole: "button" as const,
           accessibilityLabel: number + ", " + shortName(row.food),
           accessibilityState: { selected: active },
+          accessibilityValue: { text: weighed(row) },
           style: {
             position: "absolute" as const,
             left: position.x - target / 2,
@@ -383,42 +397,42 @@ export function MarkedPhoto({
           },
         };
         const face = (
-          <Face
-            number={number}
-            tag={tag}
-            active={active}
-            hidden={!names}
-            size={size}
-          />
-        );
-        const name = tag?.side === "over" && (
           <View
-            key={"name" + row.id}
             pointerEvents="none"
+            // Android can lose the rounding when only the colour changes.
+            key={active ? "on" : "off"}
             style={{
-              position: "absolute",
-              left: tag.box.x,
-              top: tag.box.y,
-              width: tag.box.w,
-              height: tag.box.h,
-              borderRadius: tag.box.h / 2,
+              alignSelf: "center",
+              width: dot,
+              height: dot,
+              borderRadius: dot / 2,
+              borderWidth: 2,
+              borderColor: brand.white,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: active ? brand.yolk : "rgba(12,59,46,0.88)",
+              backgroundColor: active ? brand.green : brand.yolk,
             }}
           >
             <Text
               allowFontScaling={false}
-              numberOfLines={1}
               style={{
-                fontFamily: font.semi,
-                fontSize: size,
-                color: active ? brand.ink : brand.white,
+                fontFamily: font.bold,
+                fontSize: 13,
+                color: active ? brand.white : brand.ink,
               }}
             >
-              {tag.text}
+              {number}
             </Text>
           </View>
+        );
+        const name = tag && names && (
+          <Slip
+            key={"name" + row.id}
+            tag={tag}
+            active={active}
+            doubtful={row.uncertain}
+            size={size}
+          />
         );
         return [
           name,
@@ -463,7 +477,7 @@ export function MarkedPhoto({
             style={{
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 16,
+              borderRadius: 6,
               backgroundColor: "rgba(255,255,255,0.92)",
             }}
           >

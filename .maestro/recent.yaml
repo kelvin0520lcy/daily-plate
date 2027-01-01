@@ -4,7 +4,7 @@ name: Repeat a recent entry and check the goal for the logged date
 - launchApp
 - tapOn:
     id: "tab-meals"
-- assertVisible: "Repeat recent Toast"
+- assertVisible: "Log again, Toast"
 - takeScreenshot: recent-meals
 - tapOn: "Find a saved meal"
 - inputText: "missing"
@@ -14,10 +14,10 @@ name: Repeat a recent entry and check the goal for the logged date
 - eraseText
 - inputText: "toast"
 - hideKeyboard
-- tapOn: "Repeat recent Toast"
+- tapOn: "Log again, Toast"
 - assertVisible: ".*Not saved yet"
 - tapOn: "Cancel"
-- assertVisible: "480 kcal"
+- assertVisible: ".*480 kcal.*"
 - tapOn: "Progress"
 - tapOn: "Protein"
 - assertVisible: "Protein goal met on 0.of.1.day"

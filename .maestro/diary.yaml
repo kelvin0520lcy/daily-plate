@@ -4,7 +4,7 @@ name: Offline diary on a fresh test installation
 - launchApp
 - assertVisible: "(Add your first meal today|No meals yet)"
 - tapOn: "Add meal"
-- tapOn: "Type it in"
+- tapOn: "Search or type"
 - tapOn: "Food 1 name"
 - inputText: "Toast"
 - hideKeyboard
@@ -24,7 +24,7 @@ name: Offline diary on a fresh test installation
 - inputText: "12"
 - hideKeyboard
 - tapOn: "Review meal"
-- assertVisible: "240 kcal"
+- assertVisible: ".*240 kcal.*"
 - assertVisible: "18 g"
 - scrollUntilVisible:
     element: "Back to edit"
@@ -59,11 +59,11 @@ name: Offline diary on a fresh test installation
 - tapOn: "Review meal"
 - assertVisible: "1 of 2 known"
 - assertVisible: "200 mg"
-- tapOn: "Confirm meal"
+- tapOn: "Add to today"
 - assertVisible: "1 meal"
 - stopApp
 - launchApp
-- assertVisible: "240 kcal"
+- assertVisible: ".*240 kcal.*"
 - assertVisible: "18 g"
 - assertVisible: "1 of 2 known"
 - takeScreenshot: diary-reopened
@@ -78,8 +78,8 @@ name: Offline diary on a fresh test installation
 - inputText: "40"
 - hideKeyboard
 - tapOn: "Review meal"
-- tapOn: "Confirm meal"
-- assertVisible: "160 kcal"
+- tapOn: "Save changes"
+- assertVisible: ".*160 kcal.*"
 - assertVisible: "1 meal"
 - scrollUntilVisible:
     element: "Open Toast, Salt"
@@ -87,10 +87,12 @@ name: Offline diary on a fresh test installation
 - scrollUntilVisible:
     element: "Log again"
 - tapOn: "Log again"
+- assertVisible: "Same as last time?"
+- tapOn: "Change foods or date"
 - tapOn: "Yesterday"
 - tapOn: "Review meal"
-- tapOn: "Confirm meal"
-- tapOn: "Next day"
+- tapOn: "Add to yesterday"
+- tapOn: "Jump to today"
 - scrollUntilVisible:
     element: "Open Toast, Salt"
 - tapOn: "Open Toast, Salt"
@@ -99,8 +101,16 @@ name: Offline diary on a fresh test installation
 - tapOn: "Delete"
 - tapOn: "Delete meal"
 - assertVisible: "(Add your first meal today|No meals yet)"
-- tapOn: "Previous day"
-- assertVisible: "160 kcal"
+# On a Monday, yesterday is in the week before.
+- runFlow:
+    when:
+      notVisible:
+        id: "yesterday"
+    commands:
+      - tapOn: "Previous week"
+- tapOn:
+    id: "yesterday"
+- assertVisible: ".*160 kcal.*"
 - scrollUntilVisible:
     element: "Open Toast, Salt"
 - tapOn: "Open Toast, Salt"

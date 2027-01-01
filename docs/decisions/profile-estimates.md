@@ -21,11 +21,13 @@ Someone who doesn't know what to enter as a goal can record a few details and ge
 
 Carbohydrate is the remaining energy. Fat drops as low as 20% before carbohydrate falls under 45%. Total sugar has no estimate because the advice is about free sugars. Calories round to 50 and grams to 5. The formula was more than 10% off for [about 22% of people tested](https://pubmed.ncbi.nlm.nih.gov/12963943/).
 
-These parts are our own judgement, not from a source: the 250 kcal deficit, the 35% protein cap, protein counts weight only up to a BMI of 30, "prefer not to say" uses the midpoint of the two formulas, and a note appears when someone with a BMI under 23 chooses a goal that eats less.
+These parts are our own judgement, not from a source: the 250 kcal deficit, the 35% protein cap, protein counts weight only up to a BMI of 30, "prefer not to say" uses the midpoint of the two formulas, the height, BMI and 1,200 kcal limits on who gets an estimate, and a note appears when someone with a BMI under 23 chooses a goal that eats less.
 
 ## Who gets no estimate
 
-- Anyone before the year they turn 19.
+- Anyone before the year they turn 19, or after the year they turn 78.
+- Anyone shorter than 140 cm or taller than 210 cm, or with a BMI under 16 or over 50.
+- Anyone whose estimate comes out under 1,200 kcal, even without eating less.
 - Anyone who says that pregnancy, breastfeeding, kidney disease, diabetes, an eating disorder or a prescribed diet applies. One yes or no is stored, never which one.
 - Anyone whose goal means eating less, with a BMI under 18.5, or whose needs are already at the calorie floor.
 

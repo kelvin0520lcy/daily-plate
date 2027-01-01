@@ -3,12 +3,16 @@ import { Linking, View, Text, Modal, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardSpace } from "../../ui/KeyboardSpace";
 import {
-  amount,
+  display,
   readable,
   barcodePattern,
   keys,
   sameBarcodes,
+  inSentence,
+  mealNumbers,
+  scale,
   type Food,
+  type Values,
 } from "@diary/core";
 import { Action, styles as s, Field } from "../../ui/controls";
 import { HeaderButton, PageHeader } from "../../ui/Header";
@@ -16,10 +20,13 @@ import { brand, color } from "../../ui/theme";
 
 import { PhotoScan } from "./camera/PhotoScan";
 import type { Mode } from "@diary/contracts";
-import type { Camera, Login, ProductLookup } from "./model";
+import type { Camera, Login, Product, ProductLookup } from "./model";
 
-type Online = { state: "busy" | "missing" | "failed" } | { food: Food };
+type Online = { state: "busy" | "missing" | "failed" } | { food: Product };
 
+/** Two numbers for the amount the values stand for. */
+const numbers = ({ energy, protein }: Values) =>
+  mealNumbers(energy ?? null, protein ?? null);
 function sameLabel(a: Food, b: Food) {
   return (
     readable(a.name) === readable(b.name) &&
@@ -64,7 +71,7 @@ export function PackagedFood({
     select(undefined);
     show(false);
   }
-  function chooseFood(food: Food) {
+  function chooseFood({ volume: _volume, ...food }: Product) {
     add([food]);
     close();
   }
@@ -97,6 +104,7 @@ export function PackagedFood({
   const matches = known(code);
   const state = online && "state" in online ? online.state : undefined;
   const found = online && "food" in online ? online.food : undefined;
+  const unit = (food: Food) => (food === found && found.volume ? " mL" : " g");
   const typeLabel = () =>
     chooseFood({
       ...(valid && { barcode: code }),
@@ -107,7 +115,7 @@ export function PackagedFood({
     });
   return (
     <>
-      <Action title="Packaged food" onPress={() => show(true)} />
+      <Action kind="light" title="Packaged food" onPress={() => show(true)} />
       {open && (
         <Modal onRequestClose={close} animationType="slide">
           <SafeAreaView
@@ -155,7 +163,7 @@ export function PackagedFood({
                             backgroundColor: brand.green,
                             padding: 18,
                             gap: 12,
-                            borderRadius: 28,
+                            borderRadius: 14,
                           }}
                         >
                           <Text style={[s.heading, { color: brand.white }]}>
@@ -210,23 +218,35 @@ export function PackagedFood({
                             key={JSON.stringify([food.name, food.values])}
                           >
                             <Text style={s.heading}>{readable(food.name)}</Text>
-                            <Text style={s.text}>
-                              {[
-                                food.amount > 0 && food.amount + " g portion",
-                                food.values.energy != null &&
-                                  amount("energy", food.values.energy) +
-                                    " kcal per " +
-                                    food.basis +
-                                    " g",
-                                food.values.protein != null &&
-                                  amount("protein", food.values.protein) +
-                                    " g protein",
-                              ]
-                                .filter(Boolean)
-                                .join(", ")}
+                            {food.amount > 0 && (
+                              <View>
+                                <Text style={s.label}>
+                                  {(food === found
+                                    ? "Serving on the label, "
+                                    : "Your portion, ") +
+                                    display(food.amount) +
+                                    unit(food)}
+                                </Text>
+                                <Text style={s.number}>
+                                  {numbers(scale(food).scaled)}
+                                </Text>
+                              </View>
+                            )}
+                            <Text style={s.note}>
+                              {"Label per " +
+                                food.basis +
+                                unit(food) +
+                                ": " +
+                                inSentence(numbers(food.values))}
                             </Text>
                             {food === found && (
                               <>
+                                {found.volume && (
+                                  <Text style={s.note}>
+                                    On the next screen, enter the mL you drank
+                                    where it asks for grams.
+                                  </Text>
+                                )}
                                 <Text style={s.note}>
                                   Anyone can edit these values, so check them
                                   against the pack.

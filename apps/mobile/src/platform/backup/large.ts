@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { transaction, type Connection } from "../storage/database";
 import { clearInbox, fingerprint, stage, type Hash } from "../storage/photos";
-import { keepProfile, replaceRecords } from "./backup";
+import { keepProfile, replaceRecords, TooLarge } from "./backup";
 import { bundleSchema, covers, pack, readBundle, writeBundle } from "./bundles";
 import { applyOutline, digestsIn, outline, parseOutline } from "./outline";
 import { generation, maxPlaintext, summary } from "./portable";
@@ -53,7 +53,7 @@ export async function writeLarge(
   const { bundles } = pack(db, digestsIn(data), [], bundleTarget, newId);
   const text = JSON.stringify({ format: 3, id, data, bundles });
   if (new TextEncoder().encode(text).length > maxPlaintext)
-    throw Error("Backup too large");
+    throw new TooLarge();
   await write(magic);
   await write(framed(await codec.seal(text, password)));
   // Photos are looked up by digest. One deleted meanwhile fails the backup.

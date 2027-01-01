@@ -18,25 +18,30 @@ export type Purchase =
 export type Goals = {
   day: string;
   targets: Values;
+  /** The targets were removed on purpose, so none are borrowed. */
+  cleared?: true;
   pins: Nutrient[];
   limits: Partial<Record<Currency, number>>;
 };
 export const hasTargets = (g: Goals) => Object.keys(g.targets).length > 0;
+/** Whether targets were set or cleared, and not only a cash limit. */
+export const decidesTargets = (g: Goals) => hasTargets(g) || !!g.cleared;
 /**
  * The goals for one day: those in force then, so a change never rewrites
- * earlier days. Days from before the first targets borrow those targets.
+ * earlier days. Days from before the first targets borrow those targets,
+ * unless they were cleared first.
  */
 export function goalsOn(day: string, saved: Goals[]): Goals {
   const all = [...saved].sort((a, b) => a.day.localeCompare(b.day));
   const past = all.filter((g) => g.day <= day);
   const current = past.at(-1);
-  // Targets cleared on purpose stay cleared. A cash limit alone isn't that.
+  // Builds before 39 didn't mark a clear. Without a cash limit it must be one.
   const cleared = current && !Object.keys(current.limits ?? {}).length;
   const first =
-    cleared || past.some(hasTargets) ? undefined : all.find(hasTargets);
+    cleared || past.some(decidesTargets) ? undefined : all.find(decidesTargets);
   const base = current ??
     all[0] ?? { day, targets: {}, limits: {}, pins: ["sodium"] };
-  if (!first) return base;
+  if (!first || first.cleared) return base;
   return { ...base, targets: first.targets, pins: (current ?? first).pins };
 }
 export type Order = {
@@ -162,9 +167,9 @@ export function averageOf(days: ReturnType<typeof totals>[], key: Nutrient) {
   } satisfies Average;
 }
 /** Monday to Sunday around a date, with averages of the days that are over. */
-export function week(
+export function week<Meal extends { items: Snapshot[]; purchase?: Purchase }>(
   date: string,
-  read: (day: string) => { items: Snapshot[]; purchase?: Purchase }[],
+  read: (day: string) => Meal[],
   today: string,
 ) {
   const monday = shift(

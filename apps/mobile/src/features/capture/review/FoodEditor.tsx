@@ -124,7 +124,7 @@ export function FoodDetail({
                   alignItems: "center",
                   justifyContent: "center",
                   backgroundColor: eaten === c.grams ? color.green : color.soft,
-                  borderRadius: 24,
+                  borderRadius: 10,
                 }}
               >
                 <Text

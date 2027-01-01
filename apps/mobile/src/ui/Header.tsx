@@ -9,10 +9,8 @@ export function Header({ children }: { children: ReactNode }) {
     <View
       style={{
         backgroundColor: brand.green,
-        borderBottomLeftRadius: 30,
-        borderBottomRightRadius: 30,
-        paddingTop: 10,
-        paddingBottom: 20,
+        paddingTop: 8,
+        paddingBottom: 18,
       }}
     >
       <View
@@ -20,7 +18,7 @@ export function Header({ children }: { children: ReactNode }) {
           width: "100%",
           maxWidth: 640,
           alignSelf: "center",
-          paddingHorizontal: 20,
+          paddingHorizontal: 16,
         }}
       >
         {children}
@@ -31,9 +29,10 @@ export function Header({ children }: { children: ReactNode }) {
 
 export const onHeader = {
   title: {
-    fontFamily: font.display,
-    fontSize: 24,
-    lineHeight: 30,
+    fontFamily: font.heavy,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.4,
     color: brand.white,
   },
   text: { fontFamily: font.text, fontSize: 16, color: brand.white },
@@ -71,11 +70,11 @@ export function RoundButton({
         borderRadius: 24,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: brand.veil,
+        backgroundColor: pressed ? brand.veil : "transparent",
         opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
       })}
     >
-      {icon ? <Icon name={icon} tint={brand.white} size={22} /> : children}
+      {icon ? <Icon name={icon} tint={brand.white} size={24} /> : children}
     </Pressable>
   );
 }
@@ -103,8 +102,8 @@ export function HeaderButton({
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 48,
-        borderRadius: 26,
-        paddingHorizontal: 20,
+        borderRadius: 10,
+        paddingHorizontal: 16,
         alignItems: "center",
         justifyContent: "center",
         backgroundColor: bright ? brand.yolk : brand.veil,
@@ -125,10 +124,15 @@ export function HeaderButton({
   );
 }
 
+/** The logo, the day on show and the way to Settings. */
 export function Masthead({
+  title,
+  note,
   initial,
   openSettings,
 }: {
+  title: string;
+  note: string;
   /** First letter of the signed-in name. */
   initial?: string;
   openSettings: () => void;
@@ -139,24 +143,36 @@ export function Masthead({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: 10,
+        gap: 6,
+        marginRight: -10,
       }}
     >
       <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={title + ", " + note}
         style={{
           flexDirection: "row",
           alignItems: "center",
           gap: 10,
-          flexShrink: 1,
+          flex: 1,
         }}
       >
-        <Logo />
+        <Logo size={29} />
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
-          style={[onHeader.title, { fontSize: 21, flexShrink: 1 }]}
+          maxFontSizeMultiplier={1.3}
+          style={[onHeader.title, { flexShrink: 1 }]}
         >
-          Daily Plate
+          {title}
+        </Text>
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+          style={onHeader.note}
+        >
+          {note}
         </Text>
       </View>
       <RoundButton label="Settings" onPress={openSettings}>
@@ -167,7 +183,7 @@ export function Masthead({
             {initial}
           </Text>
         ) : (
-          <Icon name="Profile" tint={brand.white} size={22} />
+          <Icon name="Profile" tint={brand.white} size={24} />
         )}
       </RoundButton>
     </View>
@@ -191,7 +207,14 @@ export function PageHeader({
 }) {
   return (
     <Header>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 4,
+          marginLeft: -10,
+        }}
+      >
         <RoundButton
           icon={back === "Back" ? "Back" : "Close"}
           label={back}

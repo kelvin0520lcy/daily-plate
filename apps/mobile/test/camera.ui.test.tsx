@@ -86,10 +86,40 @@ test("a scanned barcode that was logged before needs no label or lookup", async 
   );
   await press("Scan a barcode");
   await press("Test shot");
-  expect(screen.getByText(/^25 g portion, 540 kcal per 100 g/)).toBeTruthy();
+  expect(screen.getByText("Your portion, 25 g")).toBeTruthy();
+  expect(screen.getByText("135 kcal, 1.8 g protein")).toBeTruthy();
+  expect(
+    screen.getByText("Label per 100 g: 540 kcal, 7 g protein"),
+  ).toBeTruthy();
   await press("Use Dark chocolate");
   expect(add).toHaveBeenCalledWith([chocolate]);
   expect(lookUp).not.toHaveBeenCalled();
+});
+test("a drink from the lookup is shown in mL and stored without a unit", async () => {
+  const add = jest.fn(),
+    drink: Food = {
+      barcode: "012345678905",
+      name: "Cola",
+      basis: 100,
+      amount: 330,
+      values: { energy: 42 },
+    };
+  await render(
+    <PackagedFood
+      start
+      camera={camera}
+      personal={[]}
+      lookUp={async () => ({ ...drink, volume: true })}
+      add={add}
+    />,
+  );
+  await type("Barcode", "012345678905");
+  await press("Look up online");
+  expect(screen.getByText("Serving on the label, 330 mL")).toBeTruthy();
+  expect(screen.getByText(/^Label per 100 mL: 42 kcal/)).toBeTruthy();
+  expect(screen.getByText(/enter the mL you drank/)).toBeTruthy();
+  await press("Use Cola");
+  expect(add).toHaveBeenCalledWith([drink]);
 });
 test("a new barcode is looked up once scanned, but typed digits wait for a tap", async () => {
   const add = jest.fn(),
@@ -218,7 +248,8 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await press("Price");
   await press("Inspect White rice");
   await press("Half White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("132.1");
+  await press("Inspect White rice");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("130.2");
   await type("Meal price", "5.50");
   await press("Price");
   expect(screen.queryByLabelText("Meal price")).toBeNull();
@@ -226,9 +257,9 @@ test("real photo entry runs inference, fixes portions and confirms with a price"
   await press("Price");
   expect(screen.getByLabelText("Meal price").props.value).toBe("5.50");
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
-  expect(apply.mock.calls[0]![0][0].amount).toBe(132.07);
-  expect(apply.mock.calls[0]![0][1].amount).toBe(103.5);
+  await press("Add to today");
+  expect(apply.mock.calls[0]![0][0].amount).toBe(130.21);
+  expect(apply.mock.calls[0]![0][1].amount).toBe(102.02);
   expect(apply.mock.calls[0]![1]).toBe("5.50");
 });
 test("a remembered session analyses each shot once and scales the estimated plate without typing", async () => {
@@ -253,7 +284,7 @@ test("a remembered session analyses each shot once and scales the estimated plat
   expect(classify).not.toHaveBeenCalled();
   expect(apply).not.toHaveBeenCalled();
   await press("Half plate");
-  await press("Confirm meal");
+  await press("Add to today");
   expect(
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
   ).toEqual([90, 50]);
@@ -402,9 +433,10 @@ test("mini snack keeps its specific name, serving and per-item macros when adjus
   await screen.findByText("One wrapped mini bar");
   expect(screen.getAllByText("Snickers Mini").length).toBeGreaterThan(0);
   expect(screen.getByText("2.5 g")).toBeTruthy();
+  await press("Inspect Snickers Mini");
   await type("Snickers Mini grams", "20");
   expect(screen.getByText("5 g")).toBeTruthy();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0][0].name).toBe("Snickers Mini");
   expect(apply.mock.calls[0][0][0].amount).toBe(20);
 });
@@ -424,10 +456,10 @@ test("weak offline noodle guess is offered without preselecting a meal", async (
     />,
   );
   await press("Test shot");
-  await screen.findByText(/Unsure/);
-  expect(screen.queryByText("Confirm meal")).toBeNull();
+  await screen.findByText(/Not sure which dish/);
+  expect(screen.queryByText("Add to today")).toBeNull();
   await press("Char kway teow");
-  expect(screen.getByText("Confirm meal")).toBeTruthy();
+  expect(screen.getByText("Add to today")).toBeTruthy();
 });
 test("correcting an unsure dish refocuses the result and removes discarded guesses", async () => {
   const reveal = jest.fn();
@@ -447,13 +479,13 @@ test("correcting an unsure dish refocuses the result and removes discarded guess
     />,
   );
   await press("Test shot");
-  await screen.findByText(/Unsure/);
+  await screen.findByText(/Not sure which dish/);
   reveal.mockClear();
-  await type("Change dish", "laksa");
+  await type("Search for the dish", "laksa");
   await press("laksa");
   expect(reveal).toHaveBeenCalled();
   expect(screen.queryByText("Ramen")).toBeNull();
-  expect(screen.getByText("Confirm meal")).toBeTruthy();
+  expect(screen.getByText("Add to today")).toBeTruthy();
 });
 
 test("the weight and price beside Confirm open their own fields", async () => {
@@ -473,13 +505,14 @@ test("the weight and price beside Confirm open their own fields", async () => {
   );
   await render(<ActionBarHost>{host}</ActionBarHost>);
   await press("Test shot");
-  await screen.findByText(/Unsure/);
-  await type("Change dish", "pisang goreng");
+  await screen.findByText(/Not sure which dish/);
+  await type("Search for the dish", "pisang goreng");
   await press("pisang goreng");
   expect(screen.getByLabelText(/^Typical weight, About \d+ g$/)).toBeTruthy();
   await press(/^Estimated price, About S\$/);
   await type("Meal price", "2.40");
   expect(screen.getByLabelText("Price, S$2.40")).toBeTruthy();
+  await press(/^Typical weight/);
   await type(/grams$/, "60");
   expect(screen.getByLabelText("Weight, 60 g")).toBeTruthy();
 });
@@ -504,17 +537,17 @@ test("net food weight anchors serving controls and never saves on its own", asyn
   await press("Weigh meal");
   await type("Net weight (g)", "-2");
   expect(screen.getByRole("button", { name: "Apply weight" })).toBeDisabled();
-  expect(screen.queryByRole("button", { name: "Confirm meal" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add to today" })).toBeNull();
   await type("Net weight (g)", "516");
   await press("Inspect White rice");
   await press("Apply weight");
-  expect(screen.getByRole("button", { name: "Confirm meal" })).toBeEnabled();
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("330.8");
+  expect(screen.getByRole("button", { name: "Add to today" })).toBeEnabled();
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("326.2");
   await press("Half plate");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("165.4");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("163.1");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("264.2");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("260.4");
   expect(apply).not.toHaveBeenCalled();
 });
 test("inconsistent label shows the suspect numbers and lets me correct the product name", async () => {
@@ -572,11 +605,11 @@ test("study estimates require a matching dish and explicit selection, scaling so
   await press("Weigh meal");
   await type("Net weight (g)", "206");
   await press("Use study estimate");
-  expect(screen.getAllByText("388 kcal").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("388").length).toBeGreaterThan(0);
   expect(screen.getAllByText("19.2 g").length).toBeGreaterThan(0);
   expect(screen.getByText("319 mg")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toEqual([
     expect.objectContaining({
       basis: 412,
@@ -603,7 +636,7 @@ test("only the thumbnail reaches a confirmed meal", async () => {
   await press("Test shot");
   await screen.findByText("Hainanese chicken rice");
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][4]).toBe("/9j/AAAA");
 });
 test("manual fallback after a missed recognition keeps the photo unless declined", async () => {
@@ -676,9 +709,9 @@ test("portion editing rejects scientific notation and accepts comma decimals", a
   await press("Weigh or edit the meal");
   await press("Inspect White rice");
   await type("White rice grams", "1e3");
-  expect(screen.getByRole("button", { name: "Confirm meal" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Add to today" })).toBeDisabled();
   await type("White rice grams", "123,5");
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0][0].amount).toBe(123.5);
 });
 test("label correction accepts decimal comma with half serving", async () => {
@@ -729,10 +762,10 @@ test("mini snack retains its size, flags oversized estimates and lets me use a r
   expect(screen.getByText("About 6 g in total")).toBeTruthy();
   await press("One serving");
   expect(screen.queryByText(/Check the mini/)).toBeNull();
-  expect(screen.getAllByText("60 kcal").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("60").length).toBeGreaterThan(0);
   expect(screen.getAllByText("0.6 g").length).toBeGreaterThan(0);
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0][0]).toMatchObject({
     amount: 12,
     name: "Mini cocoa bar",
@@ -778,14 +811,15 @@ test("mixed dishes identify the uncertain ingredient and let me remove a duplica
   );
   await press("Test shot");
   await screen.findByText(/Check the whole dish/);
-  expect(screen.getByText(/isn’t sure about the egg/)).toBeTruthy();
-  await press("Weigh or edit the meal");
-  await press("Inspect Egg");
-  await press("Remove Egg");
+  expect(screen.getByText("Did you have the egg?")).toBeTruthy();
+  await press("Leave out the egg");
   expect(screen.queryByText(/Check the whole dish/)).toBeNull();
-  expect(screen.queryByText(/isn’t sure about the egg/)).toBeNull();
+  expect(screen.getByText(/Left out/)).toBeTruthy();
+  await press("Keep the egg");
+  expect(screen.getByText(/Check the whole dish/)).toBeTruthy();
+  await press("Leave out the egg");
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toHaveLength(1);
 });
 
@@ -811,15 +845,13 @@ test("household rice correction keeps the chicken and anchors subsequent fractio
   await press("½ cup");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("79");
   await press("Inspect Chicken breast");
-  expect(screen.getByLabelText("Chicken breast grams").props.value).toBe(
-    "103.5",
-  );
+  expect(screen.getByLabelText("Chicken breast grams").props.value).toBe("102");
   await press("Inspect White rice");
   await press("Half plate");
   expect(screen.getByLabelText("White rice grams").props.value).toBe("39.5");
   await press("Undo changes");
   await press("Inspect White rice");
-  expect(screen.getByLabelText("White rice grams").props.value).toBe("264.2");
+  expect(screen.getByLabelText("White rice grams").props.value).toBe("260.4");
   expect(apply).not.toHaveBeenCalled();
 });
 
@@ -964,10 +996,10 @@ test("seasoning adjustments update the selected row only and never log automatic
   expect(screen.getByLabelText("Soy sauce grams").props.value).toBe("3");
   expect(screen.getByText(/168 mg sodium/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
-  ).toEqual([264.15, 103.5, 11.82, 4.5, 3]);
+  ).toEqual([260.42, 102.02, 11.66, 4.5, 3]);
 });
 
 test("dish context is optional, ingredients and sodium update with the draft", async () => {
@@ -1155,7 +1187,7 @@ test("seven foods stay readable when their dots overlap, and a dot can be moved"
   expect(screen.getAllByTestId("plate-protein")).toHaveLength(7);
 
   await press("1, Fried chicken");
-  await press("Confirm meal");
+  await press("Add to today");
   const saved = apply.mock.calls[0][5];
   expect(saved[3].point.x).toBeGreaterThan(30);
   expect(saved[3].point.y).toBeLessThan(65);
@@ -1191,7 +1223,7 @@ test("missing grams never assign a different food to an open row", async () => {
     screen.getByLabelText("Inspect Rice").props.accessibilityState.expanded,
   ).toBe(true);
   expect(
-    screen.getByLabelText("Confirm meal").props.accessibilityState.disabled,
+    screen.getByLabelText("Add to today").props.accessibilityState.disabled,
   ).toBe(true);
   await type("Rice grams", "100");
   await press("Inspect Egg");
@@ -1201,7 +1233,7 @@ test("missing grams never assign a different food to an open row", async () => {
     screen.getByLabelText("Inspect Rice").props.accessibilityHint,
   ).toContain("100 grams");
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toEqual([foods[1]]);
   expect(apply.mock.calls[0][5]).toEqual([{ point: null, uncertain: false }]);
 });
@@ -1269,7 +1301,7 @@ test("two visible sandwiches can be scaled to one without logging both or counti
   await press("1 sandwich");
   expect(screen.getByText("One of two sandwiches")).toBeTruthy();
   expect(screen.getByText("About 100 g in total")).toBeTruthy();
-  expect(screen.getAllByText("200 kcal").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("200").length).toBeGreaterThan(0);
   expect(screen.getAllByText("8 g").length).toBeGreaterThan(0);
   expect(screen.getByText("600 mg")).toBeTruthy();
   await screen.rerender(view());
@@ -1306,7 +1338,7 @@ test("an offline name without a local recipe explains the missing estimate after
   await press("Estimate offline");
   await screen.findByText(/Unsure about “Unlisted synthetic dish”/);
   expect(screen.getByText(/No offline nutrition match/)).toBeTruthy();
-  expect(screen.queryByText("Confirm meal")).toBeNull();
+  expect(screen.queryByText("Add to today")).toBeNull();
   await press("Enter manually");
   expect(manual).toHaveBeenCalledWith("sample");
 });
@@ -1326,10 +1358,10 @@ test("unsupported high score keeps other usable suggestions", async () => {
     />,
   );
   await press("Test shot");
-  await screen.findByText(/Unsure/);
-  expect(screen.queryByText("Confirm meal")).toBeNull();
+  await screen.findByText(/Not sure which dish/);
+  expect(screen.queryByText("Add to today")).toBeNull();
   await press("Char kway teow");
-  expect(screen.getByText("Confirm meal")).toBeTruthy();
+  expect(screen.getByText("Add to today")).toBeTruthy();
 });
 
 test("replace a mistaken cloud dish locally without saving, resending or inheriting its ingredients", async () => {
@@ -1356,13 +1388,13 @@ test("replace a mistaken cloud dish locally without saving, resending or inherit
   await screen.findByText("Wrong meal");
   await press("Price");
   await type("Meal price", "4.20");
-  await press("Weigh or edit the meal");
+  await press("Not this dish?");
   await type("Change dish", "laksa");
   await press("laksa");
   expect(screen.getByText("Offline estimate")).toBeTruthy();
   expect(screen.queryByText("Wrong meal")).toBeNull();
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(scan).toHaveBeenCalledTimes(1);
   expect(apply.mock.calls[0].slice(1, 5)).toEqual([
     "4.20",
@@ -1413,7 +1445,7 @@ test("removing the last solid preserves the amount of broth actually consumed", 
   await press("Inspect Noodles");
   await press("Remove Noodles");
   expect(screen.getByText("About 150 g in total")).toBeTruthy();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toEqual([{ ...foods[1], amount: 150 }]);
 });
 
@@ -1433,7 +1465,7 @@ test("broth amounts change independently without reducing the noodles or saving 
   expect(screen.getByText("About 145 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
   await press("No broth");
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toEqual([{ ...foods[0], amount: 70 }]);
 });
 
@@ -1460,7 +1492,7 @@ test("offline egg lookup names the exact preparation before using its nutrients"
   await press("Boiled egg");
   expect(screen.getByText(/Shown for 100 g/)).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0][0].source.id).toBe("173424");
 });
 test("a typed dish can replace a wrong guess before confirmation without another upload", async () => {
@@ -1485,7 +1517,7 @@ test("a typed dish can replace a wrong guess before confirmation without another
   expect(screen.getByText("About 65 g in total")).toBeTruthy();
   expect(screen.queryByText("Fried pastry")).toBeNull();
   expect(apply).not.toHaveBeenCalled();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0][0].amount).toBe(65);
   expect(scan).toHaveBeenCalledTimes(1);
 });
@@ -1520,7 +1552,7 @@ test("a satay count is optional and reversible, with the original sauce left int
   expect(screen.getByText("About 180 g in total")).toBeTruthy();
   expect(apply).not.toHaveBeenCalled();
   await press(use);
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0][1]).toEqual(foods[1]);
 });
 
@@ -1567,7 +1599,7 @@ test("photo review can exclude a meal from spending while preserving its food", 
   await press("Price");
   await press("Price unknown");
   expect(screen.getByText("Unknown")).toBeTruthy();
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][1]).toBeNull();
   expect(apply.mock.calls[0][0][0].amount).toBe(582);
 });
@@ -1597,7 +1629,7 @@ test("an edible fried chicken reference changes only the selected portion", asyn
   );
   await press("One piece of fried chicken?");
   await press("Drumstick (70 g)");
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toEqual([
     { ...foods[0], amount: 70 },
     foods[1],
@@ -1641,7 +1673,7 @@ test("an unsure food can be changed in the warning, and a missing one added", as
   await press("Change pork");
   await type("Pork name", "Tofu");
   await press("Use saved Tofu puff");
-  expect(screen.queryByText(/isn’t sure/)).toBeNull();
+  expect(screen.queryByText(/^Did you have/)).toBeNull();
   // Same weight and place, new nutrients.
   expect(screen.getByLabelText("2, Tofu puff")).toBeTruthy();
   expect(
@@ -1656,7 +1688,7 @@ test("an unsure food can be changed in the warning, and a missing one added", as
   await press("Inspect Rice");
   await press("Remove Rice");
   expect(screen.getByLabelText("1, Tofu puff")).toBeTruthy();
-  await press("Confirm meal");
+  await press("Add to today");
   const [foods, , , , , labels] = apply.mock.calls[0];
   expect(foods).toEqual([
     { name: "Tofu puff", amount: 80, basis: 100, values: { energy: 271 } },
@@ -1695,10 +1727,11 @@ test("changing only a name keeps the nutrients and drops the old reference", asy
       cloud
     />,
   );
+  await press("Inspect Rice");
   await press("Rename Rice");
   await type("Rice name", "Grandma’s rice");
   await press("Only change the name");
-  await press("Confirm meal");
+  await press("Add to today");
   expect(apply.mock.calls[0][0]).toEqual([
     {
       name: "Grandma’s rice",
@@ -1733,7 +1766,9 @@ test("a food picked on the photo, in the strip or in the table shares one weight
   await fireEvent(screen.getByTestId("marked-photo"), "layout", {
     nativeEvent: { layout: { width: 320 } },
   });
-  // The heaviest in calories opens first, and names lie on the photo.
+  // The totals come first. A food opens when it is chosen.
+  expect(screen.queryByLabelText("Rice grams")).toBeNull();
+  await press("1, Rice");
   expect(screen.getByLabelText("Rice grams").props.value).toBe("200");
   await press("Hide names");
   await press("Show names");
@@ -1757,7 +1792,7 @@ test("a food picked on the photo, in the strip or in the table shares one weight
   await press("Move dot");
   await press("Hide dot");
   await press("Inspect Egg");
-  await press("Confirm meal");
+  await press("Add to today");
   expect(
     apply.mock.calls[0][0].map((f: { amount: number }) => f.amount),
   ).toEqual([200, 50]);
@@ -1815,6 +1850,7 @@ test("the page stays still while a dot is being moved", async () => {
   await fireEvent(screen.getByTestId("marked-photo"), "layout", {
     nativeEvent: { layout: { width: 360 } },
   });
+  await press("Inspect Rice");
   for (const leave of ["Done", "Cancel", "Hide dot"]) {
     await press("Move dot");
     expect(tell.mock.lastCall![0]).toMatchObject({ still: true });
@@ -1894,7 +1930,7 @@ test("extra or less oil changes the totals and never adds up", async () => {
     />,
   );
   const saved = async () => {
-    await press("Confirm meal");
+    await press("Add to today");
     return apply.mock.lastCall![0] as Food[];
   };
   expect(await saved()).toEqual(foods);

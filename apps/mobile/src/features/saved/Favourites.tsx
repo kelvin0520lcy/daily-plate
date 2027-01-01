@@ -1,79 +1,96 @@
-import { useEffect, useRef } from "react";
 import {
-  Animated,
-  Image,
   Pressable,
   ScrollView,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
-import { type Order, readable, scale, servings, totals } from "@diary/core";
-import { Icon } from "../../ui/art";
-import { color, styles as s } from "../../ui/controls";
-import { Donut } from "../../ui/Macros";
-import { useGlide } from "../../ui/useGlide";
+import {
+  amount,
+  dayInSentence,
+  display,
+  listed,
+  localDay,
+  type Order,
+  price,
+  readable,
+  scale,
+  servings,
+  totals,
+} from "@diary/core";
+import { styles as s } from "../../ui/controls";
+import { FoodPicture } from "../../ui/FoodPicture";
+import { Handwritten } from "../../ui/Handwritten";
+import { onHeader } from "../../ui/Header";
+import { LogAgain } from "../../ui/LogAgain";
+import { brand, color, font } from "../../ui/theme";
+import { mealSource, shortName } from "../catalogue/model";
 
-const height = 208;
-const narrow = 64;
-const gap = 8;
-
-function Tile({
-  order,
-  on,
-  wide,
-  onPress,
-}: {
-  order: Order;
-  on: boolean;
-  wide: number;
-  onPress: () => void;
-}) {
-  const width = useGlide(on ? wide : order.photo ? narrow : narrow + 26, 260);
+/** The favourite on show, on the green top of Meals. */
+export function Chosen({ order, again }: { order: Order; again: () => void }) {
+  const { width, fontScale } = useWindowDimensions();
+  const { energy, protein } = totals(servings(order).map(scale));
   const title = readable(order.title);
+  const foods = order.foods.map(shortName).join(", ");
+  const grams = order.yieldGrams
+    ? "recipe, " + order.portion + " g portion"
+    : display(order.foods.reduce((sum, food) => sum + food.amount, 0)) + " g";
+  const number =
+    energy.value === null
+      ? "No calorie data"
+      : (energy.known < energy.count ? "At least " : "") +
+        amount("energy", energy.value) +
+        " kcal";
+  const stacked = width < 300 * fontScale;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityState={{ selected: on }}
-      onPress={onPress}
+    <View
+      style={{
+        flexDirection: stacked ? "column" : "row",
+        alignItems: stacked ? "flex-start" : "center",
+        gap: stacked ? 12 : 16,
+        marginTop: 20,
+        paddingLeft: 4,
+      }}
     >
-      <Animated.View
-        style={{
-          width,
-          height,
-          borderRadius: 30,
-          overflow: "hidden",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: color.soft,
-        }}
-      >
-        {order.photo ? (
-          <Image
-            accessible={false}
-            source={{ uri: "data:image/jpeg;base64," + order.photo }}
-            // Wider than a closed tile, so opening one uncovers the photo.
-            style={{ position: "absolute", width: wide, height }}
-          />
-        ) : on ? (
-          <Donut values={totals(servings(order).map(scale))} size={148}>
-            <Icon name="Saved" tint={color.muted} size={40} />
-          </Donut>
-        ) : (
-          <Text
-            numberOfLines={5}
-            style={[s.note, { padding: 8, textAlign: "center", fontSize: 13 }]}
-          >
-            {title}
+      <FoodPicture photo={order.photo} name={title} size={112} />
+      <View style={stacked ? { width: "100%", gap: 3 } : { flex: 1, gap: 3 }}>
+        <Text style={[onHeader.note, { fontSize: 13, lineHeight: 18 }]}>
+          {listed("My favourite", grams)}
+        </Text>
+        <Text style={[onHeader.title, { fontSize: 22, lineHeight: 26 }]}>
+          {title}
+        </Text>
+        <Text style={[onHeader.text, { fontSize: 14, lineHeight: 20 }]}>
+          <Text style={{ fontFamily: font.bold }}>{number}</Text>
+          {", " +
+            listed(
+              protein.value !== null &&
+                (protein.known < protein.count ? "at least " : "") +
+                  display(protein.value) +
+                  " g protein",
+              order.stall,
+              mealSource({ ...order, items: order.foods }),
+              price(order.purchase) +
+                (order.purchase?.kind === "paid"
+                  ? " " +
+                    dayInSentence(order.purchase.date, localDay(new Date()))
+                  : ""),
+            )}
+        </Text>
+        {foods.toLowerCase() !== title.toLowerCase() && (
+          <Text numberOfLines={2} style={[onHeader.note, { fontSize: 13 }]}>
+            {foods}
           </Text>
         )}
-      </Animated.View>
-    </Pressable>
+        <View style={{ marginTop: 8 }}>
+          <LogAgain bright name={title} onPress={again} />
+        </View>
+      </View>
+    </View>
   );
 }
 
-/** Saved meals side by side. The chosen one opens up. */
+/** Every favourite side by side. A tap puts one on the green top. */
 export function Favourites({
   orders,
   chosen,
@@ -83,39 +100,66 @@ export function Favourites({
   chosen: string;
   choose: (id: string) => void;
 }) {
-  const window = useWindowDimensions();
-  const wide = Math.min(
-    320,
-    Math.min(640, window.width) - 40 - 2 * (narrow + gap),
-  );
-  const list = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const at = orders.findIndex((o) => o.id === chosen);
-  const before = orders
-    .slice(0, at)
-    .reduce((sum, o) => sum + gap + (o.photo ? narrow : narrow + 26), 0);
-  useEffect(() => {
-    // Leaves a little of the previous photo in view, as a way back.
-    list.current?.scrollTo({ x: Math.max(0, before - 40), animated: true });
-  }, [before]);
   return (
-    <ScrollView
-      ref={list}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={{ marginHorizontal: -20 }}
-      contentContainerStyle={{ gap, paddingHorizontal: 20 }}
-      keyboardShouldPersistTaps="handled"
-    >
-      {orders.map((o) => (
-        <Tile
-          key={o.id}
-          order={o}
-          on={o.id === chosen}
-          wide={wide}
-          onPress={() => choose(o.id)}
-        />
-      ))}
-      <View style={{ width: 1 }} />
-    </ScrollView>
+    <View style={{ gap: 8 }}>
+      <Handwritten aside={orders.length + " favourites"}>
+        My favourites
+      </Handwritten>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -16 }}
+        contentContainerStyle={{ gap: 6, paddingHorizontal: 16 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {orders.map((o) => {
+          const on = o.id === chosen;
+          const title = readable(o.title);
+          return (
+            <Pressable
+              key={o.id}
+              accessibilityRole="button"
+              accessibilityLabel={title}
+              accessibilityState={{ selected: on }}
+              onPress={() => choose(o.id)}
+              style={({ pressed }) => ({
+                width: 104,
+                paddingTop: 10,
+                paddingBottom: 6,
+                alignItems: "center",
+                gap: 6,
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <View style={{ height: 76, justifyContent: "center" }}>
+                <FoodPicture photo={o.photo} name={title} size={66} />
+              </View>
+              <View
+                style={{
+                  borderBottomWidth: 3,
+                  borderColor: on ? brand.yolk : "transparent",
+                }}
+              >
+                <Text
+                  numberOfLines={3}
+                  style={[
+                    s.label,
+                    {
+                      fontSize: 14,
+                      lineHeight: 18,
+                      textAlign: "center",
+                      fontFamily: on ? font.bold : font.text,
+                      color: color.ink,
+                    },
+                  ]}
+                >
+                  {title}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }

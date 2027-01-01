@@ -19,9 +19,9 @@ import {
 import { Icon } from "../../ui/art";
 import { color, styles as s } from "../../ui/controls";
 import { GoalTrack } from "../../ui/GoalTrack";
-import { Donut, MacroList } from "../../ui/Macros";
-import { font } from "../../ui/theme";
-import { shortName } from "../catalogue/model";
+import { MacroBar } from "../../ui/Macros";
+import { brand } from "../../ui/theme";
+import { origin, shortName } from "../catalogue/model";
 
 type Totals = ReturnType<typeof totals>;
 const limited: Nutrient[] = ["sodium", "fat", "saturatedFat", "sugar"];
@@ -77,7 +77,10 @@ export function NutrientRows({
             <View style={[s.row, { justifyContent: "space-between" }]}>
               <Text style={s.text}>{nutrients[k].label}</Text>
               <Text style={s.number}>
-                {amount(k, value) + " " + nutrients[k].unit}
+                {(value !== null && known < count ? "At least " : "") +
+                  amount(k, value) +
+                  " " +
+                  nutrients[k].unit}
               </Text>
             </View>
             {!!target &&
@@ -115,67 +118,32 @@ export function NutrientRows({
   );
 }
 
-/** Calories inside a ring of where they come from, and the macros beside it. */
-export function Total({
-  values,
-  extra,
-}: {
-  values: ReturnType<typeof totals>;
-  extra?: "sodium"[];
-}) {
-  const { width, fontScale } = useWindowDimensions();
+/** Calories, the bar of where they come from, and the exact grams. */
+export function Total({ values }: { values: Totals }) {
   const { value, known, count } = values.energy;
-  const partial = value !== null && known < count;
-  // A card inside the page leaves less room than the page itself.
-  const size = width < 340 * fontScale ? 104 : 136;
-  const stacked = width < 290 * fontScale;
   return (
-    <View
-      style={{
-        flexDirection: stacked ? "column" : "row",
-        alignItems: "center",
-        gap: stacked ? 14 : 20,
-      }}
-    >
-      <Donut values={values} size={size}>
-        <View
-          accessible
-          accessibilityLabel={
-            (partial ? "At least " : "") + amount("energy", value) + " kcal"
-          }
-          style={{ width: size * 0.58, alignItems: "center" }}
-        >
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            maxFontSizeMultiplier={1.1}
-            style={{
-              fontFamily: font.heavy,
-              fontSize: 26,
-              lineHeight: 31,
-              color: color.ink,
-              fontVariant: ["tabular-nums"],
-            }}
-          >
-            {amount("energy", value)}
-          </Text>
-          <Text
-            maxFontSizeMultiplier={1.1}
-            style={[s.note, { lineHeight: 17 }]}
-          >
-            kcal
-          </Text>
-        </View>
-      </Donut>
-      <View style={stacked ? { width: "100%" } : { flex: 1 }}>
-        <MacroList values={values} extra={extra} />
-      </View>
+    <View style={{ gap: 6 }}>
+      <Text style={s.big}>
+        {value !== null && known < count && (
+          <Text style={s.text}>At least </Text>
+        )}
+        {value === null ? "–" : amount("energy", value)}
+        <Text style={[s.heading, { letterSpacing: 0 }]}> kcal</Text>
+      </Text>
+      <MacroBar values={values} />
     </View>
   );
 }
 
 /** The totals of one meal. */
-export function Summary({ items }: { items: Snapshot[] }) {
+export function Summary({
+  items,
+  headed = false,
+}: {
+  items: Snapshot[];
+  /** The calories already stand above. */
+  headed?: boolean;
+}) {
   const [expanded, toggle] = useState(false);
   const values = totals(items);
   const { value, known, count } = values.energy;
@@ -189,7 +157,7 @@ export function Summary({ items }: { items: Snapshot[] }) {
     );
   return (
     <View style={{ gap: 8 }}>
-      <Total values={values} />
+      {headed ? <MacroBar values={values} /> : <Total values={values} />}
       {partial && (
         <Text style={s.note}>
           Calories known for {known} of {count} foods
@@ -222,52 +190,103 @@ export function Bill({
   );
 }
 
-/** Each food with its share of the calories, largest bar for the largest. */
-export function FoodBars({ items }: { items: Snapshot[] }) {
-  const kcal = items.map((item) => scale(item).scaled.energy ?? null);
+type FoodRow = {
+  food: Snapshot;
+  /** Unsure on the photo, or not on it at all. */
+  note?: string;
+};
+
+/** Each food with its weight and calories. The longest bar has the most. */
+export function FoodTable({
+  rows,
+  chosen,
+  change,
+}: {
+  rows: FoodRow[];
+  /** The food picked on the photo above. */
+  chosen?: number | null;
+  change: (index: number) => void;
+}) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width < 320 * fontScale;
+  const kcal = rows.map(({ food }) => scale(food).scaled.energy ?? null);
   const top = Math.max(1, ...kcal.map((n) => n ?? 0));
+  const grams = { width: 58, textAlign: "right" } as const;
+  const energy = { width: 48, textAlign: "right" } as const;
   return (
     <View>
-      {items.map((item, i) => (
+      {!stacked && (
         <View
-          key={i}
-          accessible
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            columnGap: 12,
-            paddingVertical: 11,
-            borderTopWidth: i ? 1 : 0,
-            borderColor: color.line,
-          }}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}
         >
-          <View style={{ flex: 1, gap: 6 }}>
-            <Text style={s.text}>{shortName(item)}</Text>
+          <Text style={[s.note, { fontSize: 13 }, grams]}>weight</Text>
+          <Text style={[s.note, { fontSize: 13 }, energy]}>kcal</Text>
+        </View>
+      )}
+      {rows.map(({ food, note }, i) => {
+        const name = shortName(food);
+        const weight = display(food.amount) + " g";
+        const number = amount("energy", kcal[i]!);
+        return (
+          <Pressable
+            key={i}
+            accessibilityRole="button"
+            accessibilityLabel={"Change " + name}
+            accessibilityHint={listed(
+              note,
+              weight,
+              kcal[i] === null ? "no calorie data" : number + " kcal",
+            )}
+            onPress={() => change(i)}
+            style={({ pressed }) => ({
+              flexDirection: "row",
+              flexWrap: stacked ? "wrap" : "nowrap",
+              alignItems: "center",
+              columnGap: 8,
+              minHeight: 48,
+              paddingVertical: 6,
+              borderTopWidth: i ? 1 : 0,
+              borderColor: color.line,
+              backgroundColor: chosen === i ? color.soft : undefined,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
             <View
-              style={{
-                height: 5,
-                borderRadius: 3,
-                backgroundColor: color.soft,
-              }}
+              style={
+                stacked
+                  ? { width: "100%" }
+                  : { flexBasis: "36%", flexShrink: 1 }
+              }
             >
+              <Text style={[s.label, { lineHeight: 20 }]}>{name}</Text>
+              {!!note && (
+                <Text style={[s.note, { fontSize: 12, lineHeight: 16 }]}>
+                  {note}
+                </Text>
+              )}
+            </View>
+            <View style={{ flex: 1, minWidth: 40 }}>
               <View
                 style={{
-                  height: 5,
-                  borderRadius: 3,
+                  height: 10,
+                  minWidth: kcal[i] ? 2 : 0,
                   width: `${((kcal[i] ?? 0) / top) * 100}%`,
-                  backgroundColor: color.orange,
+                  borderTopRightRadius: 3,
+                  borderBottomRightRadius: 3,
+                  backgroundColor: brand.yolk,
                 }}
               />
             </View>
-          </View>
-          <Text style={[s.text, { color: color.muted }]}>
-            {display(item.amount)} g
-          </Text>
-          <Text style={[s.number, { minWidth: 76, textAlign: "right" }]}>
-            {amount("energy", kcal[i]!)} kcal
-          </Text>
-        </View>
-      ))}
+            <Text style={[s.note, !stacked && grams]}>{weight}</Text>
+            <Text style={[s.number, !stacked && energy]}>
+              {number}
+              {stacked && <Text style={s.note}> kcal</Text>}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -286,6 +305,9 @@ export function Details({ items }: { items: Snapshot[] }) {
             <Text style={s.note}>
               USDA food {item.source.id}, {item.source.revision}
             </Text>
+          )}
+          {!item.source && !!origin(item) && (
+            <Text style={s.note}>{origin(item)}</Text>
           )}
           <Text style={s.text}>
             {keys

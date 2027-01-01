@@ -120,22 +120,22 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     await render(<Startup />);
     await signIn("a@example.invalid");
     await press("Add meal");
-    await press("Type it in");
+    await press("Search or type");
     await type("Food 1 name", "Private toast");
     await type("Food 1 label grams", "100");
     await type("Food 1 eaten grams", "100");
     await type("Food 1 Energy", "134");
     await type("Food 1 Protein", "3");
     await press("Review meal");
-    await press("Confirm meal");
-    await screen.findByText("134 kcal");
+    await press("Add to today");
+    await screen.findAllByText("134 kcal");
     await leave();
     expect(accounts.current()).toBeUndefined();
     await signIn("b@example.invalid");
     expect(screen.queryByText("134 kcal")).toBeNull();
     await leave();
     await signIn("a@example.invalid");
-    await screen.findByText("134 kcal");
+    await screen.findAllByText("134 kcal");
     expect(
       new Set(
         [undefined, ...ids].map((id) => mockStore.get(locationFor(id).slot)),
@@ -154,27 +154,27 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     expect(mockClose).toHaveBeenCalledTimes(6);
     expect(global.fetch).toHaveBeenCalledTimes(3);
     await press("Add meal");
-    await press("Type it in");
+    await press("Search or type");
     await type("Food 1 name", "Device rice");
     await type("Food 1 label grams", "100");
     await type("Food 1 eaten grams", "100");
     await type("Food 1 Energy", "222");
     await type("Food 1 Protein", "6");
     await press("Review meal");
-    await press("Confirm meal");
+    await press("Add to today");
     await signIn("b@example.invalid");
     await press("Find missing meals");
     await press("Back to diary");
     expect(screen.queryByText("222 kcal")).toBeNull();
     await press("Find missing meals");
     await press("Copy missing meals");
-    await screen.findByText("222 kcal");
+    await screen.findAllByText("222 kcal");
     await press("Settings");
     await press("Account & privacy");
     await press("Sign out on this device");
-    await screen.findByText("222 kcal");
+    await screen.findAllByText("222 kcal");
     await signIn("b@example.invalid");
-    await screen.findByText("222 kcal");
+    await screen.findAllByText("222 kcal");
     await press("Settings");
     await press("Find missing meals");
     await screen.findByText(/No new meals found/);
@@ -244,7 +244,7 @@ test("real screens keep meals private across A, device, B, A and reset", async (
     expect(epoch).toBe(1);
     await press("Back");
     await press("Back");
-    await screen.findByText("222 kcal");
+    await screen.findAllByText("222 kcal");
   } finally {
     global.fetch = original;
     for (const db of mockFiles.values()) db.close();

@@ -74,6 +74,10 @@ export function targets(db: Connection): Targets {
       .map(unpack<Goals>);
   return {
     effective: (day) => goalsOn(day, history()),
+    lookup() {
+      const saved = history();
+      return (day) => goalsOn(day, saved);
+    },
     set(input) {
       const goal = goalSchema.parse(input);
       db.runSync(

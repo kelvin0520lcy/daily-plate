@@ -2,6 +2,7 @@ import {
   readDecimal,
   cents,
   fitAround,
+  decidesTargets,
   hasTargets,
   keys,
   currencies,
@@ -21,6 +22,21 @@ import { Disclosure } from "../../ui/Disclosure";
 import { DayPicker } from "../../ui/DayPicker";
 import { type Targets } from "../../book";
 import { NeedsTable } from "../profile";
+
+const targetText = (
+  goals: Goals,
+  first: Values = {},
+): Partial<Record<Nutrient, string>> =>
+  Object.fromEntries(
+    keys.map((k) => [k, String(first[k] ?? goals.targets[k] ?? "")]),
+  );
+const limitText = (goals: Goals): Partial<Record<Currency, string>> =>
+  Object.fromEntries(
+    currencies.map((c) => {
+      const limit = goals.limits[c];
+      return [c, limit === undefined ? "" : (limit / 100).toFixed(2)];
+    }),
+  );
 
 export function GoalEditor({
   initial,
@@ -45,31 +61,15 @@ export function GoalEditor({
 }) {
   const filled = start === "fill";
   const [day, setDay] = useState(initial);
-  const [existing] = useState(() => targets.effective(initial));
+  const [existing, setExisting] = useState(() => targets.effective(initial));
   const [history] = useState(() => targets.history());
   const [pins, setPins] = useState(existing.pins);
-  const [values, setValues] = useState<Partial<Record<Nutrient, string>>>(() =>
-    Object.fromEntries(
-      keys.map((k) => [
-        k,
-        String(
-          (filled ? estimate?.[k] : undefined) ?? existing.targets[k] ?? "",
-        ),
-      ]),
-    ),
+  const [values, setValues] = useState(() =>
+    targetText(existing, filled ? estimate : undefined),
   );
   const [changed, setChanged] = useState(filled);
   const [applied, setApplied] = useState(filled);
-  const [money, setMoney] = useState<Partial<Record<Currency, string>>>(() =>
-    Object.fromEntries(
-      currencies.map((c) => [
-        c,
-        existing.limits[c] === undefined
-          ? ""
-          : (existing.limits[c] / 100).toFixed(2),
-      ]),
-    ),
-  );
+  const [money, setMoney] = useState(() => limitText(existing));
   const [errors, setErrors] = useState<
     Partial<Record<Nutrient | Currency, string>>
   >({});
@@ -80,6 +80,21 @@ export function GoalEditor({
     setChanged(true);
     touched?.();
   }
+  /** Shows what applies on the new date, unless that would drop an edit. */
+  function changeDay(next: string) {
+    setDay(next);
+    touched?.();
+    if (changed) return;
+    const goals = targets.effective(next);
+    setExisting(goals);
+    setPins(goals.pins);
+    setValues(targetText(goals));
+    setMoney(limitText(goals));
+    setErrors({});
+    setFailure("");
+  }
+  const replaces =
+    changed && existing.day !== day && history.some((g) => g.day === day);
   const empty = keys.filter(
     (k) => estimate?.[k] !== undefined && !values[k]?.trim(),
   );
@@ -123,6 +138,9 @@ export function GoalEditor({
       if (n > 0 && n <= 1e10) result.targets[key] = n;
       else invalid[key] = "Use a number above 0.";
     }
+    // Blank from the start means only a cash limit was wanted.
+    if (!hasTargets(result) && history.some(decidesTargets))
+      result.cleared = true;
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       setFailure("Check the highlighted goals.");
@@ -176,11 +194,13 @@ export function GoalEditor({
         value={day}
         today={today}
         allowFuture
-        change={(next) => {
-          setDay(next);
-          touched?.();
-        }}
+        change={changeDay}
       />
+      {replaces && (
+        <Text accessibilityLiveRegion="polite" style={s.note}>
+          Saving replaces the goals you already set from {shortDay(day, today)}.
+        </Text>
+      )}
       {day > today && history.some((g) => g.day <= today && hasTargets(g)) && (
         <Text style={s.note}>
           Home keeps your current goals until {shortDay(day, today)}.
@@ -236,6 +256,7 @@ export function GoalEditor({
               setPins(
                 pins.includes(k) ? pins.filter((p) => p !== k) : [...pins, k],
               );
+              setChanged(true);
               touched?.();
             }}
           >

@@ -13,9 +13,21 @@ npm run build:apk
 
 The script regenerates the Android project, builds for ARM64, checks the bundled modules and writes `dist/DailyPlate-<version>-arm64.apk`. For a build that can sign in, scan and sync, put the testing project's publishable key in `apps/mobile/.env.local` as `EXPO_PUBLIC_PLATE_TEST_KEY`.
 
-Test builds use the development key from Expo's Android template, so every machine produces the same signer. Anyone can sign with that key. Create a private release key before distributing the app beyond the pilot. Moving to it needs a fresh install, restored from an encrypted backup.
+The result carries the sample signature from Expo's Android template, which anyone can produce, so use it only for testing. Before sharing an APK, raise `versionCode` and sign it with the private key:
 
-Before sharing an APK, raise `versionCode`, then compare its signer with the previous build using `apksigner verify --print-certs`.
+```sh
+sh tools/sign-apk.sh dist/DailyPlate-<version>-arm64.apk DailyPlate-<version>-arm64.apk
+```
+
+Then compare its signer with the previous build using `apksigner verify --min-sdk-version 28 --print-certs`. The [signing key](../decisions/signing-key.md) note says where the key is kept and how Build 39 replaced the sample one.
+
+## Android 0.27.0 (Build 40)
+
+[Release notes](build-40.md) cover the new look: a plate and receipt on Today, grams on the photo, and a check before a meal is logged again.
+
+## Android 0.26.2 (Build 39)
+
+[Release notes](build-39.md) cover a private signing key, limits on suggested goals, named food sources, corrected local dishes and easier unfinished meals.
 
 ## Android 0.26.1 (Build 38)
 

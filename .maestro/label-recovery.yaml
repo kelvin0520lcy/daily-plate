@@ -5,7 +5,7 @@ name: Correct an impossible label and recover a cancelled edit
 - scrollUntilVisible:
     element: "Add meal"
 - tapOn: "Add meal"
-- tapOn: "Type it in"
+- tapOn: "Search or type"
 - tapOn: "Food 1 name"
 - inputText: "Test snack"
 - hideKeyboard
@@ -22,7 +22,7 @@ name: Correct an impossible label and recover a cancelled edit
 - inputText: "80"
 - hideKeyboard
 - tapOn: "Review meal"
-- assertNotVisible: "Confirm meal"
+- assertNotVisible: "Add to today"
 - scrollUntilVisible:
     element: ".*cannot exceed.*"
 - takeScreenshot: mass-warning
