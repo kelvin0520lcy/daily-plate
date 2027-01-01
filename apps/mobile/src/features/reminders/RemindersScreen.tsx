@@ -4,7 +4,13 @@ import { styles as s } from "../../ui/controls";
 import { Handwritten } from "../../ui/Handwritten";
 import { Segments } from "../../ui/Segments";
 import { MealTimes, TimeRow, usePermission } from "./MealTimes";
-import { askTimes, inUse, type Reminders, type Schedule } from "./model";
+import {
+  askTimes,
+  inUse,
+  mealTimes,
+  type Reminders,
+  type Schedule,
+} from "./model";
 
 /** The usual times, and whether the phone asks about the next day. */
 export function RemindersScreen({ reminders }: { reminders: Reminders }) {
@@ -31,8 +37,10 @@ export function RemindersScreen({ reminders }: { reminders: Reminders }) {
           Do your meal times change?
         </Text>
         <Text style={s.note}>
-          Daily Plate can ask about each day. If you don’t answer, your usual
-          times are used.
+          Daily Plate can ask about each day.{" "}
+          {mealTimes.some((meal) => usual[meal].on)
+            ? "If you don’t answer, your usual times are used."
+            : "With no usual times on, you get no reminders until you answer."}
         </Text>
         <Segments
           name="Ask me"

@@ -23,6 +23,7 @@ class PlateRemindersModule : Module() {
 
     Function("read") { reminders.schedule }
     Function("save") { schedule: String -> reminders.schedule = schedule }
+    Function("openSettings") { context.startActivity(reminders.settings()) }
     Function("allowed") { reminders.allowed() }
     Function("recorded") { day: String, times: Map<String, Double> ->
       reminders.recorded(day, times)

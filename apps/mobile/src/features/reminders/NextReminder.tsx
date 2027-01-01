@@ -36,23 +36,27 @@ export function NextReminder({
   const schedule = reminders.read();
   if (!inUse(schedule)) return null;
   const allowed = reminders.allowed();
-  const next = nextReminder(schedule, today, minuteNow(), recorded);
-  const waiting = reminders.waiting();
+  const next = nextReminder(
+    schedule,
+    today,
+    minuteNow(),
+    recorded,
+    reminders.waiting(),
+  );
   const text = !allowed
     ? "Notifications are off"
-    : waiting
-      ? mealNames[waiting.meal] + " again at " + reminders.clock(waiting.minute)
-      : next
-        ? mealNames[next.meal] +
-          (next.day === today ? " at " : " tomorrow at ") +
-          reminders.clock(next.minute)
-        : "No reminders planned";
+    : next
+      ? mealNames[next.meal] +
+        (next.again ? " again" : "") +
+        (next.day === today ? " at " : " tomorrow at ") +
+        reminders.clock(next.minute)
+      : "No reminders planned";
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={"Reminders: " + text}
       accessibilityHint="Changes the reminders of today or tomorrow"
-      onPress={() => open(waiting || !next ? today : next.day)}
+      onPress={() => open(next?.day ?? today)}
       style={({ pressed }) => ({
         minHeight: 48,
         flexDirection: "row",
@@ -68,7 +72,7 @@ export function NextReminder({
       <Icon name="Bell" tint={color.green} size={20} />
       <Text style={[s.label, { flex: 1 }]}>{text}</Text>
       <Text style={[s.label, { color: color.green }]}>
-        {!allowed ? "Fix" : next || waiting ? "Change" : "Plan"}
+        {!allowed ? "Fix" : next ? "Change" : "Plan"}
       </Text>
     </Pressable>
   );
