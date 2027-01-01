@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import type { Profile } from "@diary/core";
 import { open } from "./fixture";
 import { migrate } from "../../src/platform/storage/database";
-import { profileStore, targets } from "../../src/platform/storage/records";
+import {
+  personStore,
+  profileStore,
+  targets,
+} from "../../src/platform/storage/records";
 import {
   dump,
   dumpPlain,
@@ -106,4 +110,20 @@ test("sync merges a profile, carries deletion and asks about two edits", () => {
   assert.deepEqual(merged(copy(me), heavier, lighter).conflicts, [
     "profile. On this phone: 170 cm, 70 kg. In the cloud: 170 cm, 60 kg",
   ]);
+});
+
+test("a name is tidied, kept through a restore, and in no backup or sync copy", () => {
+  const { db } = seeded(me);
+  const before = JSON.stringify([dump(db), snapshot(db)]);
+  const person = personStore(db);
+  assert.equal(person.name(), undefined);
+  person.greet("2027-01-01");
+  person.rename("  \u674e  Kelvin ");
+  assert.equal(person.name(), "\u674e Kelvin");
+  assert.equal(person.greeted(), "2027-01-01");
+  assert.equal(JSON.stringify([dump(db), snapshot(db)]), before);
+  restore(db, prepare(JSON.stringify(dumpPlain(seeded().db)), open().db));
+  assert.equal(person.name(), "\u674e Kelvin");
+  person.rename("");
+  assert.equal(person.name(), undefined);
 });

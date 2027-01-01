@@ -1,5 +1,5 @@
 import { goalsOn, type Goals, type Order, type Profile } from "@diary/core";
-import type { Library, ProfileStore, Targets } from "../../book";
+import type { Library, PersonStore, ProfileStore, Targets } from "../../book";
 import { type Connection, transaction, checkPhoto } from "./database";
 import { goalSchema, orderSchema, profileSchema } from "./schema";
 function unpack<T>(row: { payload: string }): T {
@@ -106,5 +106,22 @@ export function profileStore(db: Connection): ProfileStore {
     remove() {
       db.runSync("DELETE FROM profile");
     },
+  };
+}
+export function personStore(db: Connection): PersonStore {
+  const read = (column: "name" | "greeted") =>
+    db.getFirstSync<{ value: string }>(
+      `SELECT ${column} AS value FROM person WHERE id=1`,
+    )?.value || undefined;
+  const write = (column: "name" | "greeted", value: string) =>
+    db.runSync(
+      `INSERT INTO person(id,${column}) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET ${column}=excluded.${column}`,
+      value,
+    );
+  return {
+    name: () => read("name"),
+    rename: (name) => void write("name", name.replace(/\s+/g, " ").trim()),
+    greeted: () => read("greeted"),
+    greet: (day) => void write("greeted", day),
   };
 }

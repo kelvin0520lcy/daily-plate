@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { AppState, type AppStateStatus } from "react-native";
 import { goalsOn, type Goals, type Profile, type Values } from "@diary/core";
 import type { Book } from "../src/book";
 import type { Diary } from "../src/features/diary/model";
 import { GoalEditor } from "../src/features/goals/GoalEditor";
 import { AppShell } from "../src/shell/AppShell";
 import { goalStore } from "./goalStore";
+import { personStore } from "./personStore";
 
 const press = async (name: string) =>
   fireEvent.press(screen.getByRole("button", { name }));
@@ -14,7 +16,11 @@ const type = async (label: string, value: string) =>
   fireEvent.changeText(screen.getByLabelText(label), value);
 const year = new Date().getFullYear();
 
-async function setup(current: Values = {}, profile?: Profile) {
+async function setup(
+  current: Values = {},
+  profile?: Profile,
+  person = personStore(),
+) {
   const diary: Diary = { list: () => [], save: jest.fn(), remove: jest.fn() };
   let stored = profile;
   const set = jest.fn<void, [Goals]>();
@@ -38,6 +44,7 @@ async function setup(current: Values = {}, profile?: Profile) {
         stored = undefined;
       },
     },
+    person,
     archive: { pick: jest.fn(), exportFile: jest.fn(), reset: jest.fn() },
   };
   await render(
@@ -217,4 +224,102 @@ test("another start date shows its own goals, or says they will be replaced", as
   expect(set).toHaveBeenCalledWith(
     expect.objectContaining({ day: "2026-06-20", targets: { energy: 1900 } }),
   );
+});
+
+test("a name can be saved and removed without any body details", async () => {
+  const person = personStore();
+  const { save } = await setup({}, undefined, person);
+  await press("Settings");
+  await press("Profile");
+  await type("What should we call you?", "Kelvin");
+  await press("Save profile");
+  expect(person.name()).toBe("Kelvin");
+  expect(save).not.toHaveBeenCalled();
+  expect(screen.getByText("Kelvin")).toBeTruthy();
+  await press("Profile");
+  await type("What should we call you?", "");
+  await press("Save profile");
+  expect(person.name()).toBeUndefined();
+});
+
+test("a name doesn't let half-filled details through", async () => {
+  const person = personStore();
+  const { save } = await setup({}, undefined, person);
+  await press("Settings");
+  await press("Profile");
+  await type("What should we call you?", "Kelvin");
+  await type("Height (cm)", "170");
+  await press("Save profile");
+  expect(screen.getByText("Check the highlighted details.")).toBeTruthy();
+  expect(person.name()).toBeUndefined();
+  expect(save).not.toHaveBeenCalled();
+});
+
+test("deleting the profile also deletes the name", async () => {
+  const person = personStore("Kelvin");
+  const { stored } = await setup({}, me, person);
+  await press("Settings");
+  await press("Profile");
+  await press("Delete my details");
+  await press("Delete profile");
+  expect(stored()).toBeUndefined();
+  expect(person.name()).toBeUndefined();
+});
+
+describe("the greeting on Today", () => {
+  let appState: ((state: AppStateStatus) => void)[];
+  const at = (day: number, hour: number) =>
+    jest.setSystemTime(new Date(2027, 0, day, hour));
+  const move = (state: AppStateStatus) =>
+    act(async () => appState.forEach((answer) => answer(state)));
+  beforeEach(() => {
+    appState = [];
+    jest.useFakeTimers({ doNotFake: ["queueMicrotask", "nextTick"] });
+    jest.spyOn(AppState, "addEventListener").mockImplementation((_, answer) => {
+      appState.push(answer);
+      return {
+        remove: () => {
+          appState = appState.filter((one) => one !== answer);
+        },
+      };
+    });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  test("comes once a day and ends when Today is left", async () => {
+    at(1, 8);
+    await setup({}, undefined, personStore("Kelvin", ""));
+    expect(screen.getByText("Good morning, Kelvin")).toBeTruthy();
+    expect(screen.getByText("Friday, 1 Jan")).toBeTruthy();
+    await press("Settings");
+    await press("Back");
+    expect(screen.queryByText(/Kelvin/)).toBeNull();
+    expect(screen.getByText("Friday")).toBeTruthy();
+    at(2, 13);
+    await move("background");
+    await move("active");
+    expect(screen.getByText("Good afternoon, Kelvin")).toBeTruthy();
+    await move("background");
+    await move("active");
+    expect(screen.queryByText(/Kelvin/)).toBeNull();
+  });
+
+  test("a late night doesn't use up the next morning", async () => {
+    at(2, 1);
+    await setup({}, undefined, personStore("Kelvin", "2026-12-31"));
+    expect(screen.getByText("Hi, Kelvin")).toBeTruthy();
+    at(2, 7);
+    await move("background");
+    await move("active");
+    expect(screen.getByText("Good morning, Kelvin")).toBeTruthy();
+  });
+
+  test("works without a name", async () => {
+    at(1, 18);
+    await setup({}, undefined, personStore(undefined, ""));
+    expect(screen.getByText("Good evening")).toBeTruthy();
+  });
 });

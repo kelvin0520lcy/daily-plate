@@ -149,6 +149,7 @@ export function Field({
   numeric = false,
   digits = false,
   placeholder,
+  longest = 100,
   error,
   asked = 0,
 }: {
@@ -163,6 +164,8 @@ export function Field({
   /** Whole codes such as barcodes: digits only, at any length. */
   digits?: boolean;
   placeholder?: string;
+  /** The most characters that fit, for words. */
+  longest?: number;
 }) {
   const [focused, setFocused] = useState(false);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -192,7 +195,7 @@ export function Field({
         keyboardType={
           digits ? "number-pad" : numeric ? "decimal-pad" : "default"
         }
-        maxLength={numeric ? 10 : 100}
+        maxLength={numeric ? 10 : longest}
         selectTextOnFocus={numeric}
         autoCorrect={false}
       />

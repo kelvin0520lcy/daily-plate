@@ -29,6 +29,7 @@ export function DayPlan({
   start,
   move,
   recorded,
+  greeting,
   done,
 }: {
   reminders: Reminders;
@@ -39,6 +40,8 @@ export function DayPlan({
   move?: MealTime;
   /** What is recorded for today. */
   recorded: Recorded;
+  /** Greets the person by name, if they gave one. */
+  greeting?: string;
   done: () => void;
 }) {
   const { schedule, waiting, save } = useSchedule(reminders);
@@ -98,7 +101,12 @@ export function DayPlan({
     <>
       {tabs}
       <View style={{ gap: 6 }}>
-        <Handwritten>When will I eat?</Handwritten>
+        {!!greeting && <Text style={s.number}>{greeting}</Text>}
+        <Handwritten>
+          {greeting
+            ? "When will you eat " + (isToday ? "today?" : "tomorrow?")
+            : "When will I eat?"}
+        </Handwritten>
         <MealTimes
           plan={plan}
           change={change}

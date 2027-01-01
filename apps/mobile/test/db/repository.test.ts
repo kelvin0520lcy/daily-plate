@@ -136,7 +136,7 @@ test("failed bootstrap leaves no partially migrated schema", () => {
   );
   sqlite.exec("DROP TABLE meal_items");
   migrate(db);
-  assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 13);
+  assert.equal(sqlite.prepare("PRAGMA user_version").get()!.user_version, 14);
   sqlite.close();
 });
 
