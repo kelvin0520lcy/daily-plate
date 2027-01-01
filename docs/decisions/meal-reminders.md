@@ -1,6 +1,6 @@
 # Meal reminders
 
-Proposed for the build after 0.27 (Build 40). D05 and Q03.
+Accepted by the owner for 0.28.0 (Build 41).
 
 **Problem.** A meal is easy to forget, and an unlogged lunch makes the whole day wrong. Meal times also move from day to day, so a fixed alarm alone turns into noise.
 
