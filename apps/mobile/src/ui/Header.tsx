@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { type IconName, Icon, Logo } from "./art";
+import { Avatar } from "./Avatar";
 import { brand, font } from "./theme";
 
 /** The green top of every page. It scrolls away with the content. */
@@ -129,15 +130,12 @@ export function Masthead({
   title,
   note,
   greeting,
-  initial,
   openSettings,
 }: {
   title: string;
   note: string;
   /** Stands above the day when the day starts. */
   greeting?: string;
-  /** First letter of the signed-in name. */
-  initial?: string;
   openSettings: () => void;
 }) {
   return (
@@ -198,15 +196,7 @@ export function Masthead({
         )}
       </View>
       <RoundButton label="Settings" onPress={openSettings}>
-        {initial ? (
-          <Text
-            style={{ fontFamily: font.bold, fontSize: 17, color: brand.white }}
-          >
-            {initial}
-          </Text>
-        ) : (
-          <Icon name="Profile" tint={brand.white} size={24} />
-        )}
+        <Avatar size={38} />
       </RoundButton>
     </View>
   );

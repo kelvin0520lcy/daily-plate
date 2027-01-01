@@ -134,6 +134,7 @@ test("conditions the formulas don't fit get no numbers but can be saved", async 
   const { stored } = await setup({}, me);
   await press("Settings");
   await press("Profile");
+  await press("Edit profile");
   await fireEvent.press(
     screen.getByRole("switch", { name: "One of these applies to me" }),
   );
@@ -143,6 +144,8 @@ test("conditions the formulas don't fit get no numbers but can be saved", async 
   await press("Save profile");
   expect(stored()?.care).toBe(true);
   expect(screen.getByText("Profile saved")).toBeTruthy();
+  expect(screen.getByText("No estimate for you")).toBeTruthy();
+  await press("Back");
   await press("Daily goals");
   expect(screen.queryByText("Estimate from your profile")).toBeNull();
 });
@@ -151,12 +154,13 @@ test("details can be deleted and unsaved edits ask first", async () => {
   const { stored, save } = await setup({}, me);
   await press("Settings");
   await press("Profile");
+  await press("Edit profile");
   await type("Weight (kg)", "66");
   await press("Cancel");
   expect(screen.getByText("Leave without saving your profile?")).toBeTruthy();
   await press("Discard changes");
   expect(save).not.toHaveBeenCalled();
-  await press("Profile");
+  await press("Edit profile");
   await press("Delete my details");
   await press("Delete profile");
   expect(stored()).toBeUndefined();
@@ -237,6 +241,7 @@ test("a name can be saved and removed without any body details", async () => {
   expect(save).not.toHaveBeenCalled();
   expect(screen.getByText("Kelvin")).toBeTruthy();
   await press("Profile");
+  await press("Add details");
   await type("What should we call you?", "");
   await press("Save profile");
   expect(person.name()).toBeUndefined();
@@ -260,6 +265,7 @@ test("deleting the profile also deletes the name", async () => {
   const { stored } = await setup({}, me, person);
   await press("Settings");
   await press("Profile");
+  await press("Edit profile");
   await press("Delete my details");
   await press("Delete profile");
   expect(stored()).toBeUndefined();
@@ -317,9 +323,40 @@ describe("the greeting on Today", () => {
     expect(screen.getByText("Good morning, Kelvin")).toBeTruthy();
   });
 
+  test("greets a name saved after the day's greeting has passed", async () => {
+    at(1, 20);
+    await setup({}, undefined, personStore(undefined, ""));
+    expect(screen.getByText("Good evening")).toBeTruthy();
+    await press("Settings");
+    await press("Profile");
+    await type("What should we call you?", "Kelvin");
+    await press("Save profile");
+    await press("Back");
+    expect(screen.getByText("Good evening, Kelvin")).toBeTruthy();
+  });
+
   test("works without a name", async () => {
     at(1, 18);
     await setup({}, undefined, personStore(undefined, ""));
     expect(screen.getByText("Good evening")).toBeTruthy();
   });
+});
+
+test("the profile can be read without editing it", async () => {
+  await setup({}, me, personStore("Kelvin"));
+  await press("Settings");
+  expect(
+    screen.getByText("Born " + (year - 30) + ", 170 cm, 65 kg"),
+  ).toBeTruthy();
+  await press("Profile");
+  expect(screen.getByText("Kelvin")).toBeTruthy();
+  expect(screen.getByText("Moderately active")).toBeTruthy();
+  expect(screen.getByText("About 2,500 kcal")).toBeTruthy();
+  expect(screen.queryByLabelText("Weight (kg)")).toBeNull();
+  await press("Edit profile");
+  await type("Weight (kg)", "66");
+  await press("Save profile");
+  expect(screen.getByText("66 kg")).toBeTruthy();
+  await press("Back");
+  expect(screen.getByRole("header", { name: "Settings" })).toBeTruthy();
 });

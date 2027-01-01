@@ -83,7 +83,8 @@ import {
 import { DayPlan, NextReminder } from "../features/reminders";
 import {
   greetingFor,
-  ProfileFacts,
+  ProfileCard,
+  ProfileEditor,
   ProfileScreen,
   useGreeting,
 } from "../features/profile";
@@ -116,6 +117,8 @@ type Screen =
         | "recover"
         | "cloud";
     }
+  /** Opened from the profile, it goes back there. */
+  | { kind: "editProfile"; viewed?: boolean }
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "dayPlan"; day: string; move?: MealTime; opened: number }
@@ -151,6 +154,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 // Nothing is lost by leaving these, so the arrow says Back.
 const plain = [
   "More",
+  "profile",
   "dayPlan",
   "cloud",
   "account",
@@ -339,11 +343,17 @@ export function AppShell({
     navigate({ kind: "list" });
   }
   function close() {
+    if (page.kind === "editProfile" && page.viewed)
+      navigate({ kind: "profile" });
+    else leavePage();
+  }
+  function leavePage() {
     if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
       [
         "profile",
+        "editProfile",
         "goals",
         "dayPlan",
         "backup",
@@ -525,6 +535,11 @@ export function AppShell({
     }
     setNotice(undefined);
     show(date);
+  }
+  /** Nothing to read yet means there is only something to fill in. */
+  function openProfile() {
+    const filled = !!book.profile.read() || !!book.person.name();
+    navigate({ kind: filled ? "profile" : "editProfile" });
   }
   function greetByName() {
     const name = book.person.name();
@@ -724,10 +739,13 @@ export function AppShell({
           ? page.replace
             ? "Replace saved meal?"
             : "Save this meal"
-          : titles[page.kind];
+          : page.kind === "editProfile"
+            ? page.viewed
+              ? "Edit profile"
+              : "Profile"
+            : titles[page.kind];
   // Today shows a whole week of goals, so the history is read once for it.
   const goalsOn = page.kind === "list" ? book.goals.lookup() : undefined;
-  const initial = account?.label?.trim().slice(0, 1).toUpperCase();
   return (
     <ScrollToContext.Provider value={scrollTo}>
       <PageTaskContext.Provider value={setTask}>
@@ -759,12 +777,12 @@ export function AppShell({
                     leave={cancel}
                   >
                     {page.kind === "More" && (
-                      <ProfileFacts
+                      <ProfileCard
                         name={book.person.name()}
                         profile={book.profile.read()}
                         open={() => {
                           setParent("More");
-                          navigate({ kind: "profile" });
+                          openProfile();
                         }}
                       />
                     )}
@@ -895,7 +913,6 @@ export function AppShell({
                       again={copy}
                       add={add}
                       addKind={setAdding}
-                      initial={initial}
                       greeting={greeting}
                       openSettings={() => navigate({ kind: "More" })}
                       editGoals={() => {
@@ -904,7 +921,7 @@ export function AppShell({
                       }}
                       estimateGoals={() => {
                         setParent("list");
-                        navigate({ kind: "profile" });
+                        openProfile();
                       }}
                       select={show}
                       open={(meal) =>
@@ -1081,7 +1098,7 @@ export function AppShell({
                         }
                         estimate={needs()}
                         start={page.estimated}
-                        openProfile={() => navigate({ kind: "profile" })}
+                        openProfile={openProfile}
                         today={today}
                         targets={book.goals}
                         touched={() => setUnsaved(true)}
@@ -1097,6 +1114,18 @@ export function AppShell({
                     )}
                     {page.kind === "profile" && (
                       <ProfileScreen
+                        name={book.person.name()}
+                        profile={book.profile.read()}
+                        today={today}
+                        goals={book.goals.effective(today).targets}
+                        edit={() =>
+                          navigate({ kind: "editProfile", viewed: true })
+                        }
+                        useEstimate={goalsFromEstimate}
+                      />
+                    )}
+                    {page.kind === "editProfile" && (
+                      <ProfileEditor
                         store={book.profile}
                         person={book.person}
                         today={today}
@@ -1109,7 +1138,7 @@ export function AppShell({
                           notify("Profile saved");
                         }}
                         removed={() => {
-                          close();
+                          leavePage();
                           notify("Profile deleted");
                         }}
                         useEstimate={goalsFromEstimate}
@@ -1288,7 +1317,7 @@ export function AppShell({
                   title={
                     page.kind === "camera"
                       ? "Leave without saving this meal?"
-                      : page.kind === "profile"
+                      : page.kind === "editProfile"
                         ? "Leave without saving your profile?"
                         : "Leave without saving your goals?"
                   }
@@ -1300,7 +1329,7 @@ export function AppShell({
                 />
               )}
               {notice &&
-                (tab || page.kind === "More" || page.kind === "details") && (
+                (tab || ["More", "profile", "details"].includes(page.kind)) && (
                   <View
                     pointerEvents="box-none"
                     style={{
