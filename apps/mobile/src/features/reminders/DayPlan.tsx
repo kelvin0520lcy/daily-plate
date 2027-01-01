@@ -3,58 +3,61 @@ import { Text, View } from "react-native";
 import { shift } from "@diary/core";
 import { Action, styles as s } from "../../ui/controls";
 import { Handwritten } from "../../ui/Handwritten";
-import { MenuRow } from "../../ui/MenuRow";
 import { Segments } from "../../ui/Segments";
 import { MealTimes, usePermission } from "./MealTimes";
 import {
+  inUse,
   isAnswered,
   mealNames,
   type MealTime,
   mealTimes,
   type Plan,
   planFor,
-  planInWords,
   type Recorded,
   type Reminders,
+  type Schedule,
   withDay,
 } from "./model";
 import { minuteNow } from "./now";
+import { useSchedule } from "./useSchedule";
+import { UsualTimes } from "./UsualTimes";
 
-/** The reminders of today or tomorrow. A change here leaves the usual times alone. */
+/** The reminders of today, tomorrow and usually. A day that is changed leaves the usual times alone. */
 export function DayPlan({
   reminders,
   today,
   start,
   move,
   recorded,
+  greeting,
   done,
-  openUsual,
 }: {
   reminders: Reminders;
   today: string;
+  /** A day, or "usual". */
   start: string;
   /** A meal whose clock opens at once, after "Pick a time". */
   move?: MealTime;
   /** What is recorded for today. */
   recorded: Recorded;
+  /** Greets the person by name, if they gave one. */
+  greeting?: string;
   done: () => void;
-  openUsual: () => void;
 }) {
-  const [schedule, setSchedule] = useState(() => reminders.read());
+  const { schedule, waiting, save } = useSchedule(reminders);
   const [day, setDay] = useState(start);
   const { request, problem } = usePermission(reminders);
   const plan = planFor(schedule, day);
-  function change(next?: Plan) {
-    const changed = withDay(schedule, day, next, today);
-    reminders.save(changed);
-    setSchedule(changed);
-    if (next && mealTimes.some((meal) => next[meal].on)) void request();
+  function keep(next: Schedule) {
+    save(next);
+    if (inUse(next)) void request();
   }
+  const change = (next?: Plan) => keep(withDay(schedule, day, next, today));
   useEffect(() => {
     if (!move) return;
     // A little later than now, on a round five minutes.
     const soon = Math.min(Math.ceil((minuteNow() + 15) / 5) * 5, 24 * 60 - 1);
-    void reminders.pickTime(soon).then((minute) => {
+    void reminders.pickTime(soon, mealNames[move]).then((minute) => {
       if (minute !== null)
         change({ ...plan, [move]: { on: true, minute, set: Date.now() } });
     });
@@ -66,25 +69,44 @@ export function DayPlan({
     isToday && isAnswered(plan, meal, recorded);
   const hasPassed = (meal: MealTime) =>
     isToday && plan[meal].minute <= minuteNow();
-  const later = isToday
-    ? reminders.waiting().filter(({ meal }) => !isDone(meal))
-    : [];
+  const later = isToday ? waiting.filter(({ meal }) => !isDone(meal)) : [];
   const answered = mealTimes.find(
     (meal) => plan[meal].on && isDone(meal) && !hasPassed(meal),
   );
   const own = !!schedule.days[day];
+  const tabs = (
+    <Segments
+      choices={[
+        [today, "Today"],
+        [shift(today, 1), "Tomorrow"],
+        ["usual", "Usual"],
+      ]}
+      value={day}
+      change={setDay}
+    />
+  );
+  if (day === "usual")
+    return (
+      <>
+        {tabs}
+        <UsualTimes
+          reminders={reminders}
+          schedule={schedule}
+          change={keep}
+          problem={problem}
+        />
+      </>
+    );
   return (
     <>
-      <Segments
-        choices={[
-          [today, "Today"],
-          [shift(today, 1), "Tomorrow"],
-        ]}
-        value={day}
-        change={setDay}
-      />
+      {tabs}
       <View style={{ gap: 6 }}>
-        <Handwritten>When will I eat?</Handwritten>
+        {!!greeting && <Text style={s.number}>{greeting}</Text>}
+        <Handwritten>
+          {greeting
+            ? "When will you eat " + (isToday ? "today?" : "tomorrow?")
+            : "When will I eat?"}
+        </Handwritten>
         <MealTimes
           plan={plan}
           change={change}
@@ -94,15 +116,10 @@ export function DayPlan({
           postponed={Object.fromEntries(
             later.map(({ meal, minute }) => [meal, minute]),
           )}
+          usual={schedule.usual}
           reminders={reminders}
         />
       </View>
-      {later.map(({ meal }) => (
-        <Text key={meal} style={s.note}>
-          {mealNames[meal]} was due at {reminders.clock(plan[meal].minute)}.
-          Turn it off if you don’t want to be asked again.
-        </Text>
-      ))}
       {answered && (
         <Text accessibilityLiveRegion="polite" style={s.text}>
           {mealNames[answered]} is recorded, so its reminder won’t come. Set the
@@ -111,9 +128,12 @@ export function DayPlan({
       )}
       {problem}
       <Text accessibilityLiveRegion="polite" style={s.note}>
-        {own
+        {own || later.length
           ? "Only for " + (isToday ? "today" : "tomorrow") + "."
-          : "These are your usual times. A change here is only for this day."}
+          : "Same as your usual times. A change here is only for " +
+            (isToday ? "today." : "tomorrow.")}
+        {schedule.before.minutes > 0 &&
+          " Reminders come " + schedule.before.minutes + " minutes before."}
       </Text>
       <Action title="Done" onPress={done} />
       {own && (
@@ -123,11 +143,6 @@ export function DayPlan({
           onPress={() => change(undefined)}
         />
       )}
-      <MenuRow
-        label="My usual times"
-        note={planInWords(schedule.usual, reminders.clock)}
-        onPress={openUsual}
-      />
     </>
   );
 }

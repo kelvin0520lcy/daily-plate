@@ -3,11 +3,13 @@ import { display, type Profile } from "@diary/core";
 import { HeaderButton, onHeader } from "../../ui/Header";
 import { brand, font } from "../../ui/theme";
 
-/** The saved body details, at the top of Settings. */
+/** The saved name and body details, at the top of Settings. */
 export function ProfileFacts({
+  name,
   profile,
   open,
 }: {
+  name?: string;
   profile?: Profile;
   open: () => void;
 }) {
@@ -21,6 +23,18 @@ export function ProfileFacts({
         marginTop: 14,
       }}
     >
+      {!!name && (
+        <Text
+          style={{
+            flexBasis: "100%",
+            fontFamily: font.display,
+            fontSize: 19,
+            color: brand.white,
+          }}
+        >
+          {name}
+        </Text>
+      )}
       {profile ? (
         (
           [
@@ -28,9 +42,9 @@ export function ProfileFacts({
             ["Height", display(profile.heightCm) + " cm"],
             ["Weight", display(profile.weightKg) + " kg"],
           ] as const
-        ).map(([name, value]) => (
-          <View key={name} accessible style={{ flexGrow: 1 }}>
-            <Text style={onHeader.note}>{name}</Text>
+        ).map(([fact, value]) => (
+          <View key={fact} accessible style={{ flexGrow: 1 }}>
+            <Text style={onHeader.note}>{fact}</Text>
             <Text
               style={{
                 fontFamily: font.display,

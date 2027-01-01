@@ -14,10 +14,14 @@ class PlateRemindersModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("PlateReminders")
-    Events("onTap")
+    Events("onTap", "onChange")
 
     // Forcing the app to stop drops its alarms, so opening it sets them again.
-    OnCreate { if (appContext.reactContext != null) reminders.setAlarms() }
+    OnCreate {
+      if (appContext.reactContext != null) reminders.setAlarms()
+      Reminders.onChange = { sendEvent("onChange") }
+    }
+    OnDestroy { Reminders.onChange = null }
     // A tap is noted just before the app comes to the front.
     OnActivityEntersForeground { sendEvent("onTap") }
 
@@ -31,7 +35,7 @@ class PlateRemindersModule : Module() {
     Function("waiting") { reminders.waiting() }
     Function("takeTap") { reminders.take() }
     Function("clock") { minute: Int -> reminders.clock(minute) }
-    AsyncFunction("pickTime") { minute: Int, promise: Promise ->
+    AsyncFunction("pickTime") { minute: Int, title: String, promise: Promise ->
       val activity = appContext.currentActivity ?: throw Exceptions.MissingActivity()
       var chosen: Int? = null
       TimePickerDialog(
@@ -41,6 +45,7 @@ class PlateRemindersModule : Module() {
         minute / 60, minute % 60,
         DateFormat.is24HourFormat(activity),
       ).apply {
+        setTitle(title)
         setOnDismissListener { promise.resolve(chosen) }
         show()
       }

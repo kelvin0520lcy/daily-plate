@@ -18,6 +18,15 @@ export interface ProfileStore {
   save(profile: Profile): void;
   remove(): void;
 }
+/** What the app calls the person. It stays in this diary on this phone. */
+export interface PersonStore {
+  name(): string | undefined;
+  /** An empty name removes it. */
+  rename(name: string): void;
+  /** The last day that began with a greeting. */
+  greeted(): string | undefined;
+  greet(day: string): void;
+}
 export type PendingRestore = {
   count: number;
   orders: number;
@@ -35,6 +44,7 @@ export interface Book {
   library: Library;
   goals: Targets;
   profile: ProfileStore;
+  person: PersonStore;
   archive: Archive;
 }
 

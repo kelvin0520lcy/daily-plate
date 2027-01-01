@@ -73,14 +73,20 @@ import {
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
 import {
+  inUse,
   type MealTime,
   mealTimes,
   type Recorded,
   type Reminders,
   scheduleInWords,
 } from "../features/reminders/model";
-import { DayPlan, NextReminder, RemindersScreen } from "../features/reminders";
-import { ProfileFacts, ProfileScreen } from "../features/profile";
+import { DayPlan, NextReminder } from "../features/reminders";
+import {
+  greetingFor,
+  ProfileFacts,
+  ProfileScreen,
+  useGreeting,
+} from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
 import { ActionBarHost } from "../ui/ActionBar";
@@ -105,7 +111,6 @@ type Screen =
         | "Week"
         | "More"
         | "profile"
-        | "reminders"
         | "backup"
         | "account"
         | "recover"
@@ -136,8 +141,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
   profile: "Profile",
   goals: "Daily goals",
-  reminders: "Meal reminders",
-  dayPlan: "Reminders",
+  dayPlan: "Meal reminders",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -147,7 +151,6 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 // Nothing is lost by leaving these, so the arrow says Back.
 const plain = [
   "More",
-  "reminders",
   "dayPlan",
   "cloud",
   "account",
@@ -213,6 +216,10 @@ export function AppShell({
   const [task, setTask] = useState<PageTask>();
   const typing = useKeyboardOpen();
   const [page, setPage] = useState<Screen>({ kind: "list" });
+  const greeting = useGreeting(
+    book.person,
+    page.kind === "list" && day === today,
+  );
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
     [diary, day],
@@ -338,7 +345,7 @@ export function AppShell({
       [
         "profile",
         "goals",
-        "reminders",
+        "dayPlan",
         "backup",
         "account",
         "recover",
@@ -518,6 +525,10 @@ export function AppShell({
     }
     setNotice(undefined);
     show(date);
+  }
+  function greetByName() {
+    const name = book.person.name();
+    return name && greetingFor(new Date(), name);
   }
   function needs() {
     try {
@@ -749,6 +760,7 @@ export function AppShell({
                   >
                     {page.kind === "More" && (
                       <ProfileFacts
+                        name={book.person.name()}
                         profile={book.profile.read()}
                         open={() => {
                           setParent("More");
@@ -884,6 +896,7 @@ export function AppShell({
                       add={add}
                       addKind={setAdding}
                       initial={initial}
+                      greeting={greeting}
                       openSettings={() => navigate({ kind: "More" })}
                       editGoals={() => {
                         setParent("list");
@@ -1029,16 +1042,24 @@ export function AppShell({
                         syncMessage={sync.message}
                         reminders={
                           reminders &&
-                          scheduleInWords(reminders.read(), reminders.clock)
+                          scheduleInWords(
+                            reminders.read(),
+                            reminders.clock,
+                            today,
+                            reminders.waiting(),
+                          )
                         }
                         open={(kind) => {
                           setParent("More");
-                          navigate({ kind });
+                          if (kind !== "reminders") return navigate({ kind });
+                          const used = reminders && inUse(reminders.read());
+                          navigate({
+                            kind: "dayPlan",
+                            day: used ? today : "usual",
+                            opened: Date.now(),
+                          });
                         }}
                       />
-                    )}
-                    {page.kind === "reminders" && reminders && (
-                      <RemindersScreen reminders={reminders} />
                     )}
                     {page.kind === "dayPlan" && reminders && (
                       <DayPlan
@@ -1049,8 +1070,8 @@ export function AppShell({
                         start={page.day}
                         move={page.move}
                         recorded={recorded}
+                        greeting={greetByName()}
                         done={close}
-                        openUsual={() => navigate({ kind: "reminders" })}
                       />
                     )}
                     {page.kind === "goals" && (
@@ -1077,6 +1098,7 @@ export function AppShell({
                     {page.kind === "profile" && (
                       <ProfileScreen
                         store={book.profile}
+                        person={book.person}
                         today={today}
                         goals={book.goals.effective(today).targets}
                         shared={!account?.label}
