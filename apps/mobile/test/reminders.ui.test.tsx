@@ -281,6 +281,7 @@ test("asking about each day can be turned on without usual times", async () => {
   const { reminders, saved } = phone({ allowed: false });
   await open(reminders);
   await settings();
+  await press("Reminder settings");
   await press("Ask me, Night before");
   expect(saved().ask).toEqual({ when: "evening", minute: 1260 });
   expect(reminders.allow).toHaveBeenCalled();
@@ -288,6 +289,7 @@ test("asking about each day can be turned on without usual times", async () => {
   expect(saved().ask.minute).toBe(780);
   await press("Ask me, Night before");
   expect(saved().ask.minute).toBe(780);
+  await press("Back");
   await press("Back");
   expect(screen.getByText("Planned day by day")).toBeTruthy();
 });
@@ -341,6 +343,7 @@ test("a recorded meal needs no reminder unless its time is set again", async () 
       today={now}
       start={now}
       recorded={{ lunch: at("11:50") }}
+      settings={jest.fn()}
       done={jest.fn()}
     />,
   );
@@ -449,8 +452,16 @@ test("reminders can come before the meal", async () => {
   const { reminders, saved } = phone();
   await open(reminders);
   await settings();
+  // The same settings open from every day, and Back returns to that day.
+  await press("Tomorrow");
+  await press("Reminder settings");
   await press("Remind me, 10 min");
   expect(saved().before).toEqual({ minutes: 10, set: expect.any(Number) });
+  await press("Back");
+  expect(screen.getByText("10 min before")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Tomorrow" }).props.accessibilityState,
+  ).toEqual({ selected: true });
 
   const day = "2026-12-31";
   const at = (clock: string) => new Date(day + "T" + clock).getTime();

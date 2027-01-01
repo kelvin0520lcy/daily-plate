@@ -80,7 +80,7 @@ import {
   type Reminders,
   scheduleInWords,
 } from "../features/reminders/model";
-import { DayPlan, NextReminder } from "../features/reminders";
+import { DayPlan, NextReminder, ReminderSettings } from "../features/reminders";
 import {
   greetingFor,
   ProfileFacts,
@@ -119,6 +119,7 @@ type Screen =
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "dayPlan"; day: string; move?: MealTime; opened: number }
+  | { kind: "reminderSettings"; day: string }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | {
@@ -142,6 +143,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   profile: "Profile",
   goals: "Daily goals",
   dayPlan: "Meal reminders",
+  reminderSettings: "Reminder settings",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -152,6 +154,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 const plain = [
   "More",
   "dayPlan",
+  "reminderSettings",
   "cloud",
   "account",
   "recover",
@@ -339,6 +342,10 @@ export function AppShell({
     navigate({ kind: "list" });
   }
   function close() {
+    if (page.kind === "reminderSettings") {
+      navigate({ kind: "dayPlan", day: page.day, opened: Date.now() });
+      return;
+    }
     if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
@@ -1071,8 +1078,14 @@ export function AppShell({
                         move={page.move}
                         recorded={recorded}
                         greeting={greetByName()}
+                        settings={(day) =>
+                          navigate({ kind: "reminderSettings", day })
+                        }
                         done={close}
                       />
+                    )}
+                    {page.kind === "reminderSettings" && reminders && (
+                      <ReminderSettings reminders={reminders} />
                     )}
                     {page.kind === "goals" && (
                       <GoalEditor

@@ -206,7 +206,9 @@ internal class Reminders(private val context: Context) {
   private fun own(name: String, action: String, fill: Intent.() -> Unit) = PendingIntent.getBroadcast(
     context, 0,
     Intent(context, ReminderReceiver::class.java).setAction(action)
-      .setData(Uri.parse("plate-reminder:$name")).apply(fill),
+      .setData(Uri.parse("plate-reminder:$name"))
+      // Otherwise Android may start a closed app slowly, behind other work.
+      .addFlags(Intent.FLAG_RECEIVER_FOREGROUND).apply(fill),
     FIXED,
   )
 
