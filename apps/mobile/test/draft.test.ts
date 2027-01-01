@@ -216,6 +216,7 @@ test("a price explicitly left unknown stays out of spending after edit or repeat
 test("percentages keep exact integers but never credit an unmet goal", async () => {
   const { percentOf, guide } = await import("@diary/core");
   assert.equal(percentOf(1380, 1200), 115);
+  assert.equal(percentOf(2359, 2000), 118);
   assert.equal(percentOf(0, 0), 0);
   assert.equal(percentOf(99.99999999999999, 100), 99);
   assert.match(

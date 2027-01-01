@@ -7,6 +7,7 @@ import {
   keys,
   listed,
   type MealKind,
+  type Nutrient,
   type Order,
   readable,
   servings,
@@ -189,12 +190,13 @@ export function DayView({
     [day, mealsOn, morning],
   );
   const target = goals.targets.energy;
-  // Sodium already has a place in the header.
+  // These already stand in the row under the plate.
+  const above: Nutrient[] = ["carbs", "fat", "sodium"];
   const shown = keys.filter(
     (k, i) =>
       i > 1 &&
       (expanded ||
-        (k !== "sodium" && goals.pins.includes(k) && values[k].known > 0)),
+        (!above.includes(k) && goals.pins.includes(k) && values[k].known > 0)),
   );
   return (
     <>

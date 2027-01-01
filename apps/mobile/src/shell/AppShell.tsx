@@ -67,6 +67,8 @@ import {
   type Meal,
   type Save,
   StaleMeal,
+  energyOf,
+  weightOf,
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
@@ -1242,6 +1244,12 @@ export function AppShell({
                         <Text style={s.heading}>
                           {readable(page.meal.caption || "") ||
                             mealTitle(page.meal.items)}
+                        </Text>
+                        <Text style={s.label}>
+                          {listed(
+                            weightOf(page.meal),
+                            energyOf(page.meal.items),
+                          )}
                         </Text>
                         <Text style={s.text}>
                           This removes the entry for{" "}

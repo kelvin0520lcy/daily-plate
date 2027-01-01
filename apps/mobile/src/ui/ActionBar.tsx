@@ -28,9 +28,13 @@ type Bar = {
   after?: string;
   assumed: Assumption[];
   disabled: boolean;
+  /** Another way out, beside the action. */
+  other?: string;
 };
 type Slot = {
-  show: (bar: Bar | undefined, press: (assumed?: number) => void) => void;
+  show: (owner: object, bar: Bar, press: (part?: number) => void) => void;
+  /** Does nothing once another action has taken the place. */
+  clear: (owner: object) => void;
 };
 // A double tap must not also press the action that replaces the first one.
 const settle = 500;
@@ -80,17 +84,24 @@ export function ActionBarHost({
 }) {
   const [bar, setBar] = useState<Bar>();
   const typing = useKeyboardOpen();
-  const press = useRef<(assumed?: number) => void>(() => {});
+  const press = useRef<(part?: number) => void>(() => {});
+  const holder = useRef<object>(undefined);
   const current = useRef<string | undefined>(undefined);
   const swapped = useRef(0);
   const slot = useMemo<Slot>(
     () => ({
-      show(next, run) {
+      show(owner, next, run) {
+        holder.current = owner;
         press.current = run;
-        if (next && current.current && next.title !== current.current)
+        if (current.current && next.title !== current.current)
           swapped.current = Date.now();
-        if (next) current.current = next.title;
+        current.current = next.title;
         setBar(next);
+      },
+      clear(owner) {
+        if (holder.current !== owner) return;
+        press.current = () => {};
+        setBar(undefined);
       },
     }),
     [],
@@ -131,13 +142,27 @@ export function ActionBarHost({
               ) : (
                 <View style={{ height: 6 }} />
               )}
-              <Action
-                title={bar.title}
-                disabled={bar.disabled}
-                onPress={() => {
-                  if (Date.now() - swapped.current >= settle) press.current();
-                }}
-              />
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                {!!bar.other && (
+                  <View style={{ flex: 1 }}>
+                    <Action
+                      kind="light"
+                      title={bar.other}
+                      onPress={() => press.current(-1)}
+                    />
+                  </View>
+                )}
+                <View style={{ flex: 1 }}>
+                  <Action
+                    title={bar.title}
+                    disabled={bar.disabled}
+                    onPress={() => {
+                      if (Date.now() - swapped.current >= settle)
+                        press.current();
+                    }}
+                  />
+                </View>
+              </View>
               {!!bar.after && (
                 <Text style={[s.note, { textAlign: "center", fontSize: 13 }]}>
                   {bar.after}
@@ -161,39 +186,55 @@ export function PinnedAction({
   disabled = false,
   onPress,
   assumed = none,
+  other,
 }: {
   title: string;
   note?: string;
   after?: string;
   assumed?: (Assumption & { change: () => void })[];
   disabled?: boolean;
+  /** Another way out, beside the action, such as Cancel. */
+  other?: { title: string; onPress: () => void };
   onPress: () => void;
 }) {
   const slot = useContext(SlotContext);
   const press = (i?: number) =>
-    i === undefined ? onPress() : assumed[i]?.change();
+    i === undefined
+      ? onPress()
+      : i < 0
+        ? other?.onPress()
+        : assumed[i]?.change();
   const latest = useRef(press);
   useEffect(() => {
     latest.current = press;
   });
+  const [owner] = useState(() => ({}));
+  const way = other?.title;
   // As text, so that an equal list on the next redraw changes nothing.
   const facts = JSON.stringify(
     assumed.map(({ title, value, named }) => ({ title, value, named })),
   );
   useEffect(() => {
     slot?.show(
+      owner,
       {
         title,
         note,
         after,
         assumed: JSON.parse(facts) as Assumption[],
         disabled,
+        other: way,
       },
       (i) => latest.current(i),
     );
-  }, [slot, title, note, after, facts, disabled]);
-  useEffect(() => () => slot?.show(undefined, () => {}), [slot]);
+  }, [slot, owner, title, note, after, facts, disabled, way]);
+  useEffect(() => () => slot?.clear(owner), [slot, owner]);
   return slot ? null : (
-    <Action title={title} disabled={disabled} onPress={onPress} />
+    <>
+      <Action title={title} disabled={disabled} onPress={onPress} />
+      {other && (
+        <Action kind="light" title={other.title} onPress={other.onPress} />
+      )}
+    </>
   );
 }

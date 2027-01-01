@@ -12,7 +12,7 @@ import {
 import { color, font } from "../../ui/theme";
 import type { Meal } from "./model";
 
-type Line = { name: string; value: string; unit?: string; strong?: boolean };
+type Line = { name: string; value?: string; unit?: string; strong?: boolean };
 
 /** What the day cost against each daily limit. Unknown prices stay visible. */
 export function costs(meals: Pick<Meal, "purchase">[], goals: Goals) {
@@ -28,12 +28,17 @@ export function costs(meals: Pick<Meal, "purchase">[], goals: Goals) {
       ...(unpriced || (guessed && guessed === cash[c])
         ? []
         : [{ name: "Paid", value: money(cash[c] - guessed, c), strong: true }]),
-      ...(guessed ? [{ name: "About", value: money(guessed, c) }] : []),
+      ...(guessed ? [{ name: "Estimated", value: money(guessed, c) }] : []),
       ...(limit === undefined
         ? []
         : [{ name: "Budget", value: money(limit, c) }]),
       ...(left !== null && left < 0
-        ? [{ name: "Over by", value: money(-left, c), strong: true }]
+        ? [
+            guessed
+              ? // Nobody has spent an estimate yet, so this can't be exact.
+                { name: "About " + money(-left, c) + " over" }
+              : { name: "Over by", value: money(-left, c), strong: true },
+          ]
         : []),
     ];
   });
@@ -47,7 +52,8 @@ export function costs(meals: Pick<Meal, "purchase">[], goals: Goals) {
 }
 
 function Entry({ name, value, unit, strong }: Line) {
-  const small = useWindowDimensions().width < 350;
+  const { width, fontScale } = useWindowDimensions();
+  const small = width < 350;
   return (
     <View
       style={{
@@ -60,12 +66,14 @@ function Entry({ name, value, unit, strong }: Line) {
       <Text
         maxFontSizeMultiplier={1.12}
         style={{
-          fontFamily: font.text,
+          flexShrink: value ? 0 : 1,
+          fontFamily: value ? font.text : font.bold,
           fontSize: small ? 12 : 13,
-          color: color.muted,
+          color: value ? color.muted : color.ink,
         }}
       >
-        {name}
+        {/* The meals below say "Est." too. */}
+        {name === "Estimated" && width < 350 * fontScale ? "Est." : name}
       </Text>
       <Text
         numberOfLines={1}

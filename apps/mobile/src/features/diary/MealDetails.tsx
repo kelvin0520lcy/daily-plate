@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import {
+  Keyboard,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import {
   amount,
   dayName,
@@ -42,7 +48,8 @@ function Price({
 }) {
   const [draft, setDraft] = useState<Draft>();
   const [error, setError] = useState("");
-  const typing = useKeyboardOpen();
+  // Each attempt that fails shows the reason again.
+  const [tries, setTries] = useState(1);
   const open = !!draft;
   useEffect(() => {
     busy(open);
@@ -62,6 +69,8 @@ function Price({
       setDraft(undefined);
       setError("");
     } catch (e) {
+      Keyboard.dismiss();
+      setTries(tries + 1);
       setError(
         e instanceof StaleMeal
           ? e.message
@@ -70,10 +79,9 @@ function Price({
     }
   }
   return (
-    <BringIntoView when={typing}>
+    <BringIntoView when={tries}>
       <View style={s.card}>
         <Text style={s.heading}>Edit price</Text>
-        <BillFields draft={draft} change={setDraft} />
         {!!error && (
           <Text
             accessibilityRole="alert"
@@ -82,22 +90,20 @@ function Price({
             {error}
           </Text>
         )}
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Action title="Save price" onPress={() => submit(draft)} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Action
-              title="Cancel"
-              kind="light"
-              onPress={() => {
-                setDraft(undefined);
-                setError("");
-              }}
-            />
-          </View>
-        </View>
+        <BillFields draft={draft} change={setDraft} />
       </View>
+      {/* Pinned, so that the keyboard never covers them. */}
+      <PinnedAction
+        title="Save price"
+        onPress={() => submit(draft)}
+        other={{
+          title: "Cancel",
+          onPress: () => {
+            setDraft(undefined);
+            setError("");
+          },
+        }}
+      />
     </BringIntoView>
   );
 }

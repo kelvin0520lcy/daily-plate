@@ -3,10 +3,13 @@ import { Pressable, View, Text } from "react-native";
 import { readable, type Food, display, scale, amount } from "@diary/core";
 import { BringIntoView } from "../../ui/BringIntoView";
 import { styles as s, Field, Action } from "../../ui/controls";
+import { color, font } from "../../ui/theme";
 import { dish, servingLabel } from "./dishes";
 import {
   correctQuery,
   manualDishes,
+  isNamed,
+  plainName,
   search,
   shortName,
   malaysianServing,
@@ -47,6 +50,24 @@ export function FoodMatches({
   const saved = personal
     .filter((f) => f.name.toLowerCase().includes(wanted))
     .slice(0, 4);
+  // "Banana" means the fruit before a dish made with it.
+  const first = dishes.some((food) => isNamed(food, term))
+    ? undefined
+    : matches.find((food) => isNamed(food, term));
+  const ingredient = (food: Food) => (
+    <Pressable
+      key={food.source?.id ?? food.name}
+      accessibilityRole="button"
+      onPress={() => {
+        choose(food);
+      }}
+      style={s.rule}
+    >
+      <Text style={s.label}>{shortName(food)}</Text>
+      <Text style={s.note}>{origin(food)}</Text>
+      <Text style={s.note}>{serving(food)}</Text>
+    </Pressable>
+  );
   return (
     <>
       {term !== query && (
@@ -66,6 +87,7 @@ export function FoodMatches({
           <Text style={s.note}>Saved ingredient, {f.amount} g</Text>
         </Pressable>
       ))}
+      {first && ingredient(first)}
       {dishes.length > 0 && (
         <Text style={s.note}>
           Regional servings. Adjust the grams to your plate.
@@ -88,24 +110,29 @@ export function FoodMatches({
               else choose(food);
             }}
           >
-            <Text style={s.label}>{food.name}</Text>
-            <Text style={s.note}>
+            <Text style={s.label}>{plainName(food)}</Text>
+            {/* Two entries can share a name, so what differs comes next. */}
+            <Text
+              style={[s.note, { fontFamily: font.bold, color: color.green }]}
+            >
               {food.ingredients
-                ? "Our recipe, from separate ingredients"
-                : origin(food)}
+                ? expand
+                  ? "Recipe you can edit"
+                  : "Our recipe"
+                : food.name.endsWith(" (SG study)")
+                  ? "One measured sample, Singapore study"
+                  : origin(food)}
             </Text>
             {food.ingredients ? (
               <>
-                <Text style={s.note}>
-                  {food.weightSource}.
-                  {expand ? " You can edit each ingredient." : ""}
-                </Text>
                 <Text style={s.text}>
                   {food.ingredients
-                    .map((f) => shortName(f) + " " + display(f.amount) + " g")
+                    .map((f) => plainName(f) + " " + display(f.amount) + " g")
                     .join(", ")}
                 </Text>
-                <Text style={s.note}>{food.note}</Text>
+                <Text style={s.note}>
+                  {food.note} Portion: {food.weightSource}.
+                </Text>
               </>
             ) : (
               food.name.endsWith(" (MyFCD)") && (
@@ -122,20 +149,7 @@ export function FoodMatches({
           </Pressable>
         );
       })}
-      {matches.map((food) => (
-        <Pressable
-          key={food.source?.id ?? food.name}
-          accessibilityRole="button"
-          onPress={() => {
-            choose(food);
-          }}
-          style={s.rule}
-        >
-          <Text style={s.label}>{shortName(food)}</Text>
-          <Text style={s.note}>{origin(food)}</Text>
-          <Text style={s.note}>{serving(food)}</Text>
-        </Pressable>
-      ))}
+      {matches.filter((food) => food !== first).map(ingredient)}
       {!matches.length && !dishes.length && !saved.length && (
         <Text style={s.note}>{none}</Text>
       )}

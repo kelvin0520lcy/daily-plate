@@ -57,7 +57,7 @@ name: Offline diary on a fresh test installation
 - inputText: "200"
 - hideKeyboard
 - tapOn: "Review meal"
-- assertVisible: "1 of 2 known"
+- assertVisible: "Known for 1 of 2 foods"
 - assertVisible: "200 mg"
 - tapOn: "Add to today"
 - assertVisible: "1 meal"
