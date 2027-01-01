@@ -20,7 +20,18 @@ Today also says **Notifications are off** when Android won't show your reminders
 
 ## Verification
 
-Not checked on Android yet.
+This build was made from commit `7b101d4` and checked on an Android 15 emulator with made-up data, signed with a throwaway key.
+
+- Updating from Build 41 kept meals, a photo, an unfinished meal, goals, settings and reminder times. Older meals were listed by their logged time or under **Other**. Backups from Builds 41 and 42 restored, and Build 41 was refused over it.
+- Adding to an empty lunch, changing the meal after a photo and moving a saved meal worked. The category survived changes to the price, name and weight, and Undo. Progress matched.
+- A snack before lunch didn't stop the lunch reminder, and a recorded lunch did. Recording lunch removed the reminder on screen. A time set after lunch still came, and yesterday's lunch didn't count for today.
+- A Build 41 reminder left on screen disappeared during the update. The next ones stayed set.
+- Today, the meal picker and the add screen fit at 360 × 640 dp with text at 140%, in light and dark.
+- On Android 17 with 16 KB pages, it opened, logged a meal and showed a reminder.
+
+Reminders came 17 to 98 seconds late on the emulators.
+
+Not tested: a real phone, cloud sync, sign-in, live scans, a full night, and the evening and morning questions. The Maestro flows were not run.
 
 Known faults:
 
