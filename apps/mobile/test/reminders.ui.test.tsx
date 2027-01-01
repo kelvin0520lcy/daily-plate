@@ -48,6 +48,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
       return taken;
     },
     waiting: jest.fn((): ReturnType<Reminders["waiting"]> => []),
+    came: () => ({}),
     onChange: (next: () => void) => {
       changed = next;
       return () => {
@@ -461,6 +462,17 @@ test("reminders can come before the meal", async () => {
   expect(nextReminder(early, day, 600)).toMatchObject({ minute: 750, at: 740 });
   // Once that has come, the next one is tomorrow's.
   expect(nextReminder(early, day, 740)).toMatchObject({ meal: "breakfast" });
+  // On time chosen while that one shows, which asks for no second one.
+  const switched = { ...early, before: { minutes: 0, set: at("12:21") } };
+  const came = { lunch: at("12:20") };
+  const next = (schedule: Schedule) =>
+    nextReminder(schedule, day, 741, {}, [], came);
+  expect(next(switched)).toMatchObject({ day: "2027-01-01" });
+  // A new time for lunch does.
+  const moved = { on: true, minute: 800, set: at("12:21") };
+  expect(
+    next({ ...switched, usual: { ...usual, lunch: moved } }),
+  ).toMatchObject({ day, meal: "lunch", minute: 800 });
   // Too late for 10 minutes before, so it comes with the meal.
   const soon = { on: true, minute: 750, set: at("12:25") };
   const rushed = { ...early, usual: { ...usual, lunch: soon } };
