@@ -1,22 +1,26 @@
 import { useEffect, useReducer } from "react";
 import { AppState, Pressable, Text } from "react-native";
-import { localDay } from "@diary/core";
 import { Icon } from "../../ui/art";
 import { color, styles as s } from "../../ui/controls";
-import { inUse, mealNames, nextReminder, type Reminders } from "./model";
+import {
+  inUse,
+  mealNames,
+  nextReminder,
+  type Recorded,
+  type Reminders,
+} from "./model";
 import { minuteNow } from "./now";
 
 /** One line on Today with the next reminder. It opens the plan of that day. */
 export function NextReminder({
   reminders,
   today,
-  logged,
+  recorded,
   open,
 }: {
   reminders: Reminders;
   today: string;
-  /** When today's last meal was logged, in milliseconds, or 0. */
-  logged: number;
+  recorded: Recorded;
   open: (day: string) => void;
 }) {
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -31,21 +35,18 @@ export function NextReminder({
   }, []);
   const schedule = reminders.read();
   if (!inUse(schedule)) return null;
-  const last = new Date(logged);
-  const next = nextReminder(
-    schedule,
-    today,
-    minuteNow(),
-    localDay(last) === today ? minuteNow(last) : undefined,
-  );
+  const allowed = reminders.allowed();
+  const next = nextReminder(schedule, today, minuteNow(), recorded);
   const waiting = reminders.waiting();
-  const text = waiting
-    ? mealNames[waiting.meal] + " again at " + reminders.clock(waiting.minute)
-    : next
-      ? mealNames[next.meal] +
-        (next.day === today ? " at " : " tomorrow at ") +
-        reminders.clock(next.minute)
-      : "No reminders planned";
+  const text = !allowed
+    ? "Notifications are off"
+    : waiting
+      ? mealNames[waiting.meal] + " again at " + reminders.clock(waiting.minute)
+      : next
+        ? mealNames[next.meal] +
+          (next.day === today ? " at " : " tomorrow at ") +
+          reminders.clock(next.minute)
+        : "No reminders planned";
   return (
     <Pressable
       accessibilityRole="button"
@@ -67,7 +68,7 @@ export function NextReminder({
       <Icon name="Bell" tint={color.green} size={20} />
       <Text style={[s.label, { flex: 1 }]}>{text}</Text>
       <Text style={[s.label, { color: color.green }]}>
-        {next || waiting ? "Change" : "Plan"}
+        {!allowed ? "Fix" : next || waiting ? "Change" : "Plan"}
       </Text>
     </Pressable>
   );

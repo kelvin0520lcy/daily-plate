@@ -4,7 +4,13 @@ import { Icon } from "../../ui/art";
 import { Action, color, styles as s } from "../../ui/controls";
 import { font } from "../../ui/theme";
 import { Switch } from "../../ui/Toggle";
-import { mealNames, mealTimes, type Plan, type Reminders } from "./model";
+import {
+  mealNames,
+  type MealTime,
+  mealTimes,
+  type Plan,
+  type Reminders,
+} from "./model";
 
 /** A time that opens the phone's own clock to change it. */
 export function TimeRow({
@@ -83,13 +89,13 @@ export function TimeRow({
 export function MealTimes({
   plan,
   change,
-  passed = -1,
+  note,
   reminders,
 }: {
   plan: Plan;
   change: (plan: Plan) => void;
-  /** Reminders up to this minute can no longer come. */
-  passed?: number;
+  /** Beside a meal that is on, such as "Passed". */
+  note?: (meal: MealTime) => string | undefined;
   reminders: Reminders;
 }) {
   return (
@@ -103,13 +109,18 @@ export function MealTimes({
             first={!i}
             on={on}
             minute={minute}
-            note={on && minute <= passed ? "Passed" : undefined}
+            note={on ? note?.(meal) : undefined}
             reminders={reminders}
             // Choosing a time means wanting the reminder, as in a clock app.
             pick={(chosen) =>
-              change({ ...plan, [meal]: { on: true, minute: chosen } })
+              change({
+                ...plan,
+                [meal]: { on: true, minute: chosen, set: Date.now() },
+              })
             }
-            toggle={() => change({ ...plan, [meal]: { on: !on, minute } })}
+            toggle={() =>
+              change({ ...plan, [meal]: { on: !on, minute, set: Date.now() } })
+            }
           />
         );
       })}

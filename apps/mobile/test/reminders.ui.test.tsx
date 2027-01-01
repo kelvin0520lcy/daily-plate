@@ -7,13 +7,17 @@ import {
   nextReminder,
   noReminders,
   readSchedule,
+  type Recorded,
   type Reminders,
   type Schedule,
   scheduleInWords,
   withDay,
 } from "../src/features/reminders/model";
+import { DayPlan } from "../src/features/reminders";
 import { AppShell } from "../src/shell/AppShell";
 import { goalStore } from "./goalStore";
+
+const now = localDay(new Date());
 
 const press = async (name: string | RegExp) =>
   fireEvent.press(screen.getByRole("button", { name }));
@@ -35,7 +39,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
     openPhoneSettings: jest.fn(),
     pickTime: jest.fn(async (): Promise<number | null> => 13 * 60),
     clock,
-    logged: jest.fn(),
+    recorded: jest.fn(),
     takeTap: () => {
       const taken = tapped;
       tapped = null;
@@ -55,7 +59,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
     permit: () => {
       allowed = true;
     },
-    tap: (page = "log") => {
+    tap: (page = "lunch") => {
       tapped = page;
       return act(async () => answer?.());
     },
@@ -113,7 +117,7 @@ test("reminders are off until one is turned on, and only then ask permission", a
 
   await fireEvent.press(lunch());
   expect(reminders.allow).toHaveBeenCalledTimes(1);
-  expect(saved().usual.lunch).toEqual({ on: true, minute: 750 });
+  expect(saved().usual.lunch).toMatchObject({ on: true, minute: 750 });
   expect(saved().usual.dinner.on).toBe(false);
   expect(screen.queryByRole("alert")).toBeNull();
   await press("Back");
@@ -128,7 +132,7 @@ test("choosing a time turns that reminder on, and backing out changes nothing", 
   await press("Lunch time, 12:30");
   expect(reminders.save).not.toHaveBeenCalled();
   await press("Lunch time, 12:30");
-  expect(saved().usual.lunch).toEqual({ on: true, minute: 780 });
+  expect(saved().usual.lunch).toMatchObject({ on: true, minute: 780 });
   expect(
     screen.getByRole("button", { name: "Lunch time, 13:00" }),
   ).toBeTruthy();
@@ -150,12 +154,13 @@ test("refused notifications are explained until the phone allows them", async ()
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
-test("logging a meal for today is reported, and so is undoing it", async () => {
+test("a tapped lunch reminder adds lunch, and recording or undoing it is reported", async () => {
   const { reminders, tap } = phone();
   await open(reminders);
-  expect(reminders.logged).toHaveBeenLastCalledWith(0);
+  expect(reminders.recorded).toHaveBeenLastCalledWith(now, {});
   await tap();
-  // The reminder opens the ways to add a meal.
+  // The reminder opens the ways to add that meal.
+  expect(screen.getByText("Add lunch")).toBeTruthy();
   await press("Search or type");
   await fireEvent.changeText(screen.getByLabelText("Food 1 name"), "Rice");
   await fireEvent.changeText(
@@ -170,16 +175,24 @@ test("logging a meal for today is reported, and so is undoing it", async () => {
 
   await press("Review meal");
   await press("Add to today");
-  const at = reminders.logged.mock.lastCall![0];
-  expect(localDay(new Date(at))).toBe(localDay(new Date()));
+  expect(reminders.recorded).toHaveBeenLastCalledWith(now, {
+    lunch: expect.any(Number),
+  });
   await press("Undo");
-  expect(reminders.logged).toHaveBeenLastCalledWith(0);
+  expect(reminders.recorded).toHaveBeenLastCalledWith(now, {});
 });
 
 test("a tap that opened the app is answered once the diary is ready", async () => {
   const { reminders, tap } = phone();
   await tap();
   await open(reminders);
+  expect(screen.getByText("Add lunch")).toBeTruthy();
+});
+
+test("a tap on a reminder from before an update still adds a meal", async () => {
+  const { reminders, tap } = phone();
+  await open(reminders);
+  await tap("log");
   expect(screen.getByText("Add a meal")).toBeTruthy();
 });
 
@@ -189,7 +202,6 @@ test("phones that can't remind have no such setting", async () => {
   expect(screen.queryByText("Meal reminders")).toBeNull();
 });
 
-const now = localDay(new Date());
 const usual: Schedule["usual"] = {
   breakfast: { on: true, minute: 480 },
   lunch: { on: true, minute: 750 },
@@ -207,7 +219,10 @@ test("the evening question opens tomorrow, and a change there is only for that d
     screen.getByRole("button", { name: "Tomorrow" }).props.accessibilityState,
   ).toEqual({ selected: true });
   await press("Lunch time, 12:30");
-  expect(saved().days[tomorrow]!.lunch).toEqual({ on: true, minute: 780 });
+  expect(saved().days[tomorrow]!.lunch).toMatchObject({
+    on: true,
+    minute: 780,
+  });
   expect(saved().days[tomorrow]!.breakfast.on).toBe(true);
   expect(saved().usual).toEqual(usual);
   expect(screen.getByText("Only for tomorrow.")).toBeTruthy();
@@ -256,16 +271,63 @@ test("Today shows a postponed reminder, and nothing without reminders", async ()
   expect(screen.queryByRole("button", { name: /^Reminders/ })).toBeNull();
 });
 
-test("the next reminder follows the day's plan and the last meal", () => {
+test("Today says when notifications are off instead of promising a reminder", async () => {
+  const { reminders } = phone({
+    allowed: false,
+    schedule: { ...noReminders, usual },
+  });
+  await open(reminders);
+  await press("Reminders: Notifications are off");
+  expect(screen.getByText("Open phone settings")).toBeTruthy();
+});
+
+test("a recorded meal needs no reminder unless its time is set again", async () => {
+  const at = (clock: string) => new Date(now + "T" + clock).getTime();
+  jest.useFakeTimers({ now: at("12:16"), doNotFake: ["nextTick"] });
+  const day = { ...usual, lunch: { on: true, minute: 780, set: at("08:00") } };
+  const { reminders, saved } = phone({
+    schedule: { ...noReminders, usual: day },
+  });
+  await render(
+    <DayPlan
+      reminders={reminders}
+      today={now}
+      start={now}
+      recorded={{ lunch: at("11:50") }}
+      done={jest.fn()}
+      openUsual={jest.fn()}
+    />,
+  );
+  const why = /^Lunch is recorded, so its reminder won’t come/;
+  expect(screen.getByText(why)).toBeTruthy();
+  // The same time again is enough.
+  await press("Lunch time, 13:00, recorded");
+  expect(saved().days[now]!.lunch.set).toBe(at("12:16"));
+  expect(screen.queryByText(why)).toBeNull();
+  jest.useRealTimers();
+});
+
+test("the next reminder follows the day's plan and what is recorded", () => {
   const day = "2026-12-31";
   const schedule = { ...noReminders, usual };
-  const next = (...rest: [Schedule, number, number?]) => {
-    const found = nextReminder(rest[0], day, rest[1], rest[2]);
+  const next = (...[of, minute, recorded]: [Schedule, number, Recorded?]) => {
+    const found = nextReminder(of, day, minute, recorded);
     return found && [found.day, found.meal, found.minute];
   };
   expect(next(schedule, 600)).toEqual([day, "lunch", 750]);
-  // Logged at 11:00, so lunch at 12:30 stays quiet.
-  expect(next(schedule, 670, 660)).toEqual(["2027-01-01", "breakfast", 480]);
+  // Only lunch answers lunch.
+  expect(next(schedule, 670, { breakfast: 9 })).toEqual([day, "lunch", 750]);
+  expect(next(schedule, 670, { lunch: 9 })).toEqual([
+    "2027-01-01",
+    "breakfast",
+    480,
+  ]);
+  const again = { ...usual, lunch: { ...usual.lunch, set: 10 } };
+  expect(next({ ...schedule, usual: again }, 670, { lunch: 9 })).toEqual([
+    day,
+    "lunch",
+    750,
+  ]);
   const late = withDay(
     schedule,
     day,

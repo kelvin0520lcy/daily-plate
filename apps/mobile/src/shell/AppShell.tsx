@@ -18,6 +18,7 @@ import {
   type Order,
   scale,
   servings,
+  validDay,
   readable,
   shift,
   usualCurrency,
@@ -69,7 +70,12 @@ import {
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
-import { scheduleInWords, type Reminders } from "../features/reminders/model";
+import {
+  mealTimes,
+  type Recorded,
+  type Reminders,
+  scheduleInWords,
+} from "../features/reminders/model";
 import { DayPlan, NextReminder, RemindersScreen } from "../features/reminders";
 import { ProfileFacts, ProfileScreen } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
@@ -403,21 +409,21 @@ export function AppShell({
       listener.remove();
     };
   }, [today, day, diary, page.kind]);
-  // A logged meal quiets the next reminder. Undo and sync count as well.
-  const lastLogged = useMemo(
-    () =>
-      Math.max(
-        0,
-        ...(reminders
-          ? day === today
-            ? (meals ?? [])
-            : mealsOn(today)
-          : []
-        ).map((m) => Date.parse(m.createdAt) || 0),
-      ),
-    [reminders, meals, mealsOn, day, today],
+  // A recorded meal needs no reminder. Undo and sync count as well.
+  const recorded = useMemo(() => {
+    const times: Recorded = {};
+    if (!reminders) return times;
+    for (const meal of day === today ? (meals ?? []) : mealsOn(today)) {
+      const kind = mealTimes.find((name) => name === kindOf(meal));
+      const at = Date.parse(meal.createdAt) || 0;
+      if (kind) times[kind] = Math.max(times[kind] ?? 0, at);
+    }
+    return times;
+  }, [reminders, meals, mealsOn, day, today]);
+  useEffect(
+    () => reminders?.recorded(today, recorded),
+    [reminders, today, recorded],
   );
-  useEffect(() => reminders?.logged(lastLogged), [reminders, lastLogged]);
   function planDay(date: string) {
     setParent("list");
     navigate({ kind: "dayPlan", day: date });
@@ -432,9 +438,11 @@ export function AppShell({
       setToday(now);
       show(now);
       // An old question can still be on the phone after its day is over.
-      if (tapped !== "log") return planDay(tapped < now ? now : tapped);
+      if (validDay(tapped)) return planDay(tapped < now ? now : tapped);
       // An unfinished meal may be the one to log, so it stays in sight.
-      setAdding(!pendingDraft(diary));
+      // Build 41 asked for "log" without naming the meal.
+      const meal = mealTimes.find((name) => name === tapped) ?? true;
+      setAdding(pendingDraft(diary) ? false : meal);
     };
   });
   useEffect(() => {
@@ -897,7 +905,7 @@ export function AppShell({
                         <NextReminder
                           reminders={reminders}
                           today={today}
-                          logged={lastLogged}
+                          recorded={recorded}
                           open={planDay}
                         />
                       )}
@@ -1031,6 +1039,7 @@ export function AppShell({
                         reminders={reminders}
                         today={today}
                         start={page.day}
+                        recorded={recorded}
                         done={close}
                         openUsual={() => navigate({ kind: "reminders" })}
                       />

@@ -6,8 +6,6 @@ import java.util.TimeZone;
 /** When a reminder is due and when it stays quiet. No Android here, so it can be tested anywhere. */
 final class ReminderRules {
   static final long MINUTE = 60_000L;
-  /** A meal logged this shortly before a reminder has already answered it. */
-  static final long QUIET = 120 * MINUTE;
   /** After this long, for example with the phone off, a reminder is no longer useful. */
   static final long LATE = 90 * MINUTE;
 
@@ -41,14 +39,12 @@ final class ReminderRules {
     return due > 0 && due <= now && now - due < LATE;
   }
 
-  static boolean logged(long meal, long now) {
-    return meal <= now && now - meal < QUIET;
-  }
-
-  /** The two hours count from when a reminder was due, however late it comes. */
-  static boolean shows(long due, long meal, long now, TimeZone zone) {
-    boolean answered = meal <= now && meal > due - QUIET;
-    return missed(due, now) && sameDay(due, now, zone) && !answered;
+  /**
+   * Once the meal is recorded, its reminder has been answered. One recorded before the time was
+   * chosen is no answer, because the person wanted this reminder after it. 0 is not recorded.
+   */
+  static boolean shows(long due, long recorded, long chosen, long now, TimeZone zone) {
+    return missed(due, now) && sameDay(due, now, zone) && recorded <= chosen;
   }
 
   /** After midnight a meal would be logged for the wrong day. */

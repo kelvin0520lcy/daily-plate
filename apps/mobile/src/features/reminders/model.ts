@@ -3,7 +3,17 @@ import { shift } from "@diary/core";
 export const mealTimes = ["breakfast", "lunch", "dinner"] as const;
 export type MealTime = (typeof mealTimes)[number];
 /** Minutes after midnight, on the phone's own clock. */
-export type Plan = Record<MealTime, { on: boolean; minute: number }>;
+export type Plan = Record<
+  MealTime,
+  {
+    on: boolean;
+    minute: number;
+    /** When the person last chose this time or turned it on, in milliseconds. */
+    set?: number;
+  }
+>;
+/** When each meal of today was recorded, in milliseconds. */
+export type Recorded = Partial<Record<MealTime, number>>;
 /** When the phone asks for the plan of the next day, if it does. */
 export type Ask = { when: "never" | "evening" | "morning"; minute: number };
 export interface Schedule {
@@ -44,11 +54,11 @@ export interface Reminders {
   pickTime(minute: number): Promise<number | null>;
   /** A time as this phone writes it, such as 12:30 pm or 12:30. */
   clock(minute: number): string;
-  /** When today's last meal was logged, in milliseconds, or 0 without one. */
-  logged(at: number): void;
+  /** Today's breakfast, lunch and dinner, which need no reminder once recorded. */
+  recorded(day: string, times: Recorded): void;
   /** A reminder postponed from its notification. */
   waiting(): { meal: MealTime; minute: number } | null;
-  /** What a tapped notification asks to open, once: "log", or a day to plan. */
+  /** What a tapped notification asks to open, once: a meal to add, or a day to plan. */
   takeTap(): string | null;
   /** Calls when a tap may be waiting, which includes any return to the app. */
   onTap(answer: () => void): () => void;
@@ -62,12 +72,16 @@ const isMinute = (value: unknown): value is number =>
 
 function readPlan(saved: unknown): Plan {
   const times = (saved ?? {}) as Partial<
-    Record<MealTime, { on?: unknown; minute?: unknown }>
+    Record<MealTime, { on?: unknown; minute?: unknown; set?: unknown }>
   >;
   const one = (meal: MealTime) => {
-    const { on, minute } = times[meal] ?? {};
+    const { on, minute, set } = times[meal] ?? {};
     return isMinute(minute)
-      ? { on: on === true, minute }
+      ? {
+          on: on === true,
+          minute,
+          ...(typeof set === "number" ? { set } : undefined),
+        }
       : noReminders.usual[meal];
   };
   return {
@@ -142,23 +156,32 @@ export function scheduleInWords(
   return inUse(schedule) ? "Planned day by day" : "Off";
 }
 
-/** The same two hours as `QUIET` in ReminderRules.java. */
-const quiet = 120;
+/**
+ * Whether today's meal is recorded already, so its reminder stays away. A time chosen after that
+ * still comes. `shows` in ReminderRules.java decides the same.
+ */
+export const isAnswered = (
+  plan: Plan,
+  meal: MealTime,
+  recorded: Recorded = {},
+) => (recorded[meal] ?? 0) > (plan[meal].set ?? 0);
 
 /** The next reminder today, or else the first one tomorrow. */
 export function nextReminder(
   schedule: Schedule,
   today: string,
   minute: number,
-  /** Minute of the day when the last meal was logged. */
-  logged = -quiet,
+  recorded?: Recorded,
 ) {
-  const first = (day: string, after: number) =>
-    mealTimes
-      .map((meal) => ({ meal, day, ...planFor(schedule, day)[meal] }))
-      .filter((next) => next.on && next.minute > after)
+  const first = (day: string, after: number, done?: Recorded) => {
+    const plan = planFor(schedule, day);
+    return mealTimes
+      .map((meal) => ({ meal, day, ...plan[meal] }))
+      .filter(
+        (next) =>
+          next.on && next.minute > after && !isAnswered(plan, next.meal, done),
+      )
       .sort((a, b) => a.minute - b.minute)[0];
-  return (
-    first(today, Math.max(minute, logged + quiet)) ?? first(shift(today, 1), -1)
-  );
+  };
+  return first(today, minute, recorded) ?? first(shift(today, 1), -1);
 }

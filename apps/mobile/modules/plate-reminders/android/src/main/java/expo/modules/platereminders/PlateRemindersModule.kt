@@ -24,7 +24,9 @@ class PlateRemindersModule : Module() {
     Function("read") { reminders.schedule }
     Function("save") { schedule: String -> reminders.schedule = schedule }
     Function("allowed") { reminders.allowed() }
-    Function("logged") { at: Double -> reminders.logged(at.toLong()) }
+    Function("recorded") { day: String, times: Map<String, Double> ->
+      reminders.recorded(day, times)
+    }
     Function("waiting") { reminders.waiting() }
     Function("takeTap") { reminders.take() }
     Function("clock") { minute: Int -> reminders.clock(minute) }

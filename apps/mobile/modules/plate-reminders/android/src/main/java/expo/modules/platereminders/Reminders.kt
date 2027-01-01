@@ -44,7 +44,7 @@ internal class Reminders(private val context: Context) {
 
   /**
    * Written by the app: the usual times, the days that differ and when to ask, as
-   * {"usual":{"lunch":{"on":true,"minute":750}},"days":{"2026-12-31":{}},"ask":{"when":"evening","minute":1260}}.
+   * {"usual":{"lunch":{"on":true,"minute":750,"set":1798690000000}},"days":{"2026-12-31":{}},"ask":{"when":"evening","minute":1260}}.
    */
   var schedule: String?
     get() = store.getString("schedule", null)
@@ -72,10 +72,15 @@ internal class Reminders(private val context: Context) {
     return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(at.time)
   }
 
-  /** The meals to ask about on a date. A day of its own replaces the usual times. */
-  private fun minutes(date: String): Map<String, Int> {
+  /** A day of its own replaces the usual times. */
+  private fun plan(date: String): JSONObject? {
     val all = read()
-    val plan = all.optJSONObject("days")?.optJSONObject(date) ?: all.optJSONObject("usual")
+    return all.optJSONObject("days")?.optJSONObject(date) ?: all.optJSONObject("usual")
+  }
+
+  /** The meals to ask about on a date. */
+  private fun minutes(date: String): Map<String, Int> {
+    val plan = plan(date)
     return MEALS.mapNotNull { meal ->
       plan?.optJSONObject(meal)?.takeIf { it.optBoolean("on") }?.optInt("minute", -1)
         ?.takeIf { it in 0 until 24 * 60 }?.let { meal to it }
@@ -141,8 +146,11 @@ internal class Reminders(private val context: Context) {
     done.apply()
     setAlarms()
     val now = System.currentTimeMillis()
-    if (meal !in minutes(date(0, due)) || !allowed()) return
-    if (ReminderRules.shows(due, store.getLong("meal", 0), now, TimeZone.getDefault())) showMeal(meal, now)
+    val day = date(0, due)
+    if (meal !in minutes(day) || !allowed()) return
+    val chosen = plan(day)?.optJSONObject(meal)?.optLong("set") ?: 0
+    val recorded = if (store.getString("day", null) == day) store.getLong("recorded-$meal", 0) else 0
+    if (ReminderRules.shows(due, recorded, chosen, now, TimeZone.getDefault())) showMeal(meal, now)
   }
 
   fun wait(meal: String, minutes: Int) {
@@ -202,10 +210,15 @@ internal class Reminders(private val context: Context) {
     schedule = all.toString()
   }
 
-  /** The app reports when the last meal of today was logged, or 0 without one. */
-  fun logged(meal: Long) {
-    store.edit().putLong("meal", meal).apply()
-    if (ReminderRules.logged(meal, System.currentTimeMillis())) shade.cancel(MEAL)
+  /** The app reports when breakfast, lunch and dinner of a day were recorded. */
+  fun recorded(day: String, times: Map<String, Double>) {
+    val shown = store.getString("shown", null)
+    // Opening the app reports the same meals again, which says nothing about a newer reminder.
+    val answered = (times[shown]?.toLong() ?: 0) > store.getLong("recorded-$shown", 0)
+    val edit = store.edit().putString("day", day)
+    for (meal in MEALS) edit.putLong("recorded-$meal", times[meal]?.toLong() ?: 0)
+    edit.apply()
+    if (answered) shade.cancel(MEAL)
   }
 
   /** Remembers what a tap asked for until the diary is open. */
@@ -242,7 +255,7 @@ internal class Reminders(private val context: Context) {
     val builder = notification()
       .setContentTitle("Log $meal?")
       .setContentText("Tap to add it. Not eaten yet? Ask again later.")
-      .setContentIntent(open(MEAL, "log"))
+      .setContentIntent(open(MEAL, meal))
     for ((minutes, title) in listOf(30 to "In 30 min", 60 to "In 1 hour")) {
       if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
       builder.addAction(
@@ -250,6 +263,7 @@ internal class Reminders(private val context: Context) {
       )
     }
     builder.addAction(button("Pick a time", open(MEAL, date(0, now))))
+    store.edit().putString("shown", meal).apply()
     shade.notify(MEAL, builder.build())
   }
 
@@ -272,7 +286,7 @@ internal class Reminders(private val context: Context) {
   private fun button(title: String, tap: PendingIntent) =
     Notification.Action.Builder(null as Icon?, title, tap).build()
 
-  /** Opens the app on "log", or on the plan of a date. */
+  /** Opens the app to add a meal, or on the plan of a date. */
   private fun open(shown: Int, page: String) = PendingIntent.getActivity(
     context, 0,
     Intent(context, TapActivity::class.java).setData(Uri.parse("plate-reminder:$shown/$page"))
