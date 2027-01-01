@@ -2,10 +2,11 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { NavigationBar } from "expo-navigation-bar";
-import { useAppearance } from "../src/bootstrap/useAppearance";
+import { useColorScheme } from "react-native";
+import "../src/bootstrap/appearance";
 import { brand, color } from "../src/ui/theme";
 export default function Layout() {
-  useAppearance();
+  useColorScheme();
   // The strip behind the status bar continues the green header of every page.
   return (
     <SafeAreaProvider>

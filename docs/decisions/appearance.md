@@ -4,7 +4,9 @@ Added in 0.32.0 (Build 45).
 
 **What it does.** Settings has an Appearance choice of Light, Dark or System. System is the default and follows the phone, as earlier builds did. A choice changes every screen at once and stays after a restart.
 
-**How it works.** React Native's `Appearance.setColorScheme` sets the mode for the app, so `themed` colours, system dialogs and the reminder clock all follow it. The choice is read before the first screen is drawn. Expo returns Android to the phone's mode each time the window is created, so the app sets its choice again whenever it comes to the front.
+**How it works.** React Native's `Appearance.setColorScheme` sets the mode for the app, so `themed` colours, system dialogs and the reminder clock all follow it. On Android, the small local module [plate-appearance](../../apps/mobile/modules/plate-appearance) sets the saved choice when the app's process starts. That is before the first window exists, so the page, the navigation bar and the window behind them open in the right mode. Android keeps it for every later window.
+
+**Why `expo-system-ui` was removed.** It returned Android to the phone's mode each time a window was created. An emulator check of the first version showed the choice lost that way after returning to the app. Nothing else in the app used it. Don't add it back: `expo prebuild` may suggest it because of `userInterfaceStyle`, but the Android theme follows the phone without it.
 
 | Part                               | What it follows                                 |
 | ---------------------------------- | ----------------------------------------------- |
@@ -14,7 +16,7 @@ Added in 0.32.0 (Build 45).
 | Opening screen, shown by the phone | The same in both modes, as before               |
 | Notifications                      | The phone, because Android draws them           |
 
-**New dependency.** React Native sets the navigation bar icons only when the window opens. `expo-navigation-bar`, from the same Expo release, changes them with the mode. It adds no permission.
+**New dependency.** React Native sets the navigation bar icons only when the window opens. `expo-navigation-bar`, from the same Expo release, changes them when the mode changes in an open app. Its documentation warns that the Android 15 emulator may ignore that change. It adds no permission.
 
 ## Storage and compatibility
 

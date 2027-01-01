@@ -1,11 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  renderHook,
-  screen,
-} from "@testing-library/react-native";
-import { AppState, type AppStateStatus } from "react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { SettingsScreen } from "../src/features/settings";
 import type { AppearanceSetting } from "../src/features/settings/model";
 
@@ -99,23 +92,4 @@ test("a choice that can't be saved still applies and says so", async () => {
   mockFault = false;
   await fireEvent.press(choice("Light"));
   expect(screen.queryByText(/Couldn’t save this choice/)).toBeNull();
-});
-
-test("the choice is set again when the app comes back to the front", async () => {
-  mockSaved = "dark";
-  let change: ((state: AppStateStatus) => void) | undefined;
-  jest.spyOn(AppState, "addEventListener").mockImplementation((_, listener) => {
-    change = listener as typeof change;
-    return { remove: jest.fn() } as never;
-  });
-  const { useAppearance } = jest.requireActual<
-    typeof import("../src/bootstrap/useAppearance")
-  >("../src/bootstrap/useAppearance");
-  expect(mockShow).toHaveBeenCalledTimes(1);
-  await renderHook(() => useAppearance());
-  await act(async () => change?.("background"));
-  expect(mockShow).toHaveBeenCalledTimes(1);
-  await act(async () => change?.("active"));
-  expect(mockShow).toHaveBeenCalledTimes(2);
-  expect(mockShow).toHaveBeenLastCalledWith("dark");
 });

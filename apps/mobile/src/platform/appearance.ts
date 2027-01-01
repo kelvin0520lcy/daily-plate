@@ -6,6 +6,7 @@ import {
   appearances,
 } from "../features/settings/model";
 
+// On Android, modules/plate-appearance reads this file before the app opens.
 const file = () => new File(Paths.document, "appearance.txt");
 let chosen: Appearance | undefined;
 
@@ -39,7 +40,7 @@ export const appearance: AppearanceSetting = {
   },
 };
 
-/** Android goes back to the phone's mode whenever it reopens the window. */
+/** Sets the saved choice when the app starts. */
 export function applyAppearance() {
   if (read() !== "system") show(read());
 }
