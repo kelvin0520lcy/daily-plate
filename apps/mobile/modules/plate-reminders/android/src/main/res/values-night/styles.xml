@@ -1,0 +1,6 @@
+<resources>
+  <!-- The green of theme.ts in dark mode, so that the buttons stay readable. -->
+  <style name="PlateReminderTime" parent="android:Theme.Material.Dialog.Alert">
+    <item name="android:colorAccent">#9BD8B0</item>
+  </style>
+</resources>

@@ -41,6 +41,7 @@
 - **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
 - **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
+- **Reminders.** Optional meal reminders at your usual times, or planned for each day. They stay quiet if you have just logged a meal. Android only. [How they work](docs/decisions/meal-reminders.md).
 - **Your data.** The diary is encrypted on the phone, with optional encrypted backups and sync.
 
 ## Install on Android
@@ -98,7 +99,7 @@ To build a standalone APK, follow the [release guide](docs/releases/README.md#bu
 ```text
 apps/mobile/
   app/              Expo Router entry
-  modules/          Native Android and iOS modules (classifier, backup cipher)
+  modules/          Native Android and iOS modules (classifier, backup cipher, meal reminders)
   src/
     bootstrap/      Startup and wiring
     shell/          Navigation between screens

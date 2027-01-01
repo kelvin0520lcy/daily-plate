@@ -39,6 +39,7 @@ const paths = {
   Check: "M5 12.5l4.5 4.5L19 7.5",
   Move: "M12 3v18M3 12h18M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5",
   Bin: "M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5",
+  Bell: "M6 17V11a6 6 0 0 1 12 0v6M4 17h16M10 20.5h4M12 5V3",
   Undo: "M5 12a7 7 0 1 0 2.5-5.3M5 4v4h4",
 } as const;
 export type IconName = keyof typeof paths;

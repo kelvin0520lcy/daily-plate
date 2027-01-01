@@ -65,6 +65,8 @@ import {
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
+import { scheduleInWords, type Reminders } from "../features/reminders/model";
+import { DayPlan, NextReminder, RemindersScreen } from "../features/reminders";
 import { ProfileFacts, ProfileScreen } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
@@ -90,6 +92,7 @@ type Screen =
         | "Week"
         | "More"
         | "profile"
+        | "reminders"
         | "backup"
         | "account"
         | "recover"
@@ -97,6 +100,7 @@ type Screen =
     }
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
+  | { kind: "dayPlan"; day: string }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | {
@@ -119,6 +123,8 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
   profile: "Profile",
   goals: "Daily goals",
+  reminders: "Meal reminders",
+  dayPlan: "Reminders",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -126,7 +132,17 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   delete: "Delete meal?",
 };
 // Nothing is lost by leaving these, so the arrow says Back.
-const plain = ["More", "cloud", "account", "recover", "backup"] as string[];
+const plain = [
+  "More",
+  "reminders",
+  "dayPlan",
+  "cloud",
+  "account",
+  "recover",
+  "backup",
+] as string[];
+// A tapped reminder must not close a meal that is being entered.
+const entering = ["camera", "form", "preview", "saveOrder", "delete"];
 
 function read(diary: Diary, day: string, photos?: boolean) {
   try {
@@ -147,6 +163,7 @@ export function AppShell({
   version,
   account,
   cloud,
+  reminders,
   onReset,
 }: {
   diary: Diary;
@@ -159,6 +176,7 @@ export function AppShell({
   version: string;
   account?: Accounts;
   cloud?: Cloud;
+  reminders?: Reminders;
   onReset: (completed: boolean) => void;
 }) {
   // Redraws every screen when the phone switches between light and dark.
@@ -303,9 +321,15 @@ export function AppShell({
     if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
-      ["profile", "goals", "backup", "account", "recover", "cloud"].includes(
-        page.kind,
-      )
+      [
+        "profile",
+        "goals",
+        "reminders",
+        "backup",
+        "account",
+        "recover",
+        "cloud",
+      ].includes(page.kind)
     ) {
       refreshDraft();
       navigate({ kind: "More" });
@@ -374,6 +398,44 @@ export function AppShell({
       listener.remove();
     };
   }, [today, day, diary, page.kind]);
+  // A logged meal quiets the next reminder. Undo and sync count as well.
+  const lastLogged = useMemo(
+    () =>
+      Math.max(
+        0,
+        ...(reminders
+          ? day === today
+            ? (meals ?? [])
+            : mealsOn(today)
+          : []
+        ).map((m) => Date.parse(m.createdAt) || 0),
+      ),
+    [reminders, meals, mealsOn, day, today],
+  );
+  useEffect(() => reminders?.logged(lastLogged), [reminders, lastLogged]);
+  function planDay(date: string) {
+    setParent("list");
+    navigate({ kind: "dayPlan", day: date });
+  }
+  const answer = useRef(() => {});
+  useEffect(() => {
+    answer.current = () => {
+      const tapped = reminders?.takeTap();
+      if (!tapped) return;
+      if (busy || unsaved || task || entering.includes(page.kind)) return;
+      const now = localDay(new Date());
+      setToday(now);
+      show(now);
+      // An old question can still be on the phone after its day is over.
+      if (tapped !== "log") return planDay(tapped < now ? now : tapped);
+      // An unfinished meal may be the one to log, so it stays in sight.
+      setAdding(!pendingDraft(diary));
+    };
+  });
+  useEffect(() => {
+    answer.current();
+    return reminders?.onTap(() => answer.current());
+  }, [reminders]);
 
   function saved(command: Save) {
     show(command.day);
@@ -813,6 +875,14 @@ export function AppShell({
                         )
                       }
                     >
+                      {reminders && day === today && (
+                        <NextReminder
+                          reminders={reminders}
+                          today={today}
+                          logged={lastLogged}
+                          open={planDay}
+                        />
+                      )}
                       {account?.label && (
                         <>
                           <Text style={s.kicker}>
@@ -916,10 +986,26 @@ export function AppShell({
                         cloud={cloud}
                         login={login}
                         syncMessage={sync.message}
+                        reminders={
+                          reminders &&
+                          scheduleInWords(reminders.read(), reminders.clock)
+                        }
                         open={(kind) => {
                           setParent("More");
                           navigate({ kind });
                         }}
+                      />
+                    )}
+                    {page.kind === "reminders" && reminders && (
+                      <RemindersScreen reminders={reminders} />
+                    )}
+                    {page.kind === "dayPlan" && reminders && (
+                      <DayPlan
+                        reminders={reminders}
+                        today={today}
+                        start={page.day}
+                        done={close}
+                        openUsual={() => navigate({ kind: "reminders" })}
                       />
                     )}
                     {page.kind === "goals" && (
