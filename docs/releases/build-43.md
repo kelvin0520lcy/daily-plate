@@ -21,8 +21,20 @@ Most of these come from an outside review of Build 41.
 
 ## Verification
 
-Not checked on Android yet.
+This build was made from commit `2225f09` and checked on an Android 15 emulator with made-up data, signed with a throwaway key.
+
+- Updating from Build 42 kept everything, and a lunch reminder postponed in Build 42 came once. A Build 42 backup restored, and Build 42 was refused over it.
+- A postponed lunch came after dinner's reminder and after a restart, and stayed away once lunch was recorded or turned off. **Pick a time**, the evening and morning questions, clearing at midnight and the link to the notification settings worked.
+- **Save price** and **Cancel** stayed above the keyboard at 360 × 640 dp, with text at 100% and 140%.
+- Search order, estimated prices, going over the budget, meals with the same name and deleting a meal were right.
+- On Android 17 with 16 KB pages, it installed over Build 42, logged a meal and showed a postponed reminder.
+
+Reminders came 18 to 98 seconds late on the emulators.
+
+Not tested: a real phone, a fresh install, sign-in, cloud sync, live scans and a phone left idle overnight. The Maestro flows were not run.
 
 Known faults:
 
+- Searching "eggs" finds only scrambled egg, while "egg" also finds boiled and fried egg.
+- The clock that **Pick a time** opens doesn't say which meal it is for.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
