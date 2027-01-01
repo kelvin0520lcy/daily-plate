@@ -1,5 +1,5 @@
 #!/bin/sh
-# Signs an APK with the private Daily Plate key. The first run creates the key.
+# Signs an APK with the private Daily Plate key.
 # Usage: sh tools/sign-apk.sh built.apk signed.apk
 # See docs/decisions/signing-key.md.
 set -eu
@@ -19,6 +19,11 @@ out=$2
 sample="$(cd "$(dirname "$0")" && pwd)/signing/sample.keystore"
 [ -f "$sample" ] || fail "Cannot find $sample"
 
+# SHA-256 of the release certificate, which every build since 39 carries. Phones
+# refuse an update signed with any other key.
+release=fe979dd0fbbbef7c4a2addc2695b091e3f4ca2bb29bde6b9e128a40ea4bc5e41
+
+# Only a test folder set with DAILY_PLATE_KEYS may get a new key.
 keys=${DAILY_PLATE_KEYS:-$HOME/DailyPlate-signing}
 key="$keys/dailyplate.p12"
 lineage="$keys/dailyplate.lineage"
@@ -61,12 +66,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
+if [ -z "${DAILY_PLATE_KEYS:-}" ]; then
+  for file in "$key" "$lineage"; do
+    [ -f "$file" ] || fail "Cannot find $file. Put your copy of the folder back. Nothing was signed."
+  done
+  "$apksigner" lineage --in "$lineage" --print-certs | grep -q "SHA-256 digest: $release" ||
+    fail "$keys holds a different key from the one on your phone. Nothing was signed."
+fi
+
 if [ ! -f "$key" ]; then
   mkdir -p "$keys"
   if git -C "$keys" rev-parse --git-dir >/dev/null 2>&1; then
     fail "$keys is inside a Git repository. Choose another folder."
   fi
-  echo "Creating your signing key. Choose a password of at least 12 characters."
+  echo "Creating a test signing key. Choose a password of at least 12 characters."
   ask "New password"
   DAILY_PLATE_PASSWORD=$answer
   [ ${#DAILY_PLATE_PASSWORD} -ge 12 ] || fail "That password is too short. Nothing was created."
@@ -86,13 +99,11 @@ if [ ! -f "$key" ]; then
     --new-signer --ks "$work/key" --ks-pass env:DAILY_PLATE_PASSWORD
   mv "$work/lineage" "$lineage"
   mv "$work/key" "$key"
-  created=yes
 else
   [ -f "$lineage" ] || fail "$lineage is missing. Restore it from your copy."
   ask "Signing key password"
   DAILY_PLATE_PASSWORD=$answer
   export DAILY_PLATE_PASSWORD
-  created=
 fi
 
 keytool -list -keystore "$key" -storepass:env DAILY_PLATE_PASSWORD >/dev/null 2>&1 ||
@@ -109,9 +120,3 @@ cp "$work/signed.apk" "$out"
 chmod 644 "$out"
 
 echo "Signed $out"
-if [ -n "$created" ]; then
-  echo
-  echo "Your key is in $keys"
-  echo "Copy that folder to a second safe place, such as a USB stick, and save the"
-  echo "password in your password manager. Without both you cannot update the app."
-fi
