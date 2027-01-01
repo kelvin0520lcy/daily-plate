@@ -5,8 +5,10 @@ import {
   type Average as Mean,
   currencies,
   inSentence,
+  kindNames,
   keys,
   listed,
+  mealKinds,
   money,
   nutrients,
   readable,
@@ -23,7 +25,7 @@ import { MealRow } from "../../ui/MealRow";
 import { Arrows } from "../../ui/Navigation";
 import { brand, font } from "../../ui/theme";
 import { mealTitle } from "../catalogue/model";
-import { type Diary, hourLogged, type Meal } from "../diary/model";
+import { type Diary, inOrder, listedAs, type Meal } from "../diary/model";
 import { proteinProgress } from "./proteinProgress";
 import { type Column, Stripes, WeekChart } from "./WeekChart";
 
@@ -116,21 +118,6 @@ function Average({
   );
 }
 
-const times = ["Morning", "Midday", "Evening", "Added later"];
-/** When a meal was logged, as a place in `times`. */
-function timeOf(meal: Meal) {
-  const hour = hourLogged(meal);
-  return hour === undefined
-    ? 3
-    : hour < 4
-      ? 2
-      : hour < 11
-        ? 0
-        : hour < 16
-          ? 1
-          : 2;
-}
-
 /** The meals of the day chosen on the chart. */
 function DayPanel({
   day,
@@ -169,12 +156,12 @@ function DayPanel({
         return (
           <MealRow
             key={m.id}
-            label={listed(name, number, m.stall, times[timeOf(m)])}
+            label={listed(name, number, m.stall, kindNames[listedAs(m)])}
             name={name}
             photo={m.photo}
             packaged={m.items.length === 1 && !!m.items[0]!.barcode}
             stall={m.stall}
-            detail={times[timeOf(m)]}
+            detail={kindNames[listedAs(m)]}
             value={value === null ? "No data" : amount(metric, value)}
             unit={value === null ? undefined : nutrients[metric].unit}
             last={i === meals.length - 1}
@@ -252,7 +239,7 @@ export function WeekView({
   }, [data.days, date, picked]);
   const day = data.days[chosen]!;
   // Photos are only read for the day on show.
-  const meals = useMemo(() => diary.list(day.day), [diary, day.day]);
+  const meals = useMemo(() => inOrder(diary.list(day.day)), [diary, day.day]);
   const { unit } = nutrients[metric];
   const targetOn = (date: string) =>
     goalsByDay.get(date)?.[metric] ?? (metric === "sodium" ? 2000 : 0);
@@ -295,18 +282,18 @@ export function WeekView({
       parts: d.meals
         .map((m) => ({
           value: totals(m.items)[metric].value ?? 0,
-          time: timeOf(m),
+          kind: listedAs(m),
         }))
-        .sort((a, b) => a.time - b.time),
+        .sort((a, b) => mealKinds.indexOf(a.kind) - mealKinds.indexOf(b.kind)),
     };
   });
   const partial = columns.filter((c) => c.partial);
-  // Only the times that a bar on show is made of.
-  const used = [0, 1, 2, 3].filter((time) =>
+  // Only the meals that a bar on show is made of.
+  const used = mealKinds.filter((kind) =>
     columns.some(
       (c) =>
         !c.partial &&
-        c.parts.some((part) => part.value > 0 && part.time === time),
+        c.parts.some((part) => part.value > 0 && part.kind === kind),
     ),
   );
   const average = data.average[metric];
@@ -513,9 +500,9 @@ export function WeekView({
               marginTop: -8,
             }}
           >
-            {used.map((time) => (
+            {used.map((kind) => (
               <View
-                key={time}
+                key={kind}
                 style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               >
                 <View
@@ -523,10 +510,12 @@ export function WeekView({
                     width: 12,
                     height: 12,
                     borderRadius: 2,
-                    backgroundColor: color.times[time],
+                    backgroundColor: color.kinds[kind],
                   }}
                 />
-                <Text style={[s.note, { fontSize: 13 }]}>{times[time]}</Text>
+                <Text style={[s.note, { fontSize: 13 }]}>
+                  {kindNames[kind]}
+                </Text>
               </View>
             ))}
           </View>

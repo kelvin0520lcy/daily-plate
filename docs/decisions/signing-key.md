@@ -31,8 +31,10 @@ Limits:
 sh tools/sign-apk.sh built.apk signed.apk
 ```
 
-The first run creates the key in `~/DailyPlate-signing` and asks for a password. Later runs ask for the same password. The script doesn't store or print it, and it refuses to put the key inside a Git repository.
+The key is in `~/DailyPlate-signing`, and the script asks for its password without storing or printing it.
+
+The script signs only with the release key, whose certificate it knows by its SHA-256. If the folder is missing or holds another key, it stops before asking for the password. It used to create a new key instead, and on 1 January 2027 that gave Build 41 a signature that phones with Build 40 would refuse. The file was caught before anyone installed it.
 
 `dailyplate.p12` is the key. `dailyplate.lineage` is the statement. Keep a copy of the folder on a second device and the password in a password manager. If either is lost, the installed app can't be updated and the diary has to move by backup, uninstall and restore. If the key leaks, someone who also has the password can sign updates.
 
-Never put the folder, the password or a screenshot of them in the repository, a chat or shared storage. For testing the script, set `DAILY_PLATE_KEYS` to a temporary folder and use a throwaway password.
+Never put the folder, the password or a screenshot of them in the repository, a chat or shared storage. For testing the script, set `DAILY_PLATE_KEYS` to a temporary folder and use a throwaway password. Only then does it create a key.

@@ -12,9 +12,13 @@ import {
   type Currency,
   dayInSentence,
   estimateNeeds,
+  kindNames,
+  type MealKind,
+  listed,
   type Order,
   scale,
   servings,
+  validDay,
   readable,
   shift,
   usualCurrency,
@@ -58,13 +62,24 @@ import {
 } from "../features/diary";
 import {
   type Diary,
+  kindOf,
   localDay,
   type Meal,
   type Save,
   StaleMeal,
+  energyOf,
+  weightOf,
 } from "../features/diary/model";
 import { GoalEditor } from "../features/goals";
 import { WeekView } from "../features/insights";
+import {
+  type MealTime,
+  mealTimes,
+  type Recorded,
+  type Reminders,
+  scheduleInWords,
+} from "../features/reminders/model";
+import { DayPlan, NextReminder, RemindersScreen } from "../features/reminders";
 import { ProfileFacts, ProfileScreen } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
@@ -90,6 +105,7 @@ type Screen =
         | "Week"
         | "More"
         | "profile"
+        | "reminders"
         | "backup"
         | "account"
         | "recover"
@@ -97,6 +113,7 @@ type Screen =
     }
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
+  | { kind: "dayPlan"; day: string; move?: MealTime; opened: number }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | {
@@ -119,6 +136,8 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
   profile: "Profile",
   goals: "Daily goals",
+  reminders: "Meal reminders",
+  dayPlan: "Reminders",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -126,7 +145,17 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   delete: "Delete meal?",
 };
 // Nothing is lost by leaving these, so the arrow says Back.
-const plain = ["More", "cloud", "account", "recover", "backup"] as string[];
+const plain = [
+  "More",
+  "reminders",
+  "dayPlan",
+  "cloud",
+  "account",
+  "recover",
+  "backup",
+] as string[];
+// A tapped reminder must not close a meal that is being entered.
+const entering = ["camera", "form", "preview", "saveOrder", "delete"];
 
 function read(diary: Diary, day: string, photos?: boolean) {
   try {
@@ -147,6 +176,7 @@ export function AppShell({
   version,
   account,
   cloud,
+  reminders,
   onReset,
 }: {
   diary: Diary;
@@ -159,6 +189,7 @@ export function AppShell({
   version: string;
   account?: Accounts;
   cloud?: Cloud;
+  reminders?: Reminders;
   onReset: (completed: boolean) => void;
 }) {
   // Redraws every screen when the phone switches between light and dark.
@@ -268,7 +299,8 @@ export function AppShell({
     if (work && AppState.currentState === "background") store.current();
   }, []);
   const [busy, lock] = useState(false);
-  const [adding, setAdding] = useState(false);
+  // True, or the meal of the day that was asked for.
+  const [adding, setAdding] = useState<boolean | MealKind>(false);
   const [origin, setOrigin] = useState<Order>();
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<Error>();
@@ -303,9 +335,15 @@ export function AppShell({
     if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
-      ["profile", "goals", "backup", "account", "recover", "cloud"].includes(
-        page.kind,
-      )
+      [
+        "profile",
+        "goals",
+        "reminders",
+        "backup",
+        "account",
+        "recover",
+        "cloud",
+      ].includes(page.kind)
     ) {
       refreshDraft();
       navigate({ kind: "More" });
@@ -374,6 +412,49 @@ export function AppShell({
       listener.remove();
     };
   }, [today, day, diary, page.kind]);
+  // A recorded meal needs no reminder. Undo and sync count as well.
+  const recorded = useMemo(() => {
+    const times: Recorded = {};
+    if (!reminders) return times;
+    for (const meal of day === today ? (meals ?? []) : mealsOn(today)) {
+      const kind = mealTimes.find((name) => name === kindOf(meal));
+      const at = Date.parse(meal.createdAt) || 0;
+      if (kind) times[kind] = Math.max(times[kind] ?? 0, at);
+    }
+    return times;
+  }, [reminders, meals, mealsOn, day, today]);
+  useEffect(
+    () => reminders?.recorded(today, recorded),
+    [reminders, today, recorded],
+  );
+  function planDay(date: string, move?: MealTime) {
+    setParent("list");
+    navigate({ kind: "dayPlan", day: date, move, opened: Date.now() });
+  }
+  const answer = useRef(() => {});
+  useEffect(() => {
+    answer.current = () => {
+      const tapped = reminders?.takeTap();
+      if (!tapped) return;
+      if (busy || unsaved || task || entering.includes(page.kind)) return;
+      const now = localDay(new Date());
+      setToday(now);
+      show(now);
+      // An old question can still be on the phone after its day is over.
+      const [date, name] = tapped.split("/") as [string, string?];
+      const isMeal = (meal: MealTime) => meal === (name ?? date);
+      const meal = mealTimes.find(isMeal);
+      if (validDay(date))
+        return date < now ? planDay(now) : planDay(date, meal);
+      // An unfinished meal may be the one to log, so it stays in sight.
+      // Build 41 asked for "log" without naming the meal.
+      setAdding(pendingDraft(diary) ? false : (meal ?? true));
+    };
+  });
+  useEffect(() => {
+    answer.current();
+    return reminders?.onTap(() => answer.current());
+  }, [reminders]);
 
   function saved(command: Save) {
     show(command.day);
@@ -391,7 +472,11 @@ export function AppShell({
     });
   }
   /** Saves one change to a meal without opening its foods. */
-  function amend(meal: Meal, change: Cost | { caption: string }, done: string) {
+  function amend(
+    meal: Meal,
+    change: Cost | { caption: string } | { kind: MealKind },
+    done: string,
+  ) {
     const { items, ...metadata } = meal;
     diary.save({
       ...metadata,
@@ -501,6 +586,7 @@ export function AppShell({
     if (next === "Diary") show(today);
     else navigate({ kind: next });
   }
+  const kindToAdd = typeof adding === "string" ? adding : undefined;
   function newDraft() {
     // Meals without their photos, newest first, until one has a price.
     let last: Currency | undefined;
@@ -513,7 +599,10 @@ export function AppShell({
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const { limits } = book.goals.effective(logTo);
     const currency = usualCurrency(limits, last, zone);
-    return startDraft(logTo, uuid, undefined, false, currency);
+    return {
+      ...startDraft(logTo, uuid, undefined, false, currency),
+      kind: kindToAdd,
+    };
   }
   function add(way: AddWay) {
     setFromMeals(page.kind === "Saved");
@@ -546,7 +635,7 @@ export function AppShell({
       },
       true,
     );
-    reviewExisting(draft);
+    reviewExisting({ ...draft, kind: kindToAdd });
   }
   /** Shows an earlier meal for a check before it is logged again. */
   function copy(meal: Meal) {
@@ -638,7 +727,7 @@ export function AppShell({
                 ref={scroll}
                 testID="page"
                 scrollEnabled={!task?.still}
-                accessibilityElementsHidden={adding}
+                accessibilityElementsHidden={!!adding}
                 importantForAccessibility={
                   adding ? "no-hide-descendants" : "auto"
                 }
@@ -692,6 +781,10 @@ export function AppShell({
                     login={login}
                     orders={book.library.list(false)}
                     manual={(photo) => form({ ...page.draft, photo })}
+                    kind={kindOf(page.draft)}
+                    changeKind={(kind) =>
+                      setPage({ ...page, draft: { ...page.draft, kind } })
+                    }
                     currency={page.draft.currency}
                     changeCurrency={(currency) =>
                       setPage({ ...page, draft: { ...page.draft, currency } })
@@ -789,6 +882,7 @@ export function AppShell({
                       repeat={repeat}
                       again={copy}
                       add={add}
+                      addKind={setAdding}
                       initial={initial}
                       openSettings={() => navigate({ kind: "More" })}
                       editGoals={() => {
@@ -813,6 +907,14 @@ export function AppShell({
                         )
                       }
                     >
+                      {reminders && day === today && (
+                        <NextReminder
+                          reminders={reminders}
+                          today={today}
+                          recorded={recorded}
+                          open={planDay}
+                        />
+                      )}
                       {account?.label && (
                         <>
                           <Text style={s.kicker}>
@@ -871,6 +973,15 @@ export function AppShell({
                     saveName={(caption) =>
                       amend(page.meal, { caption }, "Name saved")
                     }
+                    saveKind={(kind) =>
+                      amend(
+                        page.meal,
+                        { kind },
+                        kind === "other"
+                          ? "Moved to other meals"
+                          : "Moved to " + (kind === "snack" ? "snacks" : kind),
+                      )
+                    }
                     edit={(at) =>
                       navigate({
                         kind: "form",
@@ -916,10 +1027,30 @@ export function AppShell({
                         cloud={cloud}
                         login={login}
                         syncMessage={sync.message}
+                        reminders={
+                          reminders &&
+                          scheduleInWords(reminders.read(), reminders.clock)
+                        }
                         open={(kind) => {
                           setParent("More");
                           navigate({ kind });
                         }}
+                      />
+                    )}
+                    {page.kind === "reminders" && reminders && (
+                      <RemindersScreen reminders={reminders} />
+                    )}
+                    {page.kind === "dayPlan" && reminders && (
+                      <DayPlan
+                        // A new tap starts the page again.
+                        key={page.opened}
+                        reminders={reminders}
+                        today={today}
+                        start={page.day}
+                        move={page.move}
+                        recorded={recorded}
+                        done={close}
+                        openUsual={() => navigate({ kind: "reminders" })}
                       />
                     )}
                     {page.kind === "goals" && (
@@ -1051,7 +1182,13 @@ export function AppShell({
                           {creating
                             ? "Not saved yet. Your diary stays the same."
                             : "Not saved yet. This goes to " +
-                              dayInSentence(page.draft.day, today) +
+                              listed(
+                                dayInSentence(page.draft.day, today),
+                                page.result.command.kind &&
+                                  kindNames[
+                                    page.result.command.kind
+                                  ].toLowerCase(),
+                              ) +
                               "."}
                         </Text>
                         <View style={{ flexDirection: "row", gap: 16 }}>
@@ -1108,6 +1245,12 @@ export function AppShell({
                           {readable(page.meal.caption || "") ||
                             mealTitle(page.meal.items)}
                         </Text>
+                        <Text style={s.label}>
+                          {listed(
+                            weightOf(page.meal),
+                            energyOf(page.meal.items),
+                          )}
+                        </Text>
                         <Text style={s.text}>
                           This removes the entry for{" "}
                           {dayInSentence(page.meal.day, today)}.
@@ -1158,7 +1301,10 @@ export function AppShell({
                   <Navigation
                     active={tab}
                     select={select}
-                    open={adding}
+                    open={!!adding}
+                    title={
+                      kindToAdd && "Add " + kindNames[kindToAdd].toLowerCase()
+                    }
                     toggle={setAdding}
                     add={add}
                   >

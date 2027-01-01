@@ -63,10 +63,12 @@ function AddButton({ onPress }: { onPress: () => void }) {
 
 /** The ways to add a meal, over the page they were asked from. */
 function AddSheet({
+  title,
   close,
   add,
   children,
 }: {
+  title: string;
   close: () => void;
   add: (way: AddWay) => void;
   children?: ReactNode;
@@ -135,7 +137,7 @@ function AddSheet({
                 color: color.ink,
               }}
             >
-              Add a meal
+              {title}
             </Text>
             <Pressable
               accessibilityRole="button"
@@ -165,6 +167,7 @@ export function Navigation({
   select,
   open,
   toggle,
+  title = "Add a meal",
   add,
   children,
 }: {
@@ -172,6 +175,8 @@ export function Navigation({
   select: (tab: Tab) => void;
   open: boolean;
   toggle: (open: boolean) => void;
+  /** Over the ways to add, such as "Add lunch". */
+  title?: string;
   add: (way: AddWay) => void;
   /** Under the ways to add, such as a favourite to log again. */
   children?: ReactNode;
@@ -246,7 +251,7 @@ export function Navigation({
         <AddButton onPress={() => toggle(true)} />
       </View>
       {open && (
-        <AddSheet close={() => toggle(false)} add={add}>
+        <AddSheet title={title} close={() => toggle(false)} add={add}>
           {children}
         </AddSheet>
       )}

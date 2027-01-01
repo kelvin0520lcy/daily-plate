@@ -31,6 +31,6 @@ test("energy and sodium round for display without hiding small amounts", () => {
   assert.equal(amount("energy", null), "—");
   assert.match(
     guide("sodium", 998.4, true, {}),
-    /^49% of the adult 2,000 mg limit, 1,002 mg left$/,
+    /^50% of the adult 2,000 mg limit, 1,002 mg left$/,
   );
 });

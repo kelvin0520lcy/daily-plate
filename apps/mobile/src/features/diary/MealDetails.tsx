@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
+import {
+  Keyboard,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import {
   amount,
   dayName,
   display,
+  kindNames,
   listed,
+  type MealKind,
   price,
   readable,
   totals,
@@ -17,13 +25,14 @@ import { Action, color, Field, styles as s } from "../../ui/controls";
 import { FoodPicture, TapedPhoto } from "../../ui/FoodPicture";
 import { Handwritten } from "../../ui/Handwritten";
 import { Header, onHeader, RoundButton } from "../../ui/Header";
+import { KindPicker } from "../../ui/KindPicker";
 import { StallSign } from "../../ui/StallSign";
 import { brand, font } from "../../ui/theme";
 import { MarkedPhoto } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { bill, startDraft, type Cost, type Draft } from "./draft";
 import { BillFields } from "./Editor";
-import { StaleMeal, trustedLabels, type Meal } from "./model";
+import { kindOf, StaleMeal, trustedLabels, type Meal } from "./model";
 import { Details, FoodTable, Summary } from "./Summary";
 
 /** The price, corrected in place without opening the foods. */
@@ -39,7 +48,8 @@ function Price({
 }) {
   const [draft, setDraft] = useState<Draft>();
   const [error, setError] = useState("");
-  const typing = useKeyboardOpen();
+  // Each attempt that fails shows the reason again.
+  const [tries, setTries] = useState(1);
   const open = !!draft;
   useEffect(() => {
     busy(open);
@@ -59,6 +69,8 @@ function Price({
       setDraft(undefined);
       setError("");
     } catch (e) {
+      Keyboard.dismiss();
+      setTries(tries + 1);
       setError(
         e instanceof StaleMeal
           ? e.message
@@ -67,10 +79,9 @@ function Price({
     }
   }
   return (
-    <BringIntoView when={typing}>
+    <BringIntoView when={tries}>
       <View style={s.card}>
         <Text style={s.heading}>Edit price</Text>
-        <BillFields draft={draft} change={setDraft} />
         {!!error && (
           <Text
             accessibilityRole="alert"
@@ -79,22 +90,20 @@ function Price({
             {error}
           </Text>
         )}
-        <View style={{ flexDirection: "row", gap: 10 }}>
-          <View style={{ flex: 1 }}>
-            <Action title="Save price" onPress={() => submit(draft)} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Action
-              title="Cancel"
-              kind="light"
-              onPress={() => {
-                setDraft(undefined);
-                setError("");
-              }}
-            />
-          </View>
-        </View>
+        <BillFields draft={draft} change={setDraft} />
       </View>
+      {/* Pinned, so that the keyboard never covers them. */}
+      <PinnedAction
+        title="Save price"
+        onPress={() => submit(draft)}
+        other={{
+          title: "Cancel",
+          onPress: () => {
+            setDraft(undefined);
+            setError("");
+          },
+        }}
+      />
     </BringIntoView>
   );
 }
@@ -179,6 +188,43 @@ function NameMeal({
   );
 }
 
+/** Moves the meal to another part of the day with one tap. */
+function Kind({ meal, save }: { meal: Meal; save: (kind: MealKind) => void }) {
+  const [error, setError] = useState("");
+  const kind = kindOf(meal);
+  return (
+    <View style={{ gap: 8 }}>
+      <KindPicker
+        title="Which meal was this?"
+        value={kind}
+        note={
+          meal.kind || !kind
+            ? undefined
+            : "Sorted by the time it was logged. Tap one to set it."
+        }
+        change={(next) => {
+          if (next === meal.kind) return;
+          try {
+            save(next);
+            setError("");
+          } catch (e) {
+            setError(
+              e instanceof StaleMeal
+                ? e.message
+                : "Couldn’t move this meal. Try again.",
+            );
+          }
+        }}
+      />
+      {!!error && (
+        <Text accessibilityRole="alert" style={[s.text, { color: color.red }]}>
+          {error}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 export function MealDetails({
   meal,
   today,
@@ -186,6 +232,7 @@ export function MealDetails({
   saveAsFavourite,
   savePrice,
   saveName,
+  saveKind,
   edit,
   copy,
   remove,
@@ -198,6 +245,8 @@ export function MealDetails({
   savePrice: (cost: Cost) => void;
   /** Throws when the meal could not be saved. */
   saveName: (name: string) => void;
+  /** Throws when the meal could not be saved. */
+  saveKind: (kind: MealKind) => void;
   /** Opens the form, at one food when it was tapped. */
   edit: (food?: number) => void;
   /** Opens a copy for today. Nothing is saved yet. */
@@ -214,6 +263,7 @@ export function MealDetails({
   const marked = !!labels?.some((label) => label.point);
   const name = readable(meal.caption || "") || mealTitle(meal.items);
   const { energy } = totals(meal.items);
+  const kind = kindOf(meal);
   // Large letters go under the photo, where they have the whole width.
   const stacked = width < 320 * fontScale;
   const print = Math.min(180, (width - 32) * (stacked ? 0.6 : 0.46));
@@ -278,7 +328,11 @@ export function MealDetails({
             style={{ flex: stacked ? undefined : 1, alignItems: "flex-start" }}
           >
             <Text style={onHeader.note}>
-              {listed(dayName(meal.day, today), mealSource(meal))}
+              {listed(
+                dayName(meal.day, today),
+                kind && kind !== "other" && kindNames[kind].toLowerCase(),
+                mealSource(meal),
+              )}
             </Text>
             <Text
               accessibilityRole="header"
@@ -376,6 +430,7 @@ export function MealDetails({
             }))}
           />
         </View>
+        <Kind meal={meal} save={saveKind} />
         <View style={{ gap: 10 }}>
           {/* One food already names its meal. */}
           {!meal.caption?.trim() && meal.items.length > 1 && (

@@ -38,6 +38,8 @@ const limitText = (goals: Goals): Partial<Record<Currency, string>> =>
     }),
   );
 
+const extras = keys.slice(2).filter((k) => k !== "carbs" && k !== "fat");
+
 export function GoalEditor({
   initial,
   today,
@@ -242,7 +244,8 @@ export function GoalEditor({
       </View>
       <Text style={s.heading}>Also show on diary</Text>
       <View style={s.row}>
-        {keys.slice(2).map((k) => (
+        {/* Carbs and fat are always there. */}
+        {extras.map((k) => (
           <Pressable
             key={k}
             accessibilityRole="checkbox"

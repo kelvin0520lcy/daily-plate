@@ -6,8 +6,9 @@ import {
   type Goals,
   keys,
   listed,
+  type MealKind,
+  type Nutrient,
   type Order,
-  price,
   readable,
   servings,
   scale,
@@ -20,12 +21,12 @@ import { FoodPicture } from "../../ui/FoodPicture";
 import { Handwritten } from "../../ui/Handwritten";
 import { Header, HeaderButton, Masthead, onHeader } from "../../ui/Header";
 import { GoalBars } from "../../ui/Macros";
-import { MealRow } from "../../ui/MealRow";
 import { LogAgain } from "../../ui/LogAgain";
 import { font } from "../../ui/theme";
-import { mealSource, mealTitle } from "../catalogue/model";
+import { mealTitle } from "../catalogue/model";
 import { EnergyPlate } from "./EnergyPlate";
 import { averageSodium, type Meal, shift } from "./model";
+import { MealList } from "./MealList";
 import { Receipt } from "./Receipt";
 import { MoreNutrients, NutrientRows } from "./Summary";
 import { isMorning, usualBreakfasts } from "./usual";
@@ -36,43 +37,6 @@ const inEnglish = (day: string, options: Intl.DateTimeFormatOptions) =>
     ...options,
     timeZone: "UTC",
   });
-
-function Entry({
-  meal,
-  last,
-  open,
-}: {
-  meal: Meal;
-  last: boolean;
-  open: () => void;
-}) {
-  const { energy, protein } = totals(meal.items);
-  const name = readable(meal.caption || "") || mealTitle(meal.items);
-  return (
-    <MealRow
-      label={"Open " + name}
-      name={name}
-      photo={meal.photo}
-      packaged={meal.items.length === 1 && !!meal.items[0]!.barcode}
-      stall={meal.stall}
-      detail={listed(price(meal.purchase), mealSource(meal))}
-      value={energy.value === null ? "No data" : amount("energy", energy.value)}
-      unit={energy.value === null ? undefined : "kcal"}
-      extra={
-        protein.value === null
-          ? "No protein data"
-          : display(protein.value) + " g protein"
-      }
-      note={
-        energy.known < energy.count || protein.known < protein.count
-          ? "Some values are missing"
-          : undefined
-      }
-      last={last}
-      onPress={open}
-    />
-  );
-}
 
 /** Such as "266 kcal, 85 g". */
 function portion(items: Meal["items"]) {
@@ -167,6 +131,7 @@ export function DayView({
   repeat,
   again,
   add,
+  addKind,
   editGoals,
   estimateGoals,
   openSettings,
@@ -187,6 +152,8 @@ export function DayView({
   /** Logs an earlier meal again, after a look at it. */
   again: (meal: Meal) => void;
   add: (way: AddWay) => void;
+  /** Opens the ways to add one meal of the day. */
+  addKind: (kind: MealKind) => void;
   editGoals: () => void;
   estimateGoals: () => void;
   openSettings: () => void;
@@ -223,12 +190,13 @@ export function DayView({
     [day, mealsOn, morning],
   );
   const target = goals.targets.energy;
-  // Sodium already has a place in the header.
+  // These already stand in the row under the plate.
+  const above: Nutrient[] = ["carbs", "fat", "sodium"];
   const shown = keys.filter(
     (k, i) =>
       i > 1 &&
       (expanded ||
-        (k !== "sodium" && goals.pins.includes(k) && values[k].known > 0)),
+        (!above.includes(k) && goals.pins.includes(k) && values[k].known > 0)),
   );
   return (
     <>
@@ -355,14 +323,7 @@ export function DayView({
             >
               What I ate
             </Handwritten>
-            {meals.map((m, i) => (
-              <Entry
-                key={m.id}
-                meal={m}
-                last={i === meals.length - 1}
-                open={() => open(m)}
-              />
-            ))}
+            <MealList meals={meals} open={open} add={addKind} />
           </View>
         ) : breakfasts.length > 0 ? (
           <View style={{ gap: 12 }}>
@@ -386,6 +347,7 @@ export function DayView({
             <AddPictures add={add} />
           </View>
         )}
+        {!meals.length && <MealList meals={meals} open={open} add={addKind} />}
         {!expanded && meals.length > 0 && (
           <View style={{ gap: 6 }}>
             {shown.length > 0 && (

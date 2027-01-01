@@ -8,7 +8,13 @@ import type { Cloud } from "../cloud/model";
 import { FoodSources } from "./FoodSources";
 
 export type SettingsPage =
-  "profile" | "goals" | "backup" | "cloud" | "recover" | "account";
+  | "profile"
+  | "goals"
+  | "reminders"
+  | "backup"
+  | "cloud"
+  | "recover"
+  | "account";
 
 export function SettingsScreen({
   version,
@@ -16,6 +22,7 @@ export function SettingsScreen({
   cloud,
   login,
   syncMessage,
+  reminders,
   open,
 }: {
   version: string;
@@ -23,6 +30,8 @@ export function SettingsScreen({
   cloud?: Cloud;
   login?: Login;
   syncMessage: string;
+  /** The reminder times in words, on phones that can remind. */
+  reminders?: string;
   open: (page: SettingsPage) => void;
 }) {
   const [notice, setNotice] = useState("");
@@ -34,6 +43,13 @@ export function SettingsScreen({
           note="Nutrition and spending limits"
           onPress={() => open("goals")}
         />
+        {reminders && (
+          <MenuRow
+            label="Meal reminders"
+            note={reminders}
+            onPress={() => open("reminders")}
+          />
+        )}
         <MenuRow
           label="Backup & restore"
           note="Encrypted files, exports and reset"

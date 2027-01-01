@@ -15,9 +15,9 @@
 |:---:|:---:|:---:|:---:|:---:|
 | ![Calories left on a plate, a receipt with the goal and budget, and two meals](docs/screenshots/home.png) | ![Chicken rice photo with food names and grams, the total, and a note asking about the chilli sauce](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart coloured by time of day and a goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
 
-<sub>Version 0.27.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.30.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.27.0 (Build 40). See the [release notes](docs/releases/build-40.md).
+**Status:** private Android pilot, version 0.30.0 (Build 43). See the [release notes](docs/releases/build-43.md).
 
 ## Contents
 
@@ -32,6 +32,7 @@
 
 ## Features
 
+- **Meals of the day.** Every day lists breakfast, lunch and dinner, and says when one is not recorded. Supper, snacks and other meals appear once they are logged. The time suggests which one it is, and one tap [changes it](docs/decisions/meal-kinds.md).
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
 - **Works offline.** The diary, 246 everyday foods, 218 prepared dishes, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
@@ -41,13 +42,14 @@
 - **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
 - **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
+- **Reminders.** Optional meal reminders at your usual times, or planned for each day. They stay quiet once that meal is recorded. Android only. [How they work](docs/decisions/meal-reminders.md).
 - **Your data.** The diary is encrypted on the phone, with optional encrypted backups and sync.
 
 ## Install on Android
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 40 and that an older meal still opens.
+3. Check that **Settings** shows Build 43 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 
@@ -98,7 +100,7 @@ To build a standalone APK, follow the [release guide](docs/releases/README.md#bu
 ```text
 apps/mobile/
   app/              Expo Router entry
-  modules/          Native Android and iOS modules (classifier, backup cipher)
+  modules/          Native Android and iOS modules (classifier, backup cipher, meal reminders)
   src/
     bootstrap/      Startup and wiring
     shell/          Navigation between screens

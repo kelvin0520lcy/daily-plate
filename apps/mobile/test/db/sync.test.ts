@@ -512,3 +512,19 @@ test("a phone that last synced with Build 36 continues without conflicts", async
     ["b"],
   );
 });
+
+test("a meal moved to another part of the day reaches the other phone", async () => {
+  const { device } = setup(),
+    a = device(),
+    b = device();
+  meal(a, "a");
+  await a.run();
+  await b.run();
+  const { items, ...rest } = b.diary.list(day)[0]!;
+  assert.equal(rest.kind, undefined);
+  b.diary.save({ ...rest, operation: "move", kind: "dinner", foods });
+  await b.run();
+  await a.run();
+  assert.equal(a.diary.list(day)[0]!.kind, "dinner");
+  assert.deepEqual(a.diary.list(day), b.diary.list(day));
+});
