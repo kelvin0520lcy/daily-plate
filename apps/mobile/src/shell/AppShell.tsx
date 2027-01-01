@@ -18,6 +18,7 @@ import {
   type Order,
   scale,
   servings,
+  validDay,
   readable,
   shift,
   usualCurrency,
@@ -437,9 +438,10 @@ export function AppShell({
       setToday(now);
       show(now);
       // An old question can still be on the phone after its day is over.
-      const meal = mealTimes.find((name) => name === tapped);
-      if (!meal) return planDay(tapped < now ? now : tapped);
+      if (validDay(tapped)) return planDay(tapped < now ? now : tapped);
       // An unfinished meal may be the one to log, so it stays in sight.
+      // Build 41 asked for "log" without naming the meal.
+      const meal = mealTimes.find((name) => name === tapped) ?? true;
       setAdding(pendingDraft(diary) ? false : meal);
     };
   });

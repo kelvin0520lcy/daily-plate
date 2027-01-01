@@ -189,6 +189,13 @@ test("a tap that opened the app is answered once the diary is ready", async () =
   expect(screen.getByText("Add lunch")).toBeTruthy();
 });
 
+test("a tap on a reminder from before an update still adds a meal", async () => {
+  const { reminders, tap } = phone();
+  await open(reminders);
+  await tap("log");
+  expect(screen.getByText("Add a meal")).toBeTruthy();
+});
+
 test("phones that can't remind have no such setting", async () => {
   await open();
   await press("Settings");
