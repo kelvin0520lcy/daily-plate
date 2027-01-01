@@ -33,10 +33,14 @@ The same contents, signed with a throwaway key, were checked more fully:
 
 In those checks reminders came 18 to 98 seconds late.
 
-Not tested: a real phone, a fresh install, sign-in, cloud sync, live scans and a phone left idle overnight. The Maestro flows were not run.
+Kelvin then installed the signed file on a phone. A reminder came there, more than 30 seconds late. Kelvin had been asked to try a photo, a live scan and a barcode too, and reported that everything except the reminder points below is fine. The report didn't list the results one by one.
+
+Not tested: a fresh install, cloud sync and a phone left idle overnight. The Maestro flows were not run.
 
 Known faults:
 
+- On the phone, **In 30 min** on a reminder didn't change the time shown in the app.
+- Reminders are easy to miss, because the phone doesn't vibrate for them.
 - Searching "eggs" finds only scrambled egg, while "egg" also finds boiled and fried egg.
 - The clock that **Pick a time** opens doesn't say which meal it is for.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
