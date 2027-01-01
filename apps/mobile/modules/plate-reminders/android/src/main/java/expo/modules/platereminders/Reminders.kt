@@ -44,7 +44,7 @@ internal class Reminders(private val context: Context) {
 
   /**
    * Written by the app: the usual times, the days that differ and when to ask, as
-   * {"usual":{"lunch":{"on":true,"minute":750}},"days":{"2026-12-31":{}},"ask":{"when":"evening","minute":1260}}.
+   * {"usual":{"lunch":{"on":true,"minute":750,"set":1798690000000}},"days":{"2026-12-31":{}},"ask":{"when":"evening","minute":1260}}.
    */
   var schedule: String?
     get() = store.getString("schedule", null)
@@ -72,10 +72,15 @@ internal class Reminders(private val context: Context) {
     return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(at.time)
   }
 
-  /** The meals to ask about on a date. A day of its own replaces the usual times. */
-  private fun minutes(date: String): Map<String, Int> {
+  /** A day of its own replaces the usual times. */
+  private fun plan(date: String): JSONObject? {
     val all = read()
-    val plan = all.optJSONObject("days")?.optJSONObject(date) ?: all.optJSONObject("usual")
+    return all.optJSONObject("days")?.optJSONObject(date) ?: all.optJSONObject("usual")
+  }
+
+  /** The meals to ask about on a date. */
+  private fun minutes(date: String): Map<String, Int> {
+    val plan = plan(date)
     return MEALS.mapNotNull { meal ->
       plan?.optJSONObject(meal)?.takeIf { it.optBoolean("on") }?.optInt("minute", -1)
         ?.takeIf { it in 0 until 24 * 60 }?.let { meal to it }
@@ -141,8 +146,10 @@ internal class Reminders(private val context: Context) {
     done.apply()
     setAlarms()
     val now = System.currentTimeMillis()
-    if (meal !in minutes(date(0, due)) || !allowed()) return
-    if (ReminderRules.shows(due, store.getLong("meal", 0), now, TimeZone.getDefault())) showMeal(meal, now)
+    val day = date(0, due)
+    if (meal !in minutes(day) || !allowed()) return
+    val chosen = plan(day)?.optJSONObject(meal)?.optLong("set") ?: 0
+    if (ReminderRules.shows(due, store.getLong("meal", 0), chosen, now, TimeZone.getDefault())) showMeal(meal, now)
   }
 
   fun wait(meal: String, minutes: Int) {
@@ -204,8 +211,10 @@ internal class Reminders(private val context: Context) {
 
   /** The app reports when the last meal of today was logged, or 0 without one. */
   fun logged(meal: Long) {
+    val before = store.getLong("meal", 0)
     store.edit().putLong("meal", meal).apply()
-    if (ReminderRules.logged(meal, System.currentTimeMillis())) shade.cancel(MEAL)
+    // Opening the app reports the same meal again, which says nothing about a newer reminder.
+    if (meal > before && ReminderRules.logged(meal, System.currentTimeMillis())) shade.cancel(MEAL)
   }
 
   /** Remembers what a tap asked for until the diary is open. */

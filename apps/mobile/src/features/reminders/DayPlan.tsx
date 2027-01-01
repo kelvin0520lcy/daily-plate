@@ -7,6 +7,9 @@ import { MenuRow } from "../../ui/MenuRow";
 import { Segments } from "../../ui/Segments";
 import { MealTimes, usePermission } from "./MealTimes";
 import {
+  isSkipped,
+  mealNames,
+  type MealTime,
   mealTimes,
   type Plan,
   planFor,
@@ -21,12 +24,15 @@ export function DayPlan({
   reminders,
   today,
   start,
+  logged,
   done,
   openUsual,
 }: {
   reminders: Reminders;
   today: string;
   start: string;
+  /** When today's last meal was logged, in milliseconds, or 0. */
+  logged: number;
   done: () => void;
   openUsual: () => void;
 }) {
@@ -40,6 +46,8 @@ export function DayPlan({
     setSchedule(changed);
     if (next && mealTimes.some((meal) => next[meal].on)) void request();
   }
+  const isQuiet = (meal: MealTime) => isSkipped(plan, meal, day, logged);
+  const skipped = mealTimes.find(isQuiet);
   const own = !!schedule.days[day];
   return (
     <>
@@ -56,10 +64,21 @@ export function DayPlan({
         <MealTimes
           plan={plan}
           change={change}
-          passed={day === today ? minuteNow() : -1}
+          note={(meal) => {
+            if (isQuiet(meal)) return "Skipped";
+            if (day === today && plan[meal].minute <= minuteNow())
+              return "Passed";
+          }}
           reminders={reminders}
         />
       </View>
+      {skipped && (
+        <Text accessibilityLiveRegion="polite" style={s.text}>
+          {mealNames[skipped]} is skipped because you logged a meal at{" "}
+          {reminders.clock(minuteNow(new Date(logged)))}. Set its time again if
+          you still want it.
+        </Text>
+      )}
       {problem}
       <Text accessibilityLiveRegion="polite" style={s.note}>
         {own

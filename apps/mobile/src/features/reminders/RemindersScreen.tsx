@@ -68,8 +68,9 @@ export function RemindersScreen({ reminders }: { reminders: Reminders }) {
       </View>
       {inUse(schedule) && problem}
       <Text style={s.note}>
-        A reminder stays away if you logged a meal in the two hours before it.
-        Your phone may show it a little late to save battery.
+        A reminder is skipped if you log a meal in the two hours before it. One
+        you set after that meal still comes. Your phone may show it a little
+        late to save battery.
       </Text>
     </>
   );

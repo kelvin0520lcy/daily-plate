@@ -1004,6 +1004,7 @@ export function AppShell({
                         reminders={reminders}
                         today={today}
                         start={page.day}
+                        logged={lastLogged}
                         done={close}
                         openUsual={() => navigate({ kind: "reminders" })}
                       />

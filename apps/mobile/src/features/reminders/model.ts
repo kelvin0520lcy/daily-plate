@@ -3,7 +3,15 @@ import { shift } from "@diary/core";
 export const mealTimes = ["breakfast", "lunch", "dinner"] as const;
 export type MealTime = (typeof mealTimes)[number];
 /** Minutes after midnight, on the phone's own clock. */
-export type Plan = Record<MealTime, { on: boolean; minute: number }>;
+export type Plan = Record<
+  MealTime,
+  {
+    on: boolean;
+    minute: number;
+    /** When the person last chose this time or turned it on, in milliseconds. */
+    set?: number;
+  }
+>;
 /** When the phone asks for the plan of the next day, if it does. */
 export type Ask = { when: "never" | "evening" | "morning"; minute: number };
 export interface Schedule {
@@ -62,12 +70,16 @@ const isMinute = (value: unknown): value is number =>
 
 function readPlan(saved: unknown): Plan {
   const times = (saved ?? {}) as Partial<
-    Record<MealTime, { on?: unknown; minute?: unknown }>
+    Record<MealTime, { on?: unknown; minute?: unknown; set?: unknown }>
   >;
   const one = (meal: MealTime) => {
-    const { on, minute } = times[meal] ?? {};
+    const { on, minute, set } = times[meal] ?? {};
     return isMinute(minute)
-      ? { on: on === true, minute }
+      ? {
+          on: on === true,
+          minute,
+          ...(typeof set === "number" ? { set } : undefined),
+        }
       : noReminders.usual[meal];
   };
   return {
@@ -143,22 +155,49 @@ export function scheduleInWords(
 }
 
 /** The same two hours as `QUIET` in ReminderRules.java. */
-const quiet = 120;
+const quiet = 120 * 60000;
 
-/** The next reminder today, or else the first one tomorrow. */
+const dueAt = (day: string, minute: number) => {
+  const at = new Date(day + "T00:00");
+  at.setHours(0, minute);
+  return at.getTime();
+};
+
+/**
+ * Whether the last meal keeps a reminder quiet, as `shows` in ReminderRules.java decides it. A
+ * time chosen after that meal still comes.
+ */
+export function isSkipped(
+  plan: Plan,
+  meal: MealTime,
+  day: string,
+  /** When the last meal was logged, in milliseconds, or 0. */
+  logged: number,
+) {
+  const { on, minute, set = 0 } = plan[meal];
+  const due = dueAt(day, minute);
+  return on && logged <= due && logged > due - quiet && logged > set;
+}
+
+/** The next reminder today, or else the first one tomorrow, and one that will be skipped. */
 export function nextReminder(
   schedule: Schedule,
   today: string,
-  minute: number,
-  /** Minute of the day when the last meal was logged. */
-  logged = -quiet,
+  now: number,
+  logged = 0,
 ) {
-  const first = (day: string, after: number) =>
+  const coming = (day: string) =>
     mealTimes
       .map((meal) => ({ meal, day, ...planFor(schedule, day)[meal] }))
-      .filter((next) => next.on && next.minute > after)
-      .sort((a, b) => a.minute - b.minute)[0];
-  return (
-    first(today, Math.max(minute, logged + quiet)) ?? first(shift(today, 1), -1)
-  );
+      .filter((next) => next.on && dueAt(day, next.minute) > now)
+      .sort((a, b) => a.minute - b.minute);
+  const skips = ({ meal, day }: { meal: MealTime; day: string }) =>
+    isSkipped(planFor(schedule, day), meal, day, logged);
+  const left = coming(today);
+  return {
+    next:
+      left.find((one) => !skips(one)) ??
+      coming(shift(today, 1)).find((one) => !skips(one)),
+    skipped: left.find(skips),
+  };
 }

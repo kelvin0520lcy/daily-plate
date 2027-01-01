@@ -45,9 +45,12 @@ final class ReminderRules {
     return meal <= now && now - meal < QUIET;
   }
 
-  /** The two hours count from when a reminder was due, however late it comes. */
-  static boolean shows(long due, long meal, long now, TimeZone zone) {
-    boolean answered = meal <= now && meal > due - QUIET;
+  /**
+   * The two hours count from when a reminder was due, however late it comes. A meal from before
+   * the time was chosen is no answer, because the person wanted this reminder after it.
+   */
+  static boolean shows(long due, long meal, long chosen, long now, TimeZone zone) {
+    boolean answered = meal <= now && meal > due - QUIET && meal > chosen;
     return missed(due, now) && sameDay(due, now, zone) && !answered;
   }
 

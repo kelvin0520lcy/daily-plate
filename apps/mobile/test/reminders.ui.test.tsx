@@ -12,6 +12,7 @@ import {
   scheduleInWords,
   withDay,
 } from "../src/features/reminders/model";
+import { DayPlan, NextReminder } from "../src/features/reminders";
 import { AppShell } from "../src/shell/AppShell";
 import { goalStore } from "./goalStore";
 
@@ -113,7 +114,7 @@ test("reminders are off until one is turned on, and only then ask permission", a
 
   await fireEvent.press(lunch());
   expect(reminders.allow).toHaveBeenCalledTimes(1);
-  expect(saved().usual.lunch).toEqual({ on: true, minute: 750 });
+  expect(saved().usual.lunch).toMatchObject({ on: true, minute: 750 });
   expect(saved().usual.dinner.on).toBe(false);
   expect(screen.queryByRole("alert")).toBeNull();
   await press("Back");
@@ -128,7 +129,7 @@ test("choosing a time turns that reminder on, and backing out changes nothing", 
   await press("Lunch time, 12:30");
   expect(reminders.save).not.toHaveBeenCalled();
   await press("Lunch time, 12:30");
-  expect(saved().usual.lunch).toEqual({ on: true, minute: 780 });
+  expect(saved().usual.lunch).toMatchObject({ on: true, minute: 780 });
   expect(
     screen.getByRole("button", { name: "Lunch time, 13:00" }),
   ).toBeTruthy();
@@ -207,7 +208,10 @@ test("the evening question opens tomorrow, and a change there is only for that d
     screen.getByRole("button", { name: "Tomorrow" }).props.accessibilityState,
   ).toEqual({ selected: true });
   await press("Lunch time, 12:30");
-  expect(saved().days[tomorrow]!.lunch).toEqual({ on: true, minute: 780 });
+  expect(saved().days[tomorrow]!.lunch).toMatchObject({
+    on: true,
+    minute: 780,
+  });
   expect(saved().days[tomorrow]!.breakfast.on).toBe(true);
   expect(saved().usual).toEqual(usual);
   expect(screen.getByText("Only for tomorrow.")).toBeTruthy();
@@ -256,28 +260,93 @@ test("Today shows a postponed reminder, and nothing without reminders", async ()
   expect(screen.queryByRole("button", { name: /^Reminders/ })).toBeNull();
 });
 
+test("Today says when notifications are off instead of promising a reminder", async () => {
+  const { reminders } = phone({
+    allowed: false,
+    schedule: { ...noReminders, usual },
+  });
+  await open(reminders);
+  await press("Reminders: Notifications are off");
+  expect(screen.getByText("Open phone settings")).toBeTruthy();
+});
+
+test("a reminder skipped for a logged meal says why, and setting it again brings it back", async () => {
+  const at = (clock: string) => new Date(now + "T" + clock).getTime();
+  const time = jest.spyOn(Date, "now").mockReturnValue(at("12:16"));
+  const day = {
+    ...usual,
+    breakfast: { on: false, minute: 480 },
+    lunch: { on: true, minute: 780, set: at("08:00") },
+  };
+  const { reminders, saved } = phone({
+    schedule: { ...noReminders, usual: day },
+  });
+  await render(
+    <>
+      <NextReminder
+        reminders={reminders}
+        today={now}
+        logged={at("11:50")}
+        open={jest.fn()}
+      />
+      <DayPlan
+        reminders={reminders}
+        today={now}
+        start={now}
+        logged={at("11:50")}
+        done={jest.fn()}
+        openUsual={jest.fn()}
+      />
+    </>,
+  );
+  const why = "Lunch at 13:00 is skipped. You logged a meal at 11:50.";
+  expect(screen.getByText(why)).toBeTruthy();
+  expect(screen.getByText("Lunch tomorrow at 13:00")).toBeTruthy();
+  // The same time again is enough.
+  await press("Lunch time, 13:00, skipped");
+  expect(saved().days[now]!.lunch.set).toBe(at("12:16"));
+  expect(
+    screen.queryByText(/is skipped because you logged a meal at/),
+  ).toBeNull();
+  time.mockRestore();
+});
+
 test("the next reminder follows the day's plan and the last meal", () => {
   const day = "2026-12-31";
+  const at = (clock: string) => new Date(day + "T" + clock).getTime();
   const schedule = { ...noReminders, usual };
-  const next = (...rest: [Schedule, number, number?]) => {
-    const found = nextReminder(rest[0], day, rest[1], rest[2]);
-    return found && [found.day, found.meal, found.minute];
+  const next = (of: Schedule, now: string, logged?: string) => {
+    const found = nextReminder(of, day, at(now), logged ? at(logged) : 0);
+    return [found.next, found.skipped].map(
+      (one) => one && [one.day, one.meal, one.minute].join(" "),
+    );
   };
-  expect(next(schedule, 600)).toEqual([day, "lunch", 750]);
+  const lunch = day + " lunch 750";
+  const tomorrow = "2027-01-01 breakfast 480";
+  expect(next(schedule, "10:00")).toEqual([lunch, undefined]);
   // Logged at 11:00, so lunch at 12:30 stays quiet.
-  expect(next(schedule, 670, 660)).toEqual(["2027-01-01", "breakfast", 480]);
+  expect(next(schedule, "11:10", "11:00")).toEqual([tomorrow, lunch]);
+  expect(next(schedule, "11:10", "10:30")).toEqual([lunch, undefined]);
+  // Chosen after that meal, so it was wanted.
+  const again = {
+    ...schedule,
+    usual: { ...usual, lunch: { ...usual.lunch, set: at("11:05") } },
+  };
+  expect(next(again, "11:10", "11:00")).toEqual([lunch, undefined]);
+  // A meal logged later still answers it.
+  expect(next(again, "11:10", "11:08")).toEqual([tomorrow, lunch]);
   const late = withDay(
     schedule,
     day,
     { ...usual, lunch: { on: true, minute: 840 } },
     day,
   );
-  expect(next(late, 780)).toEqual([day, "lunch", 840]);
+  expect(next(late, "13:00")).toEqual([day + " lunch 840", undefined]);
   // Yesterday's plan is dropped with the next change.
   expect(withDay(late, "2027-01-01", usual, "2027-01-01").days).toEqual({
     "2027-01-01": usual,
   });
-  expect(next(noReminders, 0)).toBeUndefined();
+  expect(next(noReminders, "00:00")).toEqual([undefined, undefined]);
 });
 
 test("a damaged schedule turns off only what it can't read", () => {
