@@ -53,7 +53,7 @@ export function TimeRow({
         }
         accessibilityHint="Changes the time"
         onPress={() =>
-          void reminders.pickTime(minute).then((chosen) => {
+          void reminders.pickTime(minute, name).then((chosen) => {
             if (chosen !== null) pick(chosen);
           })
         }
@@ -93,6 +93,7 @@ export function MealTimes({
   change,
   note,
   postponed = {},
+  usual,
   reminders,
 }: {
   plan: Plan;
@@ -101,6 +102,8 @@ export function MealTimes({
   note?: (meal: MealTime) => string | undefined;
   /** The later minute of a meal that was postponed. */
   postponed?: Partial<Record<MealTime, number>>;
+  /** Named beside a time that differs from it. */
+  usual?: Plan;
   reminders: Reminders;
 }) {
   return (
@@ -115,10 +118,15 @@ export function MealTimes({
             first={!i}
             on={on}
             minute={later ?? minute}
-            note={
-              later !== undefined ? "Postponed" : on ? note?.(meal) : undefined
-            }
-            faded={later === undefined && on && !!note?.(meal)}
+            note={[
+              later !== undefined ? "Postponed" : on ? note?.(meal) : undefined,
+              on && usual?.[meal].on && usual[meal].minute !== (later ?? minute)
+                ? "usually " + reminders.clock(usual[meal].minute)
+                : undefined,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+            faded={later === undefined && !!note?.(meal)}
             reminders={reminders}
             // Choosing a time means wanting the reminder, as in a clock app.
             pick={(chosen) =>

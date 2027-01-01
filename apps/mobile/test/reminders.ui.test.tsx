@@ -29,6 +29,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
   let saved: Schedule = schedule;
   let tapped: string | null = null;
   let answer: (() => void) | undefined;
+  let changed: (() => void) | undefined;
   const reminders = {
     read: () => saved,
     save: jest.fn((next: Schedule) => {
@@ -46,6 +47,12 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
       return taken;
     },
     waiting: jest.fn((): ReturnType<Reminders["waiting"]> => []),
+    onChange: (next: () => void) => {
+      changed = next;
+      return () => {
+        changed = undefined;
+      };
+    },
     onTap: (next: () => void) => {
       answer = next;
       return () => {
@@ -56,6 +63,8 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
   return {
     reminders,
     saved: () => saved,
+    /** Something was pressed on a notification. */
+    change: () => act(async () => changed?.()),
     permit: () => {
       allowed = true;
     },
@@ -292,7 +301,7 @@ test("Today shows a postponed reminder, and nothing without reminders", async ()
   await open(reminders);
   await press("Reminders: Lunch again at 23:59");
   // The plan shows the later time. Tomorrow keeps its own.
-  const row = "Lunch time, 23:59, postponed";
+  const row = "Lunch time, 23:59, postponed, usually 0:00";
   expect(screen.getByRole("button", { name: row })).toBeTruthy();
   await press("Tomorrow");
   expect(screen.getByRole("button", { name: "Lunch time, 0:00" })).toBeTruthy();
@@ -330,7 +339,6 @@ test("a recorded meal needs no reminder unless its time is set again", async () 
       start={now}
       recorded={{ lunch: at("11:50") }}
       done={jest.fn()}
-      openUsual={jest.fn()}
     />,
   );
   const why = /^Lunch is recorded, so its reminder won’t come/;
@@ -391,6 +399,72 @@ test("the next reminder follows the day's plan and what is recorded", () => {
   expect(next(noReminders, 0)).toBeUndefined();
 });
 
+test("postponing from a notification changes the open app at once", async () => {
+  const { reminders, change } = phone({
+    schedule: {
+      ...noReminders,
+      usual: { ...noReminders.usual, lunch: { on: true, minute: 0 } },
+    },
+  });
+  await open(reminders);
+  expect(
+    screen.getByRole("button", { name: "Reminders: Lunch tomorrow at 0:00" }),
+  ).toBeTruthy();
+  reminders.waiting.mockReturnValue([{ meal: "lunch", minute: 1439 }]);
+  await change();
+  expect(
+    screen.getByRole("button", { name: "Reminders: Lunch again at 23:59" }),
+  ).toBeTruthy();
+  await press("Settings");
+  expect(screen.getByText("Today: Lunch 23:59")).toBeTruthy();
+  // Someone who uses reminders starts on today, with the usual times beside it.
+  await press("Meal reminders");
+  expect(screen.getByText("Lunch  Postponed, usually 0:00")).toBeTruthy();
+  await press("Usual");
+  expect(screen.getByRole("button", { name: "Lunch time, 0:00" })).toBeTruthy();
+  await press("Back");
+  expect(screen.getByText("Today: Lunch 23:59")).toBeTruthy();
+});
+
+test("a changed day names the usual time, which stays as it was", async () => {
+  const { reminders, saved, tap } = phone({
+    schedule: { ...noReminders, usual },
+  });
+  await open(reminders);
+  await tap(shift(now, 1));
+  await press("Lunch time, 12:30");
+  const row = "Lunch time, 13:00, usually 12:30";
+  expect(screen.getByRole("button", { name: row })).toBeTruthy();
+  await press("Usual");
+  expect(
+    screen.getByRole("button", { name: "Lunch time, 12:30" }),
+  ).toBeTruthy();
+  expect(saved().usual).toEqual(usual);
+});
+
+test("reminders can come before the meal", async () => {
+  const { reminders, saved } = phone();
+  await open(reminders);
+  await settings();
+  await press("Remind me, 10 min");
+  expect(saved().before).toEqual({ minutes: 10, set: expect.any(Number) });
+
+  const day = "2026-12-31";
+  const at = (clock: string) => new Date(day + "T" + clock).getTime();
+  const early = {
+    ...noReminders,
+    usual,
+    before: { minutes: 10, set: at("08:00") },
+  };
+  expect(nextReminder(early, day, 600)).toMatchObject({ minute: 750, at: 740 });
+  // Once that has come, the next one is tomorrow's.
+  expect(nextReminder(early, day, 740)).toMatchObject({ meal: "breakfast" });
+  // Too late for 10 minutes before, so it comes with the meal.
+  const soon = { on: true, minute: 750, set: at("12:25") };
+  const rushed = { ...early, usual: { ...usual, lunch: soon } };
+  expect(nextReminder(rushed, day, 745)).toMatchObject({ at: 750 });
+});
+
 test("a damaged schedule turns off only what it can't read", () => {
   for (const text of [null, "{oops", "null", "[]"])
     expect(readSchedule(text)).toEqual(noReminders);
@@ -400,5 +474,5 @@ test("a damaged schedule turns off only what it can't read", () => {
   expect(schedule.usual.breakfast).toEqual({ on: true, minute: 420 });
   expect(schedule.usual.lunch.on).toBe(false);
   expect(schedule.ask.when).toBe("never");
-  expect(scheduleInWords(schedule, clock)).toBe("Breakfast 7:00");
+  expect(scheduleInWords(schedule, clock, now)).toBe("Breakfast 7:00");
 });

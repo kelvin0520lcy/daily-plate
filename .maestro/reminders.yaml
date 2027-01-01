@@ -15,6 +15,7 @@ name: Turn a meal reminder on and off
 - tapOn: "Back"
 - assertVisible: "Lunch 12:30.*"
 - tapOn: "Meal reminders"
+- tapOn: "Usual"
 - tapOn: "Lunch reminder"
 - tapOn: "Ask me, Night before"
 - assertVisible: "Ask about tomorrow.*"

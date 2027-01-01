@@ -15,8 +15,11 @@ const engine = requireOptionalNativeModule<{
   openSettings(): void;
   takeTap(): string | null;
   clock(minute: number): string;
-  pickTime(minute: number): Promise<number | null>;
-  addListener(event: "onTap", answer: () => void): { remove(): void };
+  pickTime(minute: number, title: string): Promise<number | null>;
+  addListener(
+    event: "onTap" | "onChange",
+    answer: () => void,
+  ): { remove(): void };
 }>("PlateReminders");
 
 /** Missing on phones without the Android module, where Settings hides them. */
@@ -33,13 +36,17 @@ export const reminders: Reminders | undefined = engine
         return engine.allowed();
       },
       openPhoneSettings: () => engine.openSettings(),
-      pickTime: (minute) => engine.pickTime(minute),
+      pickTime: (minute, title) => engine.pickTime(minute, title),
       clock: (minute) => engine.clock(minute),
       recorded: (day, times) => engine.recorded(day, times),
       waiting: () => engine.waiting(),
       takeTap: () => engine.takeTap(),
       onTap(answer) {
         const listener = engine.addListener("onTap", answer);
+        return () => listener.remove();
+      },
+      onChange(answer) {
+        const listener = engine.addListener("onChange", answer);
         return () => listener.remove();
       },
     }
