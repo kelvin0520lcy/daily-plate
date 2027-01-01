@@ -27,6 +27,7 @@ export function DayPlan({
   start,
   move,
   recorded,
+  greeting,
   done,
   openUsual,
 }: {
@@ -37,6 +38,8 @@ export function DayPlan({
   move?: MealTime;
   /** What is recorded for today. */
   recorded: Recorded;
+  /** Greets the person by name, if they gave one. */
+  greeting?: string;
   done: () => void;
   openUsual: () => void;
 }) {
@@ -84,7 +87,12 @@ export function DayPlan({
         change={setDay}
       />
       <View style={{ gap: 6 }}>
-        <Handwritten>When will I eat?</Handwritten>
+        {!!greeting && <Text style={s.number}>{greeting}</Text>}
+        <Handwritten>
+          {greeting
+            ? "When will you eat " + (isToday ? "today?" : "tomorrow?")
+            : "When will I eat?"}
+        </Handwritten>
         <MealTimes
           plan={plan}
           change={change}

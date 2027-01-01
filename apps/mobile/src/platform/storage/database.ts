@@ -71,6 +71,7 @@ SELECT 1;`,
 SELECT 1;`,
   `-- Version 13 guards older clients from meal kinds in details JSON.
 SELECT 1;`,
+  `CREATE TABLE person (id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL DEFAULT '', greeted TEXT NOT NULL DEFAULT '');`,
 ];
 
 // One keyed connection owns every statement. Never yield inside the transaction.

@@ -40,6 +40,7 @@
 - **Barcodes.** Scan a packaged food you have logged before and its label comes back. New barcodes are looked up on Open Food Facts for you to check, and if it has no label you add it once.
 - **Names on the photo.** Each scanned food is named where it sits on the plate. Tap a name to change the weight with a ruler, rename it or move its dot.
 - **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
+- **Your name.** Add a name or nickname in Profile and Today greets you once a day. It is optional and [stays on the phone](docs/decisions/preferred-name.md).
 - **Goals.** Set daily targets for energy, protein and other nutrients, with separate SGD and MYR budgets. Progress shows each week against them.
 - **Honest gaps.** Missing nutrients stay marked as unknown. They are never counted as zero.
 - **Reminders.** Optional meal reminders at your usual times, or planned for each day. They stay quiet once that meal is recorded. Android only. [How they work](docs/decisions/meal-reminders.md).

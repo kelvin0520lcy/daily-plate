@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { amount, estimateNeeds, type Needs, type Values } from "@diary/core";
-import type { ProfileStore } from "../../book";
+import type { PersonStore, ProfileStore } from "../../book";
 import { BringIntoView } from "../../ui/BringIntoView";
 import { Disclosure } from "../../ui/Disclosure";
 import { Toggle } from "../../ui/Toggle";
 import { Action, color, Field, styles as s } from "../../ui/controls";
 import { onHeader } from "../../ui/Header";
 import { brand, font } from "../../ui/theme";
-import { check, formFrom, type Errors, type Form } from "./form";
+import { check, formFrom, isEmpty, type Errors, type Form } from "./form";
 import { NeedsTable } from "./NeedsTable";
 
 function Choices<T extends string>({
@@ -112,6 +112,7 @@ function Working({ needs }: { needs: Extract<Needs, { kind: "ready" }> }) {
 
 export function ProfileScreen({
   store,
+  person,
   today,
   goals,
   shared,
@@ -122,6 +123,7 @@ export function ProfileScreen({
   useEstimate,
 }: {
   store: ProfileStore;
+  person: PersonStore;
   today: string;
   goals: Values;
   shared: boolean;
@@ -133,6 +135,8 @@ export function ProfileScreen({
 }) {
   const year = Number(today.slice(0, 4));
   const [stored] = useState(() => store.read());
+  const [called] = useState(() => person.name() ?? "");
+  const [name, setName] = useState(called);
   const [form, setForm] = useState(() => formFrom(stored));
   const [errors, setErrors] = useState<Errors>({});
   const [edited, setEdited] = useState(false);
@@ -150,14 +154,17 @@ export function ProfileScreen({
     touched();
   }
   function submit(then: () => void) {
+    const renamed = name !== called;
+    const onlyName = renamed && !stored && isEmpty(form);
     const result = check(form, year);
-    setErrors(result.errors);
-    if (!result.profile) {
+    setErrors(onlyName ? {} : result.errors);
+    if (!onlyName && !result.profile) {
       setFailure("Check the highlighted details.");
       return;
     }
     try {
-      if (edited) store.save(result.profile);
+      if (edited && result.profile) store.save(result.profile);
+      if (renamed) person.rename(name);
     } catch {
       setFailure("Couldn’t save your profile. Check available storage.");
       return;
@@ -174,6 +181,24 @@ export function ProfileScreen({
           ? " This diary is shared, so anyone using this unlocked app can see it."
           : ""}
       </Text>
+      <View style={s.card}>
+        <View style={s.row}>
+          <Field
+            title="What should we call you?"
+            value={name}
+            longest={30}
+            change={(next) => {
+              setName(next);
+              setFailure("");
+              touched();
+            }}
+          />
+        </View>
+        <Text style={s.note}>
+          Optional. A nickname is fine. It stays on this phone, so backups and
+          sync leave it out.
+        </Text>
+      </View>
       <View style={s.card}>
         <Text style={s.heading}>About you</Text>
         <View style={[s.row, { alignItems: "flex-start" }]}>
@@ -340,7 +365,11 @@ export function ProfileScreen({
       {needs?.kind === "ready" && (
         <>
           <Action
-            title={edited ? "Save and use for my goals" : "Use for my goals"}
+            title={
+              edited || name !== called
+                ? "Save and use for my goals"
+                : "Use for my goals"
+            }
             onPress={() => submit(useEstimate)}
           />
           <Text style={s.note}>
@@ -358,7 +387,10 @@ export function ProfileScreen({
           <BringIntoView when>
             <View style={s.card}>
               <Text style={s.text}>
-                Delete these details? Your goals and meals stay.
+                {called
+                  ? "Delete your name and these details?"
+                  : "Delete these details?"}{" "}
+                Your goals and meals stay.
               </Text>
               <View style={s.row}>
                 <Action
@@ -367,6 +399,7 @@ export function ProfileScreen({
                   onPress={() => {
                     try {
                       store.remove();
+                      person.rename("");
                     } catch {
                       setFailure("Couldn’t delete your profile. Try again.");
                       return;

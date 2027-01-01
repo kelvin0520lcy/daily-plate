@@ -80,7 +80,12 @@ import {
   scheduleInWords,
 } from "../features/reminders/model";
 import { DayPlan, NextReminder, RemindersScreen } from "../features/reminders";
-import { ProfileFacts, ProfileScreen } from "../features/profile";
+import {
+  greetingFor,
+  ProfileFacts,
+  ProfileScreen,
+  useGreeting,
+} from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
 import { ActionBarHost } from "../ui/ActionBar";
@@ -213,6 +218,10 @@ export function AppShell({
   const [task, setTask] = useState<PageTask>();
   const typing = useKeyboardOpen();
   const [page, setPage] = useState<Screen>({ kind: "list" });
+  const greeting = useGreeting(
+    book.person,
+    page.kind === "list" && day === today,
+  );
   const refreshCloud = useCallback(
     () => setMeals(read(diary, day)),
     [diary, day],
@@ -519,6 +528,10 @@ export function AppShell({
     setNotice(undefined);
     show(date);
   }
+  function greetByName() {
+    const name = book.person.name();
+    return name && greetingFor(new Date(), name);
+  }
   function needs() {
     try {
       const profile = book.profile.read();
@@ -749,6 +762,7 @@ export function AppShell({
                   >
                     {page.kind === "More" && (
                       <ProfileFacts
+                        name={book.person.name()}
                         profile={book.profile.read()}
                         open={() => {
                           setParent("More");
@@ -884,6 +898,7 @@ export function AppShell({
                       add={add}
                       addKind={setAdding}
                       initial={initial}
+                      greeting={greeting}
                       openSettings={() => navigate({ kind: "More" })}
                       editGoals={() => {
                         setParent("list");
@@ -1049,6 +1064,7 @@ export function AppShell({
                         start={page.day}
                         move={page.move}
                         recorded={recorded}
+                        greeting={greetByName()}
                         done={close}
                         openUsual={() => navigate({ kind: "reminders" })}
                       />
@@ -1077,6 +1093,7 @@ export function AppShell({
                     {page.kind === "profile" && (
                       <ProfileScreen
                         store={book.profile}
+                        person={book.person}
                         today={today}
                         goals={book.goals.effective(today).targets}
                         shared={!account?.label}

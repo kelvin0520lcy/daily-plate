@@ -128,11 +128,14 @@ export function HeaderButton({
 export function Masthead({
   title,
   note,
+  greeting,
   initial,
   openSettings,
 }: {
   title: string;
   note: string;
+  /** Stands above the day when the day starts. */
+  greeting?: string;
   /** First letter of the signed-in name. */
   initial?: string;
   openSettings: () => void;
@@ -150,7 +153,9 @@ export function Masthead({
       <View
         accessible
         accessibilityRole="header"
-        accessibilityLabel={title + ", " + note}
+        accessibilityLabel={
+          (greeting ? greeting + ". " : "") + title + ", " + note
+        }
         style={{
           flexDirection: "row",
           alignItems: "center",
@@ -159,21 +164,38 @@ export function Masthead({
         }}
       >
         <Logo size={29} />
-        <Text
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={1.3}
-          style={[onHeader.title, { flexShrink: 1 }]}
-        >
-          {title}
-        </Text>
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.3}
-          style={onHeader.note}
-        >
-          {note}
-        </Text>
+        {greeting ? (
+          <View style={{ flex: 1, paddingBottom: 4 }}>
+            <Text
+              // Wraps instead of being cut, so the name always shows.
+              maxFontSizeMultiplier={1.1}
+              style={[onHeader.title, { fontSize: 21, lineHeight: 26 }]}
+            >
+              {greeting}
+            </Text>
+            <Text maxFontSizeMultiplier={1.3} style={onHeader.note}>
+              {title}, {note}
+            </Text>
+          </View>
+        ) : (
+          <>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.3}
+              style={[onHeader.title, { flexShrink: 1 }]}
+            >
+              {title}
+            </Text>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+              style={onHeader.note}
+            >
+              {note}
+            </Text>
+          </>
+        )}
       </View>
       <RoundButton label="Settings" onPress={openSettings}>
         {initial ? (
