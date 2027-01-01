@@ -21,7 +21,13 @@ Two things are gone from Today. You can no longer tap part of the ring to see on
 
 ## Verification
 
-Not checked on Android as a release build yet. The new screens passed an Android 15 emulator check before the version was set.
+The signed APK has the SHA-256 `6df45aa107abfde0b10e6d1079b4a4afae28ce0e0c504b6d00d50a2e4a83b4c5` and was built from commit `f640f39`. It has the same signer as Build 39. On an Android 15 emulator with made-up data:
+
+- This file installed straight over Build 38 and kept meals, a photo, goals, the spending limit, a barcode food, settings and an unfinished meal. A Build 38 backup restored.
+- The same contents, signed with a throwaway key, updated Build 39 and restored its backup. Handwriting, stickers, dark mode, dragging a dot and **Log again** worked. On Android 17 with 16 KB pages, they opened and logged a meal.
+- The new screens were checked at 360 × 640 dp with larger text before the version was set.
+
+Not tested: a real phone, the camera, live scans, sign-in and cloud sync. The Maestro flows were not run.
 
 Known faults:
 
