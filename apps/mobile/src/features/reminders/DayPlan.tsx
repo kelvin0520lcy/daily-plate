@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { shift } from "@diary/core";
 import { Action, styles as s } from "../../ui/controls";
 import { Handwritten } from "../../ui/Handwritten";
+import { MenuRow } from "../../ui/MenuRow";
 import { Segments } from "../../ui/Segments";
 import { MealTimes, usePermission } from "./MealTimes";
 import {
@@ -20,7 +21,6 @@ import {
 } from "./model";
 import { minuteNow } from "./now";
 import { useSchedule } from "./useSchedule";
-import { UsualTimes } from "./UsualTimes";
 
 /** The reminders of today, tomorrow and usually. A day that is changed leaves the usual times alone. */
 export function DayPlan({
@@ -30,6 +30,7 @@ export function DayPlan({
   move,
   recorded,
   greeting,
+  settings,
   done,
 }: {
   reminders: Reminders;
@@ -42,6 +43,8 @@ export function DayPlan({
   recorded: Recorded;
   /** Greets the person by name, if they gave one. */
   greeting?: string;
+  /** Opens what goes for every reminder, and comes back to this day. */
+  settings: (day: string) => void;
   done: () => void;
 }) {
   const { schedule, waiting, save } = useSchedule(reminders);
@@ -85,16 +88,37 @@ export function DayPlan({
       change={setDay}
     />
   );
+  const { ask, before } = schedule;
+  const more = (
+    <MenuRow
+      label="Reminder settings"
+      note={
+        (before.minutes ? before.minutes + " min before" : "On time") +
+        (ask.when === "never"
+          ? ""
+          : ", asks " +
+            (ask.when === "evening" ? "the night before" : "in the morning"))
+      }
+      onPress={() => settings(day)}
+    />
+  );
   if (day === "usual")
     return (
       <>
         {tabs}
-        <UsualTimes
-          reminders={reminders}
-          schedule={schedule}
-          change={keep}
-          problem={problem}
-        />
+        <View style={{ gap: 6 }}>
+          <Handwritten>My usual times</Handwritten>
+          <MealTimes
+            plan={schedule.usual}
+            change={(usual) => keep({ ...schedule, usual })}
+            reminders={reminders}
+          />
+        </View>
+        {inUse(schedule) && problem}
+        <Text style={s.note}>
+          A reminder stays away once that meal is recorded.
+        </Text>
+        {more}
       </>
     );
   return (
@@ -132,9 +156,8 @@ export function DayPlan({
           ? "Only for " + (isToday ? "today" : "tomorrow") + "."
           : "Same as your usual times. A change here is only for " +
             (isToday ? "today." : "tomorrow.")}
-        {schedule.before.minutes > 0 &&
-          " Reminders come " + schedule.before.minutes + " minutes before."}
       </Text>
+      {more}
       <Action title="Done" onPress={done} />
       {own && (
         <Action

@@ -18,6 +18,7 @@ export function useSchedule(reminders: Reminders) {
   return {
     schedule: reminders.read(),
     waiting: reminders.waiting(),
+    came: reminders.came(),
     save(next: Parameters<Reminders["save"]>[0]) {
       reminders.save(next);
       refresh();

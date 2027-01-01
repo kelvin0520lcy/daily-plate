@@ -12,6 +12,7 @@ const engine = requireOptionalNativeModule<{
   allowed(): boolean;
   recorded(day: string, times: Partial<Record<MealTime, number>>): void;
   waiting(): { meal: MealTime; minute: number }[];
+  came(): Partial<Record<MealTime, number>>;
   openSettings(): void;
   takeTap(): string | null;
   clock(minute: number): string;
@@ -40,6 +41,7 @@ export const reminders: Reminders | undefined = engine
       clock: (minute) => engine.clock(minute),
       recorded: (day, times) => engine.recorded(day, times),
       waiting: () => engine.waiting(),
+      came: () => engine.came(),
       takeTap: () => engine.takeTap(),
       onTap(answer) {
         const listener = engine.addListener("onTap", answer);

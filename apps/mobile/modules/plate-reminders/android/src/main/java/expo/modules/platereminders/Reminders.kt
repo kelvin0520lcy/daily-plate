@@ -58,23 +58,31 @@ internal class Reminders(private val context: Context) {
       store.edit().putLong("wait-$it", store.getLong("due", 0)).remove("waiting").remove("due").apply()
       alarms.cancel(own("waited", REMIND) {})
     }
-    if (Build.VERSION.SDK_INT >= 26 && shade.getNotificationChannel(CHANNEL) == null) makeChannel()
+    // So that the phone's settings show it before the first reminder.
+    if (Build.VERSION.SDK_INT >= 26) channel
   }
 
-  /** Vibrates and appears over other apps, because the quiet one was easy to miss. */
-  @RequiresApi(26)
-  private fun makeChannel() {
-    // Someone who turned reminders off there has not asked for louder ones.
-    val off = shade.getNotificationChannel(QUIET_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
-    val importance = if (off) NotificationManager.IMPORTANCE_NONE else NotificationManager.IMPORTANCE_HIGH
-    shade.createNotificationChannel(
-      NotificationChannel(CHANNEL, "Meal reminders", importance).apply {
-        enableVibration(true)
-        vibrationPattern = longArrayOf(0, 400, 200, 400)
-      },
-    )
-    shade.deleteNotificationChannel(QUIET_CHANNEL)
-  }
+  /**
+   * The channel to use. Someone who turned the quiet one off keeps it, and gets the louder one
+   * after turning it on again. A channel that starts out off would only come back silent.
+   */
+  @get:RequiresApi(26)
+  private val channel: String
+    get() {
+      val quiet = shade.getNotificationChannel(QUIET_CHANNEL)
+      if (quiet?.importance == NotificationManager.IMPORTANCE_NONE) return QUIET_CHANNEL
+      if (shade.getNotificationChannel(CHANNEL) == null) {
+        // Vibrates and appears over other apps, because the quiet one was easy to miss.
+        shade.createNotificationChannel(
+          NotificationChannel(CHANNEL, "Meal reminders", NotificationManager.IMPORTANCE_HIGH).apply {
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 400, 200, 400)
+          },
+        )
+      }
+      if (quiet != null) shade.deleteNotificationChannel(QUIET_CHANNEL)
+      return CHANNEL
+    }
 
   /**
    * Written by the app: the usual times, the days that differ and when to ask, as
@@ -160,7 +168,11 @@ internal class Reminders(private val context: Context) {
     val date = date(day, from)
     val minute = minutes(date)[meal] ?: return null
     val before = read().optJSONObject("before")
-    val chosen = maxOf(plan(date)?.optJSONObject(meal)?.optLong("set") ?: 0, before?.optLong("set") ?: 0)
+    val set = plan(date)?.optJSONObject(meal)?.optLong("set") ?: 0
+    // Only a new time for the meal asks for another one. A change to "before" does not.
+    val came = store.getLong("came-$meal", 0)
+    if (came > set && date(0, came) == date) return null
+    val chosen = maxOf(set, before?.optLong("set") ?: 0)
     return ReminderRules.due(day, minute, before?.optInt("minutes") ?: 0, chosen, from, TimeZone.getDefault())
   }
 
@@ -194,7 +206,9 @@ internal class Reminders(private val context: Context) {
   private fun own(name: String, action: String, fill: Intent.() -> Unit) = PendingIntent.getBroadcast(
     context, 0,
     Intent(context, ReminderReceiver::class.java).setAction(action)
-      .setData(Uri.parse("plate-reminder:$name")).apply(fill),
+      .setData(Uri.parse("plate-reminder:$name"))
+      // Otherwise Android may start a closed app slowly, behind other work.
+      .addFlags(Intent.FLAG_RECEIVER_FOREGROUND).apply(fill),
     FIXED,
   )
 
@@ -204,7 +218,9 @@ internal class Reminders(private val context: Context) {
   fun remind(name: String, meal: String, due: Long) {
     if (!current(name, due)) return
     // Only this alarm is over. Another meal may still be waiting. "wait-lunch" is its own name.
-    store.edit().remove("due-$name").remove(name).apply()
+    val edit = store.edit().remove("due-$name").remove(name)
+    if (name == meal) edit.putLong("came-$meal", due)
+    edit.apply()
     setAlarms()
     onChange?.invoke()
     if (!allowed()) return
@@ -232,6 +248,9 @@ internal class Reminders(private val context: Context) {
     if (due == 0L) return@mapNotNull null
     mapOf("meal" to meal, "minute" to minuteOf(due))
   }
+
+  /** When each meal's own reminder last came. */
+  fun came(): Map<String, Double> = MEALS.associateWith { store.getLong("came-$it", 0).toDouble() }
 
   private fun minuteOf(moment: Long): Int {
     val at = Calendar.getInstance().apply { timeInMillis = moment }
@@ -319,7 +338,7 @@ internal class Reminders(private val context: Context) {
   fun allowed(): Boolean {
     if (!shade.areNotificationsEnabled()) return false
     if (Build.VERSION.SDK_INT < 26) return true
-    val channel = shade.getNotificationChannel(CHANNEL) ?: return true
+    val channel = shade.getNotificationChannel(channel) ?: return true
     return channel.importance != NotificationManager.IMPORTANCE_NONE
   }
 
@@ -365,7 +384,7 @@ internal class Reminders(private val context: Context) {
 
   private fun notification(): Notification.Builder {
     val builder = if (Build.VERSION.SDK_INT >= 26) {
-      Notification.Builder(context, CHANNEL)
+      Notification.Builder(context, channel)
     } else {
       @Suppress("DEPRECATION")
       Notification.Builder(context).setDefaults(Notification.DEFAULT_ALL)

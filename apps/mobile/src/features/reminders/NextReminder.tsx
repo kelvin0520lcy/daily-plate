@@ -23,10 +23,17 @@ export function NextReminder({
   recorded: Recorded;
   open: (day: string) => void;
 }) {
-  const { schedule, waiting } = useSchedule(reminders);
+  const { schedule, waiting, came } = useSchedule(reminders);
   if (!inUse(schedule)) return null;
   const allowed = reminders.allowed();
-  const next = nextReminder(schedule, today, minuteNow(), recorded, waiting);
+  const next = nextReminder(
+    schedule,
+    today,
+    minuteNow(),
+    recorded,
+    waiting,
+    came,
+  );
   const text = !allowed
     ? "Notifications are off"
     : next

@@ -1,4 +1,4 @@
-import { shift } from "@diary/core";
+import { localDay, shift } from "@diary/core";
 
 export const mealTimes = ["breakfast", "lunch", "dinner"] as const;
 export type MealTime = (typeof mealTimes)[number];
@@ -13,6 +13,7 @@ export type Plan = Record<
   }
 >;
 export type Postponed = { meal: MealTime; minute: number };
+export type Came = Partial<Record<MealTime, number>>;
 /** When each meal of today was recorded, in milliseconds. */
 export type Recorded = Partial<Record<MealTime, number>>;
 /** When the phone asks for the plan of the next day, if it does. */
@@ -64,6 +65,8 @@ export interface Reminders {
   recorded(day: string, times: Recorded): void;
   /** Reminders postponed from their notification. */
   waiting(): Postponed[];
+  /** When each meal's own reminder last came, in milliseconds. */
+  came(): Came;
   /** What a tapped notification asks to open, once: a meal to add, a day to plan, or a day and the
    * meal to move, such as "2026-12-31/lunch". */
   takeTap(): string | null;
@@ -212,11 +215,17 @@ export function nextReminder(
   minute: number,
   recorded: Recorded = {},
   waiting: Postponed[] = [],
+  came: Came = {},
 ) {
+  // One that came is over, even if "before" has changed since.
+  const isOver = (day: string, meal: MealTime, set = 0) => {
+    const at = came[meal] ?? 0;
+    return at > set && localDay(new Date(at)) === day;
+  };
   const coming = (day: string, after: number, done?: Recorded) => {
     const plan = planFor(schedule, day);
     const own = mealTimes
-      .filter((meal) => plan[meal].on)
+      .filter((meal) => plan[meal].on && !isOver(day, meal, plan[meal].set))
       .map((meal) => ({
         meal,
         day,
