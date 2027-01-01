@@ -33,10 +33,13 @@ This build was made from commit `cdea9f1` and checked on an Android 15 emulator 
 - The greeting showed once a day, and the name survived a restart.
 - On Android 17 with 16 KB pages, it opened, logged a meal and showed a reminder.
 
-Not tested: a real phone with its battery saving, Android 12, a full night, sign-in, cloud sync and live scans. The Maestro flows were not run.
+The signed file (SHA-256 `efa693604b2152742f65c4ef7b03fc6628b471e53ea3922f10d1a11da1c57802`) then passed a short check as an update over the signed Build 43. Kelvin tried it on a phone: reminders arrived, postponing changed the time shown, earlier reminders worked and the name could be changed.
+
+Not tested: Android 12, a full night, sign-in, cloud sync and live scans. The Maestro flows were not run.
 
 Known faults:
 
+- On Kelvin's phone, a reminder set for 10 minutes before a meal came about 20 seconds late.
 - If you change how early to remind you while a reminder is showing, that meal's reminder can come a second time.
 - If you had turned reminders off in Android's settings, they come back silent when you turn them on again. Set **Meal reminders** to pop up and vibrate there.
 - After changing time zones and back in one day, a reminder can come once in each.
