@@ -13,13 +13,15 @@ This build adds [meal reminders](../decisions/meal-reminders.md). They are off u
 - **Usual times.** Breakfast, lunch and dinner each have their own time and switch.
 - **Different days.** Today and tomorrow can have their own times. Today shows the next reminder, which opens the plan.
 - **A question about the day.** The phone can ask the evening before, or in the morning, when you will eat. **Same as usual** and **None tomorrow** answer it without opening the app.
-- **When one comes.** Tap it to open **Add a meal**, or choose **In 30 min**, **In 1 hour** or **Pick a time**. It stays away if you logged a meal in the two hours before.
+- **When one comes.** Tap it to open **Add a meal**, or choose **In 30 min**, **In 1 hour** or **Pick a time**. With an unfinished meal, the tap opens Today, where you can resume or discard it. A reminder stays away if you logged a meal in the two hours before.
 
 Reminders can come a few minutes late, because Android groups them to save battery. The times stay on this phone. The notification names the meal, such as lunch, and nothing from your diary.
 
 ## Verification
 
-This build was checked on Android 15 emulators with made-up data, signed with a throwaway key.
+The signed APK has the SHA-256 `8b79718018951e70eb9a195617424f0c62228d9bdb5020098fedc0f9a31a4799` and was built from commit `6ceaeda`. It has the same signer as Build 40. On an Android 15 emulator with made-up data, it installed over the signed Build 40 and kept meals, a photo, goals, the spending limit, a barcode food, settings and an unfinished meal. A lunch reminder came about a minute late and opened **Add a meal**.
+
+The same contents, signed with a throwaway key, were checked more fully:
 
 - Updating from Build 40 kept the diary, an unfinished meal, goals and settings, and a Build 40 backup restored. Reminders were off and Android asked for nothing.
 - **Allow** and **Don't allow** both worked. A tap opened **Add a meal** with the app open, in the background and closed.
