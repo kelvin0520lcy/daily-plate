@@ -57,6 +57,11 @@ final class ReminderRules {
     return now < at(1, 0, due, zone);
   }
 
+  /** When a snooze ends. Without the seconds, so that it comes at the minute the app shows. */
+  static long after(int minutes, long now) {
+    return now - now % MINUTE + minutes * MINUTE;
+  }
+
   /** A snooze past midnight would ask about yesterday's meal. */
   static boolean canWait(int minutes, long now, TimeZone zone) {
     return now + minutes * MINUTE < at(1, 0, now, zone);
