@@ -487,11 +487,15 @@ export function AppShell({
       const [date, name] = tapped.split("/") as [string, string?];
       const isMeal = (meal: MealTime) => meal === (name ?? date);
       const meal = mealTimes.find(isMeal);
-      if (validDay(date))
+      if (validDay(date)) {
+        // A clock that is closed again leaves the reminder on the phone.
+        if (!meal || date < now) reminders?.clearTap();
         return date < now ? planDay(now) : planDay(date, meal);
-      // An unfinished meal may be the one to log, so it stays in sight.
+      }
+      // An unfinished meal may be the one to log, so it stays in sight. The reminder stays too.
       // Build 41 asked for "log" without naming the meal.
       if (pendingDraft(diary)) return;
+      reminders?.clearTap();
       if (meal && date === "photo") begin("photo", newDraft(meal, now));
       else if (meal && date === "ate") remember(meal, now);
       else setAdding(meal ?? true);

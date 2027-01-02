@@ -18,6 +18,8 @@ export function TimeRow({
   minute,
   on = true,
   note,
+  label,
+  below,
   faded = !!note,
   first,
   reminders,
@@ -29,6 +31,10 @@ export function TimeRow({
   on?: boolean;
   /** Beside the name, such as "Passed". */
   note?: string;
+  /** What is read out instead of the name, the time and the note. */
+  label?: string;
+  /** Under the time. */
+  below?: string;
   faded?: boolean;
   first?: boolean;
   reminders: Reminders;
@@ -49,6 +55,7 @@ export function TimeRow({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
+          label ??
           name + " time, " + time + (note ? ", " + note.toLowerCase() : "")
         }
         accessibilityHint="Changes the time"
@@ -81,6 +88,7 @@ export function TimeRow({
           </Text>
           <Icon name="Pen" size={18} tint={color.muted} />
         </View>
+        {!!below && <Text style={s.note}>{below}</Text>}
       </Pressable>
       {toggle && <Switch title={name + " reminder"} on={on} change={toggle} />}
     </View>
@@ -93,6 +101,7 @@ export function MealTimes({
   change,
   note,
   postponed = {},
+  postpone,
   usual,
   reminders,
 }: {
@@ -102,6 +111,8 @@ export function MealTimes({
   note?: (meal: MealTime) => string | undefined;
   /** The later minute of a meal that was postponed. */
   postponed?: Partial<Record<MealTime, number>>;
+  /** Moves a postponed reminder, which leaves the meal time alone. */
+  postpone?: (meal: MealTime, minute: number) => void;
   /** Named beside a time that differs from it. */
   usual?: Plan;
   reminders: Reminders;
@@ -111,22 +122,52 @@ export function MealTimes({
       {mealTimes.map((meal, i) => {
         const { on, minute } = plan[meal];
         const later = postponed[meal];
+        if (later !== undefined) {
+          const name = mealNames[meal];
+          const below = "Meal at " + reminders.clock(minute);
+          return (
+            <TimeRow
+              key={meal}
+              name={name}
+              first={!i}
+              minute={later}
+              note="Reminds again at"
+              below={below}
+              label={
+                name +
+                " reminds again at " +
+                reminders.clock(later) +
+                ". " +
+                below
+              }
+              faded={false}
+              reminders={reminders}
+              pick={(chosen) => postpone?.(meal, chosen)}
+              toggle={() =>
+                change({
+                  ...plan,
+                  [meal]: { on: false, minute, set: Date.now() },
+                })
+              }
+            />
+          );
+        }
         return (
           <TimeRow
             key={meal}
             name={mealNames[meal]}
             first={!i}
             on={on}
-            minute={later ?? minute}
+            minute={minute}
             note={[
-              later !== undefined ? "Postponed" : on ? note?.(meal) : undefined,
-              on && usual?.[meal].on && usual[meal].minute !== (later ?? minute)
+              on ? note?.(meal) : undefined,
+              on && usual?.[meal].on && usual[meal].minute !== minute
                 ? "usually " + reminders.clock(usual[meal].minute)
                 : undefined,
             ]
               .filter(Boolean)
               .join(", ")}
-            faded={later === undefined && !!note?.(meal)}
+            faded={!!note?.(meal)}
             reminders={reminders}
             // Choosing a time means wanting the reminder, as in a clock app.
             pick={(chosen) =>
