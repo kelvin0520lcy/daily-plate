@@ -20,6 +20,7 @@ const engine = requireOptionalNativeModule<{
   sent(): Partial<Record<MealTime, number>>;
   openSettings(): void;
   takeTap(): string | null;
+  clearTap(): void;
   clock(minute: number): string;
   pickTime(minute: number, title: string): Promise<number | null>;
   addListener(
@@ -50,6 +51,7 @@ export const reminders: Reminders | undefined = engine
       sent: () => engine.sent(),
       postpone: (meal, minute) => engine.postpone(meal, minute),
       takeTap: () => engine.takeTap(),
+      clearTap: () => engine.clearTap(),
       onTap(answer) {
         const listener = engine.addListener("onTap", answer);
         return () => listener.remove();

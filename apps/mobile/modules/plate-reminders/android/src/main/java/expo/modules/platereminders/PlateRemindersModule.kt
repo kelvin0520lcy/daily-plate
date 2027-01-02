@@ -37,6 +37,7 @@ class PlateRemindersModule : Module() {
     Function("came") { reminders.came() }
     Function("sent") { reminders.sent() }
     Function("takeTap") { reminders.take() }
+    Function("clearTap") { reminders.clearTap() }
     Function("clock") { minute: Int -> reminders.clock(minute) }
     AsyncFunction("pickTime") { minute: Int, title: String, promise: Promise ->
       val activity = appContext.currentActivity ?: throw Exceptions.MissingActivity()
