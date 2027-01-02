@@ -33,7 +33,9 @@ class PlateRemindersModule : Module() {
       reminders.recorded(day, times)
     }
     Function("waiting") { reminders.waiting() }
+    Function("postpone") { meal: String, minute: Int -> reminders.postpone(meal, minute) }
     Function("came") { reminders.came() }
+    Function("sent") { reminders.sent() }
     Function("takeTap") { reminders.take() }
     Function("clock") { minute: Int -> reminders.clock(minute) }
     AsyncFunction("pickTime") { minute: Int, title: String, promise: Promise ->

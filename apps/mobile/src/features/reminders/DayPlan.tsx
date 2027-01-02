@@ -14,6 +14,7 @@ import {
   mealTimes,
   type Plan,
   planFor,
+  remindedAt,
   type Recorded,
   type Reminders,
   type Schedule,
@@ -47,9 +48,10 @@ export function DayPlan({
   settings: (day: string) => void;
   done: () => void;
 }) {
-  const { schedule, waiting, save } = useSchedule(reminders);
+  const { schedule, waiting, sent, save } = useSchedule(reminders);
   const [day, setDay] = useState(start);
   const { request, problem } = usePermission(reminders);
+  const [missed, setMissed] = useState<number>();
   const plan = planFor(schedule, day);
   function keep(next: Schedule) {
     save(next);
@@ -60,9 +62,11 @@ export function DayPlan({
     if (!move) return;
     // A little later than now, on a round five minutes.
     const soon = Math.min(Math.ceil((minuteNow() + 15) / 5) * 5, 24 * 60 - 1);
-    void reminders.pickTime(soon, mealNames[move]).then((minute) => {
-      if (minute !== null)
-        change({ ...plan, [move]: { on: true, minute, set: Date.now() } });
+    const title = "Remind me about " + mealNames[move].toLowerCase() + " at";
+    void reminders.pickTime(soon, title).then((minute) => {
+      if (minute === null) return;
+      if (minute > minuteNow()) reminders.postpone(move, minute);
+      else setMissed(minute);
     });
     // Once, for the tap that opened this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,6 +79,16 @@ export function DayPlan({
   const later = isToday ? waiting.filter(({ meal }) => !isDone(meal)) : [];
   const answered = mealTimes.find(
     (meal) => plan[meal].on && isDone(meal) && !hasPassed(meal),
+  );
+  const reminded = (meal: MealTime) =>
+    isToday ? remindedAt(plan, meal, day, sent) : undefined;
+  const early = mealTimes.find(
+    (meal) =>
+      plan[meal].on &&
+      reminded(meal) !== undefined &&
+      !isDone(meal) &&
+      !hasPassed(meal) &&
+      !later.some((one) => one.meal === meal),
   );
   const own = !!schedule.days[day];
   const tabs = (
@@ -134,9 +148,12 @@ export function DayPlan({
         <MealTimes
           plan={plan}
           change={change}
-          note={(meal) =>
-            isDone(meal) ? "Recorded" : hasPassed(meal) ? "Passed" : undefined
-          }
+          note={(meal) => {
+            if (isDone(meal)) return "Recorded";
+            const at = reminded(meal);
+            if (at !== undefined) return "Reminded at " + reminders.clock(at);
+            return hasPassed(meal) ? "Passed" : undefined;
+          }}
           postponed={Object.fromEntries(
             later.map(({ meal, minute }) => [meal, minute]),
           )}
@@ -144,6 +161,17 @@ export function DayPlan({
           reminders={reminders}
         />
       </View>
+      {missed !== undefined && (
+        <Text accessibilityRole="alert" style={s.text}>
+          {reminders.clock(missed)} has passed, so no reminder was set.
+        </Text>
+      )}
+      {early && (
+        <Text accessibilityLiveRegion="polite" style={s.text}>
+          Your {mealNames[early].toLowerCase()} reminder has come. Set the time
+          again if you want another.
+        </Text>
+      )}
       {answered && (
         <Text accessibilityLiveRegion="polite" style={s.text}>
           {mealNames[answered]} is recorded, so its reminder won’t come. Set the

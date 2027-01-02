@@ -1,5 +1,8 @@
 package expo.modules.platereminders;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.TimeZone;
@@ -31,8 +34,26 @@ final class Rules {
       throw new AssertionError(what + ": expected " + expected + ", got " + actual);
   }
 
-  public static void main(String[] args) {
+  /** The app's screens are tested with the same file. */
+  private static void examples(String file) throws IOException {
+    TimeZone here = TimeZone.getTimeZone(zone);
+    for (String line : Files.readAllLines(Path.of(file))) {
+      if (line.isBlank() || line.startsWith("#")) continue;
+      String[] part = line.trim().split("\\s+");
+      long now = at("2026-12-31T00:00");
+      long meal = at("2026-12-31T" + part[0]);
+      int minute = (int) ((meal - now) / ReminderRules.MINUTE);
+      long chosen = at("2026-12-31T" + part[2]);
+      long recorded = part[3].equals("-") ? 0 : at("2026-12-31T" + part[3]);
+      long due = ReminderRules.due(0, minute, Integer.parseInt(part[1]), chosen, now, here);
+      same(at("2026-12-31T" + part[4]), due, line);
+      same(part[5].equals("yes"), ReminderRules.shows(due, recorded, chosen, due, here), line);
+    }
+  }
+
+  public static void main(String[] args) throws IOException {
     zone = "Asia/Kuala_Lumpur";
+    examples(args[0]);
     due(12, 30, "2026-12-31T09:00", "2026-12-31T12:30");
     due(12, 30, "2026-12-31T12:30", "2027-01-01T12:30");
     due(0, 0, "2026-12-31T23:59", "2027-01-01T00:00");
@@ -58,6 +79,13 @@ final class Rules {
     same(false, ReminderRules.shows(lunch, meal, 0, lunch, here), "recorded before lunch");
     same(true, ReminderRules.shows(lunch, meal, at("2026-12-31T12:16"), lunch, here), "chosen after the meal");
     same(false, ReminderRules.shows(lunch, meal, at("2026-12-31T11:40"), lunch, here), "chosen before the meal");
+    // A snack from 10:00 became lunch at 12:00, after lunch was set at 11:00.
+    long snack = at("2026-12-31T10:00");
+    long noon = at("2026-12-31T12:00");
+    long learned = ReminderRules.learned(snack, 0, noon);
+    same(false, ReminderRules.shows(lunch, learned, at("2026-12-31T11:00"), lunch, here), "snack became lunch");
+    same(noon, ReminderRules.learned(snack, learned, lunch), "reported again");
+    same(0L, ReminderRules.learned(0, learned, lunch), "lunch removed");
     // Android was late, or the phone was off, and lunch was recorded while it waited.
     long late = at("2026-12-31T13:10");
     same(false, ReminderRules.shows(lunch, at("2026-12-31T12:45"), 0, late, here), "recorded while late");

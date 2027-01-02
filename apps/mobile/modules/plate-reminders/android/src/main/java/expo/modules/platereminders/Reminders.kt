@@ -231,12 +231,22 @@ internal class Reminders(private val context: Context) {
     if (ReminderRules.shows(due, recorded, chosen, now, TimeZone.getDefault())) showMeal(meal, day, now)
   }
 
-  fun wait(meal: String, minutes: Int) {
+  /** Reminds again today at exactly this minute. Unlike a meal time, it never comes earlier. */
+  fun postpone(meal: String, minute: Int) {
+    val now = System.currentTimeMillis()
+    again(meal, ReminderRules.at(0, minute, now, TimeZone.getDefault()))
+  }
+
+  private fun again(meal: String, due: Long) {
     shade.cancel(MEAL)
-    val due = ReminderRules.after(minutes, System.currentTimeMillis())
     store.edit().putLong("wait-$meal", due).apply()
     setAlarms()
     onChange?.invoke()
+  }
+
+  fun wait(meal: String, minutes: Int) {
+    val due = ReminderRules.after(minutes, System.currentTimeMillis())
+    again(meal, due)
     // The notification is gone, so this is the only answer outside the app.
     val text = named(meal) + " again at " + clock(minuteOf(due))
     Toast.makeText(context, text, Toast.LENGTH_LONG).show()
@@ -251,6 +261,9 @@ internal class Reminders(private val context: Context) {
 
   /** When each meal's own reminder last came. */
   fun came(): Map<String, Double> = MEALS.associateWith { store.getLong("came-$it", 0).toDouble() }
+
+  /** When a reminder of each meal was last shown. One that came but stayed quiet doesn't count. */
+  fun sent(): Map<String, Double> = MEALS.associateWith { store.getLong("sent-$it", 0).toDouble() }
 
   private fun minuteOf(moment: Long): Int {
     val at = Calendar.getInstance().apply { timeInMillis = moment }
@@ -309,15 +322,25 @@ internal class Reminders(private val context: Context) {
     onChange?.invoke()
   }
 
-  /** The app reports when breakfast, lunch and dinner of a day were recorded. */
-  fun recorded(day: String, times: Map<String, Double>) {
+  /**
+   * The app reports when breakfast, lunch and dinner of a day were recorded. Returns when each
+   * became known here, so that the app's screens decide with the same times.
+   */
+  fun recorded(day: String, times: Map<String, Double>): Map<String, Double> {
+    val now = System.currentTimeMillis()
     val shown = store.getString("shown", null)
-    // Opening the app reports the same meals again, which says nothing about a newer reminder.
-    val answered = (times[shown]?.toLong() ?: 0) > store.getLong("recorded-$shown", 0)
+    val same = store.getString("day", null) == day
     val edit = store.edit().putString("day", day)
-    for (meal in MEALS) edit.putLong("recorded-$meal", times[meal]?.toLong() ?: 0)
+    val known = MEALS.associateWith { meal ->
+      val before = if (same) store.getLong("recorded-$meal", 0) else 0
+      val learned = ReminderRules.learned(times[meal]?.toLong() ?: 0, before, now)
+      edit.putLong("recorded-$meal", learned)
+      // Opening the app reports the same meals again, which says nothing about a newer reminder.
+      if (meal == shown && learned > before) shade.cancel(MEAL)
+      learned.toDouble()
+    }
     edit.apply()
-    if (answered) shade.cancel(MEAL)
+    return known
   }
 
   /** Remembers what a tap asked for until the diary is open. */
@@ -378,7 +401,7 @@ internal class Reminders(private val context: Context) {
       )
     }
     builder.addAction(button("Pick a time", open(MEAL, date(0, now) + "/" + meal)))
-    store.edit().putString("shown", meal).apply()
+    store.edit().putString("shown", meal).putLong("sent-$meal", now).apply()
     shade.notify(MEAL, builder.build())
   }
 
