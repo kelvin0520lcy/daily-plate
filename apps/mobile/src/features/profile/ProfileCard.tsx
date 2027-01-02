@@ -1,5 +1,4 @@
 import { Pressable, Text, View } from "react-native";
-import { display, listed, type Profile } from "@diary/core";
 import { Icon } from "../../ui/art";
 import { Avatar } from "../../ui/Avatar";
 import { onHeader } from "../../ui/Header";
@@ -8,11 +7,12 @@ import { brand, font } from "../../ui/theme";
 /** The way to Profile, at the top of Settings. All of it can be tapped. */
 export function ProfileCard({
   name,
-  profile,
+  filled,
   open,
 }: {
   name?: string;
-  profile?: Profile;
+  /** Whether there is anything to view. Body details stay off this shared page. */
+  filled: boolean;
   open: () => void;
 }) {
   return (
@@ -44,13 +44,7 @@ export function ProfileCard({
           {name ?? "My profile"}
         </Text>
         <Text style={onHeader.note}>
-          {profile
-            ? listed(
-                "Born " + profile.birthYear,
-                display(profile.heightCm) + " cm",
-                display(profile.weightKg) + " kg",
-              )
-            : "Add a few details to see what you need each day."}
+          {filled ? "View profile" : "Add your name and details"}
         </Text>
       </View>
       <Icon name="Next" tint={brand.white} size={20} />

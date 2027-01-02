@@ -83,6 +83,7 @@ import {
 import { DayPlan, NextReminder, ReminderSettings } from "../features/reminders";
 import {
   greetingFor,
+  NameEditor,
   ProfileCard,
   ProfileEditor,
   ProfileScreen,
@@ -113,6 +114,7 @@ type Screen =
         | "Week"
         | "More"
         | "profile"
+        | "editName"
         | "backup"
         | "account"
         | "recover"
@@ -145,6 +147,7 @@ type Screen =
 const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
   profile: "Profile",
+  editName: "Your name",
   goals: "Daily goals",
   dayPlan: "Meal reminders",
   reminderSettings: "Reminder settings",
@@ -349,7 +352,10 @@ export function AppShell({
     navigate({ kind: "list" });
   }
   function close() {
-    if (page.kind === "editProfile" && page.viewed)
+    if (
+      page.kind === "editName" ||
+      (page.kind === "editProfile" && page.viewed)
+    )
       navigate({ kind: "profile" });
     else if (page.kind === "reminderSettings")
       navigate({ kind: "dayPlan", day: page.day, opened: Date.now() });
@@ -545,10 +551,9 @@ export function AppShell({
     setNotice(undefined);
     show(date);
   }
-  /** Nothing to read yet means there is only something to fill in. */
-  function openProfile() {
-    const filled = !!book.profile.read() || !!book.person.name();
-    navigate({ kind: filled ? "profile" : "editProfile" });
+  /** For goals. Without details there is only something to fill in. */
+  function openEstimate() {
+    navigate({ kind: book.profile.read() ? "profile" : "editProfile" });
   }
   function greetByName() {
     const name = book.person.name();
@@ -750,7 +755,7 @@ export function AppShell({
             : "Save this meal"
           : page.kind === "editProfile"
             ? page.viewed
-              ? "Edit profile"
+              ? "Edit details"
               : "Profile"
             : titles[page.kind];
   // Today shows a whole week of goals, so the history is read once for it.
@@ -788,10 +793,10 @@ export function AppShell({
                     {page.kind === "More" && (
                       <ProfileCard
                         name={book.person.name()}
-                        profile={book.profile.read()}
+                        filled={!!book.profile.read() || !!book.person.name()}
                         open={() => {
                           setParent("More");
-                          openProfile();
+                          navigate({ kind: "profile" });
                         }}
                       />
                     )}
@@ -930,7 +935,7 @@ export function AppShell({
                       }}
                       estimateGoals={() => {
                         setParent("list");
-                        openProfile();
+                        openEstimate();
                       }}
                       select={show}
                       open={(meal) =>
@@ -1114,7 +1119,7 @@ export function AppShell({
                         }
                         estimate={needs()}
                         start={page.estimated}
-                        openProfile={openProfile}
+                        openProfile={openEstimate}
                         today={today}
                         targets={book.goals}
                         touched={() => setUnsaved(true)}
@@ -1137,13 +1142,24 @@ export function AppShell({
                         edit={() =>
                           navigate({ kind: "editProfile", viewed: true })
                         }
+                        editName={() => navigate({ kind: "editName" })}
                         useEstimate={goalsFromEstimate}
+                      />
+                    )}
+                    {page.kind === "editName" && (
+                      <NameEditor
+                        person={book.person}
+                        shared={!account?.label}
+                        touched={() => setUnsaved(true)}
+                        done={(message) => {
+                          close();
+                          if (message) notify(message);
+                        }}
                       />
                     )}
                     {page.kind === "editProfile" && (
                       <ProfileEditor
                         store={book.profile}
-                        person={book.person}
                         today={today}
                         goals={book.goals.effective(today).targets}
                         shared={!account?.label}
@@ -1335,7 +1351,9 @@ export function AppShell({
                       ? "Leave without saving this meal?"
                       : page.kind === "editProfile"
                         ? "Leave without saving your profile?"
-                        : "Leave without saving your goals?"
+                        : page.kind === "editName"
+                          ? "Leave without saving your name?"
+                          : "Leave without saving your goals?"
                   }
                   dropTitle={
                     page.kind === "camera" ? "Discard meal" : "Discard changes"
