@@ -480,7 +480,10 @@ export function AppShell({
         return date < now ? planDay(now) : planDay(date, meal);
       // An unfinished meal may be the one to log, so it stays in sight.
       // Build 41 asked for "log" without naming the meal.
-      setAdding(pendingDraft(diary) ? false : (meal ?? true));
+      if (pendingDraft(diary)) return;
+      if (meal && date === "photo") begin("photo", newDraft(meal, now));
+      else if (meal && date === "ate") remember(meal, now);
+      else setAdding(meal ?? true);
     };
   });
   useEffect(() => {
@@ -627,7 +630,7 @@ export function AppShell({
     else navigate({ kind: next });
   }
   const kindToAdd = typeof adding === "string" ? adding : undefined;
-  function newDraft() {
+  function newDraft(kind: MealKind | undefined = kindToAdd, on = logTo) {
     // Meals without their photos, newest first, until one has a price.
     let last: Currency | undefined;
     for (let back = 0; back < 14 && !last; back++)
@@ -637,18 +640,24 @@ export function AppShell({
         )
         .at(0);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const { limits } = book.goals.effective(logTo);
+    const { limits } = book.goals.effective(on);
     const currency = usualCurrency(limits, last, zone);
     return {
-      ...startDraft(logTo, uuid, undefined, false, currency),
-      kind: kindToAdd,
+      ...startDraft(on, uuid, undefined, false, currency),
+      kind,
     };
   }
   function add(way: AddWay) {
     setFromMeals(page.kind === "Saved");
+    begin(way, newDraft());
+  }
+  /** Logs a meal that was eaten without a photo. */
+  function remember(kind?: MealKind, date = logTo) {
+    begin("type", newDraft(kind, date));
+  }
+  function begin(way: AddWay, draft: Draft) {
     setOrigin(undefined);
     setCreating(false);
-    const draft = newDraft();
     if (way === "photo") navigate({ kind: "camera", draft });
     else
       navigate({

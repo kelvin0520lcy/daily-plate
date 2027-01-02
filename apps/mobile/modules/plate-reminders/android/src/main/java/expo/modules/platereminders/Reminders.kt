@@ -228,7 +228,9 @@ internal class Reminders(private val context: Context) {
     val day = date(0, due)
     val chosen = plan(day)?.optJSONObject(meal)?.optLong("set") ?: 0
     val recorded = if (store.getString("day", null) == day) store.getLong("recorded-$meal", 0) else 0
-    if (ReminderRules.shows(due, recorded, chosen, now, TimeZone.getDefault())) showMeal(meal, day, now)
+    if (ReminderRules.shows(due, recorded, chosen, now, TimeZone.getDefault())) {
+      showMeal(meal, day, now, name != meal)
+    }
   }
 
   /** Reminds again today at exactly this minute. Unlike a meal time, it never comes earlier. */
@@ -385,22 +387,37 @@ internal class Reminders(private val context: Context) {
     return DateFormat.getTimeFormat(context).format(Date(at.timeInMillis)).replace(' ', '\u00A0')
   }
 
-  private fun showMeal(meal: String, day: String, now: Long) {
+  /** Android shows three buttons at most. One that was postponed is for someone about to eat, or done. */
+  private fun showMeal(meal: String, day: String, now: Long, postponed: Boolean) {
     val minute = minutes(day)[meal] ?: -1
     val early = ReminderRules.at(0, minute, now, TimeZone.getDefault()) > now
     val builder = notification()
-      .setContentTitle(if (early) named(meal) + " at " + clock(minute) else "Log $meal?")
+      .setContentTitle(
+        when {
+          postponed -> "Eating $meal now?"
+          early -> named(meal) + " at " + clock(minute)
+          else -> "Log $meal?"
+        },
+      )
       .setContentText(
-        if (early) "Tap to add it, or ask again later." else "Tap to add it. Not eaten yet? Ask again later.",
+        when {
+          postponed -> "Take a photo, or add it from memory."
+          early -> "Tap to add it, or ask again later."
+          else -> "Tap to add it. Not eaten yet? Ask again later."
+        },
       )
       .setContentIntent(open(MEAL, meal))
-    for ((minutes, title) in listOf(30 to "In 30 min", 60 to "In 1 hour")) {
+    if (postponed) {
+      builder.addAction(button("Take a photo", open(MEAL, "photo/$meal")))
+      builder.addAction(button("Already ate", open(MEAL, "ate/$meal")))
+    }
+    for (minutes in if (postponed) listOf(10) else listOf(10, 30)) {
       if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
       builder.addAction(
-        button(title, own("$minutes", WAIT) { putExtra("meal", meal).putExtra("minutes", minutes) }),
+        button("In $minutes min", own("$minutes", WAIT) { putExtra("meal", meal).putExtra("minutes", minutes) }),
       )
     }
-    builder.addAction(button("Pick a time", open(MEAL, date(0, now) + "/" + meal)))
+    if (!postponed) builder.addAction(button("Pick a time", open(MEAL, date(0, now) + "/" + meal)))
     store.edit().putString("shown", meal).putLong("sent-$meal", now).apply()
     shade.notify(MEAL, builder.build())
   }
@@ -427,7 +444,7 @@ internal class Reminders(private val context: Context) {
   private fun button(title: String, tap: PendingIntent) =
     Notification.Action.Builder(null as Icon?, title, tap).build()
 
-  /** Opens the app to add a meal, or on the plan of a date, such as "2026-12-31/lunch" to move one. */
+  /** Opens the app to add a meal, by photo or from memory in "photo/lunch" and "ate/lunch", or on the plan of a date, such as "2026-12-31/lunch" to move one. */
   private fun open(shown: Int, page: String) = PendingIntent.getActivity(
     context, 0,
     Intent(context, TapActivity::class.java).setData(Uri.parse("plate-reminder:$shown/$page"))
