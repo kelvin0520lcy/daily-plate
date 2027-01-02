@@ -1902,6 +1902,7 @@ test("a scanned photo can be changed to a dish but not to one ingredient", () =>
   expect(dishChoices("char siu bao", [], true)).toContain("Char siew pau");
   expect(dishChoices("salmon", [], true)).not.toContain("Salmon");
   expect(dishChoices("salmon", [], false)).toContain("Salmon");
+  expect(dishChoices("potatoes", [], false)[0]).toBe("Boiled potato");
 });
 
 test("extra or less oil changes the totals and never adds up", async () => {

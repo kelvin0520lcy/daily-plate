@@ -19,9 +19,10 @@ import { Handwritten } from "../../ui/Handwritten";
 import { KindPicker } from "../../ui/KindPicker";
 import { MacroBar } from "../../ui/Macros";
 import { StallSign } from "../../ui/StallSign";
+import { Segments } from "../../ui/Segments";
 import { ServingPicker } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
-import { type Draft, review } from "./draft";
+import { bill, type Draft, review } from "./draft";
 import { BillFields } from "./Editor";
 import { fromMemory, type Remembered } from "./memory";
 import { MemoryPortion } from "./MemoryPortion";
@@ -77,6 +78,16 @@ export function RepeatMeal({
   const adds =
     (purchase?.kind === "paid" || purchase?.kind === "estimated") &&
     purchase.cents > 0;
+  // Leftovers were paid for with the first meal.
+  const again =
+    !draft.memory && !asked && (adds || draft.prepaid)
+      ? bill({ ...draft, prepaid: false }).purchase
+      : undefined;
+  // A favourite keeps its price for the next time it is bought.
+  const favoured = () =>
+    again && draft.prepaid && !first.prepaid
+      ? review({ ...draft, prepaid: false }, today)
+      : checked;
   const { energy } = totals(items);
   const likely = draft.memory && likelyEnergy(items);
   const { fontScale } = useWindowDimensions();
@@ -167,6 +178,22 @@ export function RepeatMeal({
           }
         />
       )}
+      {again && (
+        <View style={{ gap: 8 }}>
+          <Text style={[s.heading, { fontSize: 17, lineHeight: 23 }]}>
+            Price this time
+          </Text>
+          <Segments
+            name="Price"
+            choices={[
+              ["again", "Add " + price(again).replace("Est.", "about")],
+              ["paid", "Already paid"],
+            ]}
+            value={draft.prepaid ? "paid" : "again"}
+            change={(way) => update({ ...draft, prepaid: way === "paid" })}
+          />
+        </View>
+      )}
       <KindPicker
         value={kindOf(draft)}
         change={(kind) => update({ ...draft, kind })}
@@ -193,14 +220,14 @@ export function RepeatMeal({
         kind="light"
         title="Save as favourite"
         disabled={!!problem}
-        onPress={() => favourite(checked)}
+        onPress={() => favourite(favoured())}
       />
       {replace && (
         <Action
           kind="light"
           title="Update saved meal"
           disabled={!!problem}
-          onPress={() => replace(checked)}
+          onPress={() => replace(favoured())}
         />
       )}
       <Disclosure title="Ingredient details">
@@ -215,8 +242,10 @@ export function RepeatMeal({
             title: adds ? "Will add" : "Price",
             value: adds
               ? price(purchase).replace("Est.", "about")
-              : price(purchase).replace("Price unknown", "Unknown"),
-            named: true,
+              : price(purchase)
+                  .replace("Price unknown", "Unknown")
+                  .replace("Prepaid", "Already paid"),
+            named: purchase?.kind !== "prepaid",
             change: () => ask(asked + 1),
           },
         ]}

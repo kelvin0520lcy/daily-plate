@@ -4,8 +4,10 @@ import foods from "../src/features/catalogue/usda.json";
 import {
   approved,
   estimate,
+  findFoods,
   isReference,
   manualDishes,
+  plainName,
   mealTitle,
   rawOrCooked,
   scoops,
@@ -14,6 +16,7 @@ import {
   weighing,
 } from "../src/features/catalogue/model";
 import { foodNames } from "../src/features/catalogue/foodNames";
+import { dishes } from "../src/features/catalogue/dishes";
 import { powders } from "../src/features/catalogue/powders";
 import { portionGuide } from "../src/features/capture/estimation/household";
 import { scale } from "@diary/core";
@@ -120,6 +123,64 @@ test("search puts the food as eaten first and finds everyday words", () => {
   assert.equal(names("whey isolate")[0], "Whey protein isolate");
   assert.equal(names("pea protein")[0], "Plant protein powder");
   assert.deepEqual(search("  "), []);
+});
+
+const listed = (query: string) =>
+  findFoods(query).map(({ food }) => plainName(food));
+
+test("named foods come first, then whole words, then parts of words", () => {
+  for (const [query, ...start] of [
+    ["potato", "Boiled potato"],
+    ["potatoes", "Boiled potato"],
+    ["apple", "Apple, peeled"],
+    ["pisang", "Banana", "Pisang goreng"],
+    ["telur", "Boiled egg"],
+    ["nasi lemak", "Nasi lemak"],
+    ["chicken rice", "Chicken rice"],
+    ["laksa", "Laksa"],
+    ["miso soup", "Miso soup"],
+    ["chicken katsu", "Chicken katsu"],
+    ["牛丼", "Gyudon"],
+    ["gyu don", "Gyudon"],
+    ["char siu bao", "Char siew pau"],
+    ["tosei", "Thosai"],
+  ])
+    assert.deepEqual(listed(query!).slice(0, start.length), start, query);
+
+  const before = (query: string, first: string, second: RegExp) => {
+    const names = listed(query);
+    const later = names.findIndex((name) => second.test(name));
+    assert.ok(later > 0, query + " " + String(second));
+    assert.ok(names.indexOf(first) >= 0, query + " " + first);
+    assert.ok(names.indexOf(first) < later, query + ": " + names.join(", "));
+  };
+  // A plain food is ahead of the plates it is part of.
+  before("potatoes", "Mashed potato", /^Chapati/);
+  before("rice", "Brown rice", /chicken rice/i);
+  before("egg", "Fried egg", /thosai/);
+  // "Tea" is in "steamed", "don" in "udon", and "ice" in "rice".
+  before("tea", "Green tea", /steamed/i);
+  before("don", "Gyudon", /^(?:Udon|Doughnut)/);
+  before("ice", "Vanilla ice cream", /\brice/i);
+  before("mee", "Mee goreng", /^Egg noodles/);
+});
+
+test("a name typed in full leaves out names that only contain it", () => {
+  assert.deepEqual(listed("boiled eggs"), ["Boiled egg"]);
+  assert.deepEqual(listed("apple"), ["Apple, peeled"]);
+  // Half a word keeps everything it could become.
+  assert.ok(listed("eggp").includes("Eggplant"));
+  assert.ok(listed("app").includes("Pineapple"));
+  for (const typed of ["pot", "pota"])
+    assert.ok(listed(typed).includes("Boiled potato"), typed);
+  assert.ok(listed("burger").includes("Hamburger"));
+});
+
+test("every food is the first result for its own name", () => {
+  const wrong = [...foods, ...dishes]
+    .map(plainName)
+    .filter((name) => listed(name)[0] !== name);
+  assert.deepEqual(wrong, []);
 });
 
 test("every nutrient follows the weight of a known food", () => {

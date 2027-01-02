@@ -401,6 +401,53 @@ test("a repeated meal is checked first and takes another portion and price", asy
   });
   expect(first!.foods[0]!.amount).toBe(60);
 });
+test("leftovers can be logged again without adding their price", async () => {
+  const save = jest.fn();
+  await setup({
+    goals: goalStore({ limits: { SGD: 2000 } }),
+    library: { list: () => [], save, remove: jest.fn() },
+  });
+  await fill();
+  await press("Add to today");
+  await press("Open A");
+  await press("Log again");
+  // The price counts again unless someone says otherwise.
+  const adds = screen.getByLabelText(/^Will add, about S\$/).props
+    .accessibilityLabel as string;
+  expect(screen.getByLabelText(/^Price, Add about S\$/)).toBeSelected();
+  await press("½ serving");
+  expect(screen.getByLabelText(adds)).toBeTruthy();
+  const paid = () =>
+    fireEvent.press(
+      screen.getByRole("button", { name: "Price, Already paid" }),
+    );
+  await paid();
+  expect(screen.queryByLabelText(/^Will add/)).toBeNull();
+  await fireEvent.press(screen.getByLabelText(/^Price, Add about S\$/));
+  expect(screen.getByLabelText(adds)).toBeTruthy();
+  await paid();
+  // Only this meal was paid for. A favourite is bought again.
+  await press("Save as favourite");
+  await press("Save to library");
+  expect(save).toHaveBeenCalledWith(
+    expect.objectContaining({
+      purchase: expect.objectContaining({ kind: "estimated" }) as unknown,
+    }),
+  );
+});
+test("an already paid meal is saved outside spending", async () => {
+  const diary = await setup({ goals: goalStore({ limits: { SGD: 2000 } }) });
+  await fill();
+  await press("Add to today");
+  await press("Open A");
+  await press("Log again");
+  await press("Price, Already paid");
+  await act(() => new Promise((ready) => setTimeout(ready, 550)));
+  await press("Add to today");
+  const [first, second] = jest.mocked(diary.save).mock.calls.map(([c]) => c);
+  expect(first!.purchase).toMatchObject({ kind: "estimated" });
+  expect(second!.purchase).toEqual({ kind: "prepaid" });
+});
 test("a meal without a photo is logged from memory with its size and rice", async () => {
   const diary = await setup();
   await press("Lunch, not recorded");
@@ -1455,6 +1502,28 @@ test("search puts the food itself before dishes made with it", async () => {
     "Recipe you can edit",
   ]);
   expect(screen.getByText("One measured sample, Singapore study")).toBeTruthy();
+});
+
+test("a saved food is listed first unless its name only holds the word", async () => {
+  const food = (name: string) => ({
+    name,
+    basis: 100,
+    amount: 100,
+    values: { energy: 50 },
+  });
+  await render(
+    <FoodMatches
+      query="apple"
+      personal={[food("Pineapple drink"), food("Green apple")]}
+      choose={jest.fn()}
+      none=""
+    />,
+  );
+  expect(
+    screen
+      .getAllByRole("button")
+      .map((row) => within(row).getAllByText(/./)[0]!.props.children as string),
+  ).toEqual(["Green apple", "Apple, peeled", "Pineapple drink"]);
 });
 
 test("meals with the same name show their weight, and carbs appear once", async () => {
