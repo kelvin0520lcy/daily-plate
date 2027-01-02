@@ -73,6 +73,11 @@ final class Rules {
 
     same(at("2026-12-31T13:30"), ReminderRules.after(60, at("2026-12-31T12:30") + 59_999), "snooze drops the seconds");
 
+    same(true, ReminderRules.roomy(1, 360), "small phone");
+    same(false, ReminderRules.roomy(1.15f, 360), "small phone, larger text");
+    same(true, ReminderRules.roomy(1.1f, 411), "normal phone, larger text");
+    same(false, ReminderRules.roomy(1.4f, 411), "normal phone, large text");
+
     long lunch = at("2026-12-31T12:30");
     long meal = at("2026-12-31T11:50");
     same(true, ReminderRules.shows(lunch, 0, 0, lunch, here), "nothing recorded");

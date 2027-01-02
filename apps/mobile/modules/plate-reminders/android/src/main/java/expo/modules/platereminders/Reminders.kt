@@ -406,6 +406,9 @@ internal class Reminders(private val context: Context) {
     val minute = minutes(day)[meal] ?: -1
     val early = ReminderRules.at(0, minute, now, TimeZone.getDefault()) > now
     val id = idOf(meal)
+    // Android cuts long buttons, also when the notification is open.
+    val look = context.resources.configuration
+    val roomy = ReminderRules.roomy(look.fontScale, look.smallestScreenWidthDp)
     val builder = notification()
       .setContentTitle(
         when {
@@ -423,18 +426,18 @@ internal class Reminders(private val context: Context) {
       )
       .setContentIntent(open(id, meal, day))
     if (postponed) {
-      builder.addAction(button("Take a photo", open(id, "photo/$meal", day)))
-      builder.addAction(button("Already ate", open(id, "ate/$meal", day)))
+      builder.addAction(button(if (roomy) "Take a photo" else "Photo", open(id, "photo/$meal", day)))
+      builder.addAction(button(if (roomy) "Already ate" else "Eaten", open(id, "ate/$meal", day)))
     }
     for (minutes in if (postponed) listOf(10) else listOf(10, 30)) {
       if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
       builder.addAction(
-        button("In $minutes min", own("$meal-$minutes", WAIT) {
+        button(if (roomy) "In $minutes min" else "$minutes min", own("$meal-$minutes", WAIT) {
           putExtra("meal", meal).putExtra("minutes", minutes).putExtra("day", day)
         }),
       )
     }
-    if (!postponed) builder.addAction(button("Pick a time", open(id, date(0, now) + "/" + meal)))
+    if (!postponed) builder.addAction(button(if (roomy) "Pick a time" else "Other", open(id, date(0, now) + "/" + meal)))
     store.edit().putLong("sent-$meal", now).apply()
     shade.notify(id, builder.build())
   }
