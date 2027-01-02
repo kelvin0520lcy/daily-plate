@@ -369,7 +369,8 @@ test("a version 14 diary and its backup open with everything kept", () => {
 
 test("a meal from memory says so after edits, backups and copies", () => {
   const { db, diary } = open();
-  diary.save({ ...command, memory: true });
+  const memory = { served: order.foods };
+  diary.save({ ...command, memory });
   const read = () => diary.list(day)[0]!;
   diary.save({
     ...command,
@@ -378,11 +379,21 @@ test("a meal from memory says so after edits, backups and copies", () => {
     foods: command.foods,
   });
   assert.equal(read().revision, 2);
-  assert.equal(read().memory, true);
+  assert.deepEqual(read().memory, memory);
   const other = open();
   restore(other.db, prepare(JSON.stringify(dump(db)), open().db));
   assert.deepEqual(other.diary.list(day), diary.list(day));
   const copy = open();
   reviewDevice(db, copy.db).apply(db);
   assert.deepEqual(copy.diary.list(day), diary.list(day));
+});
+
+test("a photo meal keeps its name in a list without photos, but not in exports", () => {
+  const { db, diary } = open();
+  const photo = picture(1);
+  diary.save({ ...command, photo, caption: "Hainanese chicken rice" });
+  const [meal] = diary.list(day, false);
+  assert.equal(meal!.caption, "Hainanese chicken rice");
+  assert.equal(meal!.photo, undefined);
+  assert.equal(dump(db).meals[0]!.caption, undefined);
 });

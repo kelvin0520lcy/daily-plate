@@ -16,6 +16,7 @@ import { Handwritten } from "../../ui/Handwritten";
 import { FoodMatches } from "../catalogue";
 import { fits, fitting, namesOf } from "../catalogue/model";
 import { addRecipe, type Draft, foodInput, startDraft } from "./draft";
+import { type Remembered, remembering } from "./memory";
 import { energyOf, type Meal } from "./model";
 import { nameOf, usualMeals } from "./usual";
 
@@ -86,7 +87,7 @@ export function FromMemory({
   mealsOn: (day: string) => Meal[];
   personal: Food[];
   uuid: () => string;
-  choose: (draft: Draft, query: string, before: boolean) => void;
+  choose: (draft: Draft, query: string, start: Remembered) => void;
   /** Opens the form, for a dish that isn't listed. */
   type: () => void;
 }) {
@@ -108,8 +109,10 @@ export function FromMemory({
         .sort((a, b) => a.level - b.level)
         .map(({ meal }) => meal)
     : usual;
-  const pick = (draft: Draft, before = false) =>
-    choose({ ...draft, memory: true }, query, before);
+  const pick = (found: Draft, before = false) => {
+    const { draft, start } = remembering(found, before);
+    choose(draft, query, { ...start, before });
+  };
   return (
     <>
       <Handwritten>

@@ -19,8 +19,11 @@ interface Metadata {
   caption?: string;
   /** The foods started as a recipe estimate, not as separate entries. */
   recipe?: true;
-  /** Logged without a photo or a scale, so its portion is a guess. */
-  memory?: true;
+  /**
+   * Logged without a photo or a scale, so its portion is a guess. Keeps the
+   * normal portion it was measured from, unless its foods were edited.
+   */
+  memory?: true | { served: Food[] };
   purchase?: Purchase;
   stall?: string;
   /** As chosen or agreed to when it was saved. Use `kindOf` to read it. */

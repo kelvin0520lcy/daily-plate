@@ -62,7 +62,8 @@ export function mealSource({
   items,
 }: {
   recipe?: true;
-  memory?: true;
+  /** Set when the portion is a guess from memory. */
+  memory?: unknown;
   items: Pick<Food, "name" | "source">[];
 }) {
   if (memory) return "from memory";
