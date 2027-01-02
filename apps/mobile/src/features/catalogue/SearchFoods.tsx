@@ -1,16 +1,15 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Pressable, View, Text } from "react-native";
 import { readable, type Food, display, scale, amount } from "@diary/core";
 import { BringIntoView } from "../../ui/BringIntoView";
 import { styles as s, Field, Action } from "../../ui/controls";
 import { color, font } from "../../ui/theme";
 import { dish, servingLabel } from "./dishes";
+import { fits, fitting, namesOf } from "./fit";
 import {
   correctQuery,
-  manualDishes,
-  isNamed,
+  findFoods,
   plainName,
-  search,
   shortName,
   malaysianServing,
   origin,
@@ -44,16 +43,28 @@ export function FoodMatches({
   none: string;
 }) {
   const term = correctQuery(query);
-  const matches = search(term);
-  const dishes = manualDishes(term);
-  const wanted = query.trim().toLowerCase();
+  const found = findFoods(term);
+  const firstDish = found.findIndex(({ whole }) => whole);
+  const fit = fitting(query);
   const saved = personal
-    .filter((f) => f.name.toLowerCase().includes(wanted))
+    .map((food) => ({ food, level: fit(namesOf(food.name)) }))
+    .filter(({ level }) => level !== fits.none)
+    .sort((a, b) => a.level - b.level)
     .slice(0, 4);
-  // "Banana" means the fruit before a dish made with it.
-  const first = dishes.some((food) => isNamed(food, term))
-    ? undefined
-    : matches.find((food) => isNamed(food, term));
+  const own = ({ food }: { food: Food }, i: number) => (
+    <Pressable
+      key={"saved " + i}
+      style={s.rule}
+      accessibilityRole="button"
+      accessibilityLabel={"Use saved " + readable(food.name)}
+      onPress={() => {
+        choose(food);
+      }}
+    >
+      <Text style={s.label}>{readable(food.name)}</Text>
+      <Text style={s.note}>Saved ingredient, {food.amount} g</Text>
+    </Pressable>
+  );
   const ingredient = (food: Food) => (
     <Pressable
       key={food.source?.id ?? food.name}
@@ -73,86 +84,72 @@ export function FoodMatches({
       {term !== query && (
         <Text style={s.note}>Showing results for “{term}”.</Text>
       )}
-      {saved.map((f, i) => (
-        <Pressable
-          key={i}
-          style={s.rule}
-          accessibilityRole="button"
-          accessibilityLabel={"Use saved " + readable(f.name)}
-          onPress={() => {
-            choose(f);
-          }}
-        >
-          <Text style={s.label}>{readable(f.name)}</Text>
-          <Text style={s.note}>Saved ingredient, {f.amount} g</Text>
-        </Pressable>
-      ))}
-      {first && ingredient(first)}
-      {dishes.length > 0 && (
-        <Text style={s.note}>
-          Regional servings. Adjust the grams to your plate.
-        </Text>
-      )}
-      {dishes.map((food) => {
+      {saved.filter(({ level }) => level !== fits.inside).map(own)}
+      {found.map(({ food, whole }, i) => {
+        if (!whole) return ingredient(food);
         const portion = scale(food).scaled;
         return (
-          <Pressable
-            key={food.name}
-            accessibilityRole="button"
-            accessibilityLabel={"Use " + food.name}
-            style={s.rule}
-            onPress={() => {
-              if (food.ingredients && expand)
-                expand(
-                  food.ingredients,
-                  food.name.replace(/ \(recipe estimate\)$/, ""),
-                );
-              else choose(food);
-            }}
-          >
-            <Text style={s.label}>{plainName(food)}</Text>
-            {/* Two entries can share a name, so what differs comes next. */}
-            <Text
-              style={[s.note, { fontFamily: font.bold, color: color.green }]}
-            >
-              {food.ingredients
-                ? expand
-                  ? "Recipe you can edit"
-                  : "Our recipe"
-                : food.name.endsWith(" (SG study)")
-                  ? "One measured sample, Singapore study"
-                  : origin(food)}
-            </Text>
-            {food.ingredients ? (
-              <>
-                <Text style={s.text}>
-                  {food.ingredients
-                    .map((f) => plainName(f) + " " + display(f.amount) + " g")
-                    .join(", ")}
-                </Text>
-                <Text style={s.note}>
-                  {food.note} Portion: {food.weightSource}.
-                </Text>
-              </>
-            ) : (
-              food.name.endsWith(" (MyFCD)") && (
-                <Text style={s.note}>
-                  {malaysianServing(food.name.slice(0, -" (MyFCD)".length))}
-                </Text>
-              )
+          <Fragment key={food.name}>
+            {i === firstDish && (
+              <Text style={s.note}>
+                Regional servings. Adjust the grams to your plate.
+              </Text>
             )}
-            <Text style={s.note}>
-              {food.amount} g has {amount("energy", portion.energy ?? null)}{" "}
-              kcal, {display(portion.protein ?? null)} g protein and{" "}
-              {amount("sodium", portion.sodium ?? null)} mg sodium
-            </Text>
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={"Use " + food.name}
+              style={s.rule}
+              onPress={() => {
+                if (food.ingredients && expand)
+                  expand(
+                    food.ingredients,
+                    food.name.replace(/ \(recipe estimate\)$/, ""),
+                  );
+                else choose(food);
+              }}
+            >
+              <Text style={s.label}>{plainName(food)}</Text>
+              {/* Two entries can share a name, so what differs comes next. */}
+              <Text
+                style={[s.note, { fontFamily: font.bold, color: color.green }]}
+              >
+                {food.ingredients
+                  ? expand
+                    ? "Recipe you can edit"
+                    : "Our recipe"
+                  : food.name.endsWith(" (SG study)")
+                    ? "One measured sample, Singapore study"
+                    : origin(food)}
+              </Text>
+              {food.ingredients ? (
+                <>
+                  <Text style={s.text}>
+                    {food.ingredients
+                      .map((f) => plainName(f) + " " + display(f.amount) + " g")
+                      .join(", ")}
+                  </Text>
+                  <Text style={s.note}>
+                    {food.note} Portion: {food.weightSource}.
+                  </Text>
+                </>
+              ) : (
+                food.name.endsWith(" (MyFCD)") && (
+                  <Text style={s.note}>
+                    {malaysianServing(food.name.slice(0, -" (MyFCD)".length))}
+                  </Text>
+                )
+              )}
+              <Text style={s.note}>
+                {food.amount} g has {amount("energy", portion.energy ?? null)}{" "}
+                kcal, {display(portion.protein ?? null)} g protein and{" "}
+                {amount("sodium", portion.sodium ?? null)} mg sodium
+              </Text>
+            </Pressable>
+          </Fragment>
         );
       })}
-      {matches.filter((food) => food !== first).map(ingredient)}
-      {!matches.length && !dishes.length && !saved.length && (
-        <Text style={s.note}>{none}</Text>
-      )}
+      {saved.filter(({ level }) => level === fits.inside).map(own)}
+      {!found.length && !saved.length && <Text style={s.note}>{none}</Text>}
     </>
   );
 }

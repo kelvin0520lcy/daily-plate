@@ -1,6 +1,7 @@
 import type { Food } from "@diary/core";
 import { studyNames, studyName, studyFood } from "./study";
 import { malaysianNames, malaysianFood } from "./malaysian";
+import { fits, fitting, namesOf } from "./fit";
 import { oneSpelling } from "./spellings";
 export { studyName, studyFood } from "./study";
 export { friedCuts, malaysianFood, malaysianServing } from "./malaysian";
@@ -16,21 +17,23 @@ export function regionalFood(name: string): Food | undefined {
   if (!sample) return malaysianFood(name);
   return { ...sample, amount: servingGrams(name) ?? sample.basis };
 }
-export function regionalSearch(query: string) {
+/** Regional servings by any of their names, closest first. */
+export function rankedRegional(query: string) {
   const term = oneSpelling(query);
-  if (!term) return [];
-  const found = new Map<string, Food>();
+  const exact = regionalFood(query)?.name;
+  const fit = fitting(query);
+  const found = new Map<string, { food: Food; level: number }>();
   for (const name of regionalNames) {
-    if (!oneSpelling(name).includes(term)) continue;
+    if (!term || !oneSpelling(name).includes(term)) continue;
+    const level = fit(namesOf(name));
     const food = regionalFood(name);
-    if (food) found.set(food.name, food);
+    if (!food || level >= (found.get(food.name)?.level ?? fits.none)) continue;
+    found.set(food.name, {
+      food,
+      level: food.name === exact ? fits.exact : level,
+    });
   }
-  const exact = regionalFood(query);
-  return [...found.values()]
-    .sort(
-      (a, b) => Number(b.name === exact?.name) - Number(a.name === exact?.name),
-    )
-    .slice(0, 4);
+  return [...found.values()].sort((a, b) => a.level - b.level).slice(0, 4);
 }
 
 // Malaysian Ministry of Health, Poster 17. The curry noodle serving

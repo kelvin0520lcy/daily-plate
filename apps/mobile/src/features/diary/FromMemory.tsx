@@ -14,7 +14,7 @@ import { Icon } from "../../ui/art";
 import { FoodPicture } from "../../ui/FoodPicture";
 import { Handwritten } from "../../ui/Handwritten";
 import { FoodMatches } from "../catalogue";
-import { oneSpelling } from "../catalogue/model";
+import { fits, fitting, namesOf } from "../catalogue/model";
 import { addRecipe, type Draft, foodInput, startDraft } from "./draft";
 import { energyOf, type Meal } from "./model";
 import { nameOf, usualMeals } from "./usual";
@@ -99,9 +99,14 @@ export function FromMemory({
       ),
     [kind, mealsOn, today],
   );
-  const wanted = oneSpelling(query.trim());
+  const wanted = query.trim();
+  const fit = fitting(wanted);
   const shown = wanted
-    ? usual.filter((meal) => oneSpelling(nameOf(meal)).includes(wanted))
+    ? usual
+        .map((meal) => ({ meal, level: fit(namesOf(nameOf(meal))) }))
+        .filter(({ level }) => level !== fits.none)
+        .sort((a, b) => a.level - b.level)
+        .map(({ meal }) => meal)
     : usual;
   const pick = (draft: Draft, before = false) =>
     choose({ ...draft, memory: true }, query, before);
