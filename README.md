@@ -15,9 +15,9 @@
 |:---:|:---:|:---:|:---:|:---:|
 | ![Calories left on a plate, a receipt with the goal and budget, and two meals](docs/screenshots/home.png) | ![Chicken rice photo with food names and grams, the total, and a note asking about the chilli sauce](docs/screenshots/estimate.png) | ![180 g of cooked chicken breast with its nutrients](docs/screenshots/weight.png) | ![Average energy with a weekly chart coloured by time of day and a goal line](docs/screenshots/progress.png) | ![A favourite meal with its nutrients and recent meals](docs/screenshots/meals.png) |
 
-<sub>Version 0.34.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
+<sub>Version 0.35.0 with sample data, rendered from the app's own screens in a browser preview. Fonts differ slightly on a phone, and the names, positions and weights on the photo were entered by hand, not scanned. [Chicken rice photo](https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice_in_Singapore_-_20140213.jpg) by RM Bulseco, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and resized.</sub>
 
-**Status:** private Android pilot, version 0.34.0 (Build 47). See the [release notes](docs/releases/build-47.md).
+**Status:** private Android pilot, version 0.35.0 (Build 48). See the [release notes](docs/releases/build-48.md).
 
 ## Contents
 
@@ -37,7 +37,7 @@
 - **From memory.** Forgot the photo? Pick one of your usual dishes or search for one, then say how big it was and how much of the rice you ate. It is saved as an estimate with a [likely range](docs/decisions/log-from-memory.md).
 - **Works offline.** The diary, 246 everyday foods, 281 prepared dishes, 20 Japanese rice bowls and curries, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
-- **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
+- **Quick repeats.** Reuse a recent meal or a favourite with its portions and price. Leftovers can be marked **Already paid**, so they add no spending.
 - **Barcodes.** Scan a packaged food you have logged before and its label comes back. New barcodes are looked up on Open Food Facts for you to check, and if it has no label you add it once.
 - **Names on the photo.** Each scanned food is named where it sits on the plate. Tap a name to change the weight with a ruler, rename it or move its dot.
 - **Profile.** Enter a few body details and a fitness goal to get suggested daily targets. The [sources and limits](docs/decisions/profile-estimates.md) are listed.
@@ -52,7 +52,7 @@
 
 1. In your current version, open **Settings → Backup & restore** and create an encrypted backup. Keep its password somewhere else.
 2. Open the APK on a 64-bit ARM phone and choose **Update**.
-3. Check that **Settings** shows Build 47 and that an older meal still opens.
+3. Check that **Settings** shows Build 48 and that an older meal still opens.
 
 If Android reports a signature conflict, keep the installed app. Uninstalling it removes the key that unlocks your diary.
 
