@@ -23,15 +23,21 @@ import { ServingPicker } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { type Draft, review } from "./draft";
 import { BillFields } from "./Editor";
-import { kindOf } from "./model";
+import { fromMemory, type Remembered } from "./memory";
+import { MemoryPortion } from "./MemoryPortion";
+import { kindOf, likelyEnergy } from "./model";
 import { Details } from "./Summary";
 
 type Checked = ReturnType<typeof review>;
 
-/** An earlier meal, ready to be saved again with its last portion and price. */
+/**
+ * An earlier meal, ready to be saved again with its last portion and price, or
+ * one from memory that still needs its portion.
+ */
 export function RepeatMeal({
   draft: first,
   today,
+  before = true,
   save,
   edit,
   favourite,
@@ -39,6 +45,8 @@ export function RepeatMeal({
 }: {
   draft: Draft;
   today: string;
+  /** Logged on another day, and not picked from the food list. */
+  before?: boolean;
   save: (draft: Draft) => void;
   /** Opens every food, with what was already changed here. */
   edit: (draft: Draft) => void;
@@ -47,6 +55,10 @@ export function RepeatMeal({
   replace?: (checked: Checked) => void;
 }) {
   const [draft, change] = useState(first);
+  const [portion, remember] = useState<Remembered>({
+    size: "normal",
+    rice: "all",
+  });
   const [asked, ask] = useState(0);
   // The last usable version stays on show while a price is being typed.
   const [checked, setChecked] = useState(() => review(first, today));
@@ -66,12 +78,15 @@ export function RepeatMeal({
     (purchase?.kind === "paid" || purchase?.kind === "estimated") &&
     purchase.cents > 0;
   const { energy } = totals(items);
+  const likely = draft.memory && likelyEnergy(items);
   const { fontScale } = useWindowDimensions();
   const name = readable(command.caption || "") || mealTitle(items);
   const day = dayInSentence(draft.day, today);
   return (
     <>
-      <Handwritten>Same as last time?</Handwritten>
+      <Handwritten>
+        {draft.memory ? "As you remember it" : "Same as last time?"}
+      </Handwritten>
       <View
         style={{
           flexDirection: "row",
@@ -110,6 +125,7 @@ export function RepeatMeal({
           {energy.value !== null && energy.known < energy.count && (
             <Text style={s.note}>At least</Text>
           )}
+          {!!likely && <Text style={s.note}>About</Text>}
           <Text maxFontSizeMultiplier={1.3} style={s.big}>
             {energy.value === null ? "–" : amount("energy", energy.value)}
           </Text>
@@ -118,22 +134,39 @@ export function RepeatMeal({
           </Text>
         </View>
       </View>
+      {!!likely && (
+        <Text accessibilityLiveRegion="polite" style={s.label}>
+          Likely {likely}
+        </Text>
+      )}
       <MacroBar values={totals(items)} />
-      <ServingPicker
-        title="How much this time?"
-        whole="The same"
-        base={first.inputs.map((input) => readDecimal(input.amount))}
-        current={draft.inputs.map((input) => readDecimal(input.amount))}
-        choose={(weights) =>
-          update({
-            ...draft,
-            inputs: draft.inputs.map((input, i) => ({
-              ...input,
-              amount: String(weights[i]!),
-            })),
-          })
-        }
-      />
+      {draft.memory ? (
+        <MemoryPortion
+          served={first.inputs}
+          before={before}
+          value={portion}
+          change={(next) => {
+            remember(next);
+            update({ ...draft, ...fromMemory(first, next) });
+          }}
+        />
+      ) : (
+        <ServingPicker
+          title="How much this time?"
+          whole="The same"
+          base={first.inputs.map((input) => readDecimal(input.amount))}
+          current={draft.inputs.map((input) => readDecimal(input.amount))}
+          choose={(weights) =>
+            update({
+              ...draft,
+              inputs: draft.inputs.map((input, i) => ({
+                ...input,
+                amount: String(weights[i]!),
+              })),
+            })
+          }
+        />
+      )}
       <KindPicker
         value={kindOf(draft)}
         change={(kind) => update({ ...draft, kind })}

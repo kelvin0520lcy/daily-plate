@@ -57,11 +57,14 @@ export function mealTitle(items: Pick<Food, "name" | "source">[]) {
 /** Where the numbers of a whole dish come from, for telling two apart. */
 export function mealSource({
   recipe,
+  memory,
   items,
 }: {
   recipe?: true;
+  memory?: true;
   items: Pick<Food, "name" | "source">[];
 }) {
+  if (memory) return "from memory";
   if (recipe) return "recipe estimate";
   if (items.length !== 1) return undefined;
   const name = shortName(items[0]!);

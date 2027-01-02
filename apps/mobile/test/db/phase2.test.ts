@@ -342,3 +342,47 @@ test("the kind of a meal survives edits, backups and copies", () => {
   reviewDevice(db, copy.db).apply(db);
   assert.deepEqual(copy.diary.list(day), diary.list(day));
 });
+
+test("a version 14 diary and its backup open with everything kept", () => {
+  const { db, diary } = open(":memory:", false);
+  migrate(db, 14);
+  diary.save({ ...command, kind: "lunch" });
+  diary.save({
+    ...command,
+    id: "b",
+    operation: "two",
+    photo: picture(1),
+    caption: "Rice",
+  });
+  library(db).save(order);
+  const before = diary.list(day);
+  const backup = JSON.stringify(dump(db));
+  migrate(db);
+  assert.equal(before.length, 2);
+  assert.deepEqual(diary.list(day), before);
+  assert.equal(JSON.stringify(dump(db)), backup);
+  assert.throws(() => migrate(db, 14));
+  const other = open();
+  restore(other.db, prepare(backup, open().db));
+  assert.deepEqual(dump(other.db), dump(db));
+});
+
+test("a meal from memory says so after edits, backups and copies", () => {
+  const { db, diary } = open();
+  diary.save({ ...command, memory: true });
+  const read = () => diary.list(day)[0]!;
+  diary.save({
+    ...command,
+    ...read(),
+    operation: "edit",
+    foods: command.foods,
+  });
+  assert.equal(read().revision, 2);
+  assert.equal(read().memory, true);
+  const other = open();
+  restore(other.db, prepare(JSON.stringify(dump(db)), open().db));
+  assert.deepEqual(other.diary.list(day), diary.list(day));
+  const copy = open();
+  reviewDevice(db, copy.db).apply(db);
+  assert.deepEqual(copy.diary.list(day), diary.list(day));
+});

@@ -32,7 +32,13 @@ import { MarkedPhoto } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { bill, startDraft, type Cost, type Draft } from "./draft";
 import { BillFields } from "./Editor";
-import { kindOf, StaleMeal, trustedLabels, type Meal } from "./model";
+import {
+  kindOf,
+  likelyEnergy,
+  StaleMeal,
+  trustedLabels,
+  type Meal,
+} from "./model";
 import { Details, FoodTable, Summary } from "./Summary";
 
 /** The price, corrected in place without opening the foods. */
@@ -372,6 +378,11 @@ export function MealDetails({
                 </Text>
               )}
             </Text>
+            {meal.memory && !!likelyEnergy(meal.items) && (
+              <Text style={onHeader.note}>
+                Likely {likelyEnergy(meal.items)}
+              </Text>
+            )}
             <Text style={onHeader.note}>
               {display(meal.items.reduce((sum, food) => sum + food.amount, 0))}{" "}
               g
