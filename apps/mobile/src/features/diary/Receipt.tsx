@@ -182,10 +182,12 @@ export function Receipt({
       </View>
       <Svg
         width="100%"
-        height={8}
-        viewBox="0 0 160 8"
+        height={9}
+        viewBox="0 0 160 9"
         preserveAspectRatio="none"
         accessible={false}
+        // Overlaps by a point, so that rounding never leaves a gap between them.
+        style={{ marginTop: -1 }}
       >
         <Path d={torn} fill={color.slip} />
       </Svg>
@@ -194,9 +196,9 @@ export function Receipt({
 }
 /** The lower edge, as if torn from a roll. */
 const torn =
-  "M0 0H160V7" +
+  "M0 0H160V8" +
   Array.from(
     { length: 20 },
-    (_, i) => "L" + (160 - (i + 1) * 8) + " " + (i % 2 ? 7 : 2),
+    (_, i) => "L" + (160 - (i + 1) * 8) + " " + (i % 2 ? 8 : 3),
   ).join("") +
   "Z";

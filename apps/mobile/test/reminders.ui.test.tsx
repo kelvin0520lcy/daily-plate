@@ -1,13 +1,16 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { localDay, shift } from "@diary/core";
 import type { Book } from "../src/book";
 import { type Diary, type Meal, preview } from "../src/features/diary/model";
 import {
+  isAnswered,
   nextReminder,
   noReminders,
   readSchedule,
   type Recorded,
+  remindAt,
   type Reminders,
   type Schedule,
   scheduleInWords,
@@ -41,7 +44,9 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
     openPhoneSettings: jest.fn(),
     pickTime: jest.fn(async (): Promise<number | null> => 13 * 60),
     clock,
-    recorded: jest.fn(),
+    recorded: jest.fn((_day: string, times: Recorded) => times),
+    postpone: jest.fn(),
+    sent: jest.fn((): ReturnType<Reminders["sent"]> => ({})),
     takeTap: () => {
       const taken = tapped;
       tapped = null;
@@ -249,7 +254,7 @@ test("the evening question opens tomorrow, and a change there is only for that d
 });
 
 test("Pick a time opens the clock for that meal, and backing out leaves the plan", async () => {
-  const { reminders, saved, tap } = phone({
+  const { reminders, tap } = phone({
     schedule: { ...noReminders, usual },
   });
   await open(reminders);
@@ -261,11 +266,98 @@ test("Pick a time opens the clock for that meal, and backing out leaves the plan
   // Another tap opens it again, although the page is already there.
   await tap(now + "/dinner");
   expect(reminders.pickTime).toHaveBeenCalledTimes(2);
-  expect(saved().days[now]!.dinner).toMatchObject({ on: true, minute: 780 });
-  expect(saved().days[now]!.lunch).toEqual(usual.lunch);
   // Yesterday's meal can no longer be moved.
   await tap(shift(now, -1) + "/dinner");
   expect(reminders.pickTime).toHaveBeenCalledTimes(2);
+});
+
+test("a time picked from a reminder is exact, and the meal time stays", async () => {
+  const at = (clock: string) => new Date(now + "T" + clock).getTime();
+  jest.useFakeTimers({ now: at("12:21"), doNotFake: ["nextTick"] });
+  const { reminders } = phone({
+    schedule: { ...noReminders, usual, before: { minutes: 10 } },
+  });
+  const page = (key: string) => (
+    <DayPlan
+      key={key}
+      reminders={reminders}
+      today={now}
+      start={now}
+      move="lunch"
+      recorded={{}}
+      settings={jest.fn()}
+      done={jest.fn()}
+    />
+  );
+  await render(page("ahead"));
+  expect(reminders.pickTime).toHaveBeenCalledWith(
+    expect.any(Number),
+    "Remind me about lunch at",
+  );
+  expect(reminders.postpone).toHaveBeenCalledWith("lunch", 780);
+  expect(reminders.save).not.toHaveBeenCalled();
+  reminders.pickTime.mockResolvedValueOnce(700);
+  await screen.rerender(page("passed"));
+  expect(reminders.postpone).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByText("11:40 has passed, so no reminder was set."),
+  ).toBeTruthy();
+  jest.useRealTimers();
+});
+
+test("an early reminder that came says when, until the time is set again", async () => {
+  const at = (clock: string) => new Date(now + "T" + clock).getTime();
+  jest.useFakeTimers({ now: at("12:22"), doNotFake: ["nextTick"] });
+  // On time was chosen after the reminder came.
+  const { reminders } = phone({
+    schedule: {
+      ...noReminders,
+      usual,
+      before: { minutes: 0, set: at("12:21") },
+    },
+  });
+  reminders.sent.mockReturnValue({ lunch: at("12:20"), breakfast: 1 });
+  await render(
+    <DayPlan
+      reminders={reminders}
+      today={now}
+      start={now}
+      recorded={{}}
+      settings={jest.fn()}
+      done={jest.fn()}
+    />,
+  );
+  const why = /^Your lunch reminder has come/;
+  expect(screen.getByText(why)).toBeTruthy();
+  expect(screen.getByText("Breakfast  Passed")).toBeTruthy();
+  await press("Lunch time, 12:30, reminded at 12:20");
+  expect(screen.queryByText(why)).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Lunch time, 13:00, usually 12:30" }),
+  ).toBeTruthy();
+  jest.useRealTimers();
+});
+
+test("the screens decide as the phone does", () => {
+  const at = (clock: string) => new Date(now + "T" + clock).getTime();
+  const examples = readFileSync("tools/reminder-test/examples.txt", "utf8")
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"));
+  expect(examples.length).toBeGreaterThan(5);
+  for (const line of examples) {
+    const [meal, before, set, recorded, comes, shown] = line.split(/\s+/);
+    const minute = (at(meal!) - at("00:00")) / 60000;
+    const lunch = { on: true, minute, set: at(set!) };
+    const schedule = { ...noReminders, before: { minutes: Number(before) } };
+    const answered = isAnswered({ ...usual, lunch }, "lunch", {
+      lunch: recorded === "-" ? 0 : at(recorded!),
+    });
+    expect([line, clock(remindAt(schedule, lunch, now))]).toEqual([
+      line,
+      clock((at(comes!) - at("00:00")) / 60000),
+    ]);
+    expect([line, answered]).toEqual([line, shown === "no"]);
+  }
 });
 
 test("a question from an earlier day opens today", async () => {

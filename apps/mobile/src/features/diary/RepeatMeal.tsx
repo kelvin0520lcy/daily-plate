@@ -61,6 +61,10 @@ export function RepeatMeal({
     }
   }
   const { command, items } = checked;
+  const { purchase } = command;
+  const adds =
+    (purchase?.kind === "paid" || purchase?.kind === "estimated") &&
+    purchase.cents > 0;
   const { energy } = totals(items);
   const { fontScale } = useWindowDimensions();
   const name = readable(command.caption || "") || mealTitle(items);
@@ -174,8 +178,11 @@ export function RepeatMeal({
         note="Not saved yet"
         assumed={[
           {
-            title: command.purchase?.kind === "paid" ? "Last price" : "Price",
-            value: price(command.purchase).replace("Price unknown", "Unknown"),
+            // Saving counts this again, which "last price" wouldn't say.
+            title: adds ? "Will add" : "Price",
+            value: adds
+              ? price(purchase).replace("Est.", "about")
+              : price(purchase).replace("Price unknown", "Unknown"),
             named: true,
             change: () => ask(asked + 1),
           },

@@ -14,7 +14,7 @@ export type Plan = Record<
 >;
 export type Postponed = { meal: MealTime; minute: number };
 export type Came = Partial<Record<MealTime, number>>;
-/** When each meal of today was recorded, in milliseconds. */
+/** When this phone learned that each meal of today is recorded, in milliseconds. */
 export type Recorded = Partial<Record<MealTime, number>>;
 /** When the phone asks for the plan of the next day, if it does. */
 export type Ask = { when: "never" | "evening" | "morning"; minute: number };
@@ -61,10 +61,15 @@ export interface Reminders {
   pickTime(minute: number, title: string): Promise<number | null>;
   /** A time as this phone writes it, such as 12:30 pm or 12:30. */
   clock(minute: number): string;
-  /** Today's breakfast, lunch and dinner, which need no reminder once recorded. */
-  recorded(day: string, times: Recorded): void;
+  /** Reports when breakfast, lunch and dinner were created, and returns when this phone learned of
+   * each. They need no reminder after that. */
+  recorded(day: string, times: Recorded): Recorded;
   /** Reminders postponed from their notification. */
   waiting(): Postponed[];
+  /** Reminds again today at exactly this minute, and leaves the meal time alone. */
+  postpone(meal: MealTime, minute: number): void;
+  /** When a reminder of each meal was last shown, in milliseconds. */
+  sent(): Came;
   /** When each meal's own reminder last came, in milliseconds. */
   came(): Came;
   /** What a tapped notification asks to open, once: a meal to add, a day to plan, or a day and the
@@ -207,6 +212,18 @@ export const isAnswered = (
   meal: MealTime,
   recorded: Recorded = {},
 ) => (recorded[meal] ?? 0) > (plan[meal].set ?? 0);
+
+/** The minute when the phone reminded of a meal that day, unless its time was chosen after that. */
+export function remindedAt(
+  plan: Plan,
+  meal: MealTime,
+  day: string,
+  sent: Came,
+) {
+  const at = new Date(sent[meal] ?? 0);
+  if (+at <= (plan[meal].set ?? 0) || localDay(at) !== day) return undefined;
+  return at.getHours() * 60 + at.getMinutes();
+}
 
 /** The next reminder today, postponed or not, or else the first one tomorrow. */
 export function nextReminder(

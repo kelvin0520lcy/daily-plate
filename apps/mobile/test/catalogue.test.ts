@@ -57,6 +57,34 @@ test("misspelt dish names still find the dish, partial words are left alone", as
   assert.equal(search("zzzzqqq").length, 0);
 });
 
+test("more than one of a food finds the same as one", async () => {
+  const { correctQuery, isNamed, manualDishes, search } =
+    await import("../src/features/catalogue/model");
+  const found = (typed: string) => {
+    const query = correctQuery(typed);
+    return [...manualDishes(query), ...search(query)].map((food) => food.name);
+  };
+  for (const [one, many] of [
+    ["egg", "eggs"],
+    ["boiled egg", "boiled eggs"],
+    ["fried egg", "fried eggs"],
+    ["banana", "bananas"],
+    ["potato", "potatoes"],
+    ["strawberry", "strawberries"],
+    ["chicken wing", "chicken wings"],
+  ] as const) {
+    assert.ok(found(one).length, one);
+    assert.deepEqual(found(many), found(one), many);
+  }
+  const first = (typed: string) =>
+    search(typed).find((food) => isNamed(food, typed))?.source?.id;
+  assert.equal(first("eggs"), "173424");
+  assert.equal(first("scrambled eggs"), "172187");
+  // The last letter belongs to these, and Malay names have no such form.
+  assert.ok(found("hummus").includes("Hummus"));
+  assert.ok(found("nasi lemak").length);
+});
+
 test("meal titles drop source tags and shorten long ingredient lists", () => {
   assert.equal(
     mealTitle(estimate("kaya toast", [])),

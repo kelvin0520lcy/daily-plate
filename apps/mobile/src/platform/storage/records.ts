@@ -1,4 +1,10 @@
-import { goalsOn, type Goals, type Order, type Profile } from "@diary/core";
+import {
+  goalsOn,
+  type Goals,
+  type Order,
+  type Profile,
+  tidyName,
+} from "@diary/core";
 import type { Library, PersonStore, ProfileStore, Targets } from "../../book";
 import { type Connection, transaction, checkPhoto } from "./database";
 import { goalSchema, orderSchema, profileSchema } from "./schema";
@@ -113,20 +119,21 @@ export function personStore(db: Connection): PersonStore {
     db.getFirstSync<{ value: string }>(
       `SELECT ${column} AS value FROM person WHERE id=1`,
     )?.value || undefined;
-  const write = (column: "name" | "greeted", value: string) =>
-    db.runSync(
-      `INSERT INTO person(id,${column}) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET ${column}=excluded.${column}`,
-      value,
-    );
   return {
     name: () => read("name"),
     rename(name) {
-      const next = name.replace(/\s+/g, " ").trim();
-      write("name", next);
-      // Today had already greeted nobody in particular.
-      if (next) write("greeted", "");
+      // Today may have greeted nobody in particular already. One statement, so a name is never
+      // saved without its greeting.
+      db.runSync(
+        "INSERT INTO person(id,name) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,greeted=CASE excluded.name WHEN '' THEN greeted ELSE '' END",
+        tidyName(name),
+      );
     },
     greeted: () => read("greeted"),
-    greet: (day) => void write("greeted", day),
+    greet: (day) =>
+      void db.runSync(
+        "INSERT INTO person(id,greeted) VALUES (1,?) ON CONFLICT(id) DO UPDATE SET greeted=excluded.greeted",
+        day,
+      ),
   };
 }

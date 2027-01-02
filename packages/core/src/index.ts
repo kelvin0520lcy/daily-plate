@@ -6,3 +6,4 @@ export * from "./guidance";
 export * from "./text";
 export * from "./needs";
 export * from "./mealKinds";
+export * from "./names";

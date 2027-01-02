@@ -1,0 +1,12 @@
+# Checked by ReminderRules.java (sh tools/test-reminders.sh) and by the app's screens
+# (reminders.ui.test.tsx), so that both decide the same.
+# meal  minutes before  time chosen  meal recorded  reminder comes at  shown
+12:30   0               08:00        -              12:30              yes
+12:30   10              08:00        -              12:20              yes
+12:30   10              12:19        -              12:20              yes
+12:30   10              12:20        -              12:20              yes
+12:30   10              12:25        -              12:30              yes
+12:30   10              08:00        11:50          12:20              no
+12:30   10              11:55        11:50          12:20              yes
+12:30   30              12:16        11:50          12:30              yes
+00:05   10              00:00        -              00:00              yes

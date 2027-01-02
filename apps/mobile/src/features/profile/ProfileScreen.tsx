@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { display, estimateNeeds, type Profile, type Values } from "@diary/core";
 import { Avatar } from "../../ui/Avatar";
 import { Action, color, styles as s } from "../../ui/controls";
@@ -12,6 +12,7 @@ export function ProfileScreen({
   today,
   goals,
   edit,
+  editName,
   useEstimate,
 }: {
   name?: string;
@@ -19,6 +20,7 @@ export function ProfileScreen({
   today: string;
   goals: Values;
   edit: () => void;
+  editName: () => void;
   useEstimate: () => void;
 }) {
   const needs = profile && estimateNeeds(profile, Number(today.slice(0, 4)));
@@ -35,6 +37,20 @@ export function ProfileScreen({
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
         <Avatar size={56} />
         <Text style={[s.heading, { flex: 1 }]}>{name ?? "No name yet"}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={editName}
+          style={({ pressed }) => ({
+            minHeight: 48,
+            justifyContent: "center",
+            paddingHorizontal: 8,
+            opacity: pressed ? 0.6 : 1,
+          })}
+        >
+          <Text style={[s.label, { color: color.green }]}>
+            {name ? "Edit name" : "Add name"}
+          </Text>
+        </Pressable>
       </View>
       {facts ? (
         <View>
@@ -64,7 +80,7 @@ export function ProfileScreen({
         </Text>
       )}
       <Action
-        title={profile ? "Edit profile" : "Add details"}
+        title={profile ? "Edit details" : "Add details"}
         kind={profile ? "light" : "primary"}
         onPress={edit}
       />
