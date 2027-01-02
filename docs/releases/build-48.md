@@ -17,7 +17,7 @@ From Kelvin's own use of the app:
 - **Japanese food.** Search finds 83 more dishes, such as chicken katsu curry, gyudon, oyakodon, sushi, ramen, udon and takoyaki. Rice is a separate food in the rice dishes, so you can change how much you ate. The values come from USDA records and [our own recipes](../decisions/food-database.md).
 - **Forgot the photo?** In **Add a meal**, pick one of your usual dishes or search for one. Say if it was small, normal or large, and how much of the rice you ate. It is saved as an estimate [from memory](../decisions/log-from-memory.md) with a likely range of calories.
 - **Shorter wait.** A reminder now has **In 10 min**, **In 30 min** and **Pick a time**. Android shows three buttons at most, so **In 1 hour** is gone. **Pick a time** starts an hour ahead instead.
-- **Eating now?** A reminder you postponed comes back with **Take a photo**, **Already ate** and **In 10 min**.
+- **Eating now?** A reminder you postponed comes back with **Take a photo**, **Already ate** and **In 10 min**. With large text the reminder buttons use shorter words, such as **Photo** and **Eaten**.
 
 From a review of Build 46 by Codex:
 
