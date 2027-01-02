@@ -401,6 +401,50 @@ test("a repeated meal is checked first and takes another portion and price", asy
   });
   expect(first!.foods[0]!.amount).toBe(60);
 });
+test("a meal without a photo is logged from memory with its size and rice", async () => {
+  const diary = await setup();
+  await press("Lunch, not recorded");
+  await press("Forgot the photo?");
+  expect(screen.getByText("What did you have for lunch?")).toBeTruthy();
+  await type("Search dishes", "duck rice");
+  await press("Use Duck rice (recipe estimate)");
+  await press("Rice, Half");
+  await press("Portion, Large");
+  expect(screen.getByText(/^Likely .* to .* kcal$/)).toBeTruthy();
+  expect(diary.save).not.toHaveBeenCalled();
+  // Back returns to what was found, not to the diary.
+  await press("Cancel");
+  expect(screen.getByLabelText("Search dishes").props.value).toBe("duck rice");
+  await press("Use Duck rice (recipe estimate)");
+  await press("Rice, None");
+  await press("Add to today");
+  const [saved] = jest.mocked(diary.save).mock.calls.at(-1)!;
+  expect(saved).toMatchObject({
+    caption: "Duck rice",
+    kind: "lunch",
+    memory: true,
+    photo: undefined,
+  });
+  expect(saved.foods.some((food) => food.source?.id === "168878")).toBe(false);
+  expect(screen.getByText(/from memory/)).toBeTruthy();
+});
+test("a usual dish is offered from memory without its old photo", async () => {
+  const diary = await setup();
+  await fill();
+  await press("Add to today");
+  await press("Add meal");
+  await press("Forgot the photo?");
+  await press("I had A");
+  expect(
+    screen.getByText("Normal is what you logged last time, 60 g."),
+  ).toBeTruthy();
+  expect(screen.queryByText("How much of the rice did you eat?")).toBeNull();
+  await press("Portion, Small");
+  await act(() => new Promise((ready) => setTimeout(ready, 550)));
+  await press("Add to today");
+  const [saved] = jest.mocked(diary.save).mock.calls.at(-1)!;
+  expect(saved).toMatchObject({ memory: true, foods: [{ amount: 45 }] });
+});
 test("goals, budget, weekly screen and manual prepaid entry", async () => {
   const set = jest.fn();
   await setup({

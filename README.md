@@ -34,6 +34,7 @@
 
 - **Meals of the day.** Every day lists breakfast, lunch and dinner, and says when one is not recorded. Supper, snacks and other meals appear once they are logged. The time suggests which one it is, and one tap [changes it](docs/decisions/meal-kinds.md).
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
+- **From memory.** Forgot the photo? Pick one of your usual dishes or search for one, then say how big it was and how much of the rice you ate. It is saved as an estimate with a [likely range](docs/decisions/log-from-memory.md).
 - **Works offline.** The diary, 246 everyday foods, 281 prepared dishes, 20 Japanese rice bowls and curries, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
 - **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.

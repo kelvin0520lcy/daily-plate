@@ -210,7 +210,9 @@ test.each(["photo", "ate"])(
     await tap(page + "/dinner");
     // No sheet in between, because the button said how.
     expect(screen.queryByText("Add dinner")).toBeNull();
-    if (page === "photo") await press("Enter manually");
+    if (page === "ate")
+      expect(screen.getByText("What did you have for dinner?")).toBeTruthy();
+    await press(page === "photo" ? "Enter manually" : "Enter it myself");
     await typeRice();
     await press("Review meal");
     await press("Add to today");

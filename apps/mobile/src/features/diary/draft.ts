@@ -80,6 +80,8 @@ export function startDraft(
     labels: source && trustedLabels(source),
     caption: source?.caption,
     recipe: source?.recipe,
+    // A copy is checked against what was eaten this time.
+    memory: edit?.memory,
     stall: source?.stall,
     // A copy is a new meal, eaten at its own time.
     kind: edit?.kind,

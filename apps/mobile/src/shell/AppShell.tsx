@@ -48,6 +48,7 @@ import {
   Editor,
   foodInput,
   forgetDraft,
+  FromMemory,
   holdDraft,
   isBlank,
   MealDetails,
@@ -101,6 +102,7 @@ import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
 import { useKeyboardOpen } from "../ui/useKeyboardOpen";
 import { FoodPicture } from "../ui/FoodPicture";
+import { MenuRow } from "../ui/MenuRow";
 
 import { PageHeader } from "../ui/Header";
 import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
@@ -142,7 +144,12 @@ type Screen =
       result: ReturnType<typeof review>;
       /** A repeated meal opens here without the form, so Android back skips it. */
       repeated?: boolean;
-    };
+      /** Where the dish was found, for a meal from memory. Back leads there. */
+      found?: Memory & { before: boolean };
+    }
+  | ({ kind: "memory" } & Memory);
+/** A search for what was eaten, when there is no photo. */
+type Memory = { blank: Draft; query?: string };
 
 const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
@@ -150,6 +157,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   editName: "Your name",
   goals: "Daily goals",
   dayPlan: "Meal reminders",
+  memory: "From memory",
   reminderSettings: "Reminder settings",
   backup: "Backup and restore",
   account: "Account",
@@ -159,6 +167,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 };
 // Nothing is lost by leaving these, so the arrow says Back.
 const plain = [
+  "memory",
   "More",
   "profile",
   "dayPlan",
@@ -244,7 +253,7 @@ export function AppShell({
   const sync = useAutomatic(cloud, page.kind === "list", refreshCloud);
   const personal = useMemo(
     () =>
-      page.kind === "form" || page.kind === "camera"
+      ["form", "camera", "memory"].includes(page.kind)
         ? book.library
             .list(false)
             .flatMap((o) => o.foods)
@@ -380,9 +389,11 @@ export function AppShell({
       navigate({ kind: "More" });
       return;
     }
+    if (page.kind === "preview" && page.found)
+      return navigate({ kind: "memory", ...page.found });
     if (
       fromMeals &&
-      ["camera", "form", "preview", "saveOrder"].includes(page.kind)
+      ["camera", "form", "preview", "saveOrder", "memory"].includes(page.kind)
     ) {
       refreshDraft();
       select("Saved");
@@ -651,10 +662,6 @@ export function AppShell({
     setFromMeals(page.kind === "Saved");
     begin(way, newDraft());
   }
-  /** Logs a meal that was eaten without a photo. */
-  function remember(kind?: MealKind, date = logTo) {
-    begin("type", newDraft(kind, date));
-  }
   function begin(way: AddWay, draft: Draft) {
     setOrigin(undefined);
     setCreating(false);
@@ -665,6 +672,12 @@ export function AppShell({
         draft,
         way: way === "packaged" ? way : "search",
       });
+  }
+  /** Logs a meal that was eaten without a photo. */
+  function remember(kind = kindToAdd, date = logTo) {
+    setOrigin(undefined);
+    setCreating(false);
+    navigate({ kind: "memory", blank: newDraft(kind, date) });
   }
   function repeat(o: Order) {
     setOrigin(o);
@@ -692,7 +705,7 @@ export function AppShell({
     setCreating(false);
     reviewExisting(startDraft(logTo, uuid, meal, true));
   }
-  function reviewExisting(draft: Draft) {
+  function reviewExisting(draft: Draft, found?: Memory & { before: boolean }) {
     // A label saved by an earlier version may need correction.
     try {
       navigate({
@@ -700,6 +713,7 @@ export function AppShell({
         draft,
         result: review(draft, today),
         repeated: true,
+        found,
       });
     } catch {
       form(draft);
@@ -755,9 +769,11 @@ export function AppShell({
       : page.kind === "preview"
         ? creating
           ? "Review favourite"
-          : page.repeated
-            ? "Log again"
-            : "Review meal"
+          : page.found
+            ? "From memory"
+            : page.repeated
+              ? "Log again"
+              : "Review meal"
         : page.kind === "saveOrder"
           ? page.replace
             ? "Replace saved meal?"
@@ -1212,6 +1228,30 @@ export function AppShell({
                         }}
                       />
                     )}
+                    {page.kind === "memory" && (
+                      <FromMemory
+                        blank={page.blank}
+                        kind={page.blank.kind}
+                        asked={page.query}
+                        today={today}
+                        mealsOn={mealsOn}
+                        personal={personal}
+                        uuid={uuid}
+                        choose={(draft, query, before) =>
+                          reviewExisting(draft, {
+                            blank: page.blank,
+                            query,
+                            before,
+                          })
+                        }
+                        type={() =>
+                          navigate({
+                            kind: "form",
+                            draft: { ...page.blank, memory: true },
+                          })
+                        }
+                      />
+                    )}
                     {page.kind === "form" && (
                       <>
                         {!page.draft.inputs[0]?.batch && (
@@ -1260,6 +1300,7 @@ export function AppShell({
                         key={page.draft.operation}
                         draft={page.draft}
                         today={today}
+                        before={page.found?.before}
                         save={submit}
                         edit={form}
                         favourite={(checked) => saveChecked(checked, false)}
@@ -1402,6 +1443,14 @@ export function AppShell({
                     toggle={setAdding}
                     add={add}
                   >
+                    <MenuRow
+                      label="Forgot the photo?"
+                      note="Log it from memory, with a rough portion."
+                      onPress={() => {
+                        setFromMeals(page.kind === "Saved");
+                        remember();
+                      }}
+                    />
                     {favourites[0] && (
                       <Favourite
                         order={favourites[0]}
