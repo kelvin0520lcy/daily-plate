@@ -60,8 +60,8 @@ export function DayPlan({
   const change = (next?: Plan) => keep(withDay(schedule, day, next, today));
   useEffect(() => {
     if (!move) return;
-    // A little later than now, on a round five minutes.
-    const soon = Math.min(Math.ceil((minuteNow() + 15) / 5) * 5, 24 * 60 - 1);
+    // An hour from now, on a round five minutes. The reminder has buttons for sooner.
+    const soon = Math.min(Math.ceil((minuteNow() + 60) / 5) * 5, 24 * 60 - 1);
     const title = "Remind me about " + mealNames[move].toLowerCase() + " at";
     void reminders.pickTime(soon, title).then((minute) => {
       if (minute === null) return;

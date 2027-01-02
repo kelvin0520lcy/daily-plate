@@ -117,6 +117,14 @@ async function open(reminders?: Reminders, name?: string) {
     />,
   );
 }
+async function typeRice() {
+  await fireEvent.changeText(screen.getByLabelText("Food 1 name"), "Rice");
+  await fireEvent.changeText(
+    screen.getByLabelText("Food 1 eaten grams"),
+    "100",
+  );
+  await fireEvent.changeText(screen.getByLabelText("Food 1 Energy"), "130");
+}
 async function settings() {
   await press("Settings");
   await press("Meal reminders");
@@ -179,12 +187,7 @@ test("a tapped lunch reminder adds lunch, and recording or undoing it is reporte
   // The reminder opens the ways to add that meal.
   expect(screen.getByText("Add lunch")).toBeTruthy();
   await press("Search or type");
-  await fireEvent.changeText(screen.getByLabelText("Food 1 name"), "Rice");
-  await fireEvent.changeText(
-    screen.getByLabelText("Food 1 eaten grams"),
-    "100",
-  );
-  await fireEvent.changeText(screen.getByLabelText("Food 1 Energy"), "130");
+  await typeRice();
 
   // A reminder tapped now must not close this meal.
   await tap();
@@ -198,6 +201,24 @@ test("a tapped lunch reminder adds lunch, and recording or undoing it is reporte
   await press("Undo");
   expect(reminders.recorded).toHaveBeenLastCalledWith(now, {});
 });
+
+test.each(["photo", "ate"])(
+  "a postponed reminder adds its meal: %s",
+  async (page) => {
+    const { reminders, tap } = phone();
+    await open(reminders);
+    await tap(page + "/dinner");
+    // No sheet in between, because the button said how.
+    expect(screen.queryByText("Add dinner")).toBeNull();
+    if (page === "photo") await press("Enter manually");
+    await typeRice();
+    await press("Review meal");
+    await press("Add to today");
+    expect(reminders.recorded).toHaveBeenLastCalledWith(now, {
+      dinner: expect.any(Number),
+    });
+  },
+);
 
 test("a tap that opened the app is answered once the diary is ready", async () => {
   const { reminders, tap } = phone();
