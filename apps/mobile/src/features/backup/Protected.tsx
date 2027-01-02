@@ -98,7 +98,7 @@ export function Protected({
     } catch {
       notify(
         file
-          ? "Couldn’t unlock this backup. Check the passphrase and file. Your diary is unchanged."
+          ? "Couldn’t unlock this backup. Check the passphrase and file. If the backup is from a newer version of Daily Plate, update the app first. Your diary is unchanged."
           : "Backup not saved. Check folder access, file size and space. Discard any incomplete new file.",
       );
     } finally {

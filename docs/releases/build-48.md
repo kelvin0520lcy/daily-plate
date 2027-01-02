@@ -4,13 +4,22 @@
 
 ## Before you update
 
-Make an encrypted backup first. It leaves out an unfinished meal, your reminder times, the light or dark choice and the name you give the app. The diary, backup and sync formats are the same as in Build 47, and there are no new permissions.
+Make an encrypted backup first. It leaves out an unfinished meal, your reminder times, the light or dark choice and the name you give the app.
 
-If you come from Build 46 or earlier, read the [Build 47 notes](build-47.md) first. Older builds can't open the updated diary, so update every phone that syncs.
+The diary changes for meals logged from memory, so Build 46 can't open it or restore a backup that has such a meal. If you sync, update every phone. There are no new permissions.
+
+Build 47 was never released. Its changes are part of this build.
 
 ## What changed for users
 
-These come from a review of Build 46 by Codex.
+From Kelvin's own use of the app:
+
+- **Japanese food.** Search finds 83 more dishes, such as chicken katsu curry, gyudon, oyakodon, sushi, ramen, udon and takoyaki. Rice is a separate food in the rice dishes, so you can change how much you ate. The values come from USDA records and [our own recipes](../decisions/food-database.md).
+- **Forgot the photo?** In **Add a meal**, pick one of your usual dishes or search for one. Say if it was small, normal or large, and how much of the rice you ate. It is saved as an estimate [from memory](../decisions/log-from-memory.md) with a likely range of calories.
+- **Shorter wait.** A reminder now has **In 10 min**, **In 30 min** and **Pick a time**. Android shows three buttons at most, so **In 1 hour** is gone. **Pick a time** starts an hour ahead instead.
+- **Eating now?** A reminder you postponed comes back with **Take a photo**, **Already ate** and **In 10 min**.
+
+From a review of Build 46 by Codex:
 
 - **Each meal has its own reminder.** A late lunch keeps its buttons when dinner's reminder comes. Before, the second one replaced the first.
 - **Reminders stay until you act.** Tapping one while you are adding another meal, or closing the clock of **Pick a time**, no longer loses it.
@@ -21,7 +30,10 @@ These come from a review of Build 46 by Codex.
 
 ## Fixed
 
+- **Save name** stays above the keyboard on small screens, and the keyboard's tick saves the name.
+- Udon soup had too little sodium. Meals you already saved keep their numbers.
 - The 30-character limit for your name counts Korean letters, accents and joined Indian letters as people read them, however they were typed.
+- A backup that can't be opened now says that it may come from a newer version of the app.
 
 ## Verification
 

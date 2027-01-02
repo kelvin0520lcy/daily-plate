@@ -23,11 +23,7 @@ Then compare its signer with the previous build using `apksigner verify --min-sd
 
 ## Android 0.35.0 (Build 48)
 
-[Release notes](build-48.md) cover a separate reminder for each meal, better order in the food search and leftovers that are already paid for.
-
-## Android 0.34.0 (Build 47)
-
-[Release notes](build-47.md) cover Japanese dishes, logging a meal from memory, a 10 minute wait and quicker choices on a postponed reminder.
+[Release notes](build-48.md) cover Japanese dishes, logging a meal from memory, a 10 minute wait, a separate reminder for each meal, better order in the food search and leftovers that are already paid for.
 
 ## Android 0.33.0 (Build 46)
 

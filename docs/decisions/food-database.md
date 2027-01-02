@@ -41,7 +41,7 @@ Names are matched in one spelling, so "char siu bao" finds "char siew pau" and "
 
 ## Japanese food
 
-Build 47 adds 63 prepared dishes, which makes 281: 128 USDA survey records and 153 recipes. It also adds 20 dishes served on rice, such as gyudon, katsudon and chicken katsu curry. All values still come from the two USDA archives above and are CC0. The recipes and weights are our estimates.
+Build 48 adds 63 prepared dishes, which makes 281: 128 USDA survey records and 153 recipes. It also adds 20 dishes served on rice, such as gyudon, katsudon and chicken katsu curry. All values still come from the two USDA archives above and are CC0. The recipes and weights are our estimates.
 
 Rice bowls and curries live in `riceBowls.ts` as white rice plus a topping, so the rice can be changed alone. A bowl has 250 g of rice and a curry plate 300 g, the regular sizes at Japanese chains. Stalls in Malaysia may serve less. Every other name for a bowl leads to the same entry, in any word order.
 
