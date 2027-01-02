@@ -1192,11 +1192,11 @@ export function AppShell({
                         touched={() => setUnsaved(true)}
                         saved={() => {
                           close();
-                          notify("Profile saved");
+                          notify("Details saved");
                         }}
                         removed={() => {
                           leavePage();
-                          notify("Profile deleted");
+                          notify("Body details deleted");
                         }}
                         useEstimate={goalsFromEstimate}
                       />
@@ -1400,7 +1400,7 @@ export function AppShell({
                     page.kind === "camera"
                       ? "Leave without saving this meal?"
                       : page.kind === "editProfile"
-                        ? "Leave without saving your profile?"
+                        ? "Leave without saving your details?"
                         : page.kind === "editName"
                           ? "Leave without saving your name?"
                           : "Leave without saving your goals?"
