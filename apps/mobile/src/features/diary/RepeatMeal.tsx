@@ -24,7 +24,7 @@ import { ServingPicker } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
 import { bill, type Draft, review } from "./draft";
 import { BillFields } from "./Editor";
-import { fromMemory, type Remembered } from "./memory";
+import { fromMemory, pieceIn, type Remembered, servedIn } from "./memory";
 import { MemoryPortion } from "./MemoryPortion";
 import { kindOf, likelyEnergy } from "./model";
 import { Details } from "./Summary";
@@ -38,7 +38,7 @@ type Checked = ReturnType<typeof review>;
 export function RepeatMeal({
   draft: first,
   today,
-  before = true,
+  start,
   save,
   edit,
   favourite,
@@ -46,8 +46,8 @@ export function RepeatMeal({
 }: {
   draft: Draft;
   today: string;
-  /** Logged on another day, and not picked from the food list. */
-  before?: boolean;
+  /** Asks for the portion from memory, beginning with this. */
+  start?: Remembered;
   save: (draft: Draft) => void;
   /** Opens every food, with what was already changed here. */
   edit: (draft: Draft) => void;
@@ -56,10 +56,11 @@ export function RepeatMeal({
   replace?: (checked: Checked) => void;
 }) {
   const [draft, change] = useState(first);
-  const [portion, remember] = useState<Remembered>({
-    size: "normal",
-    rice: "all",
-  });
+  const [portion, remember] = useState(start);
+  const [served] = useState(() => servedIn(first));
+  const piece = start && pieceIn(served);
+  // One piece stands in until the number is known.
+  const each = !!piece && portion?.count === undefined;
   const [asked, ask] = useState(0);
   // The last usable version stays on show while a price is being typed.
   const [checked, setChecked] = useState(() => review(first, today));
@@ -80,7 +81,7 @@ export function RepeatMeal({
     purchase.cents > 0;
   // Leftovers were paid for with the first meal.
   const again =
-    !draft.memory && !asked && (adds || draft.prepaid)
+    !start && !asked && (adds || draft.prepaid)
       ? bill({ ...draft, prepaid: false }).purchase
       : undefined;
   // A favourite keeps its price for the next time it is bought.
@@ -89,14 +90,14 @@ export function RepeatMeal({
       ? review({ ...draft, prepaid: false }, today)
       : checked;
   const { energy } = totals(items);
-  const likely = draft.memory && likelyEnergy(items);
+  const likely = !!draft.memory && !each && likelyEnergy(items);
   const { fontScale } = useWindowDimensions();
   const name = readable(command.caption || "") || mealTitle(items);
   const day = dayInSentence(draft.day, today);
   return (
     <>
       <Handwritten>
-        {draft.memory ? "As you remember it" : "Same as last time?"}
+        {start ? "As you remember it" : "Same as last time?"}
       </Handwritten>
       <View
         style={{
@@ -127,7 +128,8 @@ export function RepeatMeal({
           {!!command.stall && <StallSign name={command.stall} />}
           <Text style={s.note}>
             {listed(
-              display(items.reduce((sum, food) => sum + food.amount, 0)) + " g",
+              display(items.reduce((sum, food) => sum + food.amount, 0)) +
+                (each ? " g each" : " g"),
               mealSource({ ...command, items }),
             )}
           </Text>
@@ -141,7 +143,11 @@ export function RepeatMeal({
             {energy.value === null ? "–" : amount("energy", energy.value)}
           </Text>
           <Text style={s.note}>
-            {energy.value === null ? "No calorie data" : "kcal"}
+            {energy.value === null
+              ? "No calorie data"
+              : each
+                ? "kcal each"
+                : "kcal"}
           </Text>
         </View>
       </View>
@@ -150,15 +156,15 @@ export function RepeatMeal({
           Likely {likely}
         </Text>
       )}
-      <MacroBar values={totals(items)} />
-      {draft.memory ? (
+      {!each && <MacroBar values={totals(items)} />}
+      {portion ? (
         <MemoryPortion
-          served={first.inputs}
-          before={before}
+          served={served}
+          piece={piece}
           value={portion}
           change={(next) => {
             remember(next);
-            update({ ...draft, ...fromMemory(first, next) });
+            update({ ...draft, ...fromMemory({ inputs: served }, next) });
           }}
         />
       ) : (
@@ -219,14 +225,14 @@ export function RepeatMeal({
       <Action
         kind="light"
         title="Save as favourite"
-        disabled={!!problem}
+        disabled={!!problem || each}
         onPress={() => favourite(favoured())}
       />
       {replace && (
         <Action
           kind="light"
           title="Update saved meal"
-          disabled={!!problem}
+          disabled={!!problem || each}
           onPress={() => replace(favoured())}
         />
       )}
@@ -235,7 +241,7 @@ export function RepeatMeal({
       </Disclosure>
       <PinnedAction
         title={"Add to " + day}
-        note="Not saved yet"
+        note={each ? "Choose how many first" : "Not saved yet"}
         assumed={[
           {
             // Saving counts this again, which "last price" wouldn't say.
@@ -249,7 +255,7 @@ export function RepeatMeal({
             change: () => ask(asked + 1),
           },
         ]}
-        disabled={!!problem}
+        disabled={!!problem || each}
         onPress={() => save(draft)}
       />
     </>

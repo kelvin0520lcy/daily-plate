@@ -54,6 +54,7 @@ import {
   MealDetails,
   type Pending,
   pendingDraft,
+  type Remembered,
   RepeatMeal,
   reopenDraft,
   review,
@@ -145,11 +146,12 @@ type Screen =
       /** A repeated meal opens here without the form, so Android back skips it. */
       repeated?: boolean;
       /** Where the dish was found, for a meal from memory. Back leads there. */
-      found?: Memory & { before: boolean };
+      found?: Found;
     }
   | ({ kind: "memory" } & Memory);
 /** A search for what was eaten, when there is no photo. */
 type Memory = { blank: Draft; query?: string };
+type Found = Memory & { start: Remembered };
 
 const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
@@ -624,6 +626,9 @@ export function AppShell({
   }
   const form = (draft: Draft) => {
     if (page.kind === "form" || (page.kind === "camera" && draft.photo)) {
+      // Edited foods are the person's own numbers, not a share of a serving.
+      if (draft.memory && page.draft.inputs !== draft.inputs)
+        draft = { ...draft, memory: true };
       if (isBlank(draft)) forgetDraft(diary, draft.operation);
       else holdDraft(diary, { draft, origin, creating });
     }
@@ -709,7 +714,7 @@ export function AppShell({
     setCreating(false);
     reviewExisting(startDraft(logTo, uuid, meal, true));
   }
-  function reviewExisting(draft: Draft, found?: Memory & { before: boolean }) {
+  function reviewExisting(draft: Draft, found?: Found) {
     // A label saved by an earlier version may need correction.
     try {
       navigate({
@@ -1241,11 +1246,11 @@ export function AppShell({
                         mealsOn={mealsOn}
                         personal={personal}
                         uuid={uuid}
-                        choose={(draft, query, before) =>
+                        choose={(draft, query, start) =>
                           reviewExisting(draft, {
                             blank: page.blank,
                             query,
-                            before,
+                            start,
                           })
                         }
                         type={() =>
@@ -1304,7 +1309,7 @@ export function AppShell({
                         key={page.draft.operation}
                         draft={page.draft}
                         today={today}
-                        before={page.found?.before}
+                        start={page.found?.start}
                         save={submit}
                         edit={form}
                         favourite={(checked) => saveChecked(checked, false)}

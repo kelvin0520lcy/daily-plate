@@ -469,7 +469,7 @@ test("a meal without a photo is logged from memory with its size and rice", asyn
   expect(saved).toMatchObject({
     caption: "Duck rice",
     kind: "lunch",
-    memory: true,
+    memory: { served: expect.any(Array) },
     photo: undefined,
   });
   expect(saved.foods.some((food) => food.source?.id === "168878")).toBe(false);
@@ -482,15 +482,44 @@ test("a usual dish is offered from memory without its old photo", async () => {
   await press("Add meal");
   await press("Forgot the photo?");
   await press("I had A");
-  expect(
-    screen.getByText("Normal is what you logged last time, 60 g."),
-  ).toBeTruthy();
+  expect(screen.getByText("Normal is your usual portion, 60 g.")).toBeTruthy();
   expect(screen.queryByText("How much of the rice did you eat?")).toBeNull();
   await press("Portion, Small");
   await act(() => new Promise((ready) => setTimeout(ready, 550)));
   await press("Add to today");
   const [saved] = jest.mocked(diary.save).mock.calls.at(-1)!;
-  expect(saved).toMatchObject({ memory: true, foods: [{ amount: 45 }] });
+  expect(saved).toMatchObject({
+    memory: { served: [{ amount: 60 }] },
+    foods: [{ amount: 45 }],
+  });
+  // Small was this time's portion, not the usual one.
+  await press("Add meal");
+  await press("Forgot the photo?");
+  await press("I had A");
+  expect(screen.getByText("Normal is your usual portion, 60 g.")).toBeTruthy();
+});
+test("sushi asks for the number of pieces, and Log again keeps the range", async () => {
+  const diary = await setup();
+  await press("Add meal");
+  await press("Forgot the photo?");
+  await type("Search dishes", "sushi, assorted");
+  await fireEvent.press(screen.getAllByText("Sushi, assorted")[0]!);
+  expect(screen.getByText("How many pieces did you have?")).toBeTruthy();
+  expect(screen.getByText("Not chosen yet")).toBeTruthy();
+  expect(screen.queryByText(/^Likely/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Add to today" })).toBeDisabled();
+  await press("8 pieces");
+  await press("One more");
+  await act(() => new Promise((ready) => setTimeout(ready, 550)));
+  await press("Add to today");
+  const [saved] = jest.mocked(diary.save).mock.calls.at(-1)!;
+  expect(saved.foods[0]!.amount).toBe(270);
+  await press("Open Sushi, assorted");
+  await act(() => new Promise((ready) => setTimeout(ready, 550)));
+  await press("Log again");
+  expect(screen.getByText("Same as last time?")).toBeTruthy();
+  expect(screen.getByText(/^Likely/)).toBeTruthy();
+  expect(screen.getByText("270 g, from memory")).toBeTruthy();
 });
 test("goals, budget, weekly screen and manual prepaid entry", async () => {
   const set = jest.fn();

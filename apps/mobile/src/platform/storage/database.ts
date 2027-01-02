@@ -247,7 +247,23 @@ export function repository(db: Connection): Diary {
         db.runSync("DELETE FROM unfinished_meal");
       },
     },
-    list: (day, photos = true) => list(db, day, photos),
+    list(day, photos = true) {
+      const meals = list(db, day, photos);
+      if (photos) return meals;
+      // The name of a photo meal is stored beside its photo.
+      const names = new Map(
+        db
+          .getAllSync<{ meal: string; caption: string }>(
+            "SELECT p.meal,p.caption FROM meal_photos p JOIN meals m ON m.id=p.meal WHERE m.day=? AND p.caption<>''",
+            day,
+          )
+          .map(({ meal, caption }) => [meal, caption]),
+      );
+      return meals.map((meal) => {
+        const caption = names.get(meal.id);
+        return caption ? { ...meal, caption } : meal;
+      });
+    },
     // Limit meals before joining. A row limit here would truncate nutrients.
     recentEntries: () => [
       ...assemble(
