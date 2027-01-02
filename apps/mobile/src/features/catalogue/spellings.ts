@@ -20,6 +20,8 @@ const groups = [
   "economic economy",
   "aubergine eggplant brinjal",
   "noodles noodle",
+  "onigiri omusubi",
+  "karaage kaarage karage",
 ];
 // More than one of a food finds what one does. Listed, because many names end
 // in an "s" that belongs there, such as hummus or couscous.
@@ -34,14 +36,18 @@ const plurals = [
   "curry curries",
   "drumstick drumsticks",
   "duck ducks",
+  "cutlet cutlets",
   "dumpling dumplings",
   "egg eggs",
   "gravy gravies",
+  "gyoza gyozas",
   "omelette omelettes",
+  "onigiri onigiris",
   "patty patties",
   "pau paus",
   "potato potatoes",
   "radish radishes",
+  "roll rolls",
   "salad salads",
   "satay satays",
   "strawberry strawberries",

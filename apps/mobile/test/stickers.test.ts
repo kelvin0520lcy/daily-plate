@@ -18,6 +18,11 @@ test("a dish without its own drawing never borrows that of another dish", () => 
     ["Iced Milo", "drink"],
     ["Teh", "kopi"],
     ["Rice cakes", "plate"],
+    ["Gyudon", "rice"],
+    ["Chicken katsu curry", "rice"],
+    ["Curry udon", "noodles"],
+    ["Yakisoba", "noodles"],
+    ["Salmon sushi", "plate"],
     ["Chicken breast", "plate"],
     ["", "plate"],
   ] as const)
