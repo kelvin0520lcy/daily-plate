@@ -72,7 +72,8 @@ export interface Reminders {
   sent(): Came;
   /** When each meal's own reminder last came, in milliseconds. */
   came(): Came;
-  /** What a tapped notification asks to open, once: a meal to add, a day to plan, or a day and the
+  /** What a tapped notification asks to open, once: a meal to add, such as "lunch", "photo/lunch" or
+   * "ate/lunch", a day to plan, or a day and the
    * meal to move, such as "2026-12-31/lunch". */
   takeTap(): string | null;
   /** Calls when a tap may be waiting, which includes any return to the app. */
