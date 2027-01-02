@@ -379,11 +379,15 @@ test("a repeated meal is checked first and takes another portion and price", asy
   expect(screen.getByText("Not saved yet")).toBeTruthy();
   await press("½ serving");
   expect(screen.getByText("120")).toBeTruthy();
-  await fireEvent.press(screen.getByLabelText(/^(Last price|Price), /));
+  // The estimate made for the first one counts again when this is saved.
+  await fireEvent.press(screen.getByLabelText(/^Will add, about S\$/));
   await type("Meal price in SGD", "x");
   expect(screen.getByRole("alert")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Add to today" })).toBeDisabled();
+  await type("Meal price in SGD", "0");
+  expect(screen.getByLabelText("Price, S$0.00")).toBeTruthy();
   await type("Meal price in SGD", "3");
+  expect(screen.getByLabelText("Will add, S$3.00")).toBeTruthy();
   expect(diary.save).toHaveBeenCalledTimes(1);
   // A button that has just changed ignores a double tap.
   await act(() => new Promise((ready) => setTimeout(ready, 550)));

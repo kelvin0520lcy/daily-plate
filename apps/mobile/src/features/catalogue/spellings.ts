@@ -13,8 +13,7 @@ const groups = [
   "satay sate",
   "yam yum",
   "popiah popia",
-  "prawn shrimp",
-  "prawns shrimps",
+  "prawn prawns shrimp shrimps",
   "chilli chili",
   "yogurt yoghurt",
   "doughnut donut",
@@ -22,8 +21,39 @@ const groups = [
   "aubergine eggplant brinjal",
   "noodles noodle",
 ];
+// More than one of a food finds what one does. Listed, because many names end
+// in an "s" that belongs there, such as hummus or couscous.
+const plurals = [
+  "anchovy anchovies",
+  "banana bananas",
+  "blueberry blueberries",
+  "breast breasts",
+  "bun buns",
+  "cake cakes",
+  "carrot carrots",
+  "curry curries",
+  "drumstick drumsticks",
+  "duck ducks",
+  "dumpling dumplings",
+  "egg eggs",
+  "gravy gravies",
+  "omelette omelettes",
+  "patty patties",
+  "pau paus",
+  "potato potatoes",
+  "radish radishes",
+  "salad salads",
+  "satay satays",
+  "strawberry strawberries",
+  "thigh thighs",
+  "toast toasts",
+  "tomato tomatoes",
+  "vegetable vegetables",
+  "wing wings",
+  "wonton wontons",
+];
 const written = new Map(
-  groups.flatMap((group) => {
+  [...groups, ...plurals].flatMap((group) => {
     const [first, ...others] = group.split(" ");
     return others.map((word) => [word, first!] as const);
   }),
