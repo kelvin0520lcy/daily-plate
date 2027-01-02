@@ -28,6 +28,7 @@ Not checked on Android yet.
 
 Known faults:
 
+- All meals share one notification. When a second reminder comes before you act on the first, it replaces it, so only the later meal has buttons. The app still shows both as reminded.
 - With three navigation buttons, their icons can be hard to see on the Android 15 emulator when the choice of light or dark differs from the phone's mode. They were right on Android 17, and Android's Camera app showed the same on that emulator.
 - The strip behind those buttons doesn't dim while the app asks whether to leave without saving.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
