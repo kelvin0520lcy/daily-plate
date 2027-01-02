@@ -151,6 +151,7 @@ export function Field({
   placeholder,
   longest = 100,
   error,
+  submit,
   asked = 0,
 }: {
   /** Grows each time something else on the page asks to type here. */
@@ -166,6 +167,8 @@ export function Field({
   placeholder?: string;
   /** The most characters that fit, for words. */
   longest?: number;
+  /** Runs for the tick on the keyboard. */
+  submit?: () => void;
 }) {
   const [focused, setFocused] = useState(false);
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -189,6 +192,8 @@ export function Field({
         onBlur={() => setFocused(false)}
         value={value}
         onChangeText={change}
+        onSubmitEditing={submit}
+        returnKeyType={submit && "done"}
         accessibilityLabel={label}
         placeholder={placeholder}
         placeholderTextColor={color.muted}

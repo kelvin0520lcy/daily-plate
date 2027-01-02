@@ -1406,6 +1406,7 @@ export function AppShell({
                 )
               ) : page.kind === "camera" ||
                 page.kind === "details" ||
+                page.kind === "editName" ||
                 (page.kind === "preview" && page.repeated) ? (
                 <>
                   {error && (

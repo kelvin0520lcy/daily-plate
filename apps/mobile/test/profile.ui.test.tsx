@@ -392,3 +392,20 @@ test("the profile can be read without editing it", async () => {
   await press("Back");
   expect(screen.getByRole("header", { name: "Settings" })).toBeTruthy();
 });
+
+test("the keyboard's tick saves the name, but not one that is too long", async () => {
+  const person = personStore();
+  await setup({}, undefined, person);
+  await press("Settings");
+  await press("Profile");
+  await press("Add name");
+  const field = () => screen.getByLabelText("What should we call you?");
+  await type("What should we call you?", "Alexandria Catherine Montgomery");
+  await fireEvent(field(), "submitEditing");
+  expect(person.name()).toBeUndefined();
+  expect(screen.getByText(/Shorten it to 30/)).toBeTruthy();
+  await type("What should we call you?", "Kelvin");
+  await fireEvent(field(), "submitEditing");
+  expect(person.name()).toBe("Kelvin");
+  expect(screen.getByText("Name saved")).toBeTruthy();
+});

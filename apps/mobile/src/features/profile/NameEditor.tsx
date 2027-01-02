@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 import { characters, longestName, tidyName } from "@diary/core";
 import type { PersonStore } from "../../book";
-import { Action, color, Field, styles as s } from "../../ui/controls";
+import { PinnedAction } from "../../ui/ActionBar";
+import { Action, Field, styles as s } from "../../ui/controls";
 
 /** Only the name, so that nobody has to pass the questions about their body. */
 export function NameEditor({
@@ -46,8 +47,9 @@ export function NameEditor({
             error={
               over
                 ? `That is ${count} characters. Shorten it to ${longestName}.`
-                : undefined
+                : failure || undefined
             }
+            submit={() => save(name)}
             change={(next) => {
               setName(next);
               setFailure("");
@@ -69,12 +71,12 @@ export function NameEditor({
             : ""}
         </Text>
       </View>
-      {!!failure && (
-        <Text accessibilityRole="alert" style={{ color: color.red }}>
-          {failure}
-        </Text>
-      )}
-      <Action title="Save name" disabled={over} onPress={() => save(name)} />
+      {/* On a small phone the keyboard would cover a button on the page. */}
+      <PinnedAction
+        title="Save name"
+        disabled={over}
+        onPress={() => save(name)}
+      />
       {!!called && (
         <Action title="Remove name" kind="light" onPress={() => save("")} />
       )}
