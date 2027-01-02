@@ -22,14 +22,24 @@ These come from a review of Build 45 by Codex.
 - A snack changed to lunch now stops a lunch reminder set earlier that day.
 - A name that couldn't be saved no longer leaves the other profile details half saved.
 - The greeting's new day starts at 5 am on days when the clocks change too.
-- The hairline gap above the torn edge of the receipt on Today should be gone.
+- The hairline gap above the torn edge of the receipt on Today is gone.
 
 ## Verification
 
-Not checked on Android yet.
+This build was made from commit `bdd861d` and checked on Android 15 and 17 emulators with made-up data, signed with a throwaway key.
+
+- Updating from Build 45 kept everything, including the name, a dark choice and a postponed lunch. A Build 45 backup restored, and Build 45 was refused over this build.
+- Times picked from a reminder came exactly then, once. A time that had passed was explained. **Reminded at** was right and survived a restart.
+- A snack changed to lunch stopped the lunch reminder. Lunch set again after it was recorded still came.
+- Chinese, Tamil and emoji names saved and showed on Android 17, and the 30-character limit counted a joined emoji as one.
+- Plural search, both prices in **Log again** at 140% text, and the receipt's edge in light and dark were right.
+- On Android 17 with 16 KB pages, it opened and worked.
+
+Not tested: a real phone, other Android versions, sign-in, cloud sync, live scans and the camera. The Maestro flows were not run.
 
 Known faults:
 
+- On a 360 × 640 dp screen, the keyboard covers **Save name**. Closing the keyboard shows it again.
 - With three navigation buttons, their icons can be hard to see on the Android 15 emulator when the choice of light or dark differs from the phone's mode. They were right on Android 17, and Android's Camera app showed the same on that emulator.
 - The strip behind those buttons doesn't dim while the app asks whether to leave without saving.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
