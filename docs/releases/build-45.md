@@ -38,7 +38,9 @@ An earlier file of this build, from commit `1422794`, passed these, and they wer
 - Profile, the Settings button, the evening greeting and Reminder settings worked, also at 140% text on a small screen.
 - A reminder that came was not repeated, and one turned off in Build 43 came back with vibration. With the app closed and the screen off, reminders came within 0.2 seconds.
 
-Not tested: a real phone, Android versions other than 15 and 17, the date picker in both modes, sign-in, cloud sync and live scans. The Maestro flows were not run.
+The signed file (SHA-256 `1bfec285f7504bf16a95c1c1aa1da329c44159fcab6db46018803e4fece1f2c0`) then passed a short check as an update over the signed Build 44. Kelvin tried it on a phone and was mostly happy with it. A separate review of the signed file by Codex, on an emulator, found no crash or lost data. Its suggestions are for the next build.
+
+Not tested: Android versions other than 15 and 17, the date picker in both modes, sign-in, cloud sync and live scans. The Maestro flows were not run.
 
 Known faults:
 
