@@ -34,7 +34,7 @@
 
 - **Meals of the day.** Every day lists breakfast, lunch and dinner, and says when one is not recorded. Supper, snacks and other meals appear once they are logged. The time suggests which one it is, and one tap [changes it](docs/decisions/meal-kinds.md).
 - **Photo estimates.** Take or choose a photo to get a list of ingredients with grams, calories and protein. Correct the dish, choose how much you ate or edit any ingredient before you confirm.
-- **Works offline.** The diary, 246 everyday foods, 218 prepared dishes, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
+- **Works offline.** The diary, 246 everyday foods, 281 prepared dishes, 20 Japanese rice bowls and curries, 37 weighed Singapore dishes and a small on-device classifier need no connection or account.
 - **Nutrients by weight.** Type a food and its grams, raw or cooked, and the nutrients follow. Protein powders count in scoops.
 - **Quick repeats.** Reuse a recent meal or a favourite with its portions and price.
 - **Barcodes.** Scan a packaged food you have logged before and its label comes back. New barcodes are looked up on Open Food Facts for you to check, and if it has no label you add it once.

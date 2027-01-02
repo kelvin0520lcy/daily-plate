@@ -16,6 +16,7 @@ import {
 } from "../src/features/catalogue/model";
 import { keys, scale, totals, type Food } from "@diary/core";
 import { malaysianFood } from "../src/features/catalogue/malaysian";
+import { riceBowls } from "../src/features/catalogue/riceBowls";
 import { powders } from "../src/features/catalogue/powders";
 import { studyFood } from "../src/features/catalogue/study";
 
@@ -37,7 +38,11 @@ test("everyday foods in Malaysia and Singapore can all be found", () => {
     nuggets, spaghetti bolognese, carbonara, salmon sushi, ramen, udon, kimchi, bibimbap,
     half boiled egg, tuna sandwich, sausage, doughnut, pancake, waffle, chicken chop,
     fish and chips, grilled salmon, tom yam, green curry, pad thai, kung pao chicken,
-    steamed egg, economy rice, biscuit`;
+    steamed egg, economy rice, biscuit, chicken katsu, tonkatsu, japanese curry, katsu curry,
+    gyudon, oyakodon, katsudon, tendon, unagi don, salmon don, chirashi, sushi, sashimi,
+    onigiri, inari, tonkotsu ramen, miso ramen, curry udon, yaki udon, soba, yakisoba, gyoza,
+    takoyaki, okonomiyaki, karaage, yakitori, saba, teriyaki, omurice, sukiyaki, chawanmushi,
+    tamagoyaki, natto, miso soup, seaweed salad, mochi, dorayaki, matcha latte`;
   for (const name of everyday.split(/,\s*/)) {
     const query = correctQuery(name.trim());
     assert.ok(search(query).length || manualDishes(query).length, name);
@@ -115,6 +120,66 @@ test("local recipes land near the published figures for the same serving", () =>
     const ours = scale({ ...food, amount: grams }).scaled.energy!;
     assert.ok(Math.abs(ours / kcal - 1) < 0.15, name + " " + Math.round(ours));
   }
+});
+
+test("Japanese dishes land near what restaurants publish", () => {
+  // kcal a serving, from the nutrition lists named in food-database.md. Where
+  // two chains publish one, this is the middle.
+  const whole = (name: string) =>
+    totals(estimate(name, []).map(scale)).energy.value!;
+  for (const [name, kcal] of [
+    ["gyudon", 683],
+    ["butadon", 576],
+    ["oyakodon", 634],
+    ["katsudon", 826],
+    ["tendon", 679],
+    ["unadon", 679],
+    ["chicken katsu curry", 1118],
+    ["tonkatsu curry", 1147],
+    ["Udon soup", 309],
+    ["Soba soup", 318],
+    ["Nabeyaki udon", 633],
+    ["Okonomiyaki", 518],
+    ["Takoyaki", 64],
+  ] as const)
+    assert.ok(
+      Math.abs(whole(name) / kcal - 1) < 0.15,
+      name + " " + Math.round(whole(name)),
+    );
+});
+
+test("a rice bowl is found by any of its names, with the rice apart", () => {
+  const top = (query: string) => manualDishes(correctQuery(query))[0]?.name;
+  for (const [query, name] of [
+    ["gyu don", "Gyudon"],
+    ["Gyudon", "Gyudon"],
+    ["beef bowl", "Gyudon"],
+    ["牛丼", "Gyudon"],
+    ["gyudn", "Gyudon"],
+    ["katsu don", "Katsudon"],
+    ["katsu curry", "Chicken katsu curry"],
+    ["curry katsu", "Chicken katsu curry"],
+    ["chicken katsu curry", "Chicken katsu curry"],
+    ["japanese curry chicken katsu", "Chicken katsu curry"],
+    ["japanese curry", "Japanese curry"],
+    ["unagi donburi", "Unadon"],
+    ["chirashi sushi", "Kaisendon"],
+  ])
+    assert.equal(top(query!), name + " (recipe estimate)", query);
+  for (const { name, also, rice } of riceBowls) {
+    const foods = estimate(name, []);
+    assert.equal(foods[0]!.source?.id, "168878", name);
+    assert.equal(foods[0]!.amount, rice, name);
+    assert.ok(foods.length > 1, name);
+    for (const other of also)
+      assert.deepEqual(estimate(other, []), foods, other);
+  }
+  // One bowl has many names but is offered once.
+  const names = manualDishes("katsu curry").map((food) => food.name);
+  assert.equal(new Set(names).size, names.length);
+  // Alone, these mean the food itself.
+  for (const query of ["salmon", "beef", "pork", "sushi"])
+    assert.deepEqual(manualDishes(query), [], query);
 });
 
 test("offline plates include their sauces and salt", async () => {

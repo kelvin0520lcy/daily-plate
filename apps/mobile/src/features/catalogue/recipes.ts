@@ -18,6 +18,7 @@ import {
   malaysianFood,
   search,
 } from "./ingredients";
+import { riceBowls, bowlNamed, bowlsMatching } from "./riceBowls";
 import { respell } from "./spelling";
 import { oneSpelling } from "./spellings";
 // A USDA record, or the name of a prepared part such as "Laksa gravy".
@@ -223,9 +224,14 @@ const recipes = new Map<string, Portion[]>();
 for (const [names, ingredients] of dishes) {
   for (const name of names.split("|")) recipes.set(dishKey(name), ingredients);
 }
+for (const { name, also, rice: grams, toppings } of riceBowls) {
+  for (const key of [name, ...also])
+    recipes.set(key, [[168878, grams], ...toppings]);
+}
 export const menu = [
   ...new Set([
     ...dishes.flatMap(([names]) => names.split("|")),
+    ...riceBowls.flatMap(({ name, also }) => [name, ...also]),
     ...regionalNames,
   ]),
 ];
@@ -244,9 +250,12 @@ const vocabulary = [
 /** Dishes whose name holds what was typed, in any of its usual spellings. */
 export function matchingNames(term: string) {
   const wanted = oneSpelling(term);
-  return menu.filter(
-    (name) => name.includes(term) || oneSpelling(name).includes(wanted),
+  const names = menu.filter(
+    (name) =>
+      !bowlNamed(name) &&
+      (name.includes(term) || oneSpelling(name).includes(wanted)),
   );
+  return [...names, ...bowlsMatching(term)];
 }
 /** Corrects spelling only when the query finds nothing as typed. */
 export function correctQuery(query: string) {
@@ -274,6 +283,8 @@ export function estimate(name: string, orders: Order[]): Food[] {
 
 export function recipeNote(dish: string) {
   const key = dishKey(dish).toLowerCase();
+  if (bowlNamed(key))
+    return "The rice is listed by itself, so you can change how much you ate.";
   if (/nasi lemak/.test(key))
     return "Includes fried chicken, egg, sambal and anchovies. Remove what you didn’t have.";
   if (/laksa|kari|curry mee|curry noodles|咖喱面/.test(key))
@@ -299,8 +310,9 @@ export function manualDishes(query: string): DishMatch[] {
   const term = query.trim().toLowerCase();
   if (!term) return [];
   const references = regionalSearch(term);
+  const exact = bowlNamed(term) ?? term;
   const matches = matchingNames(term).sort(
-    (a, b) => Number(b === term) - Number(a === term),
+    (a, b) => Number(b === exact) - Number(a === exact),
   );
   const seen = new Set<string>();
   const templates: DishMatch[] = [];

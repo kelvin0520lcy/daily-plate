@@ -849,7 +849,7 @@
   },
   {
     "name": "Chicken curry rice",
-    "words": "japanese kare",
+    "words": "",
     "unit": "plate",
     "grams": 400,
     "values": {
@@ -1230,7 +1230,7 @@
   },
   {
     "name": "Udon soup",
-    "words": "japanese thick noodles 乌冬",
+    "words": "kake plain japanese thick noodles 乌冬",
     "unit": "bowl",
     "grams": 550,
     "values": {
@@ -1238,14 +1238,14 @@
       "protein": 2.1,
       "fat": 0.1,
       "carbs": 12.1,
-      "sodium": 202,
+      "sodium": 329,
       "saturatedFat": 0.0
     },
     "madeOf": ["wheat noodles", "fish stock", "soy sauce", "onion"]
   },
   {
     "name": "Ramen with meat and egg",
-    "words": "tonkotsu shoyu miso japanese 拉面",
+    "words": "japanese 拉面",
     "unit": "bowl",
     "grams": 550,
     "values": {
@@ -2727,6 +2727,23 @@
     "survey": "Quesadilla, chicken"
   },
   {
+    "name": "Sushi, assorted",
+    "words": "mixed platter moriawase set 寿司",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 94,
+      "protein": 2.9,
+      "fat": 0.7,
+      "carbs": 18.4,
+      "fibre": 1.0,
+      "sodium": 428,
+      "saturatedFat": 0.1,
+      "sugar": 2.1
+    },
+    "survey": "Sushi, NFS"
+  },
+  {
     "name": "Salmon sushi",
     "words": "nigiri sake",
     "unit": "piece",
@@ -2861,6 +2878,1030 @@
       "sugar": 1.2
     },
     "survey": "Sushi roll, vegetable"
+  },
+  {
+    "name": "Crab sushi",
+    "words": "nigiri kani crab stick",
+    "unit": "piece",
+    "grams": 35,
+    "values": {
+      "energy": 95,
+      "protein": 3.9,
+      "fat": 0.3,
+      "carbs": 18.6,
+      "fibre": 0.8,
+      "sodium": 474,
+      "saturatedFat": 0.1,
+      "sugar": 3.0
+    },
+    "survey": "Sushi, topped with crab"
+  },
+  {
+    "name": "Tuna sushi roll",
+    "words": "maki tekka",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 97,
+      "protein": 7.4,
+      "fat": 0.3,
+      "carbs": 15.3,
+      "fibre": 0.7,
+      "sodium": 342,
+      "saturatedFat": 0.1,
+      "sugar": 0.9
+    },
+    "survey": "Sushi roll tuna"
+  },
+  {
+    "name": "Eel sushi roll",
+    "words": "maki unagi",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 116,
+      "protein": 6.0,
+      "fat": 3.0,
+      "carbs": 15.3,
+      "fibre": 0.7,
+      "sodium": 343,
+      "saturatedFat": 0.6,
+      "sugar": 0.9
+    },
+    "survey": "Sushi roll, eel"
+  },
+  {
+    "name": "Avocado sushi roll",
+    "words": "maki",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 93,
+      "protein": 1.8,
+      "fat": 1.5,
+      "carbs": 17.6,
+      "fibre": 1.4,
+      "sodium": 361,
+      "saturatedFat": 0.2,
+      "sugar": 1.2
+    },
+    "survey": "Sushi roll, avocado"
+  },
+  {
+    "name": "Inari sushi",
+    "words": "inarizushi sweet fried tofu pocket 稻荷寿司",
+    "unit": "piece",
+    "grams": 45,
+    "values": {
+      "energy": 152,
+      "protein": 5.1,
+      "fat": 3.3,
+      "carbs": 25.9,
+      "fibre": 0.9,
+      "sodium": 362,
+      "saturatedFat": 0.5,
+      "sugar": 6.1
+    },
+    "madeOf": ["rice", "fried tofu", "sugar", "soy sauce"]
+  },
+  {
+    "name": "Salmon sashimi",
+    "words": "sake raw 三文鱼刺身",
+    "unit": "slice",
+    "grams": 15,
+    "values": {
+      "energy": 208,
+      "protein": 20.4,
+      "fat": 13.4,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 59,
+      "saturatedFat": 3.0,
+      "sugar": 0.0
+    },
+    "madeOf": ["raw salmon"]
+  },
+  {
+    "name": "Tuna sashimi",
+    "words": "maguro raw 金枪鱼刺身",
+    "unit": "slice",
+    "grams": 15,
+    "values": {
+      "energy": 109,
+      "protein": 24.4,
+      "fat": 0.5,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 45,
+      "saturatedFat": 0.2,
+      "sugar": 0.0
+    },
+    "madeOf": ["raw tuna"]
+  },
+  {
+    "name": "Salmon onigiri",
+    "words": "sake omusubi rice ball triangle 饭团",
+    "unit": "piece",
+    "grams": 110,
+    "values": {
+      "energy": 135,
+      "protein": 4.7,
+      "fat": 1.5,
+      "carbs": 24.7,
+      "fibre": 0.4,
+      "sodium": 219,
+      "saturatedFat": 0.3,
+      "sugar": 0.1
+    },
+    "madeOf": ["rice", "salmon", "nori", "salt"]
+  },
+  {
+    "name": "Tuna mayo onigiri",
+    "words": "omusubi rice ball triangle 饭团",
+    "unit": "piece",
+    "grams": 110,
+    "values": {
+      "energy": 153,
+      "protein": 4.3,
+      "fat": 4.4,
+      "carbs": 23.2,
+      "fibre": 0.3,
+      "sodium": 273,
+      "saturatedFat": 0.7,
+      "sugar": 0.1
+    },
+    "madeOf": ["rice", "tuna in water", "mayonnaise", "nori"]
+  },
+  {
+    "name": "Chicken katsu",
+    "words": "tori katsu torikatsu cutlet breaded fried japanese 炸鸡排",
+    "unit": "piece",
+    "grams": 130,
+    "values": {
+      "energy": 264,
+      "protein": 20.4,
+      "fat": 15.3,
+      "carbs": 10.2,
+      "fibre": 0.5,
+      "sodium": 319,
+      "saturatedFat": 2.8,
+      "sugar": 0.7
+    },
+    "madeOf": ["chicken breast", "bread crumbs", "oil", "flour"]
+  },
+  {
+    "name": "Tonkatsu",
+    "words": "pork katsu cutlet breaded fried japanese 炸猪排",
+    "unit": "piece",
+    "grams": 130,
+    "values": {
+      "energy": 298,
+      "protein": 17.7,
+      "fat": 20.2,
+      "carbs": 10.2,
+      "fibre": 0.5,
+      "sodium": 306,
+      "saturatedFat": 5.6,
+      "sugar": 0.7
+    },
+    "madeOf": ["fried pork loin", "bread crumbs", "oil", "flour"]
+  },
+  {
+    "name": "Breaded prawn",
+    "words": "ebi fry furai ebi katsu japanese fried 炸虾",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 234,
+      "protein": 14.4,
+      "fat": 13.1,
+      "carbs": 14.7,
+      "sodium": 273,
+      "saturatedFat": 2.2
+    },
+    "madeOf": ["prawns", "bread crumbs", "oil", "flour"]
+  },
+  {
+    "name": "Korokke",
+    "words": "croquette potato japanese fried 可乐饼",
+    "unit": "piece",
+    "grams": 80,
+    "values": {
+      "energy": 195,
+      "protein": 5.3,
+      "fat": 9.9,
+      "carbs": 21.6,
+      "fibre": 1.6,
+      "sodium": 312,
+      "saturatedFat": 1.8,
+      "sugar": 1.5
+    },
+    "madeOf": ["potato", "bread crumbs", "oil", "minced beef"]
+  },
+  {
+    "name": "Chicken karaage",
+    "words": "tori japanese fried chicken 唐扬鸡块",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 289,
+      "protein": 17.3,
+      "fat": 18.0,
+      "carbs": 13.2,
+      "fibre": 0.3,
+      "sodium": 462,
+      "saturatedFat": 4.1,
+      "sugar": 0.1
+    },
+    "madeOf": ["chicken thigh with skin", "cornstarch", "oil", "flour"]
+  },
+  {
+    "name": "Japanese curry sauce",
+    "words": "kare roux gravy no rice 日式咖喱",
+    "unit": "serving",
+    "grams": 200,
+    "values": {
+      "energy": 118,
+      "protein": 2.9,
+      "fat": 7.7,
+      "carbs": 9.9,
+      "fibre": 1.5,
+      "sodium": 652,
+      "saturatedFat": 1.7,
+      "sugar": 2.2
+    },
+    "madeOf": ["potato", "onion", "carrot", "fatty beef"]
+  },
+  {
+    "name": "Gyudon topping",
+    "words": "gyu don beef onion sukiya yoshinoya no rice 牛丼",
+    "unit": "serving",
+    "grams": 135,
+    "values": {
+      "energy": 234,
+      "protein": 13.3,
+      "fat": 16.6,
+      "carbs": 7.6,
+      "fibre": 0.5,
+      "sodium": 733,
+      "saturatedFat": 5.5,
+      "sugar": 5.7
+    },
+    "madeOf": ["fatty beef", "onion", "soy sauce", "oil"]
+  },
+  {
+    "name": "Butadon topping",
+    "words": "buta don pork bowl no rice 猪肉丼",
+    "unit": "serving",
+    "grams": 130,
+    "values": {
+      "energy": 203,
+      "protein": 13.3,
+      "fat": 13.0,
+      "carbs": 8.1,
+      "fibre": 0.5,
+      "sodium": 626,
+      "saturatedFat": 3.8,
+      "sugar": 6.5
+    },
+    "madeOf": ["fried pork loin", "onion", "soy sauce", "sugar"]
+  },
+  {
+    "name": "Oyakodon topping",
+    "words": "oyako don chicken egg no rice 亲子丼",
+    "unit": "serving",
+    "grams": 220,
+    "values": {
+      "energy": 149,
+      "protein": 13.2,
+      "fat": 8.1,
+      "carbs": 5.3,
+      "fibre": 0.3,
+      "sodium": 665,
+      "saturatedFat": 2.4,
+      "sugar": 4.0
+    },
+    "madeOf": ["chicken thigh with skin", "egg", "onion", "soy sauce"]
+  },
+  {
+    "name": "Katsudon topping",
+    "words": "katsu don pork cutlet egg no rice 猪排丼",
+    "unit": "serving",
+    "grams": 240,
+    "values": {
+      "energy": 190,
+      "protein": 11.8,
+      "fat": 11.4,
+      "carbs": 9.6,
+      "fibre": 0.5,
+      "sodium": 660,
+      "saturatedFat": 3.2,
+      "sugar": 4.0
+    },
+    "madeOf": ["fried pork loin", "egg", "onion", "soy sauce"]
+  },
+  {
+    "name": "Chicken katsudon topping",
+    "words": "chicken katsu don cutlet egg no rice 鸡排丼",
+    "unit": "serving",
+    "grams": 240,
+    "values": {
+      "energy": 170,
+      "protein": 13.2,
+      "fat": 8.5,
+      "carbs": 9.6,
+      "fibre": 0.5,
+      "sodium": 666,
+      "saturatedFat": 1.9,
+      "sugar": 4.0
+    },
+    "madeOf": ["chicken breast", "egg", "onion", "soy sauce"]
+  },
+  {
+    "name": "Tendon topping",
+    "words": "ten don tempura prawn vegetable no rice 天丼",
+    "unit": "serving",
+    "grams": 155,
+    "values": {
+      "energy": 235,
+      "protein": 8.7,
+      "fat": 13.5,
+      "carbs": 20.4,
+      "sodium": 574,
+      "saturatedFat": 2.2
+    },
+    "madeOf": ["prawns", "flour", "aubergine", "sweet potato"]
+  },
+  {
+    "name": "Grilled eel",
+    "words": "unagi kabayaki unadon unagi don no rice 蒲烧鳗鱼",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 228,
+      "protein": 20.7,
+      "fat": 12.5,
+      "carbs": 7.2,
+      "fibre": 0.1,
+      "sodium": 566,
+      "saturatedFat": 2.5
+    },
+    "madeOf": ["eel", "soy sauce", "sugar"]
+  },
+  {
+    "name": "Teriyaki chicken topping",
+    "words": "teriyaki don no rice 照烧鸡",
+    "unit": "serving",
+    "grams": 140,
+    "values": {
+      "energy": 212,
+      "protein": 17.7,
+      "fat": 11.9,
+      "carbs": 7.7,
+      "fibre": 0.1,
+      "sodium": 672,
+      "saturatedFat": 3.2,
+      "sugar": 7.3
+    },
+    "madeOf": ["chicken thigh with skin", "soy sauce", "sugar", "oil"]
+  },
+  {
+    "name": "Mentai salmon",
+    "words": "mentaiko torched salmon don no rice 明太子三文鱼",
+    "unit": "serving",
+    "grams": 130,
+    "values": {
+      "energy": 279,
+      "protein": 18.0,
+      "fat": 22.1,
+      "carbs": 1.1,
+      "fibre": 0.0,
+      "sodium": 330,
+      "saturatedFat": 3.8,
+      "sugar": 0.9
+    },
+    "madeOf": ["salmon", "mayonnaise", "fish roe", "soy sauce"]
+  },
+  {
+    "name": "Kaisendon topping",
+    "words": "kaisen don chirashi sashimi bowl no rice 海鲜丼",
+    "unit": "serving",
+    "grams": 165,
+    "values": {
+      "energy": 128,
+      "protein": 18.3,
+      "fat": 5.4,
+      "carbs": 1.0,
+      "sodium": 571,
+      "saturatedFat": 1.4
+    },
+    "madeOf": ["raw salmon", "raw tuna", "prawns", "egg"]
+  },
+  {
+    "name": "Yakiniku beef",
+    "words": "grilled sliced beef sweet soy bbq no rice 烤肉",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 283,
+      "protein": 17.8,
+      "fat": 20.0,
+      "carbs": 7.3,
+      "fibre": 0.5,
+      "sodium": 553,
+      "saturatedFat": 7.2,
+      "sugar": 5.9
+    },
+    "madeOf": ["fatty beef", "onion", "soy sauce", "sugar"]
+  },
+  {
+    "name": "Omurice",
+    "words": "omu rice omelette ketchup fried rice 蛋包饭",
+    "unit": "plate",
+    "grams": 400,
+    "values": {
+      "energy": 152,
+      "protein": 6.5,
+      "fat": 6.0,
+      "carbs": 17.4,
+      "fibre": 0.3,
+      "sodium": 222,
+      "saturatedFat": 2.2,
+      "sugar": 1.9
+    },
+    "madeOf": ["rice", "egg", "chicken thigh", "ketchup"]
+  },
+  {
+    "name": "Ochazuke",
+    "words": "chazuke rice in tea salmon 茶泡饭",
+    "unit": "bowl",
+    "grams": 350,
+    "values": {
+      "energy": 71,
+      "protein": 2.8,
+      "fat": 1.0,
+      "carbs": 12.1,
+      "fibre": 0.2,
+      "sodium": 134,
+      "saturatedFat": 0.2,
+      "sugar": 0.0
+    },
+    "madeOf": ["rice", "salmon", "nori", "soy sauce"]
+  },
+  {
+    "name": "Hayashi sauce",
+    "words": "hashed beef demi glace japanese stew no rice 牛肉烩饭",
+    "unit": "serving",
+    "grams": 200,
+    "values": {
+      "energy": 137,
+      "protein": 6.8,
+      "fat": 9.1,
+      "carbs": 7.3,
+      "fibre": 0.7,
+      "sodium": 553,
+      "saturatedFat": 4.3,
+      "sugar": 3.4
+    },
+    "madeOf": ["onion", "fatty beef", "mushrooms", "ketchup"]
+  },
+  {
+    "name": "Shoyu ramen",
+    "words": "soy sauce broth japanese noodles 酱油拉面",
+    "unit": "bowl",
+    "grams": 620,
+    "values": {
+      "energy": 89,
+      "protein": 4.5,
+      "fat": 3.7,
+      "carbs": 9.2,
+      "fibre": 0.4,
+      "sodium": 400,
+      "saturatedFat": 1.0,
+      "sugar": 0.8
+    },
+    "madeOf": [
+      "egg noodles",
+      "chicken stock",
+      "roast pork shoulder",
+      "soy sauce"
+    ]
+  },
+  {
+    "name": "Miso ramen",
+    "words": "japanese noodles 味噌拉面",
+    "unit": "bowl",
+    "grams": 640,
+    "values": {
+      "energy": 100,
+      "protein": 4.6,
+      "fat": 4.3,
+      "carbs": 11.0,
+      "fibre": 0.8,
+      "sodium": 455,
+      "saturatedFat": 1.0,
+      "sugar": 1.5
+    },
+    "madeOf": ["egg noodles", "chicken stock", "miso", "roast pork shoulder"]
+  },
+  {
+    "name": "Tonkotsu ramen",
+    "words": "pork bone broth japanese noodles hakata ichiran ippudo 豚骨拉面",
+    "unit": "bowl",
+    "grams": 620,
+    "values": {
+      "energy": 110,
+      "protein": 4.5,
+      "fat": 6.0,
+      "carbs": 9.1,
+      "fibre": 0.4,
+      "sodium": 435,
+      "saturatedFat": 2.1,
+      "sugar": 0.7
+    },
+    "madeOf": ["chicken stock", "egg noodles", "roast pork shoulder", "egg"]
+  },
+  {
+    "name": "Spicy miso ramen",
+    "words": "tantanmen tan tan karamiso chilli sesame japanese 担担面",
+    "unit": "bowl",
+    "grams": 640,
+    "values": {
+      "energy": 109,
+      "protein": 5.4,
+      "fat": 5.3,
+      "carbs": 10.2,
+      "fibre": 0.8,
+      "sodium": 494,
+      "saturatedFat": 1.3,
+      "sugar": 1.0
+    },
+    "madeOf": ["egg noodles", "chicken stock", "minced pork", "miso"]
+  },
+  {
+    "name": "Curry udon",
+    "words": "kare japanese thick noodles 咖喱乌冬",
+    "unit": "bowl",
+    "grams": 600,
+    "values": {
+      "energy": 93,
+      "protein": 3.2,
+      "fat": 3.0,
+      "carbs": 13.2,
+      "sodium": 360,
+      "saturatedFat": 0.7
+    },
+    "madeOf": ["wheat noodles", "fatty beef", "onion", "soy sauce"]
+  },
+  {
+    "name": "Tempura udon",
+    "words": "ebi prawn japanese thick noodles 天妇罗乌冬",
+    "unit": "bowl",
+    "grams": 600,
+    "values": {
+      "energy": 86,
+      "protein": 3.0,
+      "fat": 2.4,
+      "carbs": 13.0,
+      "sodium": 329,
+      "saturatedFat": 0.4
+    },
+    "madeOf": ["wheat noodles", "fish stock", "prawns", "flour"]
+  },
+  {
+    "name": "Beef udon",
+    "words": "niku gyuniku japanese thick noodles 牛肉乌冬",
+    "unit": "bowl",
+    "grams": 600,
+    "values": {
+      "energy": 85,
+      "protein": 4.0,
+      "fat": 2.2,
+      "carbs": 12.0,
+      "sodium": 348,
+      "saturatedFat": 0.8
+    },
+    "madeOf": ["wheat noodles", "fatty beef", "fish stock", "onion"]
+  },
+  {
+    "name": "Kitsune udon",
+    "words": "sweet fried tofu aburaage japanese thick noodles 油豆腐乌冬",
+    "unit": "bowl",
+    "grams": 580,
+    "values": {
+      "energy": 72,
+      "protein": 3.0,
+      "fat": 1.2,
+      "carbs": 12.4,
+      "sodium": 336,
+      "saturatedFat": 0.2
+    },
+    "madeOf": ["wheat noodles", "fish stock", "fried tofu", "soy sauce"]
+  },
+  {
+    "name": "Nabeyaki udon",
+    "words": "hotpot claypot tempura egg chicken japanese noodles 锅烧乌冬",
+    "unit": "bowl",
+    "grams": 700,
+    "values": {
+      "energy": 85,
+      "protein": 4.1,
+      "fat": 2.4,
+      "carbs": 11.4,
+      "sodium": 318,
+      "saturatedFat": 0.5
+    },
+    "madeOf": ["wheat noodles", "egg", "fish stock", "chicken thigh"]
+  },
+  {
+    "name": "Yaki udon",
+    "words": "stir fried japanese thick noodles 炒乌冬",
+    "unit": "plate",
+    "grams": 340,
+    "values": {
+      "energy": 149,
+      "protein": 3.8,
+      "fat": 5.9,
+      "carbs": 20.0,
+      "sodium": 453,
+      "saturatedFat": 1.6
+    },
+    "madeOf": ["wheat noodles", "cabbage", "pork belly", "onion"]
+  },
+  {
+    "name": "Yakisoba",
+    "words": "yaki soba stir fried noodles japanese 日式炒面",
+    "unit": "plate",
+    "grams": 330,
+    "values": {
+      "energy": 146,
+      "protein": 3.5,
+      "fat": 7.1,
+      "carbs": 17.1,
+      "fibre": 1.1,
+      "sodium": 347,
+      "saturatedFat": 1.8,
+      "sugar": 1.5
+    },
+    "madeOf": ["egg noodles", "cabbage", "worcestershire sauce", "pork belly"]
+  },
+  {
+    "name": "Cold soba",
+    "words": "zaru soba mori buckwheat noodles dipping sauce 荞麦冷面",
+    "unit": "serving",
+    "grams": 300,
+    "values": {
+      "energy": 85,
+      "protein": 4.5,
+      "fat": 0.1,
+      "carbs": 18.1,
+      "sodium": 382,
+      "saturatedFat": 0.0
+    },
+    "madeOf": ["buckwheat noodles", "soy sauce", "sugar", "nori"]
+  },
+  {
+    "name": "Soba soup",
+    "words": "kake soba hot buckwheat noodles 荞麦汤面",
+    "unit": "bowl",
+    "grams": 560,
+    "values": {
+      "energy": 50,
+      "protein": 2.8,
+      "fat": 0.1,
+      "carbs": 10.5,
+      "sodium": 289,
+      "saturatedFat": 0.0
+    },
+    "madeOf": ["buckwheat noodles", "fish stock", "soy sauce", "sugar"]
+  },
+  {
+    "name": "Takoyaki",
+    "words": "octopus ball japanese 章鱼小丸子",
+    "unit": "piece",
+    "grams": 30,
+    "values": {
+      "energy": 217,
+      "protein": 6.4,
+      "fat": 12.3,
+      "carbs": 19.9,
+      "fibre": 0.7,
+      "sodium": 566,
+      "saturatedFat": 2.1,
+      "sugar": 2.3
+    },
+    "madeOf": ["flour", "octopus", "egg", "oil"]
+  },
+  {
+    "name": "Okonomiyaki",
+    "words": "japanese cabbage pancake 大阪烧",
+    "unit": "piece",
+    "grams": 300,
+    "values": {
+      "energy": 175,
+      "protein": 4.5,
+      "fat": 10.5,
+      "carbs": 15.5,
+      "fibre": 1.0,
+      "sodium": 469,
+      "saturatedFat": 2.9,
+      "sugar": 2.6
+    },
+    "madeOf": ["cabbage", "flour", "egg", "pork belly"]
+  },
+  {
+    "name": "Sukiyaki",
+    "words": "beef hotpot sweet soy japanese 寿喜烧",
+    "unit": "serving",
+    "grams": 400,
+    "values": {
+      "energy": 122,
+      "protein": 8.9,
+      "fat": 7.2,
+      "carbs": 5.7,
+      "sodium": 381
+    },
+    "madeOf": ["fatty beef", "firm tofu", "napa cabbage", "egg"]
+  },
+  {
+    "name": "Yakitori",
+    "words": "tori grilled chicken skewer stick japanese 烤鸡串",
+    "unit": "stick",
+    "grams": 30,
+    "values": {
+      "energy": 224,
+      "protein": 20.9,
+      "fat": 12.8,
+      "carbs": 5.4,
+      "fibre": 0.1,
+      "sodium": 461,
+      "saturatedFat": 3.6,
+      "sugar": 5.1
+    },
+    "madeOf": ["chicken thigh with skin", "soy sauce", "sugar"]
+  },
+  {
+    "name": "Chicken meatball skewer",
+    "words": "tsukune yakitori japanese 鸡肉丸串",
+    "unit": "stick",
+    "grams": 40,
+    "values": {
+      "energy": 184,
+      "protein": 18.8,
+      "fat": 8.7,
+      "carbs": 8.3,
+      "fibre": 0.2,
+      "sodium": 399,
+      "saturatedFat": 2.5,
+      "sugar": 4.3
+    },
+    "madeOf": ["minced chicken", "soy sauce", "egg", "onion"]
+  },
+  {
+    "name": "Salmon teriyaki",
+    "words": "grilled japanese 照烧三文鱼",
+    "unit": "serving",
+    "grams": 120,
+    "values": {
+      "energy": 203,
+      "protein": 19.2,
+      "fat": 11.1,
+      "carbs": 5.4,
+      "fibre": 0.1,
+      "sodium": 470,
+      "saturatedFat": 2.1,
+      "sugar": 5.1
+    },
+    "madeOf": ["salmon", "soy sauce", "sugar", "oil"]
+  },
+  {
+    "name": "Grilled mackerel",
+    "words": "saba shioyaki salted fish japanese 盐烤鲭鱼",
+    "unit": "piece",
+    "grams": 100,
+    "values": {
+      "energy": 258,
+      "protein": 23.5,
+      "fat": 17.5,
+      "carbs": 0.0,
+      "fibre": 0.0,
+      "sodium": 663,
+      "saturatedFat": 4.1
+    },
+    "madeOf": ["grilled mackerel", "salt"]
+  },
+  {
+    "name": "Ginger pork",
+    "words": "shogayaki butaniku no japanese 姜烧猪肉",
+    "unit": "serving",
+    "grams": 150,
+    "values": {
+      "energy": 215,
+      "protein": 16.7,
+      "fat": 13.5,
+      "carbs": 6.0,
+      "fibre": 0.4,
+      "sodium": 515,
+      "saturatedFat": 4.5,
+      "sugar": 4.4
+    },
+    "madeOf": ["fried pork loin", "onion", "soy sauce", "sugar"]
+  },
+  {
+    "name": "Hambagu",
+    "words": "hamburg steak japanese hamburger patty beef 汉堡排",
+    "unit": "piece",
+    "grams": 180,
+    "values": {
+      "energy": 188,
+      "protein": 17.9,
+      "fat": 9.9,
+      "carbs": 6.0,
+      "fibre": 0.4,
+      "sodium": 409,
+      "saturatedFat": 3.3,
+      "sugar": 2.4
+    },
+    "madeOf": ["minced beef", "onion", "bread crumbs", "egg"]
+  },
+  {
+    "name": "Nikujaga",
+    "words": "beef potato stew japanese 马铃薯炖肉",
+    "unit": "serving",
+    "grams": 250,
+    "values": {
+      "energy": 126,
+      "protein": 5.9,
+      "fat": 5.2,
+      "carbs": 14.1,
+      "fibre": 1.4,
+      "sodium": 331,
+      "saturatedFat": 1.9,
+      "sugar": 4.2
+    },
+    "madeOf": ["potato", "fatty beef", "onion", "carrot"]
+  },
+  {
+    "name": "Chawanmushi",
+    "words": "chawan mushi egg custard cup japanese 茶碗蒸",
+    "unit": "cup",
+    "grams": 150,
+    "values": {
+      "energy": 56,
+      "protein": 6.7,
+      "fat": 2.9,
+      "carbs": 0.5,
+      "sodium": 285,
+      "saturatedFat": 0.9
+    },
+    "madeOf": ["fish stock", "egg", "chicken breast", "prawns"]
+  },
+  {
+    "name": "Tamagoyaki",
+    "words": "dashimaki rolled omelette egg sweet japanese 玉子烧",
+    "unit": "slice",
+    "grams": 30,
+    "values": {
+      "energy": 177,
+      "protein": 10.7,
+      "fat": 11.9,
+      "carbs": 6.1,
+      "fibre": 0.0,
+      "sodium": 249,
+      "saturatedFat": 3.2,
+      "sugar": 5.7
+    },
+    "madeOf": ["egg", "sugar", "oil", "soy sauce"]
+  },
+  {
+    "name": "Agedashi tofu",
+    "words": "fried japanese 扬出豆腐",
+    "unit": "serving",
+    "grams": 180,
+    "values": {
+      "energy": 128,
+      "protein": 6.2,
+      "fat": 8.3,
+      "carbs": 8.3,
+      "fibre": 0.3,
+      "sodium": 285,
+      "saturatedFat": 1.3,
+      "sugar": 1.6
+    },
+    "madeOf": ["firm tofu", "cornstarch", "oil", "soy sauce"]
+  },
+  {
+    "name": "Natto",
+    "words": "fermented soya beans japanese 纳豆",
+    "unit": "pack",
+    "grams": 45,
+    "values": {
+      "energy": 211,
+      "protein": 19.4,
+      "fat": 11.0,
+      "carbs": 12.7,
+      "fibre": 5.4,
+      "sodium": 7,
+      "saturatedFat": 1.6,
+      "sugar": 4.9
+    },
+    "survey": "Natto"
+  },
+  {
+    "name": "Seaweed salad",
+    "words": "chuka wakame japanese 海带沙拉",
+    "unit": "serving",
+    "grams": 80,
+    "values": {
+      "energy": 118,
+      "protein": 3.1,
+      "fat": 6.1,
+      "carbs": 15.1,
+      "fibre": 0.7,
+      "sodium": 864,
+      "saturatedFat": 0.9,
+      "sugar": 8.0
+    },
+    "madeOf": ["wakame", "sugar", "sesame oil", "soy sauce"]
+  },
+  {
+    "name": "Dorayaki",
+    "words": "red bean pancake japanese 铜锣烧",
+    "unit": "piece",
+    "grams": 80,
+    "values": {
+      "energy": 262,
+      "protein": 5.3,
+      "fat": 2.5,
+      "carbs": 54.4,
+      "sodium": 115,
+      "saturatedFat": 0.6
+    },
+    "madeOf": ["sweet red beans", "flour", "egg", "sugar"]
+  },
+  {
+    "name": "Daifuku",
+    "words": "mochi red bean glutinous rice cake japanese 大福",
+    "unit": "piece",
+    "grams": 70,
+    "values": {
+      "energy": 223,
+      "protein": 2.9,
+      "fat": 0.3,
+      "carbs": 51.7,
+      "sodium": 88,
+      "saturatedFat": 0.1
+    },
+    "madeOf": ["sweet red beans", "rice flour", "sugar"]
+  },
+  {
+    "name": "Taiyaki",
+    "words": "red bean fish shaped cake japanese 鲷鱼烧",
+    "unit": "piece",
+    "grams": 120,
+    "values": {
+      "energy": 239,
+      "protein": 5.0,
+      "fat": 3.3,
+      "carbs": 46.7,
+      "sodium": 92,
+      "saturatedFat": 0.6
+    },
+    "madeOf": ["sweet red beans", "flour", "egg", "sugar"]
+  },
+  {
+    "name": "Mitarashi dango",
+    "words": "rice dumpling sweet soy stick mochi japanese 团子",
+    "unit": "stick",
+    "grams": 60,
+    "values": {
+      "energy": 192,
+      "protein": 2.8,
+      "fat": 0.6,
+      "carbs": 43.1,
+      "fibre": 1.0,
+      "sodium": 188,
+      "saturatedFat": 0.2,
+      "sugar": 8.4
+    },
+    "madeOf": ["rice flour", "sugar", "soy sauce", "cornstarch"]
+  },
+  {
+    "name": "Matcha latte",
+    "words": "green tea milk japanese 抹茶拿铁",
+    "unit": "cup",
+    "grams": 300,
+    "values": {
+      "energy": 65,
+      "protein": 2.4,
+      "fat": 2.5,
+      "carbs": 8.3,
+      "fibre": 0.0,
+      "sodium": 34,
+      "saturatedFat": 1.4,
+      "sugar": 8.5
+    },
+    "madeOf": ["milk", "sugar"]
   },
   {
     "name": "Hash brown",
