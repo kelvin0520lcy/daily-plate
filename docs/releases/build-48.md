@@ -37,10 +37,22 @@ From a review of Build 46 by Codex:
 
 ## Verification
 
-Not checked on Android yet.
+This build was made from commit `52fbb33` and checked on Android 15 and 17 emulators with made-up data, signed with a throwaway key.
+
+- Updating from Build 46 kept everything, including a postponed reminder. Backups from Build 46 and this build restored, and Build 46 was refused over this build.
+- Foods in pieces asked how many. Choosing **Large** on four days, or no rice once, left the normal portion as it was.
+- Two reminders in the same minute, or a few minutes apart, each kept their own buttons. Postponing one left the other alone. They went at midnight.
+- No reminder button was cut with text up to 200% on a 360 × 640 dp screen.
+- Food search, **Already paid**, deleting body details and names with accents or Korean letters worked. Search was as quick as in Build 46.
+- On Android 17 with 16 KB pages, it opened and worked.
+
+Not tested: a real phone, other Android versions, TalkBack, sign-in, cloud sync and live scans. The Maestro flows were not run.
 
 Known faults:
 
+- The estimated price of foods in pieces doesn't follow the number, so 8 pieces of sushi may say about S$1.50. Enter the price you paid instead.
+- Android 17 can fold two reminders into one card. Tapping that card opens the app but not a meal. Open the card first, then tap a reminder.
+- A food's weight has no upper limit, so a typing mistake such as 999,999 g is accepted.
 - With three navigation buttons, their icons can be hard to see on the Android 15 emulator when the choice of light or dark differs from the phone's mode. They were right on Android 17, and Android's Camera app showed the same on that emulator.
 - The strip behind those buttons doesn't dim while the app asks whether to leave without saving.
 - After a time zone change with the app open, Today kept the old date until the app was fully closed. This was seen once in Build 41.
