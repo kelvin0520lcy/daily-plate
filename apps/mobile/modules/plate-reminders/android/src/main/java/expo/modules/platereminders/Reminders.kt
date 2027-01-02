@@ -35,7 +35,6 @@ private const val SKIP = NAME + "SKIP"
 private const val CHANNEL = "meal-times"
 // Builds 41 to 43. Android never lets an app make a channel louder, so there is a new one.
 private const val QUIET_CHANNEL = "meals"
-// One notification for every meal, so that missed ones never pile up.
 // Builds 41 to 47 showed every meal under this number.
 private const val MEAL = 1
 private const val QUESTION = 2
@@ -430,7 +429,7 @@ internal class Reminders(private val context: Context) {
     for (minutes in if (postponed) listOf(10) else listOf(10, 30)) {
       if (!ReminderRules.canWait(minutes, now, TimeZone.getDefault())) continue
       builder.addAction(
-        button("In $minutes min", own("$meal-$minutes", WAIT) { 
+        button("In $minutes min", own("$meal-$minutes", WAIT) {
           putExtra("meal", meal).putExtra("minutes", minutes).putExtra("day", day)
         }),
       )
