@@ -1,3 +1,4 @@
+export { NameEditor } from "./NameEditor";
 export { ProfileCard } from "./ProfileCard";
 export { ProfileEditor } from "./ProfileEditor";
 export { ProfileScreen } from "./ProfileScreen";

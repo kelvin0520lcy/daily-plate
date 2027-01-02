@@ -17,9 +17,6 @@ export function formFrom(saved?: Profile): Form {
     care: saved?.care ?? false,
   };
 }
-/** Nothing about the body is filled in, as when someone only gives a name. */
-export const isEmpty = (form: Form) =>
-  JSON.stringify(form) === JSON.stringify(formFrom());
 export function check(form: Form, year: number) {
   const errors: Errors = {};
   const number = (

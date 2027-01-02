@@ -134,7 +134,7 @@ test("conditions the formulas don't fit get no numbers but can be saved", async 
   const { stored } = await setup({}, me);
   await press("Settings");
   await press("Profile");
-  await press("Edit profile");
+  await press("Edit details");
   await fireEvent.press(
     screen.getByRole("switch", { name: "One of these applies to me" }),
   );
@@ -154,13 +154,13 @@ test("details can be deleted and unsaved edits ask first", async () => {
   const { stored, save } = await setup({}, me);
   await press("Settings");
   await press("Profile");
-  await press("Edit profile");
+  await press("Edit details");
   await type("Weight (kg)", "66");
   await press("Cancel");
   expect(screen.getByText("Leave without saving your profile?")).toBeTruthy();
   await press("Discard changes");
   expect(save).not.toHaveBeenCalled();
-  await press("Edit profile");
+  await press("Edit details");
   await press("Delete my details");
   await press("Delete profile");
   expect(stored()).toBeUndefined();
@@ -230,46 +230,76 @@ test("another start date shows its own goals, or says they will be replaced", as
   );
 });
 
-test("a name can be saved and removed without any body details", async () => {
+test("a name can be saved, changed and removed on its own", async () => {
   const person = personStore();
-  const { save } = await setup({}, undefined, person);
+  const { save } = await setup({}, me, person);
   await press("Settings");
   await press("Profile");
-  await type("What should we call you?", "Kelvin");
-  await press("Save profile");
+  await press("Add name");
+  expect(screen.queryByLabelText("Weight (kg)")).toBeNull();
+  await type("What should we call you?", " Kelvin ");
+  await press("Cancel");
+  expect(screen.getByText("Leave without saving your name?")).toBeTruthy();
+  await press("Keep editing");
+  await press("Save name");
   expect(person.name()).toBe("Kelvin");
-  expect(save).not.toHaveBeenCalled();
-  expect(screen.getByText("Kelvin")).toBeTruthy();
-  await press("Profile");
-  await press("Add details");
-  await type("What should we call you?", "");
-  await press("Save profile");
+  expect(screen.getByText("Name saved")).toBeTruthy();
+  await press("Edit name");
+  await press("Remove name");
   expect(person.name()).toBeUndefined();
+  expect(screen.getByText("No name yet")).toBeTruthy();
+  expect(save).not.toHaveBeenCalled();
 });
 
-test("a name doesn't let half-filled details through", async () => {
+test("a name that is too long is explained, not cut", async () => {
   const person = personStore();
-  const { save } = await setup({}, undefined, person);
+  await setup({}, undefined, person);
   await press("Settings");
   await press("Profile");
-  await type("What should we call you?", "Kelvin");
-  await type("Height (cm)", "170");
-  await press("Save profile");
-  expect(screen.getByText("Check the highlighted details.")).toBeTruthy();
+  await press("Add name");
+  const long = "Alexandria Catherine Montgomery";
+  await type("What should we call you?", long);
+  expect(screen.getByLabelText("What should we call you?").props.value).toBe(
+    long,
+  );
+  expect(
+    screen.getByText("That is 31 characters. Shorten it to 30."),
+  ).toBeTruthy();
+  await press("Save name");
   expect(person.name()).toBeUndefined();
-  expect(save).not.toHaveBeenCalled();
+  await type("What should we call you?", "Alexandria C. Montgomery");
+  expect(screen.getByText("24 of 30 characters")).toBeTruthy();
+  await press("Save name");
+  expect(person.name()).toBe("Alexandria C. Montgomery");
 });
 
-test("deleting the profile also deletes the name", async () => {
+test("a name that can't be saved says so and stays on the page", async () => {
+  const person = personStore("Kel");
+  person.rename = () => {
+    throw Error("full");
+  };
+  await setup({}, me, person);
+  await press("Settings");
+  await press("Profile");
+  await press("Edit name");
+  await type("What should we call you?", "Kelvin");
+  await press("Save name");
+  expect(screen.getByText(/Couldn\u2019t save your name/)).toBeTruthy();
+  expect(screen.getByLabelText("What should we call you?").props.value).toBe(
+    "Kelvin",
+  );
+});
+
+test("deleting the details keeps the name", async () => {
   const person = personStore("Kelvin");
   const { stored } = await setup({}, me, person);
   await press("Settings");
   await press("Profile");
-  await press("Edit profile");
+  await press("Edit details");
   await press("Delete my details");
   await press("Delete profile");
   expect(stored()).toBeUndefined();
-  expect(person.name()).toBeUndefined();
+  expect(person.name()).toBe("Kelvin");
 });
 
 describe("the greeting on Today", () => {
@@ -329,8 +359,10 @@ describe("the greeting on Today", () => {
     expect(screen.getByText("Good evening")).toBeTruthy();
     await press("Settings");
     await press("Profile");
+    await press("Add name");
     await type("What should we call you?", "Kelvin");
-    await press("Save profile");
+    await press("Save name");
+    await press("Back");
     await press("Back");
     expect(screen.getByText("Good evening, Kelvin")).toBeTruthy();
   });
@@ -345,15 +377,15 @@ describe("the greeting on Today", () => {
 test("the profile can be read without editing it", async () => {
   await setup({}, me, personStore("Kelvin"));
   await press("Settings");
-  expect(
-    screen.getByText("Born " + (year - 30) + ", 170 cm, 65 kg"),
-  ).toBeTruthy();
+  // Settings can be open on a shared phone, so it has no body details.
+  expect(screen.getByText("View profile")).toBeTruthy();
+  expect(screen.queryByText(/65 kg/)).toBeNull();
   await press("Profile");
   expect(screen.getByText("Kelvin")).toBeTruthy();
   expect(screen.getByText("Moderately active")).toBeTruthy();
   expect(screen.getByText("About 2,500 kcal")).toBeTruthy();
   expect(screen.queryByLabelText("Weight (kg)")).toBeNull();
-  await press("Edit profile");
+  await press("Edit details");
   await type("Weight (kg)", "66");
   await press("Save profile");
   expect(screen.getByText("66 kg")).toBeTruthy();
