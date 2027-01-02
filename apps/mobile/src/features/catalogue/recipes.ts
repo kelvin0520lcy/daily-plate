@@ -9,7 +9,9 @@ import {
   ingredient,
   exactIngredient,
   regionalNames,
-  regionalSearch,
+  rankedRegional,
+  rankedFoods,
+  wantedName,
   searchWords,
   servingGrams,
   regionalFood,
@@ -18,6 +20,8 @@ import {
   malaysianFood,
   search,
 } from "./ingredients";
+import { riceBowls, bowlNamed, bowlsMatching } from "./riceBowls";
+import { fits, fitting, namesOf } from "./fit";
 import { respell } from "./spelling";
 import { oneSpelling } from "./spellings";
 // A USDA record, or the name of a prepared part such as "Laksa gravy".
@@ -223,9 +227,14 @@ const recipes = new Map<string, Portion[]>();
 for (const [names, ingredients] of dishes) {
   for (const name of names.split("|")) recipes.set(dishKey(name), ingredients);
 }
+for (const { name, also, rice: grams, toppings } of riceBowls) {
+  for (const key of [name, ...also])
+    recipes.set(key, [[168878, grams], ...toppings]);
+}
 export const menu = [
   ...new Set([
     ...dishes.flatMap(([names]) => names.split("|")),
+    ...riceBowls.flatMap(({ name, also }) => [name, ...also]),
     ...regionalNames,
   ]),
 ];
@@ -241,12 +250,32 @@ function part(id: number | string) {
 const vocabulary = [
   ...new Set([...menu.flatMap((name) => name.split(/[\s-]+/)), ...searchWords]),
 ].filter((word) => word.length > 3);
-/** Dishes whose name holds what was typed, in any of its usual spellings. */
+/** How well a dish fits, by the closest of its names. */
+function closeness(term: string) {
+  const fit = fitting(term);
+  return (name: string) => {
+    const bowl = riceBowls.find((bowl) => bowl.name === name);
+    return Math.min(
+      ...[name, ...(bowl?.also ?? [])].map((each) => fit(namesOf(each))),
+    );
+  };
+}
+/**
+ * Dishes whose name holds what was typed, in any of its usual spellings. The
+ * closest come first.
+ */
 export function matchingNames(term: string) {
   const wanted = oneSpelling(term);
-  return menu.filter(
-    (name) => name.includes(term) || oneSpelling(name).includes(wanted),
+  const level = closeness(term);
+  const names = menu.filter(
+    (name) =>
+      !bowlNamed(name) &&
+      (name.includes(term) || oneSpelling(name).includes(wanted)),
   );
+  return [...names, ...bowlsMatching(term)]
+    .map((name) => ({ name, level: level(name) }))
+    .sort((a, b) => a.level - b.level)
+    .map(({ name }) => name);
 }
 /** Corrects spelling only when the query finds nothing as typed. */
 export function correctQuery(query: string) {
@@ -274,6 +303,8 @@ export function estimate(name: string, orders: Order[]): Food[] {
 
 export function recipeNote(dish: string) {
   const key = dishKey(dish).toLowerCase();
+  if (bowlNamed(key))
+    return "The rice is listed by itself, so you can change how much you ate.";
   if (/nasi lemak/.test(key))
     return "Includes fried chicken, egg, sambal and anchovies. Remove what you didn’t have.";
   if (/laksa|kari|curry mee|curry noodles|咖喱面/.test(key))
@@ -295,16 +326,14 @@ type DishMatch = Food & {
 };
 // A manual choice represents one whole dish. Match the camera's portion
 // distribution exactly and keep incomplete nutrients absent.
-export function manualDishes(query: string): DishMatch[] {
+function rankedDishes(query: string) {
   const term = query.trim().toLowerCase();
   if (!term) return [];
-  const references = regionalSearch(term);
-  const matches = matchingNames(term).sort(
-    (a, b) => Number(b === term) - Number(a === term),
-  );
+  const references = rankedRegional(term);
+  const level = closeness(term);
   const seen = new Set<string>();
-  const templates: DishMatch[] = [];
-  for (const name of matches) {
+  const templates: { food: DishMatch; level: number }[] = [];
+  for (const name of matchingNames(term)) {
     const key = dishKey(name);
     if (!recipes.has(key) || seen.has(key)) continue;
     seen.add(key);
@@ -324,17 +353,49 @@ export function manualDishes(query: string): DishMatch[] {
     }));
     const { values } = recipe(title, ingredients, basis, basis);
     templates.push({
-      name: title,
-      basis,
-      amount: basis,
-      values,
-      ingredients,
-      note: recipeNote(name),
-      weightSource: weightSource(name),
+      food: {
+        name: title,
+        basis,
+        amount: basis,
+        values,
+        ingredients,
+        note: recipeNote(name),
+        weightSource: weightSource(name),
+      },
+      level: level(name),
     });
     if (templates.length >= 3) break;
   }
-  return recipes.has(dishKey(term))
+  const found: { food: DishMatch; level: number }[] = recipes.has(dishKey(term))
     ? [...templates.slice(0, 1), ...references, ...templates.slice(1)]
     : [...references, ...templates];
+  return found.sort((a, b) => a.level - b.level);
+}
+export function manualDishes(query: string): DishMatch[] {
+  return rankedDishes(query).map(({ food }) => food);
+}
+/**
+ * Foods and dishes in one list. The food that was named comes first, then
+ * plain foods with those words, then dishes with them, then names that only
+ * hold them inside another word. Once a name is typed in full, the last ones
+ * are left out: "boiled egg" is not an eggplant.
+ */
+export function findFoods(query: string): { food: DishMatch; whole?: true }[] {
+  // "Mee" also finds noodles, after the dishes that are called mee.
+  const other = wantedName(query) !== query.trim().toLowerCase();
+  const all = [
+    ...rankedDishes(query).map(({ food, level }) => ({
+      food,
+      whole: true as const,
+      rank:
+        level === fits.exact
+          ? level
+          : Math.max(level, fits.words) - (other ? 1.5 : 0) + 0.4,
+    })),
+    ...rankedFoods(query)
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, 12),
+  ].sort((a, b) => a.rank - b.rank);
+  const named = all[0]?.rank === fits.exact;
+  return all.filter(({ rank }) => !named || rank < fits.partly);
 }

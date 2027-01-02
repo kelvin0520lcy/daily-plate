@@ -117,6 +117,12 @@ export const mealSchema = z
     // Photo captions stay with the photo, outside the records.
     caption: name.optional(),
     kind: z.enum(mealKinds).optional(),
+    memory: z
+      .union([
+        z.literal(true),
+        z.strictObject({ served: z.array(item).min(1).max(100) }),
+      ])
+      .optional(),
     items: z.array(snapshot).min(1).max(100),
   })
   .refine((m) => m.items.length === 1 || !m.items.some((i) => i.batch));

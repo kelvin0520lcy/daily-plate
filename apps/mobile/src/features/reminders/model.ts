@@ -72,9 +72,12 @@ export interface Reminders {
   sent(): Came;
   /** When each meal's own reminder last came, in milliseconds. */
   came(): Came;
-  /** What a tapped notification asks to open, once: a meal to add, a day to plan, or a day and the
+  /** What a tapped notification asks to open, once: a meal to add, such as "lunch", "photo/lunch" or
+   * "ate/lunch", a day to plan, or a day and the
    * meal to move, such as "2026-12-31/lunch". */
   takeTap(): string | null;
+  /** Takes the tapped notification away, once what it asked for is open. */
+  clearTap(): void;
   /** Calls when a tap may be waiting, which includes any return to the app. */
   onTap(answer: () => void): () => void;
   /** Calls when a notification changed the plan. */
@@ -152,11 +155,22 @@ export function withDay(
   return { ...schedule, days };
 }
 
-export function planInWords(plan: Plan, clock: (minute: number) => string) {
+export function planInWords(
+  plan: Plan,
+  clock: (minute: number) => string,
+  waiting: Postponed[] = [],
+) {
   const on = mealTimes.filter((meal) => plan[meal].on);
   if (!on.length) return "Off";
   return on
-    .map((meal) => mealNames[meal] + " " + clock(plan[meal].minute))
+    .map((meal) => {
+      const later = waiting.find((one) => one.meal === meal);
+      return (
+        mealNames[meal] +
+        (later ? " again " : " ") +
+        clock((later ?? plan[meal]).minute)
+      );
+    })
     .join(", ");
 }
 
@@ -166,14 +180,6 @@ const anyOn = (plan: Plan) => mealTimes.some((meal) => plan[meal].on);
 export const inUse = ({ usual, days, ask }: Schedule) =>
   ask.when !== "never" || [usual, ...Object.values(days)].some(anyOn);
 
-/** The plan of a day, with postponed reminders at their later time. */
-export function withPostponed(plan: Plan, waiting: Postponed[]) {
-  const later = { ...plan };
-  for (const { meal, minute } of waiting)
-    later[meal] = { ...plan[meal], minute };
-  return later;
-}
-
 /** What Settings says about the schedule. Today comes first when it differs. */
 export function scheduleInWords(
   schedule: Schedule,
@@ -182,10 +188,7 @@ export function scheduleInWords(
   waiting: Postponed[] = [],
 ) {
   const usual = planInWords(schedule.usual, clock);
-  const now = planInWords(
-    withPostponed(planFor(schedule, today), waiting),
-    clock,
-  );
+  const now = planInWords(planFor(schedule, today), clock, waiting);
   if (now !== usual) return "Today: " + now;
   if (anyOn(schedule.usual)) return usual;
   return inUse(schedule) ? "Planned day by day" : "Off";

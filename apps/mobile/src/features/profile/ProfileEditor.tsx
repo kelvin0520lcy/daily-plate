@@ -118,7 +118,7 @@ export function ProfileEditor({
     try {
       if (edited) store.save(result.profile);
     } catch {
-      setFailure("Couldn’t save your profile. Check available storage.");
+      setFailure("Couldn’t save your details. Check available storage.");
       return;
     }
     then();
@@ -218,7 +218,7 @@ export function ProfileEditor({
         </>
       )}
       <Action
-        title="Save profile"
+        title="Save details"
         kind={needs?.kind === "ready" ? "light" : "primary"}
         onPress={() => submit(saved)}
       />
@@ -227,24 +227,24 @@ export function ProfileEditor({
           <BringIntoView when>
             <View style={s.card}>
               <Text style={s.text}>
-                Delete these details? Your name, goals and meals stay.
+                Delete your body details? Your name, goals and meals stay.
               </Text>
               <View style={s.row}>
                 <Action
-                  title="Delete profile"
+                  title="Delete body details"
                   kind="danger"
                   onPress={() => {
                     try {
                       store.remove();
                     } catch {
-                      setFailure("Couldn’t delete your profile. Try again.");
+                      setFailure("Couldn’t delete your details. Try again.");
                       return;
                     }
                     removed();
                   }}
                 />
                 <Action
-                  title="Keep profile"
+                  title="Keep them"
                   kind="light"
                   onPress={() => setRemoving(false)}
                 />
@@ -253,7 +253,7 @@ export function ProfileEditor({
           </BringIntoView>
         ) : (
           <Action
-            title="Delete my details"
+            title="Delete body details"
             kind="light"
             onPress={() => setRemoving(true)}
           />

@@ -58,15 +58,18 @@ export function DayPlan({
     if (inUse(next)) void request();
   }
   const change = (next?: Plan) => keep(withDay(schedule, day, next, today));
+  function remindAgain(meal: MealTime, minute: number) {
+    const ahead = minute > minuteNow();
+    setMissed(ahead ? undefined : minute);
+    if (ahead) reminders.postpone(meal, minute);
+  }
   useEffect(() => {
     if (!move) return;
-    // A little later than now, on a round five minutes.
-    const soon = Math.min(Math.ceil((minuteNow() + 15) / 5) * 5, 24 * 60 - 1);
+    // An hour from now, on a round five minutes. The reminder has buttons for sooner.
+    const soon = Math.min(Math.ceil((minuteNow() + 60) / 5) * 5, 24 * 60 - 1);
     const title = "Remind me about " + mealNames[move].toLowerCase() + " at";
     void reminders.pickTime(soon, title).then((minute) => {
-      if (minute === null) return;
-      if (minute > minuteNow()) reminders.postpone(move, minute);
-      else setMissed(minute);
+      if (minute !== null) remindAgain(move, minute);
     });
     // Once, for the tap that opened this page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -157,6 +160,7 @@ export function DayPlan({
           postponed={Object.fromEntries(
             later.map(({ meal, minute }) => [meal, minute]),
           )}
+          postpone={remindAgain}
           usual={schedule.usual}
           reminders={reminders}
         />

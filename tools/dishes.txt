@@ -100,7 +100,7 @@ rice 225, pork belly 32, roast pork shoulder 45, cucumber 25, soy sauce 6, oil 2
 rice 100, water 231.4, chicken breast 38, oil 3, onion 4, soy sauce 2, salt 1.6
 56205101 | Plain porridge | congee rice bubur nasi jook moi 白粥 | bowl | 255
 58150100 | Bibimbap | korean mixed rice | bowl | 450
-27146155 | Chicken curry rice | japanese kare | plate | 400
+27146155 | Chicken curry rice | | plate | 400
 27320500 | Sweet and sour pork rice | 咕噜肉饭 | plate | 400
 
 # Parts of a plate, which the offline recipes also use
@@ -148,9 +148,9 @@ egg noodles 205, oil 15, egg 30, fried tofu 20, potato 20, bean sprouts 15, ketc
 instant noodles 75, water 115, egg 50, oil 12, cabbage 30, tomato 10, soy sauce 4, chilli 4
 = Instant noodle soup | maggi mee kari segera ramen packet 快熟面 | bowl | 430
 instant noodles 80, water 350
-= Udon soup | japanese thick noodles 乌冬 | bowl | 550
-wheat noodles 230, water 260, fish stock 40, soy sauce 12, onion 6, sugar 2
-58407056 | Ramen with meat and egg | tonkotsu shoyu miso japanese 拉面 | bowl | 550
+= Udon soup | kake plain japanese thick noodles 乌冬 | bowl | 550
+wheat noodles 230, water 258.2, fish stock 40, soy sauce 12, onion 6, sugar 2, salt 1.8
+58407056 | Ramen with meat and egg | japanese 拉面 | bowl | 550
 58407042 | Chicken ramen | japanese noodles | bowl | 550
 28310330 | Pho with meat | vietnamese beef noodle soup | bowl | 600
 58137230 | Chicken pad thai | phad thai fried rice noodles | plate | 350
@@ -276,6 +276,7 @@ flour 42, water 52, palm oil 24, fried tofu 40, potato 45, egg 45, cucumber 25, 
 58104740 | Chicken quesadilla | mexican tortilla cheese | piece | 140
 
 # Sushi
+58151100 | Sushi, assorted | mixed platter moriawase set 寿司 | piece | 30
 58151420 | Salmon sushi | nigiri sake | piece | 35
 58151440 | Tuna sushi | nigiri maguro | piece | 35
 58151430 | Prawn sushi | nigiri ebi | piece | 35
@@ -284,6 +285,127 @@ flour 42, water 52, palm oil 24, fried tofu 40, potato 45, egg 45, cucumber 25, 
 58151180 | California roll | maki sushi crab | piece | 30
 58151200 | Salmon sushi roll | maki | piece | 30
 58151230 | Vegetable sushi roll | maki cucumber kappa | piece | 22
+58151400 | Crab sushi | nigiri kani crab stick | piece | 35
+58151220 | Tuna sushi roll | maki tekka | piece | 30
+58151190 | Eel sushi roll | maki unagi | piece | 30
+58151170 | Avocado sushi roll | maki | piece | 30
+= Inari sushi | inarizushi sweet fried tofu pocket 稻荷寿司 | piece | 45
+rice 30, fried tofu 7, sugar 2.5, soy sauce 1.5, water 3.8, salt 0.2
+= Salmon sashimi | sake raw 三文鱼刺身 | slice | 15
+raw salmon 15
+= Tuna sashimi | maguro raw 金枪鱼刺身 | slice | 15
+raw tuna 15
+= Salmon onigiri | sake omusubi rice ball triangle 饭团 | piece | 110
+rice 96, salmon 11, nori 2.4, salt 0.6
+= Tuna mayo onigiri | omusubi rice ball triangle 饭团 | piece | 110
+rice 90, tuna in water 11, mayonnaise 6, nori 2.4, salt 0.6
+
+# Japanese. Dishes served on rice are in riceBowls.ts, which adds the rice.
+= Chicken katsu | tori katsu torikatsu cutlet breaded fried japanese 炸鸡排 | piece | 130
+chicken breast 76, bread crumbs 16, flour 7, egg 6, oil 16, water 8.3, salt 0.7
+= Tonkatsu | pork katsu cutlet breaded fried japanese 炸猪排 | piece | 130
+fried pork loin 78, bread crumbs 16, flour 7, egg 6, oil 11, water 11.3, salt 0.7
+= Breaded prawn | ebi fry furai ebi katsu japanese fried 炸虾 | piece | 30
+prawns 14, bread crumbs 5, flour 2.5, egg 2, oil 3.5, water 2.9, salt 0.1
+= Korokke | croquette potato japanese fried 可乐饼 | piece | 80
+potato 46, minced beef 6, onion 5, bread crumbs 9, flour 4, egg 3, oil 6.5, salt 0.5
+= Chicken karaage | tori japanese fried chicken 唐扬鸡块 | piece | 30
+chicken thigh with skin 21, cornstarch 3, flour 1.5, oil 2.3, soy sauce 1.4, water 0.7, salt 0.1
+= Japanese curry sauce | kare roux gravy no rice 日式咖喱 | serving | 200
+water 92.2, potato 25, onion 25, carrot 15, fatty beef 14, flour 9.5, oil 11, curry powder 2.5, sugar 2.5, salt 3.3
+= Gyudon topping | gyu don beef onion sukiya yoshinoya no rice 牛丼 | serving | 135
+fatty beef 60, onion 35, oil 6, soy sauce 17, sugar 6, water 11
+= Butadon topping | buta don pork bowl no rice 猪肉丼 | serving | 130
+fried pork loin 60, onion 30, oil 6, soy sauce 14, sugar 7, water 13
+= Oyakodon topping | oyako don chicken egg no rice 亲子丼 | serving | 220
+chicken thigh with skin 75, egg 70, onion 30, soy sauce 23, sugar 7, water 15
+= Katsudon topping | katsu don pork cutlet egg no rice 猪排丼 | serving | 240
+fried pork loin 62, bread crumbs 14, flour 6, oil 10, egg 60, onion 30, soy sauce 25, sugar 7, water 26
+= Chicken katsudon topping | chicken katsu don cutlet egg no rice 鸡排丼 | serving | 240
+chicken breast 62, bread crumbs 14, flour 6, oil 12, egg 60, onion 30, soy sauce 25, sugar 7, water 24
+= Tendon topping | ten don tempura prawn vegetable no rice 天丼 | serving | 155
+prawns 35, aubergine 20, sweet potato 20, flour 24, egg 5, oil 20, soy sauce 15, sugar 7, water 9
+= Grilled eel | unagi kabayaki unadon unagi don no rice 蒲烧鳗鱼 | serving | 120
+eel 100, soy sauce 11, sugar 8, water 1
+= Teriyaki chicken topping | teriyaki don no rice 照烧鸡 | serving | 140
+chicken thigh with skin 100, soy sauce 15, sugar 10, oil 2, water 13
+= Mentai salmon | mentaiko torched salmon don no rice 明太子三文鱼 | serving | 130
+salmon 95, mayonnaise 22, fish roe 8, soy sauce 4, sugar 1
+= Kaisendon topping | kaisen don chirashi sashimi bowl no rice 海鲜丼 | serving | 165
+raw salmon 45, raw tuna 40, prawns 20, fish roe 10, egg 20, cucumber 15, soy sauce 15
+= Yakiniku beef | grilled sliced beef sweet soy bbq no rice 烤肉 | serving | 120
+fatty beef 75, onion 20, oil 3, soy sauce 11, sugar 6, sesame 1, water 4
+= Omurice | omu rice omelette ketchup fried rice 蛋包饭 | plate | 400
+rice 210, egg 100, chicken thigh 30, onion 16, ketchup 30, butter 8, oil 5, salt 1
+= Ochazuke | chazuke rice in tea salmon 茶泡饭 | bowl | 350
+rice 150, water 170, salmon 25, nori 3, soy sauce 1, salt 1
+= Hayashi sauce | hashed beef demi glace japanese stew no rice 牛肉烩饭 | serving | 200
+fatty beef 45, onion 50, mushrooms 20, water 54.7, ketchup 15, flour 5, butter 7, sugar 1, salt 2.3
+= Shoyu ramen | soy sauce broth japanese noodles 酱油拉面 | bowl | 620
+egg noodles 190, roast pork shoulder 35, egg 25, bean sprouts 25, chicken stock 180, water 126.5, oil 7, soy sauce 28, spring onion 2, salt 1.5
+= Miso ramen | japanese noodles 味噌拉面 | bowl | 640
+egg noodles 190, roast pork shoulder 30, egg 25, bean sprouts 30, sweetcorn 15, chicken stock 180, water 117, oil 10, miso 38, sugar 2, salt 3
+= Tonkotsu ramen | pork bone broth japanese noodles hakata ichiran ippudo 豚骨拉面 | bowl | 620
+egg noodles 190, roast pork shoulder 40, egg 25, mushrooms 10, chicken stock 200, water 115, lard 20, soy sauce 14, spring onion 2, salt 4
+= Spicy miso ramen | tantanmen tan tan karamiso chilli sesame japanese 担担面 | bowl | 640
+egg noodles 190, minced pork 45, egg 25, pak choi 25, chicken stock 180, water 109.5, oil 10, miso 30, sesame 8, chilli 8, soy sauce 6, salt 3.5
+= Curry udon | kare japanese thick noodles 咖喱乌冬 | bowl | 600
+wheat noodles 230, water 267.5, fatty beef 25, onion 25, carrot 10, flour 9, oil 10, curry powder 4, soy sauce 14, sugar 3, salt 2.5
+= Tempura udon | ebi prawn japanese thick noodles 天妇罗乌冬 | bowl | 600
+wheat noodles 230, water 258, fish stock 40, prawns 20, flour 14, oil 13, egg 3, soy sauce 13, spring onion 4, sugar 3, salt 2
+= Beef udon | niku gyuniku japanese thick noodles 牛肉乌冬 | bowl | 600
+wheat noodles 230, water 244, fish stock 40, fatty beef 45, onion 18, soy sauce 15, sugar 6, salt 2
+= Kitsune udon | sweet fried tofu aburaage japanese thick noodles 油豆腐乌冬 | bowl | 580
+wheat noodles 230, water 256, fish stock 40, fried tofu 30, soy sauce 13, spring onion 4, sugar 5, salt 2
+= Nabeyaki udon | hotpot claypot tempura egg chicken japanese noodles 锅烧乌冬 | bowl | 700
+wheat noodles 230, water 285, fish stock 40, chicken thigh 25, egg 48, prawns 15, flour 10, oil 9, shiitake 12, soy sauce 16, sugar 6, spring onion 2, salt 2
+= Yaki udon | stir fried japanese thick noodles 炒乌冬 | plate | 340
+wheat noodles 220, pork belly 20, cabbage 45, carrot 10, onion 15, oil 9, soy sauce 14, sugar 2, water 4, salt 1
+= Yakisoba | yaki soba stir fried noodles japanese 日式炒面 | plate | 330
+egg noodles 190, pork belly 20, cabbage 55, carrot 10, oil 9, worcestershire sauce 24, soy sauce 4, water 16.5, salt 1.5
+= Cold soba | zaru soba mori buckwheat noodles dipping sauce 荞麦冷面 | serving | 300
+buckwheat noodles 230, water 46, soy sauce 18, sugar 4, nori 2
+= Soba soup | kake soba hot buckwheat noodles 荞麦汤面 | bowl | 560
+buckwheat noodles 250, water 243, fish stock 40, soy sauce 18, sugar 4, spring onion 4, salt 1
+= Takoyaki | octopus ball japanese 章鱼小丸子 | piece | 30
+flour 6.5, octopus 3, egg 2.5, cabbage 1.5, oil 2.2, mayonnaise 1.5, worcestershire sauce 2, sugar 0.4, water 10.1, salt 0.3
+= Okonomiyaki | japanese cabbage pancake 大阪烧 | piece | 300
+cabbage 90, flour 45, egg 40, pork belly 28, oil 5, mayonnaise 10, worcestershire sauce 20, sugar 3, water 56.4, salt 2.6
+= Sukiyaki | beef hotpot sweet soy japanese 寿喜烧 | serving | 400
+fatty beef 75, firm tofu 75, napa cabbage 60, mushrooms 30, onion 30, egg 45, soy sauce 25, sugar 14, water 46
+= Yakitori | tori grilled chicken skewer stick japanese 烤鸡串 | stick | 30
+chicken thigh with skin 26, soy sauce 2, sugar 1.5, water 0.5
+= Chicken meatball skewer | tsukune yakitori japanese 鸡肉丸串 | stick | 40
+minced chicken 30, egg 2, cornstarch 1.5, onion 2, soy sauce 2.4, sugar 1.6, water 0.5
+= Salmon teriyaki | grilled japanese 照烧三文鱼 | serving | 120
+salmon 100, soy sauce 9, sugar 6, oil 1, water 4
+= Grilled mackerel | saba shioyaki salted fish japanese 盐烤鲭鱼 | piece | 100
+grilled mackerel 98.5, salt 1.5
+= Ginger pork | shogayaki butaniku no japanese 姜烧猪肉 | serving | 150
+fried pork loin 90, onion 30, ginger 3, oil 4, soy sauce 13, sugar 5, water 5
+= Hambagu | hamburg steak japanese hamburger patty beef 汉堡排 | piece | 180
+minced beef 105, onion 22, bread crumbs 9, egg 9, oil 4, ketchup 9, worcestershire sauce 9, water 12, salt 1
+= Nikujaga | beef potato stew japanese 马铃薯炖肉 | serving | 250
+potato 110, fatty beef 40, onion 35, carrot 25, soy sauce 14, sugar 7, oil 2, water 17
+= Chawanmushi | chawan mushi egg custard cup japanese 茶碗蒸 | cup | 150
+egg 38, fish stock 60, water 34.6, chicken breast 7, prawns 6, shiitake 2, soy sauce 2, salt 0.4
+= Tamagoyaki | dashimaki rolled omelette egg sweet japanese 玉子烧 | slice | 30
+egg 25, sugar 1.6, oil 1.2, soy sauce 0.7, water 1.5
+= Agedashi tofu | fried japanese 扬出豆腐 | serving | 180
+firm tofu 125, cornstarch 11, oil 9, water 24, soy sauce 9, sugar 2
+41420200 | Natto | fermented soya beans japanese 纳豆 | pack | 45
+= Seaweed salad | chuka wakame japanese 海带沙拉 | serving | 80
+wakame 60, sugar 6, sesame oil 3.5, soy sauce 3, sesame 2, water 5.5
+= Dorayaki | red bean pancake japanese 铜锣烧 | piece | 80
+sweet red beans 36, flour 17, egg 9, sugar 9, honey 2, oil 1, water 6
+= Daifuku | mochi red bean glutinous rice cake japanese 大福 | piece | 70
+rice flour 16, sweet red beans 28, sugar 8, water 18
+= Taiyaki | red bean fish shaped cake japanese 鲷鱼烧 | piece | 120
+sweet red beans 45, flour 33, egg 7, sugar 6, oil 3, water 26
+= Mitarashi dango | rice dumpling sweet soy stick mochi japanese 团子 | stick | 60
+rice flour 25, sugar 5, soy sauce 2, cornstarch 0.8, water 27.2
+= Matcha latte | green tea milk japanese 抹茶拿铁 | cup | 300
+milk 230, sugar 14, water 56
 
 # Sides and salads
 71404010 | Hash brown | potato breakfast | piece | 55

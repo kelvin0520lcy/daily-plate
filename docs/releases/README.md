@@ -21,6 +21,10 @@ sh tools/sign-apk.sh dist/DailyPlate-<version>-arm64.apk DailyPlate-<version>-ar
 
 Then compare its signer with the previous build using `apksigner verify --min-sdk-version 28 --print-certs`. The [signing key](../decisions/signing-key.md) note says where the key is kept and how Build 39 replaced the sample one.
 
+## Android 0.35.0 (Build 48)
+
+[Release notes](build-48.md) cover Japanese dishes, logging a meal from memory, a 10 minute wait, a separate reminder for each meal, better order in the food search and leftovers that are already paid for.
+
 ## Android 0.33.0 (Build 46)
 
 [Release notes](build-46.md) cover picked reminder times that are exact, a shorter Settings card, a page for your name and food search by plurals.

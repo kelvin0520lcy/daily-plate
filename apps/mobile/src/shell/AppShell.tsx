@@ -48,11 +48,13 @@ import {
   Editor,
   foodInput,
   forgetDraft,
+  FromMemory,
   holdDraft,
   isBlank,
   MealDetails,
   type Pending,
   pendingDraft,
+  type Remembered,
   RepeatMeal,
   reopenDraft,
   review,
@@ -101,6 +103,7 @@ import { Question } from "../ui/Question";
 import { KeyboardSpace } from "../ui/KeyboardSpace";
 import { useKeyboardOpen } from "../ui/useKeyboardOpen";
 import { FoodPicture } from "../ui/FoodPicture";
+import { MenuRow } from "../ui/MenuRow";
 
 import { PageHeader } from "../ui/Header";
 import { type AddWay, barSpace, Navigation, type Tab } from "../ui/Navigation";
@@ -142,7 +145,13 @@ type Screen =
       result: ReturnType<typeof review>;
       /** A repeated meal opens here without the form, so Android back skips it. */
       repeated?: boolean;
-    };
+      /** Where the dish was found, for a meal from memory. Back leads there. */
+      found?: Found;
+    }
+  | ({ kind: "memory" } & Memory);
+/** A search for what was eaten, when there is no photo. */
+type Memory = { blank: Draft; query?: string };
+type Found = Memory & { start: Remembered };
 
 const titles: Partial<Record<Screen["kind"], string>> = {
   More: "Settings",
@@ -150,6 +159,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   editName: "Your name",
   goals: "Daily goals",
   dayPlan: "Meal reminders",
+  memory: "From memory",
   reminderSettings: "Reminder settings",
   backup: "Backup and restore",
   account: "Account",
@@ -159,6 +169,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 };
 // Nothing is lost by leaving these, so the arrow says Back.
 const plain = [
+  "memory",
   "More",
   "profile",
   "dayPlan",
@@ -244,7 +255,7 @@ export function AppShell({
   const sync = useAutomatic(cloud, page.kind === "list", refreshCloud);
   const personal = useMemo(
     () =>
-      page.kind === "form" || page.kind === "camera"
+      ["form", "camera", "memory"].includes(page.kind)
         ? book.library
             .list(false)
             .flatMap((o) => o.foods)
@@ -380,9 +391,11 @@ export function AppShell({
       navigate({ kind: "More" });
       return;
     }
+    if (page.kind === "preview" && page.found)
+      return navigate({ kind: "memory", ...page.found });
     if (
       fromMeals &&
-      ["camera", "form", "preview", "saveOrder"].includes(page.kind)
+      ["camera", "form", "preview", "saveOrder", "memory"].includes(page.kind)
     ) {
       refreshDraft();
       select("Saved");
@@ -476,11 +489,18 @@ export function AppShell({
       const [date, name] = tapped.split("/") as [string, string?];
       const isMeal = (meal: MealTime) => meal === (name ?? date);
       const meal = mealTimes.find(isMeal);
-      if (validDay(date))
+      if (validDay(date)) {
+        // A clock that is closed again leaves the reminder on the phone.
+        if (!meal || date < now) reminders?.clearTap();
         return date < now ? planDay(now) : planDay(date, meal);
-      // An unfinished meal may be the one to log, so it stays in sight.
+      }
+      // An unfinished meal may be the one to log, so it stays in sight. The reminder stays too.
       // Build 41 asked for "log" without naming the meal.
-      setAdding(pendingDraft(diary) ? false : (meal ?? true));
+      if (pendingDraft(diary)) return;
+      reminders?.clearTap();
+      if (meal && date === "photo") begin("photo", newDraft(meal, now));
+      else if (meal && date === "ate") remember(meal, now);
+      else setAdding(meal ?? true);
     };
   });
   useEffect(() => {
@@ -606,6 +626,9 @@ export function AppShell({
   }
   const form = (draft: Draft) => {
     if (page.kind === "form" || (page.kind === "camera" && draft.photo)) {
+      // Edited foods are the person's own numbers, not a share of a serving.
+      if (draft.memory && page.draft.inputs !== draft.inputs)
+        draft = { ...draft, memory: true };
       if (isBlank(draft)) forgetDraft(diary, draft.operation);
       else holdDraft(diary, { draft, origin, creating });
     }
@@ -627,7 +650,7 @@ export function AppShell({
     else navigate({ kind: next });
   }
   const kindToAdd = typeof adding === "string" ? adding : undefined;
-  function newDraft() {
+  function newDraft(kind: MealKind | undefined = kindToAdd, on = logTo) {
     // Meals without their photos, newest first, until one has a price.
     let last: Currency | undefined;
     for (let back = 0; back < 14 && !last; back++)
@@ -637,18 +660,20 @@ export function AppShell({
         )
         .at(0);
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const { limits } = book.goals.effective(logTo);
+    const { limits } = book.goals.effective(on);
     const currency = usualCurrency(limits, last, zone);
     return {
-      ...startDraft(logTo, uuid, undefined, false, currency),
-      kind: kindToAdd,
+      ...startDraft(on, uuid, undefined, false, currency),
+      kind,
     };
   }
   function add(way: AddWay) {
     setFromMeals(page.kind === "Saved");
+    begin(way, newDraft());
+  }
+  function begin(way: AddWay, draft: Draft) {
     setOrigin(undefined);
     setCreating(false);
-    const draft = newDraft();
     if (way === "photo") navigate({ kind: "camera", draft });
     else
       navigate({
@@ -656,6 +681,12 @@ export function AppShell({
         draft,
         way: way === "packaged" ? way : "search",
       });
+  }
+  /** Logs a meal that was eaten without a photo. */
+  function remember(kind = kindToAdd, date = logTo) {
+    setOrigin(undefined);
+    setCreating(false);
+    navigate({ kind: "memory", blank: newDraft(kind, date) });
   }
   function repeat(o: Order) {
     setOrigin(o);
@@ -683,7 +714,7 @@ export function AppShell({
     setCreating(false);
     reviewExisting(startDraft(logTo, uuid, meal, true));
   }
-  function reviewExisting(draft: Draft) {
+  function reviewExisting(draft: Draft, found?: Found) {
     // A label saved by an earlier version may need correction.
     try {
       navigate({
@@ -691,6 +722,7 @@ export function AppShell({
         draft,
         result: review(draft, today),
         repeated: true,
+        found,
       });
     } catch {
       form(draft);
@@ -746,9 +778,11 @@ export function AppShell({
       : page.kind === "preview"
         ? creating
           ? "Review favourite"
-          : page.repeated
-            ? "Log again"
-            : "Review meal"
+          : page.found
+            ? "From memory"
+            : page.repeated
+              ? "Log again"
+              : "Review meal"
         : page.kind === "saveOrder"
           ? page.replace
             ? "Replace saved meal?"
@@ -1167,11 +1201,11 @@ export function AppShell({
                         touched={() => setUnsaved(true)}
                         saved={() => {
                           close();
-                          notify("Profile saved");
+                          notify("Details saved");
                         }}
                         removed={() => {
                           leavePage();
-                          notify("Profile deleted");
+                          notify("Body details deleted");
                         }}
                         useEstimate={goalsFromEstimate}
                       />
@@ -1201,6 +1235,30 @@ export function AppShell({
                           select("Saved");
                           notify("Saved to Meals");
                         }}
+                      />
+                    )}
+                    {page.kind === "memory" && (
+                      <FromMemory
+                        blank={page.blank}
+                        kind={page.blank.kind}
+                        asked={page.query}
+                        today={today}
+                        mealsOn={mealsOn}
+                        personal={personal}
+                        uuid={uuid}
+                        choose={(draft, query, start) =>
+                          reviewExisting(draft, {
+                            blank: page.blank,
+                            query,
+                            start,
+                          })
+                        }
+                        type={() =>
+                          navigate({
+                            kind: "form",
+                            draft: { ...page.blank, memory: true },
+                          })
+                        }
                       />
                     )}
                     {page.kind === "form" && (
@@ -1251,6 +1309,7 @@ export function AppShell({
                         key={page.draft.operation}
                         draft={page.draft}
                         today={today}
+                        start={page.found?.start}
                         save={submit}
                         edit={form}
                         favourite={(checked) => saveChecked(checked, false)}
@@ -1350,7 +1409,7 @@ export function AppShell({
                     page.kind === "camera"
                       ? "Leave without saving this meal?"
                       : page.kind === "editProfile"
-                        ? "Leave without saving your profile?"
+                        ? "Leave without saving your details?"
                         : page.kind === "editName"
                           ? "Leave without saving your name?"
                           : "Leave without saving your goals?"
@@ -1393,6 +1452,14 @@ export function AppShell({
                     toggle={setAdding}
                     add={add}
                   >
+                    <MenuRow
+                      label="Forgot the photo?"
+                      note="Log it from memory, with a rough portion."
+                      onPress={() => {
+                        setFromMeals(page.kind === "Saved");
+                        remember();
+                      }}
+                    />
                     {favourites[0] && (
                       <Favourite
                         order={favourites[0]}
@@ -1406,6 +1473,7 @@ export function AppShell({
                 )
               ) : page.kind === "camera" ||
                 page.kind === "details" ||
+                page.kind === "editName" ||
                 (page.kind === "preview" && page.repeated) ? (
                 <>
                   {error && (

@@ -19,6 +19,11 @@ interface Metadata {
   caption?: string;
   /** The foods started as a recipe estimate, not as separate entries. */
   recipe?: true;
+  /**
+   * Logged without a photo or a scale, so its portion is a guess. Keeps the
+   * normal portion it was measured from, unless its foods were edited.
+   */
+  memory?: true | { served: Food[] };
   purchase?: Purchase;
   stall?: string;
   /** As chosen or agreed to when it was saved. Use `kindOf` to read it. */
@@ -149,6 +154,21 @@ export function averageSodium(days: Meal[][]) {
     days: known.length,
     complete: known.every((day) => day.known === day.count),
   };
+}
+/**
+ * How far a portion from memory may be off. Of 32 servings of four dishes
+ * weighed at Singapore stalls, 29 were within a quarter of their dish's median.
+ * See docs/decisions/log-from-memory.md.
+ */
+const spread = 0.25;
+/** Such as "640 to 1,070 kcal", or nothing when a value is missing. */
+export function likelyEnergy(items: Snapshot[]) {
+  const { value, known, count } = totals(items).energy;
+  if (!value || known < count) return "";
+  const near = (n: number) => amount("energy", Math.round(n / 10) * 10);
+  return (
+    near(value * (1 - spread)) + " to " + near(value * (1 + spread)) + " kcal"
+  );
 }
 /** What the whole meal weighs, such as "395 g". */
 export function weightOf({ items }: Pick<Meal, "items">) {

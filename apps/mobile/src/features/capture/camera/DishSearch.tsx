@@ -1,10 +1,14 @@
-import { readable, type Order } from "@diary/core";
+import { type Food, readable, type Order } from "@diary/core";
 import { useState } from "react";
 import { View, Text } from "react-native";
 import { BringIntoView } from "../../../ui/BringIntoView";
 import { Action, Field, styles as s } from "../../../ui/controls";
 import {
   correctQuery,
+  fits,
+  fitting,
+  isNamed,
+  namesOf,
   dishKey,
   dish,
   matchingNames,
@@ -86,6 +90,16 @@ export function dishChoices(
   };
   for (const { title } of orders)
     if (title.toLowerCase().includes(term)) add(title);
+  // A plain ingredient cannot stand in for the whole scanned plate.
+  const foods = search(term).filter((food) => !replaceScan || dish(food));
+  const nameFor = (food: Food) => {
+    const title = shortName(food);
+    return exactIngredient(title)?.source?.id === food.source?.id
+      ? title
+      : food.name;
+  };
+  // "Potato" means a potato before it means a dish with some in it.
+  for (const food of foods) if (isNamed(food, term)) add(nameFor(food));
   // Keep exact spellings selectable without filling the list with synonyms.
   const choices = new Map<string, string>();
   for (const name of matchingNames(term)) {
@@ -93,21 +107,13 @@ export function dishChoices(
     if (name === term || !choices.has(key)) choices.set(key, name);
   }
   for (const name of choices.values()) add(name);
-  for (const food of search(term)) {
-    // A plain ingredient cannot stand in for the whole scanned plate.
-    if (!replaceScan || dish(food)) {
-      const title = shortName(food);
-      add(
-        exactIngredient(title)?.source?.id === food.source?.id
-          ? title
-          : food.name,
-      );
-    }
-  }
-  return [...names.values()]
-    .sort(
-      (a, b) =>
-        Number(b.toLowerCase() === term) - Number(a.toLowerCase() === term),
-    )
-    .slice(0, 6);
+  for (const food of foods) add(nameFor(food));
+  const fit = fitting(term);
+  const place = (name: string) =>
+    name.toLowerCase() === term
+      ? 0
+      : fit(namesOf(name)) === fits.inside
+        ? 2
+        : 1;
+  return [...names.values()].sort((a, b) => place(a) - place(b)).slice(0, 6);
 }

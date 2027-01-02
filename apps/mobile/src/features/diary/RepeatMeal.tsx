@@ -19,19 +19,26 @@ import { Handwritten } from "../../ui/Handwritten";
 import { KindPicker } from "../../ui/KindPicker";
 import { MacroBar } from "../../ui/Macros";
 import { StallSign } from "../../ui/StallSign";
+import { Segments } from "../../ui/Segments";
 import { ServingPicker } from "../capture";
 import { mealSource, mealTitle } from "../catalogue/model";
-import { type Draft, review } from "./draft";
+import { bill, type Draft, review } from "./draft";
 import { BillFields } from "./Editor";
-import { kindOf } from "./model";
+import { fromMemory, pieceIn, type Remembered, servedIn } from "./memory";
+import { MemoryPortion } from "./MemoryPortion";
+import { kindOf, likelyEnergy } from "./model";
 import { Details } from "./Summary";
 
 type Checked = ReturnType<typeof review>;
 
-/** An earlier meal, ready to be saved again with its last portion and price. */
+/**
+ * An earlier meal, ready to be saved again with its last portion and price, or
+ * one from memory that still needs its portion.
+ */
 export function RepeatMeal({
   draft: first,
   today,
+  start,
   save,
   edit,
   favourite,
@@ -39,6 +46,8 @@ export function RepeatMeal({
 }: {
   draft: Draft;
   today: string;
+  /** Asks for the portion from memory, beginning with this. */
+  start?: Remembered;
   save: (draft: Draft) => void;
   /** Opens every food, with what was already changed here. */
   edit: (draft: Draft) => void;
@@ -47,6 +56,11 @@ export function RepeatMeal({
   replace?: (checked: Checked) => void;
 }) {
   const [draft, change] = useState(first);
+  const [portion, remember] = useState(start);
+  const [served] = useState(() => servedIn(first));
+  const piece = start && pieceIn(served);
+  // One piece stands in until the number is known.
+  const each = !!piece && portion?.count === undefined;
   const [asked, ask] = useState(0);
   // The last usable version stays on show while a price is being typed.
   const [checked, setChecked] = useState(() => review(first, today));
@@ -65,13 +79,26 @@ export function RepeatMeal({
   const adds =
     (purchase?.kind === "paid" || purchase?.kind === "estimated") &&
     purchase.cents > 0;
+  // Leftovers were paid for with the first meal.
+  const again =
+    !start && !asked && (adds || draft.prepaid)
+      ? bill({ ...draft, prepaid: false }).purchase
+      : undefined;
+  // A favourite keeps its price for the next time it is bought.
+  const favoured = () =>
+    again && draft.prepaid && !first.prepaid
+      ? review({ ...draft, prepaid: false }, today)
+      : checked;
   const { energy } = totals(items);
+  const likely = !!draft.memory && !each && likelyEnergy(items);
   const { fontScale } = useWindowDimensions();
   const name = readable(command.caption || "") || mealTitle(items);
   const day = dayInSentence(draft.day, today);
   return (
     <>
-      <Handwritten>Same as last time?</Handwritten>
+      <Handwritten>
+        {start ? "As you remember it" : "Same as last time?"}
+      </Handwritten>
       <View
         style={{
           flexDirection: "row",
@@ -101,7 +128,8 @@ export function RepeatMeal({
           {!!command.stall && <StallSign name={command.stall} />}
           <Text style={s.note}>
             {listed(
-              display(items.reduce((sum, food) => sum + food.amount, 0)) + " g",
+              display(items.reduce((sum, food) => sum + food.amount, 0)) +
+                (each ? " g each" : " g"),
               mealSource({ ...command, items }),
             )}
           </Text>
@@ -110,30 +138,68 @@ export function RepeatMeal({
           {energy.value !== null && energy.known < energy.count && (
             <Text style={s.note}>At least</Text>
           )}
+          {!!likely && <Text style={s.note}>About</Text>}
           <Text maxFontSizeMultiplier={1.3} style={s.big}>
             {energy.value === null ? "–" : amount("energy", energy.value)}
           </Text>
           <Text style={s.note}>
-            {energy.value === null ? "No calorie data" : "kcal"}
+            {energy.value === null
+              ? "No calorie data"
+              : each
+                ? "kcal each"
+                : "kcal"}
           </Text>
         </View>
       </View>
-      <MacroBar values={totals(items)} />
-      <ServingPicker
-        title="How much this time?"
-        whole="The same"
-        base={first.inputs.map((input) => readDecimal(input.amount))}
-        current={draft.inputs.map((input) => readDecimal(input.amount))}
-        choose={(weights) =>
-          update({
-            ...draft,
-            inputs: draft.inputs.map((input, i) => ({
-              ...input,
-              amount: String(weights[i]!),
-            })),
-          })
-        }
-      />
+      {!!likely && (
+        <Text accessibilityLiveRegion="polite" style={s.label}>
+          Likely {likely}
+        </Text>
+      )}
+      {!each && <MacroBar values={totals(items)} />}
+      {portion ? (
+        <MemoryPortion
+          served={served}
+          piece={piece}
+          value={portion}
+          change={(next) => {
+            remember(next);
+            update({ ...draft, ...fromMemory({ inputs: served }, next) });
+          }}
+        />
+      ) : (
+        <ServingPicker
+          title="How much this time?"
+          whole="The same"
+          base={first.inputs.map((input) => readDecimal(input.amount))}
+          current={draft.inputs.map((input) => readDecimal(input.amount))}
+          choose={(weights) =>
+            update({
+              ...draft,
+              inputs: draft.inputs.map((input, i) => ({
+                ...input,
+                amount: String(weights[i]!),
+              })),
+            })
+          }
+        />
+      )}
+      {again && (
+        <View style={{ gap: 8 }}>
+          <Text style={[s.heading, { fontSize: 17, lineHeight: 23 }]}>
+            Price this time
+          </Text>
+          <Segments
+            name="Price"
+            choices={[
+              ["again", "Add " + price(again).replace("Est.", "about")],
+              ["paid", "Already paid"],
+            ]}
+            value={draft.prepaid ? "paid" : "again"}
+            change={(way) => update({ ...draft, prepaid: way === "paid" })}
+          />
+        </View>
+      )}
       <KindPicker
         value={kindOf(draft)}
         change={(kind) => update({ ...draft, kind })}
@@ -159,15 +225,15 @@ export function RepeatMeal({
       <Action
         kind="light"
         title="Save as favourite"
-        disabled={!!problem}
-        onPress={() => favourite(checked)}
+        disabled={!!problem || each}
+        onPress={() => favourite(favoured())}
       />
       {replace && (
         <Action
           kind="light"
           title="Update saved meal"
-          disabled={!!problem}
-          onPress={() => replace(checked)}
+          disabled={!!problem || each}
+          onPress={() => replace(favoured())}
         />
       )}
       <Disclosure title="Ingredient details">
@@ -175,19 +241,21 @@ export function RepeatMeal({
       </Disclosure>
       <PinnedAction
         title={"Add to " + day}
-        note="Not saved yet"
+        note={each ? "Choose how many first" : "Not saved yet"}
         assumed={[
           {
             // Saving counts this again, which "last price" wouldn't say.
             title: adds ? "Will add" : "Price",
             value: adds
               ? price(purchase).replace("Est.", "about")
-              : price(purchase).replace("Price unknown", "Unknown"),
-            named: true,
+              : price(purchase)
+                  .replace("Price unknown", "Unknown")
+                  .replace("Prepaid", "Already paid"),
+            named: purchase?.kind !== "prepaid",
             change: () => ask(asked + 1),
           },
         ]}
-        disabled={!!problem}
+        disabled={!!problem || each}
         onPress={() => save(draft)}
       />
     </>

@@ -39,6 +39,36 @@ SR Legacy has no palm sugar, belacan or dried shrimp, so brown sugar, salt and p
 
 Names are matched in one spelling, so "char siu bao" finds "char siew pau" and "kuay tiao" finds "kway teow". Plain foods are listed before dishes that contain them. On the photo screen a dish can replace a wrong scan, but a single ingredient cannot.
 
+## Japanese food
+
+Build 48 adds 63 prepared dishes, which makes 281: 128 USDA survey records and 153 recipes. It also adds 20 dishes served on rice, such as gyudon, katsudon and chicken katsu curry. All values still come from the two USDA archives above and are CC0. The recipes and weights are our estimates.
+
+Rice bowls and curries live in `riceBowls.ts` as white rice plus a topping, so the rice can be changed alone. A bowl has 250 g of rice and a curry plate 300 g, the regular sizes at Japanese chains. Stalls in Malaysia may serve less. Every other name for a bowl leads to the same entry, in any word order.
+
+Restaurants' own figures were used only as a check. No values were copied. A test keeps each dish below within 15% of them, using the middle where there are two.
+
+| Per serving | Ours, kcal | Published, kcal |
+| --- | --- | --- |
+| Gyudon | 641 | 633 [Yoshinoya](https://www.yoshinoya.com/pdf/allergy/), 732 [Sukiya](https://ichioshi.allabout.co.jp/articles/limited/25411) |
+| Butadon | 589 | 576 Yoshinoya |
+| Oyakodon | 653 | 620 [Nakau](https://ichioshi.allabout.co.jp/articles/common/503635), 648 [Aeon](https://www.aeoneaheart.co.jp/user_images/articles/files/20250401102258.pdf) |
+| Katsudon | 781 | 820 Nakau, 832 Aeon |
+| Tendon | 689 | 679 Aeon |
+| Unadon | 599 | 679 Sukiya |
+| Chicken katsu curry | 969 | 1,132 [CoCo Ichibanya](https://ichioshi.allabout.co.jp/articles/limited/25660), 1,103 [Wasabi](https://wasabi.uk.com/wp-content/uploads/2025/04/WAS_Nutritional_Guide_030425v2.pdf) |
+| Tonkatsu curry | 1,013 | 1,133 CoCo Ichibanya, 1,160 [Joyfull](https://www.joyfull.co.jp/cal_pdf/cal-20200317.pdf) |
+| Udon soup | 324 | 299 Aeon, 318 Nakau (with tempura scraps) |
+| Soba soup | 280 | 318 Aeon |
+| Nabeyaki udon | 595 | 633 [Fuji](https://www.the-fuji.com/dining/archives/docs/pdf01.pdf) |
+| Okonomiyaki | 525 | 518 Aeon |
+| Takoyaki, each | 65 | 64 Aeon |
+
+Katsu curry is the least certain. Ours is 12 to 14% below the chains, whose sauce and cutlet are richer. Ramen is between the 463 to 528 kcal Aeon lists and the 698 kcal of USDA's bowl. The other dishes, including onigiri, yakitori, sukiyaki and the sweets, have no close published match and rest on the recipe alone.
+
+Udon soup rose from about 1,110 to 1,810 mg sodium a bowl, because Aeon and Nakau both publish about 2,000 mg. "Japanese curry" no longer finds USDA's general chicken curry with rice.
+
+SR Legacy has no dried nori, mirin, dashi or matcha. Fresh laver, sugar and fish stock stand in for the first three. The matcha latte counts only its milk and sugar.
+
 ## Weights
 
 Every nutrient is stored for a known weight and scaled to the amount eaten. That already held for scans, labels, barcodes and saved meals. The typed form scaled correctly on saving but never showed the result, so changing the grams appeared to do nothing. It now shows the nutrients in the amount eaten with every key.

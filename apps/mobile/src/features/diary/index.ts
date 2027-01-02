@@ -9,6 +9,8 @@ export {
 } from "./draft";
 export { DraftNotice } from "./DraftNotice";
 export { Editor } from "./Editor";
+export { FromMemory } from "./FromMemory";
+export type { Remembered } from "./memory";
 export { MealDetails } from "./MealDetails";
 export {
   forgetDraft,

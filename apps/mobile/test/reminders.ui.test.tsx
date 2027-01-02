@@ -47,6 +47,7 @@ function phone({ allowed = true, grants = true, schedule = noReminders } = {}) {
     recorded: jest.fn((_day: string, times: Recorded) => times),
     postpone: jest.fn(),
     sent: jest.fn((): ReturnType<Reminders["sent"]> => ({})),
+    clearTap: jest.fn(),
     takeTap: () => {
       const taken = tapped;
       tapped = null;
@@ -117,6 +118,14 @@ async function open(reminders?: Reminders, name?: string) {
     />,
   );
 }
+async function typeRice() {
+  await fireEvent.changeText(screen.getByLabelText("Food 1 name"), "Rice");
+  await fireEvent.changeText(
+    screen.getByLabelText("Food 1 eaten grams"),
+    "100",
+  );
+  await fireEvent.changeText(screen.getByLabelText("Food 1 Energy"), "130");
+}
 async function settings() {
   await press("Settings");
   await press("Meal reminders");
@@ -179,16 +188,14 @@ test("a tapped lunch reminder adds lunch, and recording or undoing it is reporte
   // The reminder opens the ways to add that meal.
   expect(screen.getByText("Add lunch")).toBeTruthy();
   await press("Search or type");
-  await fireEvent.changeText(screen.getByLabelText("Food 1 name"), "Rice");
-  await fireEvent.changeText(
-    screen.getByLabelText("Food 1 eaten grams"),
-    "100",
-  );
-  await fireEvent.changeText(screen.getByLabelText("Food 1 Energy"), "130");
+  await typeRice();
 
   // A reminder tapped now must not close this meal.
-  await tap();
+  expect(reminders.clearTap).toHaveBeenCalledTimes(1);
+  await tap("dinner");
   expect(screen.getByLabelText("Food 1 name").props.value).toBe("Rice");
+  // Dinner's reminder stays on the phone, because the app did not open it.
+  expect(reminders.clearTap).toHaveBeenCalledTimes(1);
 
   await press("Review meal");
   await press("Add to today");
@@ -197,6 +204,38 @@ test("a tapped lunch reminder adds lunch, and recording or undoing it is reporte
   });
   await press("Undo");
   expect(reminders.recorded).toHaveBeenLastCalledWith(now, {});
+});
+
+test.each(["photo", "ate"])(
+  "a postponed reminder adds its meal: %s",
+  async (page) => {
+    const { reminders, tap } = phone();
+    await open(reminders);
+    await tap(page + "/dinner");
+    // No sheet in between, because the button said how.
+    expect(screen.queryByText("Add dinner")).toBeNull();
+    if (page === "ate")
+      expect(screen.getByText("What did you have for dinner?")).toBeTruthy();
+    await press(page === "photo" ? "Enter manually" : "Enter it myself");
+    await typeRice();
+    await press("Review meal");
+    await press("Add to today");
+    expect(reminders.recorded).toHaveBeenLastCalledWith(now, {
+      dinner: expect.any(Number),
+    });
+  },
+);
+
+test("a clock that is closed again leaves the reminder on the phone", async () => {
+  const { reminders, tap } = phone();
+  await open(reminders);
+  reminders.pickTime.mockResolvedValueOnce(null);
+  await tap(now + "/lunch");
+  expect(reminders.pickTime).toHaveBeenCalled();
+  expect(reminders.clearTap).not.toHaveBeenCalled();
+  // A question has nothing more to ask once its day is open.
+  await tap(now);
+  expect(reminders.clearTap).toHaveBeenCalled();
 });
 
 test("a tap that opened the app is answered once the diary is ready", async () => {
@@ -398,12 +437,22 @@ test("Today shows a postponed reminder, and nothing without reminders", async ()
   await open(reminders);
   await press("Reminders: Lunch again at 23:59");
   // The plan shows the later time. Tomorrow keeps its own.
-  const row = "Lunch time, 23:59, postponed, usually 0:00";
+  const row = "Lunch reminds again at 23:59. Meal at 0:00";
   expect(screen.getByRole("button", { name: row })).toBeTruthy();
   await press("Tomorrow");
   expect(screen.getByRole("button", { name: "Lunch time, 0:00" })).toBeTruthy();
   await press("Today");
   expect(screen.getByRole("button", { name: row })).toBeTruthy();
+  // A time chosen here moves the reminder, which is the time it shows.
+  reminders.pickTime.mockResolvedValueOnce(1439);
+  await press(row);
+  expect(reminders.postpone).toHaveBeenCalledWith("lunch", 1439);
+  reminders.pickTime.mockResolvedValueOnce(0);
+  await press(row);
+  expect(
+    screen.getByText("0:00 has passed, so no reminder was set."),
+  ).toBeTruthy();
+  expect(reminders.save).not.toHaveBeenCalled();
   // Turning it off is a change of plan, which the phone answers by dropping it.
   await fireEvent.press(lunch());
   expect(saved().days[now]!.lunch.on).toBe(false);
@@ -514,14 +563,14 @@ test("postponing from a notification changes the open app at once", async () => 
     screen.getByRole("button", { name: "Reminders: Lunch again at 23:59" }),
   ).toBeTruthy();
   await press("Settings");
-  expect(screen.getByText("Today: Lunch 23:59")).toBeTruthy();
+  expect(screen.getByText("Today: Lunch again 23:59")).toBeTruthy();
   // Someone who uses reminders starts on today, with the usual times beside it.
   await press("Meal reminders");
-  expect(screen.getByText("Lunch  Postponed, usually 0:00")).toBeTruthy();
+  expect(screen.getByText("Lunch  Reminds again at")).toBeTruthy();
   await press("Usual");
   expect(screen.getByRole("button", { name: "Lunch time, 0:00" })).toBeTruthy();
   await press("Back");
-  expect(screen.getByText("Today: Lunch 23:59")).toBeTruthy();
+  expect(screen.getByText("Today: Lunch again 23:59")).toBeTruthy();
 });
 
 test("a changed day names the usual time, which stays as it was", async () => {
