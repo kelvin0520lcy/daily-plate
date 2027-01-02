@@ -35,10 +35,13 @@ This build was made from commit `bdd861d` and checked on Android 15 and 17 emula
 - Plural search, both prices in **Log again** at 140% text, and the receipt's edge in light and dark were right.
 - On Android 17 with 16 KB pages, it opened and worked.
 
-Not tested: a real phone, other Android versions, sign-in, cloud sync, live scans and the camera. The Maestro flows were not run.
+The signed file (SHA-256 `bcbcd284a1498045e27b7e32ded42ac774a9307c929c2e0b0b24a975b2655b16`) then passed a short check as an update over the signed Build 45. Kelvin tried it on a phone and found it good and usable. A separate review of the signed file by Codex, on an Android 15 emulator, found no crash or lost meal.
+
+Not tested: Android versions other than 15 and 17 on the emulator, sign-in, cloud sync and live scans. The Maestro flows were not run.
 
 Known faults:
 
+- All meals share one notification. When a second reminder comes before you act on the first, it replaces it, so only the later meal has buttons. The app still shows both as reminded. Codex's review found this.
 - On a 360 × 640 dp screen, the keyboard covers **Save name**. Closing the keyboard shows it again.
 - With three navigation buttons, their icons can be hard to see on the Android 15 emulator when the choice of light or dark differs from the phone's mode. They were right on Android 17, and Android's Camera app showed the same on that emulator.
 - The strip behind those buttons doesn't dim while the app asks whether to leave without saving.
