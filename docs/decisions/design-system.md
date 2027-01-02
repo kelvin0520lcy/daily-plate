@@ -17,7 +17,7 @@ Accepted by the owner after sketches, on 30 December 2026. It restyles existing 
 - **Progress** shows one stacked bar a day. The colours tell morning, midday and evening by the time a meal was logged. A meal entered on another day counts as added later, because its time says nothing.
 - **Three tabs and one Add button** sit in a bar at the bottom. Settings opens from the button on Today.
 - **A failed scan asks first.** The app no longer switches to an offline guess on its own. The person tries again, estimates offline or types the meal in. Trying again may use another scan.
-- **Dark mode** follows the phone.
+- **Dark mode** follows the phone, unless light or dark is [chosen in Settings](appearance.md).
 
 ## How it is built
 

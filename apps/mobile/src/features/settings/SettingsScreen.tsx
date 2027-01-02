@@ -5,7 +5,9 @@ import { Action, styles as s } from "../../ui/controls";
 import type { Accounts } from "../account";
 import { ScanUsage, type Login } from "../capture";
 import type { Cloud } from "../cloud/model";
+import { AppearanceChoice } from "./AppearanceChoice";
 import { FoodSources } from "./FoodSources";
+import type { AppearanceSetting } from "./model";
 
 export type SettingsPage =
   | "profile"
@@ -23,6 +25,7 @@ export function SettingsScreen({
   login,
   syncMessage,
   reminders,
+  appearance,
   open,
 }: {
   version: string;
@@ -32,6 +35,7 @@ export function SettingsScreen({
   syncMessage: string;
   /** The reminder times in words, on phones that can remind. */
   reminders?: string;
+  appearance?: AppearanceSetting;
   open: (page: SettingsPage) => void;
 }) {
   const [notice, setNotice] = useState("");
@@ -55,6 +59,7 @@ export function SettingsScreen({
           note="Encrypted files, exports and reset"
           onPress={() => open("backup")}
         />
+        {appearance && <AppearanceChoice setting={appearance} />}
       </View>
       {account && (
         <View style={[s.card, { gap: 10 }]}>

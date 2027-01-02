@@ -80,15 +80,17 @@ import {
   type Reminders,
   scheduleInWords,
 } from "../features/reminders/model";
-import { DayPlan, NextReminder } from "../features/reminders";
+import { DayPlan, NextReminder, ReminderSettings } from "../features/reminders";
 import {
   greetingFor,
-  ProfileFacts,
+  ProfileCard,
+  ProfileEditor,
   ProfileScreen,
   useGreeting,
 } from "../features/profile";
 import { Favourite, orderFromMeal, Saved, SaveOrder } from "../features/saved";
 import { SettingsScreen } from "../features/settings";
+import type { AppearanceSetting } from "../features/settings/model";
 import { ActionBarHost } from "../ui/ActionBar";
 import { Action, color, styles as s } from "../ui/controls";
 import { type Notice, Toast } from "../ui/Toast";
@@ -116,9 +118,12 @@ type Screen =
         | "recover"
         | "cloud";
     }
+  /** Opened from the profile, it goes back there. */
+  | { kind: "editProfile"; viewed?: boolean }
   // Opened from an estimate, goals start today and may begin filled in.
   | { kind: "goals"; estimated?: "review" | "fill" }
   | { kind: "dayPlan"; day: string; move?: MealTime; opened: number }
+  | { kind: "reminderSettings"; day: string }
   | { kind: "saveOrder"; order: Order; replace: boolean; operation?: string }
   | { kind: "details" | "delete"; meal: Meal; operation: string }
   | {
@@ -142,6 +147,7 @@ const titles: Partial<Record<Screen["kind"], string>> = {
   profile: "Profile",
   goals: "Daily goals",
   dayPlan: "Meal reminders",
+  reminderSettings: "Reminder settings",
   backup: "Backup and restore",
   account: "Account",
   recover: "Device meals",
@@ -151,7 +157,9 @@ const titles: Partial<Record<Screen["kind"], string>> = {
 // Nothing is lost by leaving these, so the arrow says Back.
 const plain = [
   "More",
+  "profile",
   "dayPlan",
+  "reminderSettings",
   "cloud",
   "account",
   "recover",
@@ -180,6 +188,7 @@ export function AppShell({
   account,
   cloud,
   reminders,
+  appearance,
   onReset,
 }: {
   diary: Diary;
@@ -193,9 +202,10 @@ export function AppShell({
   account?: Accounts;
   cloud?: Cloud;
   reminders?: Reminders;
+  appearance?: AppearanceSetting;
   onReset: (completed: boolean) => void;
 }) {
-  // Redraws every screen when the phone switches between light and dark.
+  // Redraws every screen when it switches between light and dark.
   useColorScheme();
   const [today, setToday] = useState(() => localDay(new Date()));
   const [day, setDay] = useState(today);
@@ -339,11 +349,19 @@ export function AppShell({
     navigate({ kind: "list" });
   }
   function close() {
+    if (page.kind === "editProfile" && page.viewed)
+      navigate({ kind: "profile" });
+    else if (page.kind === "reminderSettings")
+      navigate({ kind: "dayPlan", day: page.day, opened: Date.now() });
+    else leavePage();
+  }
+  function leavePage() {
     if (page.kind === "camera") forgetDraft(diary, page.draft.operation);
     if (
       parent === "More" &&
       [
         "profile",
+        "editProfile",
         "goals",
         "dayPlan",
         "backup",
@@ -525,6 +543,11 @@ export function AppShell({
     }
     setNotice(undefined);
     show(date);
+  }
+  /** Nothing to read yet means there is only something to fill in. */
+  function openProfile() {
+    const filled = !!book.profile.read() || !!book.person.name();
+    navigate({ kind: filled ? "profile" : "editProfile" });
   }
   function greetByName() {
     const name = book.person.name();
@@ -724,10 +747,13 @@ export function AppShell({
           ? page.replace
             ? "Replace saved meal?"
             : "Save this meal"
-          : titles[page.kind];
+          : page.kind === "editProfile"
+            ? page.viewed
+              ? "Edit profile"
+              : "Profile"
+            : titles[page.kind];
   // Today shows a whole week of goals, so the history is read once for it.
   const goalsOn = page.kind === "list" ? book.goals.lookup() : undefined;
-  const initial = account?.label?.trim().slice(0, 1).toUpperCase();
   return (
     <ScrollToContext.Provider value={scrollTo}>
       <PageTaskContext.Provider value={setTask}>
@@ -759,12 +785,12 @@ export function AppShell({
                     leave={cancel}
                   >
                     {page.kind === "More" && (
-                      <ProfileFacts
+                      <ProfileCard
                         name={book.person.name()}
                         profile={book.profile.read()}
                         open={() => {
                           setParent("More");
-                          navigate({ kind: "profile" });
+                          openProfile();
                         }}
                       />
                     )}
@@ -895,7 +921,6 @@ export function AppShell({
                       again={copy}
                       add={add}
                       addKind={setAdding}
-                      initial={initial}
                       greeting={greeting}
                       openSettings={() => navigate({ kind: "More" })}
                       editGoals={() => {
@@ -904,7 +929,7 @@ export function AppShell({
                       }}
                       estimateGoals={() => {
                         setParent("list");
-                        navigate({ kind: "profile" });
+                        openProfile();
                       }}
                       select={show}
                       open={(meal) =>
@@ -1040,6 +1065,7 @@ export function AppShell({
                         cloud={cloud}
                         login={login}
                         syncMessage={sync.message}
+                        appearance={appearance}
                         reminders={
                           reminders &&
                           scheduleInWords(
@@ -1071,8 +1097,14 @@ export function AppShell({
                         move={page.move}
                         recorded={recorded}
                         greeting={greetByName()}
+                        settings={(day) =>
+                          navigate({ kind: "reminderSettings", day })
+                        }
                         done={close}
                       />
+                    )}
+                    {page.kind === "reminderSettings" && reminders && (
+                      <ReminderSettings reminders={reminders} />
                     )}
                     {page.kind === "goals" && (
                       <GoalEditor
@@ -1081,7 +1113,7 @@ export function AppShell({
                         }
                         estimate={needs()}
                         start={page.estimated}
-                        openProfile={() => navigate({ kind: "profile" })}
+                        openProfile={openProfile}
                         today={today}
                         targets={book.goals}
                         touched={() => setUnsaved(true)}
@@ -1097,6 +1129,18 @@ export function AppShell({
                     )}
                     {page.kind === "profile" && (
                       <ProfileScreen
+                        name={book.person.name()}
+                        profile={book.profile.read()}
+                        today={today}
+                        goals={book.goals.effective(today).targets}
+                        edit={() =>
+                          navigate({ kind: "editProfile", viewed: true })
+                        }
+                        useEstimate={goalsFromEstimate}
+                      />
+                    )}
+                    {page.kind === "editProfile" && (
+                      <ProfileEditor
                         store={book.profile}
                         person={book.person}
                         today={today}
@@ -1109,7 +1153,7 @@ export function AppShell({
                           notify("Profile saved");
                         }}
                         removed={() => {
-                          close();
+                          leavePage();
                           notify("Profile deleted");
                         }}
                         useEstimate={goalsFromEstimate}
@@ -1288,7 +1332,7 @@ export function AppShell({
                   title={
                     page.kind === "camera"
                       ? "Leave without saving this meal?"
-                      : page.kind === "profile"
+                      : page.kind === "editProfile"
                         ? "Leave without saving your profile?"
                         : "Leave without saving your goals?"
                   }
@@ -1300,7 +1344,7 @@ export function AppShell({
                 />
               )}
               {notice &&
-                (tab || page.kind === "More" || page.kind === "details") && (
+                (tab || ["More", "profile", "details"].includes(page.kind)) && (
                   <View
                     pointerEvents="box-none"
                     style={{

@@ -10,6 +10,7 @@ export function personStore(
     name: () => name,
     rename: (next) => {
       name = next || undefined;
+      if (name) greeted = undefined;
     },
     greeted: () => greeted,
     greet: (day) => {

@@ -1,9 +1,7 @@
-import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { styles as s } from "../../ui/controls";
-import { Handwritten } from "../../ui/Handwritten";
 import { Segments } from "../../ui/Segments";
-import { MealTimes, TimeRow } from "./MealTimes";
+import { TimeRow, usePermission } from "./MealTimes";
 import {
   askTimes,
   inUse,
@@ -11,31 +9,19 @@ import {
   type Reminders,
   type Schedule,
 } from "./model";
+import { useSchedule } from "./useSchedule";
 
-/** The usual times, and whether the phone asks about the next day. */
-export function UsualTimes({
-  reminders,
-  schedule,
-  change,
-  problem,
-}: {
-  reminders: Reminders;
-  schedule: Schedule;
-  change: (next: Schedule) => void;
-  /** Shown once a reminder is wanted but Android blocks it. */
-  problem: ReactNode;
-}) {
+/** What goes for every reminder, whichever day it is for. */
+export function ReminderSettings({ reminders }: { reminders: Reminders }) {
+  const { schedule, save } = useSchedule(reminders);
+  const { request, problem } = usePermission(reminders);
   const { usual, ask, before } = schedule;
+  function change(next: Schedule) {
+    save(next);
+    if (inUse(next)) void request();
+  }
   return (
     <>
-      <View style={{ gap: 6 }}>
-        <Handwritten>My usual times</Handwritten>
-        <MealTimes
-          plan={usual}
-          change={(plan) => change({ ...schedule, usual: plan })}
-          reminders={reminders}
-        />
-      </View>
       <View style={{ gap: 10 }}>
         <Text accessibilityRole="header" style={s.heading}>
           Remind me earlier?
@@ -58,7 +44,7 @@ export function UsualTimes({
         />
         <Text style={s.note}>
           {before.minutes
-            ? "Before each meal, also on days with their own times."
+            ? "Before each meal, every day."
             : "At the time of each meal."}
         </Text>
       </View>
@@ -105,9 +91,6 @@ export function UsualTimes({
         )}
       </View>
       {inUse(schedule) && problem}
-      <Text style={s.note}>
-        A reminder stays away once that meal is recorded.
-      </Text>
     </>
   );
 }

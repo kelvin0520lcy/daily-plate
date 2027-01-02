@@ -20,6 +20,7 @@ import {
 } from "../platform/camera/photo";
 import { NativeCamera } from "../platform/camera/NativeCamera";
 import { openFoodFacts } from "../platform/openFoodFacts";
+import { appearance } from "../platform/appearance";
 import { reminders } from "../platform/reminders";
 import { openDiary, accounts } from "../platform/session";
 import { type Problem, problemOf, problems } from "./problems";
@@ -160,6 +161,7 @@ export function Startup() {
         camera={NativeCamera}
         lookUp={openFoodFacts(fetch)}
         reminders={reminders}
+        appearance={appearance}
         diary={diary.diary}
         book={diary}
         uuid={randomUUID}
