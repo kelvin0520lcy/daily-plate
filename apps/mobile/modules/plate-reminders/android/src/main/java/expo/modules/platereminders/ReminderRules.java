@@ -61,6 +61,11 @@ final class ReminderRules {
     return Math.max(recorded, before == 0 ? now : before);
   }
 
+  /** Whether the full words fit on three buttons. At 360 dp they do at normal text size, and not at 115%. */
+  static boolean roomy(float text, int width) {
+    return width >= 360 * text;
+  }
+
   /** After midnight a meal would be logged for the wrong day. */
   static boolean sameDay(long due, long now, TimeZone zone) {
     return now < at(1, 0, due, zone);
