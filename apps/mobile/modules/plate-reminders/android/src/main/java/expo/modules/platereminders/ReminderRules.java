@@ -52,6 +52,15 @@ final class ReminderRules {
     return missed(due, now) && sameDay(due, now, zone) && recorded <= chosen;
   }
 
+  /**
+   * When the phone learned that a meal is recorded, or 0. A snack from this morning can become
+   * lunch at noon, and that answers a reminder that was set in between.
+   */
+  static long learned(long recorded, long before, long now) {
+    if (recorded == 0) return 0;
+    return Math.max(recorded, before == 0 ? now : before);
+  }
+
   /** After midnight a meal would be logged for the wrong day. */
   static boolean sameDay(long due, long now, TimeZone zone) {
     return now < at(1, 0, due, zone);

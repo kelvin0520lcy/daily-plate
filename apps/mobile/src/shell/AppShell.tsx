@@ -438,7 +438,7 @@ export function AppShell({
     };
   }, [today, day, diary, page.kind]);
   // A recorded meal needs no reminder. Undo and sync count as well.
-  const recorded = useMemo(() => {
+  const times = useMemo(() => {
     const times: Recorded = {};
     if (!reminders) return times;
     for (const meal of day === today ? (meals ?? []) : mealsOn(today)) {
@@ -448,9 +448,10 @@ export function AppShell({
     }
     return times;
   }, [reminders, meals, mealsOn, day, today]);
+  const [recorded, setRecorded] = useState<Recorded>({});
   useEffect(
-    () => reminders?.recorded(today, recorded),
-    [reminders, today, recorded],
+    () => setRecorded(reminders?.recorded(today, times) ?? {}),
+    [reminders, today, times],
   );
   function planDay(date: string, move?: MealTime) {
     setParent("list");
